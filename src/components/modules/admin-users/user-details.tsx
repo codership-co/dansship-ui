@@ -3,10 +3,14 @@ import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
+import { InstructorConfirmationCard } from '../admin-instructor-confirmation';
+
 import { SpinnerLoader } from '@components/loaders';
 import { ProfilePicture, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@components/ui';
+import { useOrPermissions } from '@contexts';
 import { type AdminUserDetailsResponse, type AdminUserHealthProfile, type AdminUserPreferences } from '@core/api';
 import { PageURLS } from '@core/constants';
+import { AdminPermissions } from '@core/permissions';
 import { buildRegisteredPhoneWhatsAppLink, formatCalendarDay } from '@helpers';
 
 interface UserDetailsHeaderProps {
@@ -162,6 +166,7 @@ function PreferenceFields({
 
 export function UserDetails({ user, isLoading, hasError }: UserDetailsProps) {
   const { t, i18n } = useTranslation();
+  const canManageConfirmation = useOrPermissions(AdminPermissions.instructorConfirmationRules);
 
   if (isLoading) {
     return (
@@ -345,6 +350,13 @@ export function UserDetails({ user, isLoading, hasError }: UserDetailsProps) {
               </div>
             )}
           </div>
+
+          {instructor?.id && canManageConfirmation ? (
+            <InstructorConfirmationCard
+              instructorProfileId={instructor.id}
+              instructorName={user.display_name || user.full_name || user.email}
+            />
+          ) : null}
 
           <div className='grid gap-2'>
             <h6 className='text-xs uppercase tracking-[0.06em] text-muted-foreground'>
