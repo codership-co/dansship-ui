@@ -19,6 +19,8 @@ export * from './gifts/gifts.models';
 export * from './halloween/halloween.models';
 export * from './instructor-payments/instructor-payments.models';
 export * from './instructors/instructors.models';
+export * from './instructor-confirmation/instructor-confirmation.models';
+export * from './instructor-confirmation/instructor-confirmation.helpers';
 export * from './inventory/inventory.models';
 export * from './merch/merch.models';
 export * from './notifications/notifications.models';

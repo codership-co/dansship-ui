@@ -24,6 +24,7 @@ export * from './use-benefit-windows';
 export * from './use-two-for-one-weeks';
 export * from './use-halloween-wheel';
 export * from './use-class-recovery';
+export * from './use-instructor-confirmation';
 export * from './use-window-terms';
 export * from './use-event-type-labels';
 export * from './use-event-terms';

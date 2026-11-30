@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 
 import { SectionHeading } from '@components/containers';
 import {
@@ -11,6 +12,7 @@ import {
   StudentReports,
   StudioRentalReports,
   EventReports,
+  InstructorConfirmationSettingsCard,
 } from '@components/modules';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@components/ui';
 import { FEATURE_FLAG, SecurityGuard, useOrPermissions } from '@contexts';
@@ -62,8 +64,11 @@ function AdminReportsPage() {
       t,
     ],
   );
+  const [searchParams, setSearchParams] = useSearchParams();
   const defaultTab = tabs[0]?.value ?? 'operations';
-  const [tab, setTab] = useState(defaultTab);
+  // The tab lives in `?tab=` (e.g. the Vista 360 link to the WhatsApp general rule).
+  const tab = searchParams.get('tab') ?? defaultTab;
+  const setTab = (value: string) => setSearchParams({ tab: value }, { replace: true });
   const activeTab = tabs.some(item => item.value === tab) ? tab : defaultTab;
 
   return (
@@ -115,7 +120,8 @@ function AdminReportsPage() {
           </TabsContent>
         )}
         {canNotifications && (
-          <TabsContent value='notifications' className='outline-none'>
+          <TabsContent value='notifications' className='grid gap-6 outline-none'>
+            <InstructorConfirmationSettingsCard />
             <NotificationSettings />
           </TabsContent>
         )}
