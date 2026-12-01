@@ -20,7 +20,7 @@ export function UpcomingBookingCard({ booking, isCancelDisabled, onCancel }: Upc
   const cls = booking.scheduled_class;
   const start = new Date(cls.start_time);
   const className = cls.class_definition?.name ?? t('bookings:classFallback');
-  const instructorName = cls.instructor?.full_name;
+  const instructorName = cls.instructor?.public_name;
   const planName = booking.plan_name ? resolvePlanDisplayName(booking.plan_name, t) : null;
   const duration = cls.class_definition?.duration_minutes;
   const countdown = getBookingCountdown(cls.start_time);

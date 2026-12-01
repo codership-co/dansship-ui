@@ -24,7 +24,14 @@ export interface ScheduledClass {
     level?: string | null;
   };
   room?: { id: string; name: string; image_url?: string | null };
-  instructor?: { id: string; user_id: string; email: string; full_name: string; photo_url?: string | null } | null;
+  instructor?: {
+    id: string;
+    user_id: string;
+    email: string;
+    full_name: string;
+    public_name: string;
+    photo_url?: string | null;
+  } | null;
   has_active_bookings?: boolean;
 }
 

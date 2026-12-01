@@ -506,7 +506,7 @@ function BookingsPage() {
           </DialogHeader>
           {bookingToRate ? (
             <ClassCsatFields
-              instructorName={bookingToRate.scheduled_class.instructor?.full_name}
+              instructorName={bookingToRate.scheduled_class.instructor?.public_name}
               attendeeName={rateForOther ? bookingToRate.attendee_name : null}
               isSubmitting={isSubmittingRating}
               submitLabel={t('bookings:submitRating')}
