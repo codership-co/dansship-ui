@@ -137,7 +137,7 @@ export function PaymentAssignmentsPanel({ onReady }: { onReady: (openCreate: () 
     (payload: {
       user_id: string;
       payment_type: PaymentType;
-      amount: number;
+      amount: number | null;
       start_date: string;
       end_date: string | null;
     }) => DansshipAPI.instructorPaymentsAdmin.createPaymentAssignment(payload),
@@ -147,7 +147,7 @@ export function PaymentAssignmentsPanel({ onReady }: { onReady: (openCreate: () 
       assignmentId: string,
       payload: {
         payment_type: PaymentType;
-        amount: number;
+        amount: number | null;
         start_date: string;
         end_date: string | null;
       },
