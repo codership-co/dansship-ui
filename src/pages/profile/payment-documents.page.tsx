@@ -47,6 +47,10 @@ function generationErrorMessage(code: string | undefined, t: (key: string) => st
     return t('profile:paymentDocuments.generateMonthNotClosed');
   }
 
+  if (code === DANSSHIP_ERROR_CODE.INSTRUCTOR_PAYMENT_NO_PENDING_EXTRAS) {
+    return t('profile:paymentDocuments.noPendingExtras');
+  }
+
   return t('profile:paymentDocuments.generateFailed');
 }
 

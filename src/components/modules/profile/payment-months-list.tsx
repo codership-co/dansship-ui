@@ -130,7 +130,8 @@ function MonthBlock({
           .join(', ')
       : null;
   const emptyStatus =
-    documents.length === 0 && (month.status === 'in_progress' || month.status === 'blocked')
+    documents.length === 0 &&
+    (month.status === 'in_progress' || month.status === 'blocked' || month.status === 'nothing_pending')
       ? t(`profile:paymentDocuments.monthStatus.${month.status}`)
       : null;
 
@@ -158,8 +159,13 @@ function MonthBlock({
       daysInMonth: coverage.daysInMonth,
     });
   };
-  const mixedLabel = (document: PaymentDocument) =>
-    document.payment_type === 'mixed' ? t('profile:paymentDocuments.paymentTypes.mixed') : null;
+  const mixedLabel = (document: PaymentDocument) => {
+    if (document.payment_type === 'mixed') return t('profile:paymentDocuments.paymentTypes.mixed');
+
+    if (document.payment_type === 'extras_only') return t('profile:paymentDocuments.paymentTypes.extras_only');
+
+    return null;
+  };
 
   return (
     <div className='border-b border-border last:border-b-0 md:border-b-2'>
