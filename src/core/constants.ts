@@ -147,6 +147,7 @@ export const PageURLS = {
     agendaConflicts: '/admin/agenda/conflicts',
     inventory: '/admin/inventory',
     paymentAssignments: '/admin/payment-assignments',
+    invoicing: '/admin/invoicing',
     payroll: '/admin/payroll',
     payrollAssignments: '/admin/payroll?tab=assignments',
     scheduleBuilder: '/admin/schedule-builder',

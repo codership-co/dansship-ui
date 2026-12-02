@@ -48,6 +48,7 @@ export function getAdminMenuPermissions(): Array<PERMISSION> {
     ...AdminPermissions.scheduleManage,
     ...AdminInventoryPagePermissions,
     PERMISSION.INSTRUCTOR_PAY_RATE_MANAGE,
+    PERMISSION.ELECTRONIC_INVOICE_MANAGE,
     ...AdminPermissions.bookings,
     ...AssistedPagePermissions,
     ...AdminPermissions.payments,

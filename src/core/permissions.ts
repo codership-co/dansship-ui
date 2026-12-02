@@ -64,6 +64,9 @@ export enum PERMISSION {
   PAYROLL_READ = 'read:payroll',
   PAYROLL_ADJUSTMENTS_MANAGE = 'manage:payroll_adjustments',
 
+  // ELECTRONIC INVOICES
+  ELECTRONIC_INVOICE_MANAGE = 'manage:electronic_invoice',
+
   // ORDER
   ORDER_CREATE = 'create:order',
 
