@@ -403,9 +403,9 @@ export function UserPaymentDocumentsTab({
                   <TableRow key={document.id} className={isPayable ? 'bg-primary/5' : undefined}>
                     <TableCell>
                       {t(`admin:users.details.paymentDocuments.months.${document.period_month}`)} {document.period_year}
-                      {document.payment_type === 'mixed' ? (
+                      {document.payment_type === 'mixed' || document.payment_type === 'extras_only' ? (
                         <p className='mt-1 text-xs text-muted-foreground'>
-                          {t('admin:users.details.paymentDocuments.paymentTypes.mixed')}
+                          {t(`admin:users.details.paymentDocuments.paymentTypes.${document.payment_type}`)}
                         </p>
                       ) : null}
                       {coverage ? (

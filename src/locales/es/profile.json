@@ -62,7 +62,8 @@
     "newAccount": "Nueva cuenta",
     "accountLine": "Cuenta {{index}} · {{status}} · {{amount}}",
     "paymentTypes": {
-      "mixed": "Fijo y por horas"
+      "mixed": "Fijo y por horas",
+      "extras_only": "Solo adicionales"
     },
     "prorationLine": "Período cubierto: del {{startDay}} al {{endDay}} de {{month}} de {{year}} ({{daysCovered}} de {{daysInMonth}} días).",
     "closedMonthGenerate": "Puedes generar la cuenta de cobro de este mes, ya cerrado.",
@@ -87,6 +88,7 @@
     "generateMonthNotClosed": "No se pudo generar la cuenta de cobro. Verifica que exista una tarifa horaria y que el mes ya haya cerrado.",
     "substituteOpenMonth": "Puedes generar una cuenta durante el mes en curso por las clases que ya empezaron. Cada cuenta incluye solo las clases que todavía no están en otra cuenta.",
     "noNewClasses": "No hay clases nuevas para incluir. Solo entran las clases que ya empezaron y que no están en otra cuenta de cobro.",
+    "noPendingExtras": "Este mes no tiene adicionales pendientes para incluir en la cuenta de cobro.",
     "download": "Descargar",
     "confirm": "Confirmar",
     "confirmTitle": "Confirmar cuenta de cobro",
@@ -120,7 +122,8 @@
       "voided": "Anulado",
       "available": "Disponible",
       "blocked": "Faltan documentos",
-      "in_progress": "Mes en curso"
+      "in_progress": "Mes en curso",
+      "nothing_pending": "No hay adicionales pendientes"
     },
     "missing": {
       "rut": "RUT",

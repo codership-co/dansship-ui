@@ -1,6 +1,6 @@
 export type BankAccountType = 'savings' | 'checking' | 'bre_b';
 
-export type PaymentType = 'hourly_classes' | 'fixed_amount';
+export type PaymentType = 'hourly_classes' | 'fixed_amount' | 'extras_only';
 
 export type PaymentDocumentKind = 'rut' | 'bank-certificate' | 'signature' | 'social-security';
 
@@ -9,7 +9,15 @@ export type PaymentProfileFileKind = Exclude<PaymentDocumentKind, 'social-securi
 
 export type PaymentDocumentStatus = 'issued' | 'confirmed' | 'disputed' | 'paid' | 'voided';
 
-export type PaymentMonthStatus = 'issued' | 'confirmed' | 'disputed' | 'paid' | 'available' | 'blocked' | 'in_progress';
+export type PaymentMonthStatus =
+  | 'issued'
+  | 'confirmed'
+  | 'disputed'
+  | 'paid'
+  | 'available'
+  | 'blocked'
+  | 'in_progress'
+  | 'nothing_pending';
 
 export type PaymentDocumentContentType = 'application/pdf' | 'image/jpeg' | 'image/png' | 'image/webp';
 
@@ -244,7 +252,7 @@ export interface PaymentAssignment {
   full_name: string;
   email: string;
   payment_type: PaymentType;
-  amount: number;
+  amount: number | null;
   start_date: string;
   end_date: string | null;
   state: PaymentAssignmentState;
@@ -259,14 +267,14 @@ export interface PaymentAssignmentListResponse {
 export interface CreatePaymentAssignmentPayload {
   user_id: string;
   payment_type: PaymentType;
-  amount: number;
+  amount: number | null;
   start_date: string;
   end_date: string | null;
 }
 
 export interface UpdatePaymentAssignmentPayload {
   payment_type: PaymentType;
-  amount: number;
+  amount: number | null;
   start_date: string;
   end_date: string | null;
 }
@@ -274,7 +282,7 @@ export interface UpdatePaymentAssignmentPayload {
 export function normalizePaymentAssignment(data: PaymentAssignment): PaymentAssignment {
   return {
     ...data,
-    amount: toNumber(data.amount as unknown as string),
+    amount: toNullableNumber(data.amount as unknown as string),
   };
 }
 

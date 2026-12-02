@@ -18,7 +18,7 @@ describe('payroll copy', () => {
       ...['table.person', 'table.period', 'table.amount', 'table.paidAmount', 'table.paidAt', 'table.status'],
       ...['table.documents', 'downloads.invoice', 'downloads.receipt', 'downloads.openFailed'],
       ...['export.button', 'export.success', 'export.failed', 'loadFailed'],
-      ...['paymentTypes.hourly_classes', 'paymentTypes.fixed_amount'],
+      ...['paymentTypes.hourly_classes', 'paymentTypes.fixed_amount', 'paymentTypes.extras_only'],
       ...['paymentTypes.mixed', ...STATUSES.map(status => `status.${status}`)],
     ];
 
