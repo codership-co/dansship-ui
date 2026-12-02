@@ -644,8 +644,6 @@
     "rotateFailed": "No se pudo actualizar el código de la puerta."
   },
   "invoicing": {
-    "title": "Facturación",
-    "subtitle": "Registra las facturas hechas en Siigo y revisa qué pagos faltan.",
     "tabs": {
       "payments": "Pagos",
       "invoices": "Facturas"
@@ -686,20 +684,14 @@
       "invoice": "Factura",
       "invoicePlaceholder": "Número, nombre o documento",
       "status": "Estado",
-      "month": "Mes de aprobación",
-      "all": "Todos"
+      "all": "Todos",
+      "billing": "Factura"
     },
     "summary": {
-      "pending": "Por facturar",
-      "pendingCount_one": "{{count}} pago",
-      "pendingCount_other": "{{count}} pagos"
+      "pending": "Por facturar"
     },
     "table": {
       "person": "Persona",
-      "concept": "Concepto",
-      "paidAt": "Aprobado el",
-      "amount": "Valor",
-      "status": "Estado",
       "actions": "Acciones"
     },
     "actions": {
@@ -720,14 +712,15 @@
       "issuedOn": "Fecha de la factura",
       "cufe": "CUFE (opcional)",
       "buyer": "Datos en la factura",
-      "minorNotice": "Quien compró es menor de edad. Escribe los datos de la persona adulta que paga.",
+      "minorNotice": "Quien compró es menor de edad. Usamos los datos para menores; puedes cambiarlos.",
       "buyerName": "Nombre",
       "buyerDocumentType": "Tipo de documento",
       "buyerDocumentNumber": "Número de documento",
       "buyerEmail": "Correo (opcional)",
       "note": "Nota (opcional)",
       "save": "Registrar",
-      "success": "Factura registrada."
+      "success": "Factura registrada.",
+      "buyerAddress": "Dirección (opcional)"
     },
     "exclude": {
       "title": "No facturar este pago",
@@ -755,7 +748,8 @@
       "cufe": "CUFE",
       "note": "Nota",
       "creditNote": "Nota crédito",
-      "voidReason": "Motivo de la anulación"
+      "voidReason": "Motivo de la anulación",
+      "address": "Dirección"
     },
     "errors": {
       "INVOICE_PAYMENT_NOT_FOUND": "No encontramos ese pago aprobado.",
@@ -769,9 +763,11 @@
       "INVOICE_PAYMENT_REPEATED": "Hay un pago repetido.",
       "INVOICE_ADJUSTMENT_NOTE_REQUIRED": "Escribe por qué cambió el valor.",
       "INVOICE_BUYER_DOCUMENT_REQUIRED": "Falta el documento de quien recibe la factura.",
-      "INVOICE_BUYER_ADULT_REQUIRED": "Escribe los datos de la persona adulta que paga.",
       "INVOICE_DATE_IN_FUTURE": "La fecha de la factura no puede ser futura.",
       "generic": "No pudimos guardar el cambio. Inténtalo de nuevo."
+    },
+    "section": {
+      "title": "Factura"
     }
   },
   "payroll": {

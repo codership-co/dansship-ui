@@ -15,6 +15,13 @@ function payment(overrides: Partial<BillablePayment> = {}): BillablePayment {
     document_type: 'CC',
     document_number: '123',
     is_minor: false,
+    default_buyer: {
+      name: 'Ana López',
+      document_type: 'CC',
+      document_number: '123',
+      email: 'ana@example.com',
+      address: null,
+    },
     paid_at: '2026-09-10T15:00:00Z',
     purchase_type: 'plan',
     concept: 'Libre x4',
@@ -97,15 +104,33 @@ describe('RegisterInvoiceDialog', () => {
     expect(create.mock.calls[0][0].lines[0]).toMatchObject({ amount: '120000', adjustment_note: 'Pagó de más' });
   });
 
-  it('does not prefill a minor and needs the adult data', async () => {
-    await open(payment({ is_minor: true }));
+  it('prefills the configured buyer of a minor and lets it be edited', async () => {
+    const { create, onSaved } = await open(
+      payment({
+        is_minor: true,
+        default_buyer: {
+          name: 'Clientes Menores',
+          document_type: 'NIT',
+          document_number: '222222222',
+          email: 'empresa@example.com',
+          address: 'Calle 1',
+        },
+      }),
+    );
 
+    expect(screen.getByRole('status').textContent).toContain('menor de edad');
     type('Número de factura', 'FE-1');
-    expect((screen.getByLabelText('Nombre') as HTMLInputElement).value).toBe('');
-    expect(saveButton().disabled).toBe(true);
     type('Nombre', 'Adulta');
-    type('Número de documento', '999');
-    expect(saveButton().disabled).toBe(false);
+    fireEvent.click(saveButton());
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(create.mock.calls[0][0].buyer).toEqual({
+      name: 'Adulta',
+      document_type: 'NIT',
+      document_number: '222222222',
+      email: 'empresa@example.com',
+      address: 'Calle 1',
+    });
   });
 
   it('stays open when the API rejects the invoice', async () => {

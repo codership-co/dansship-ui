@@ -10,6 +10,13 @@ export interface BillablePayment {
   document_type: string | null;
   document_number: string | null;
   is_minor: boolean;
+  default_buyer: {
+    name: string;
+    document_type: string | null;
+    document_number: string | null;
+    email: string | null;
+    address: string | null;
+  };
   paid_at: string;
   purchase_type: string;
   concept: string | null;
@@ -65,6 +72,7 @@ export interface ElectronicInvoiceLine {
 export interface ElectronicInvoice extends ElectronicInvoiceItem {
   cufe: string | null;
   buyer_email: string | null;
+  buyer_address: string | null;
   note: string | null;
   void_reason: string | null;
   credit_note_number: string | null;
@@ -90,7 +98,13 @@ export interface CreateInvoicePayload {
   issued_on: string;
   cufe: string | null;
   note: string | null;
-  buyer: { name: string; document_type: string; document_number: string; email: string | null };
+  buyer: {
+    name: string;
+    document_type: string;
+    document_number: string;
+    email: string | null;
+    address: string | null;
+  };
   lines: Array<{ payment_intent_id: string; amount: string; adjustment_note: string | null }>;
 }
 

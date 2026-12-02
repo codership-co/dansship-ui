@@ -165,7 +165,7 @@ Locale still mentions a **Discounts** tab in places; the page code only has room
 
 | Route | Page | Backend domain(s) | Primary endpoints |
 | --- | --- | --- | --- |
-| `/admin/payments` | `payments.page.tsx` → `AdminPaymentList` | payments | `GET /admin/payments`, `GET /admin/payments/:id`, proof view/upload/confirm, `POST .../review`, `POST .../bold/sync` |
+| `/admin/payments` | `payments.page.tsx` → `AdminPaymentsPanel`, `InvoicesPanel` | payments, electronic_invoices | `GET /admin/payments/page`, `/admin/invoicing/*`, `GET /admin/payments/:id`, proof view/upload/confirm, `POST .../review`, `POST .../bold/sync` |
 
 ### Merch
 

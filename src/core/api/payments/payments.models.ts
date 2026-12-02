@@ -1,3 +1,5 @@
+import type { BillablePayment, BillingStatus } from '../electronic-invoices/electronic-invoices.models';
+
 export enum PaymentMethod {
   TRANSFER = 'transfer',
   CARD = 'card',
@@ -151,6 +153,8 @@ export interface PaymentIntentDetail extends PaymentIntent {
   plan_name?: string | null;
   referral_code?: string | null;
   attempts?: Array<PaymentAttempt>;
+  /** Only for approved payments, and with `manage:electronic_invoice`. */
+  billing?: BillablePayment | null;
 }
 
 export interface PresignedUrlResponse {
@@ -161,6 +165,36 @@ export interface PresignedUrlResponse {
 export interface ProofViewUrlResponse {
   view_url: string;
   expires_in: number;
+}
+
+export interface AdminPaymentItem extends PaymentIntent {
+  person: { full_name: string; document_type: string | null; document_number: string | null };
+  /** Approval time of approved payments; creation time of the others. */
+  effective_at: string;
+  /** Only for approved payments, and with `manage:electronic_invoice`. */
+  billing: BillablePayment | null;
+}
+
+export interface AdminPaymentsQuery {
+  q?: string;
+  status?: PaymentStatus;
+  purchase_type?: PurchaseType;
+  billing_status?: BillingStatus;
+  /** YYYY-MM */
+  month?: string;
+}
+
+export interface AdminPaymentsPage {
+  items: Array<AdminPaymentItem>;
+  total: number;
+  page: number;
+  page_size: number;
+  summary: {
+    review_count: number;
+    review_amount: number;
+    pending_invoice_count: number | null;
+    pending_invoice_amount: number | null;
+  };
 }
 
 export interface AdminPaymentListResponse {

@@ -8,7 +8,6 @@ export * from './figures.page';
 export * from './reports.page';
 export * from './payments.page';
 export * from './inventory.page';
-export * from './invoicing.page';
 export * from './payroll.page';
 export * from './merch-pos.page';
 export * from './studio-rental.page';

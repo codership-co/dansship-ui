@@ -112,13 +112,6 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
       icon: MdOutlineInventory,
     },
     {
-      to: PageURLS.admin.invoicing,
-      label: t('nav:adminMenu.invoicing'),
-      orPermissions: [PERMISSION.ELECTRONIC_INVOICE_MANAGE],
-      featureFlags: [FEATURE_FLAG.areAdminPagesEnabled],
-      icon: LuClipboardList,
-    },
-    {
       to: PageURLS.admin.payroll,
       label: t('nav:adminMenu.payroll'),
       orPermissions: [PERMISSION.PAYROLL_READ, PERMISSION.INSTRUCTOR_PAY_RATE_MANAGE],

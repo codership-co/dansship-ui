@@ -21,6 +21,7 @@ export function InvoiceDetailDialog({ invoiceId, onClose }: { invoiceId: string;
         ['buyer', invoice.buyer_name],
         ['document', `${invoice.buyer_document_type} ${invoice.buyer_document_number}`],
         ['email', invoice.buyer_email],
+        ['address', invoice.buyer_address],
         ['cufe', invoice.cufe],
         ['note', invoice.note],
         ['creditNote', invoice.credit_note_number],

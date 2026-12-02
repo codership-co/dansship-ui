@@ -68,17 +68,14 @@ export function RegisterInvoiceDialog({ payment, onClose, onSaved }: RegisterInv
   const [issuedOn, setIssuedOn] = useState(today);
   const [cufe, setCufe] = useState('');
   const [note, setNote] = useState('');
-  // A minor's invoice goes to the adult who pays, so nothing is prefilled.
-  const [buyer, setBuyer] = useState(() =>
-    payment.is_minor
-      ? { name: '', documentType: 'CC', documentNumber: '', email: '' }
-      : {
-          name: payment.full_name,
-          documentType: payment.document_type ?? 'CC',
-          documentNumber: payment.document_number ?? '',
-          email: payment.email ?? '',
-        },
-  );
+  // The API decides the default buyer (a configured one for minors).
+  const [buyer, setBuyer] = useState({
+    name: payment.default_buyer.name,
+    documentType: payment.default_buyer.document_type ?? 'CC',
+    documentNumber: payment.default_buyer.document_number ?? '',
+    email: payment.default_buyer.email ?? '',
+    address: payment.default_buyer.address ?? '',
+  });
   const [drafts, setDrafts] = useState<Record<string, LineDraft>>({});
   const [isSaving, setIsSaving] = useState(false);
 
@@ -131,6 +128,7 @@ export function RegisterInvoiceDialog({ payment, onClose, onSaved }: RegisterInv
           document_type: buyer.documentType.trim(),
           document_number: buyer.documentNumber.trim(),
           email: buyer.email.trim() || null,
+          address: buyer.address.trim() || null,
         },
         lines: selected.map(item => ({
           payment_intent_id: item.payment_intent_id,
@@ -276,6 +274,12 @@ export function RegisterInvoiceDialog({ payment, onClose, onSaved }: RegisterInv
               label={t('admin:invoicing.register.buyerEmail')}
               value={buyer.email}
               onChange={email => setBuyer(current => ({ ...current, email }))}
+            />
+            <Field
+              id='invoice-buyer-address'
+              label={t('admin:invoicing.register.buyerAddress')}
+              value={buyer.address}
+              onChange={address => setBuyer(current => ({ ...current, address }))}
             />
           </div>
 

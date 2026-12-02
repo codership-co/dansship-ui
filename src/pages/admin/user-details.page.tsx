@@ -215,7 +215,7 @@ function UserDetailsPage() {
 
             {canManagePayments ? (
               <TabsContent value={PAYMENTS_TAB}>
-                {activeTab === PAYMENTS_TAB && userId ? <AdminPaymentList userId={userId} readOnly /> : null}
+                {activeTab === PAYMENTS_TAB && userId ? <AdminPaymentList userId={userId} /> : null}
               </TabsContent>
             ) : null}
 
