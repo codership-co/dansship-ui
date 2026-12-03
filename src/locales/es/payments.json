@@ -16,6 +16,7 @@
   "intentDetailsMissing": "No encontramos un pago para mostrar.\nAbre de nuevo el enlace de confirmación.",
   "retryIntentDetails": "Volver a buscar",
   "iva": "IVA",
+  "walletApplied": "Billetera aplicada",
   "intentStatus": "Estado",
   "currentIntentStatus": "Estado actual de tu pago",
   "referenceId": "ID de referencia",

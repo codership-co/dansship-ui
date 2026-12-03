@@ -443,7 +443,7 @@ export function EventInfoForm({ event, onSaved }: EventInfoFormProps) {
       {event && !event.starts_at ? (
         <p className='m-0 rounded-xl bg-secondary px-3.5 py-3 text-sm font-medium'>{t('eventos:info.undatedNotice')}</p>
       ) : null}
-      {locked ? (
+      {locked && event?.phase !== 'cancelled' ? (
         <p className='m-0 rounded-xl border border-destructive/35 bg-destructive/10 px-3.5 py-3 text-sm font-medium'>
           {t('eventos:info.lockedNotice')}
         </p>

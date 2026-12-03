@@ -22,7 +22,7 @@ export function ChoiceCard({ name, title, hint, checked, onSelect }: ChoiceCardP
         name={name}
         checked={checked}
         onChange={onSelect}
-        className='mt-0.5 size-[18px] flex-none accent-primary'
+        className='mt-0.5 size-[18px] flex-none accent-primary [color-scheme:light]'
       />
       <span className='grid gap-0.5'>
         <span className='font-semibold'>{title}</span>

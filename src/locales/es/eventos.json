@@ -627,10 +627,10 @@
       "closingNotYet": "Aún sin ingresar",
       "refunds": "Devoluciones",
       "refundsDue": "Por devolver",
-      "refundsDone": "Devuelto por fuera",
+      "refundsDone": "Devuelto",
       "refundsCount_one": "{{count}} inscripción",
       "refundsCount_other": "{{count}} inscripciones",
-      "refundsHint": "Inscripciones pagadas que no se aprobaron: el dinero se devuelve por fuera de la plataforma y se marca en su detalle."
+      "refundsHint": "Pagos de inscripciones no aprobadas o de un evento cancelado. Cada uno se marca en Inscritos."
     },
     "people": {
       "typeFilter": "Filtrar por tipo",

@@ -6,6 +6,7 @@ import { Link, useParams } from 'react-router';
 
 import { Section, SectionHeading } from '@components/containers';
 import { SpinnerLoader } from '@components/loaders';
+import { EventPhaseBadge } from '@components/modules/eventos';
 import { CollaboratorEvent } from '@components/modules/eventos/collaborator-event';
 import { Badge } from '@components/ui';
 import { FEATURE_FLAG, SecurityGuard } from '@contexts';
@@ -56,6 +57,9 @@ function CollaboratorEventRow({ event }: { event: CollaboratorEventSummary }) {
           {date} · {t('eventos:managed.enrolled', { count: event.enrolled_count ?? 0 })}
         </span>
       </span>
+      {event.phase === 'cancelled' || event.phase === 'finished' ? (
+        <EventPhaseBadge phase={event.phase} size='small' />
+      ) : null}
       {pending > 0 ? (
         <Badge variant='outlineTertiary' size='small'>
           {t('eventos:managed.pendingReview', { count: pending })}
