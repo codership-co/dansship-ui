@@ -17,6 +17,7 @@ export * from './family/family.models';
 export * from './figures/figures.models';
 export * from './gifts/gifts.models';
 export * from './halloween/halloween.models';
+export * from './electronic-invoices/electronic-invoices.models';
 export * from './instructor-payments/instructor-payments.models';
 export * from './instructors/instructors.models';
 export * from './inventory/inventory.models';

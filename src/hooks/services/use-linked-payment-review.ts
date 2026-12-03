@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 
 import { useCallablePromise } from '../use-callable-promise';
 
-import { DansshipAPI, type PaymentIntent } from '@core/api';
+import { DansshipAPI, type PaymentIntentDetail } from '@core/api';
 import { ADMIN_PAYMENT_QUERY_PARAM } from '@core/constants';
 
 const PAYMENT_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -19,7 +19,7 @@ const NOT_FOUND_STATUS = 404;
  * the param; any other failure warns but keeps it, so a reload can retry.
  * Closing the review drops the param so a reload does not reopen it.
  */
-export function useLinkedPaymentReview(onOpen: (intent: PaymentIntent) => void, enabled = true) {
+export function useLinkedPaymentReview(onOpen: (payment: PaymentIntentDetail) => void, enabled = true) {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const linkedId = enabled ? searchParams.get(ADMIN_PAYMENT_QUERY_PARAM) : null;

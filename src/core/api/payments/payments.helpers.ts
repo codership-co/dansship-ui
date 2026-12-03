@@ -1,7 +1,11 @@
+import { normalizeBillablePayment } from '../electronic-invoices/electronic-invoices.models';
+
 import type {
   AdminPaymentListResponse,
+  AdminPaymentsPage,
   BoldCheckoutConfig,
   PaymentIntent,
+  PaymentIntentDetail,
   PromotionPreview,
   PromotionPreviewMapped,
 } from './payments.models';
@@ -93,6 +97,30 @@ export function normalizeAdminList(response: AdminPaymentListResponse): AdminPay
   return {
     items: (response.items ?? []).map(normalizeIntent),
     total: toNumber(response.total),
+  };
+}
+
+export function normalizeAdminDetail(detail: PaymentIntentDetail): PaymentIntentDetail {
+  return {
+    ...detail,
+    ...normalizeIntent(detail),
+    billing: detail.billing ? normalizeBillablePayment(detail.billing) : null,
+  };
+}
+
+export function normalizeAdminPage(data: AdminPaymentsPage): AdminPaymentsPage {
+  return {
+    ...data,
+    items: (data.items ?? []).map(item => ({
+      ...item,
+      ...normalizeIntent(item),
+      billing: item.billing ? normalizeBillablePayment(item.billing) : null,
+    })),
+    summary: {
+      ...data.summary,
+      review_amount: toNumber(data.summary?.review_amount),
+      pending_invoice_amount: toOptionalNumber(data.summary?.pending_invoice_amount) ?? null,
+    },
   };
 }
 

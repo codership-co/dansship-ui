@@ -1,6 +1,6 @@
 import { format } from 'date-fns';
 import { Button } from 'polpo/components';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
@@ -25,6 +25,8 @@ interface AdminPaymentReviewModalProps {
   onReview: (id: string, payload: AdminPaymentReviewPayload) => Promise<void>;
   isReviewing: boolean;
   onSynced?: () => void;
+  /** Extra section, e.g. invoicing. */
+  children?: ReactNode;
 }
 
 const SYNC_RESOLVED_OUTCOMES = new Set(['finalized_approved', 'finalized_rejected', 'late_approval_recovered']);
@@ -37,6 +39,7 @@ export function AdminPaymentReviewModal({
   onReview,
   isReviewing,
   onSynced,
+  children,
 }: AdminPaymentReviewModalProps) {
   const { t } = useTranslation();
   const locale = useDateLocale();
@@ -167,7 +170,7 @@ export function AdminPaymentReviewModal({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className='max-w-lg'>
+        <DialogContent className='max-h-[calc(100dvh-2rem)] max-w-lg overflow-y-auto'>
           <DialogHeader>
             <DialogTitle>{canReview ? t('payments:admin.reviewTitle') : t('payments:admin.viewTitle')}</DialogTitle>
           </DialogHeader>
@@ -256,6 +259,8 @@ export function AdminPaymentReviewModal({
                   <p className='text-sm text-gray-500'>{t('payments:admin.noProof')}</p>
                 )}
               </div>
+
+              {children}
 
               {canReview ? (
                 <div className='space-y-2'>

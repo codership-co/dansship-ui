@@ -1,11 +1,9 @@
 import { format } from 'date-fns';
-import { Button } from 'polpo/components';
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { toast } from 'sonner';
 
-import { AdminPaymentReviewModal } from './admin-payment-review-modal';
+import { PURCHASE_TYPE_OPTIONS, STATUS_OPTIONS } from './payment-filter-options';
 
 import { SpinnerLoader } from '@components/loaders';
 import { PaymentStatusBadge } from '@components/modules';
@@ -27,13 +25,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@components/ui';
-import {
-  type AdminPaymentReviewPayload,
-  DansshipAPI,
-  PaymentIntent,
-  PaymentStatus,
-  type PurchaseType,
-} from '@core/api';
+import { DansshipAPI, PaymentStatus, type PurchaseType } from '@core/api';
 import { PageURLS } from '@core/constants';
 import {
   formatPrice,
@@ -42,44 +34,14 @@ import {
   purchaseTypeLabel,
   purchaseTypeLabelKey,
 } from '@helpers';
-import { useCallablePromise, useDateLocale, useLinkedPaymentReview, usePromise } from '@hooks';
+import { useDateLocale, usePromise } from '@hooks';
 
-const STATUS_OPTIONS: Array<{ value: 'all' | PaymentStatus; labelKey: string }> = [
-  { value: 'all', labelKey: 'payments:admin.filter.all' },
-  { value: PaymentStatus.PENDING_MANUAL_REVIEW, labelKey: 'payments:status.pending_manual_review' },
-  { value: PaymentStatus.APPROVED, labelKey: 'payments:status.approved' },
-  { value: PaymentStatus.REJECTED, labelKey: 'payments:status.rejected' },
-  { value: PaymentStatus.CANCELLED, labelKey: 'payments:status.cancelled' },
-  { value: PaymentStatus.EXPIRED, labelKey: 'payments:status.expired' },
-];
-
-const PURCHASE_TYPE_OPTIONS: Array<{ value: 'all' | PurchaseType; labelKey: string }> = [
-  { value: 'all', labelKey: 'payments:admin.filter.allTypes' },
-  { value: 'plan', labelKey: 'payments:purchaseType.plan' },
-  { value: 'event', labelKey: 'payments:purchaseType.event' },
-  { value: 'event_installment', labelKey: 'payments:purchaseType.event_installment' },
-  { value: 'studio_rental', labelKey: 'payments:purchaseType.studio_rental' },
-  { value: 'merch', labelKey: 'payments:purchaseType.merch' },
-  { value: 'class_recovery', labelKey: 'payments:purchaseType.class_recovery' },
-];
-
-export function AdminPaymentList({
-  userId,
-  readOnly = false,
-}: {
-  userId?: string;
-  readOnly?: boolean;
-} = {}) {
+/** Read-only payments of one person. */
+export function AdminPaymentList({ userId }: { userId: string }) {
   const { t } = useTranslation();
   const locale = useDateLocale();
   const [statusFilter, setStatusFilter] = useState<'all' | PaymentStatus>('all');
   const [typeFilter, setTypeFilter] = useState<'all' | PurchaseType>('all');
-  const [selectedIntent, setSelectedIntent] = useState<PaymentIntent | null>(null);
-  // A row the admin already opened wins over a linked payment that loads later.
-  const { clearLinkedPayment } = useLinkedPaymentReview(
-    intent => setSelectedIntent(current => current ?? intent),
-    !readOnly,
-  );
 
   const filters = useMemo(
     () => ({
@@ -90,31 +52,13 @@ export function AdminPaymentList({
     [statusFilter, typeFilter, userId],
   );
 
-  const {
-    response: payments,
-    isLoading,
-    reFetch,
-  } = usePromise(() => DansshipAPI.paymentsAdmin.getAdminPayments(filters), true, [filters]);
+  const { response: payments, isLoading } = usePromise(
+    () => DansshipAPI.paymentsAdmin.getAdminPayments(filters),
+    true,
+    [filters],
+  );
   const items = payments?.data?.items ?? [];
   const total = payments?.data?.total ?? 0;
-
-  const { call: reviewPaymentPromise, isLoading: isReviewing } = useCallablePromise(
-    (id: string, payload: AdminPaymentReviewPayload) => DansshipAPI.paymentsAdmin.reviewPayment(id, payload),
-  );
-
-  const reviewPayment = useCallback(
-    async (id: string, payload: AdminPaymentReviewPayload) => {
-      const { ok } = await reviewPaymentPromise(id, payload);
-
-      if (ok) {
-        toast.success(t('payments:admin.reviewSuccess'));
-        await reFetch();
-      } else {
-        toast.error(t('payments:admin.reviewFailedDesc'));
-      }
-    },
-    [reFetch, reviewPaymentPromise, t],
-  );
 
   // Only block the whole card on the first load, so the filter select stays mounted while refetching.
   if (isLoading && !payments) {
@@ -182,14 +126,13 @@ export function AdminPaymentList({
                   <TableHead>{t('payments:methodLabel')}</TableHead>
                   <TableHead>{t('common:status')}</TableHead>
                   <TableHead>{t('payments:createdAt')}</TableHead>
-                  <TableHead className='text-right'>{t('common:actions')}</TableHead>
                 </TableRow>
               </TableHeader>
 
               <TableBody>
                 {items.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={8} className='py-6 text-center text-gray-500'>
+                    <TableCell colSpan={7} className='py-6 text-center text-gray-500'>
                       {t('payments:admin.empty')}
                     </TableCell>
                   </TableRow>
@@ -241,21 +184,6 @@ export function AdminPaymentList({
                         </TableCell>
 
                         <TableCell>{format(new Date(intent.created_at), 'MMM d, yyyy', { locale })}</TableCell>
-
-                        <TableCell className='text-right'>
-                          {!readOnly ? (
-                            <Button
-                              color='primary'
-                              variant='outlined'
-                              size='small'
-                              onClick={() => setSelectedIntent(intent)}
-                            >
-                              {intent.status === PaymentStatus.PENDING_MANUAL_REVIEW
-                                ? t('payments:admin.review')
-                                : t('payments:admin.view')}
-                            </Button>
-                          ) : null}
-                        </TableCell>
                       </TableRow>
                     );
                   })
@@ -265,24 +193,6 @@ export function AdminPaymentList({
           </div>
         </CardContent>
       </Card>
-
-      {!readOnly ? (
-        <AdminPaymentReviewModal
-          open={Boolean(selectedIntent)}
-          intent={selectedIntent}
-          onOpenChange={open => {
-            if (!open) {
-              setSelectedIntent(null);
-              clearLinkedPayment();
-            }
-          }}
-          onReview={reviewPayment}
-          isReviewing={isReviewing}
-          onSynced={() => {
-            void reFetch();
-          }}
-        />
-      ) : null}
     </>
   );
 }

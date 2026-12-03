@@ -643,6 +643,133 @@
     "rotateSuccess": "Código actualizado. Se notificó a {{count}} persona(s).",
     "rotateFailed": "No se pudo actualizar el código de la puerta."
   },
+  "invoicing": {
+    "tabs": {
+      "payments": "Pagos",
+      "invoices": "Facturas"
+    },
+    "cancel": "Cancelar",
+    "retry": "Reintentar",
+    "loadFailed": "No pudimos cargar la información.",
+    "paymentsEmpty": "No hay pagos con estos filtros.",
+    "invoicesEmpty": "No hay facturas con estos filtros.",
+    "noDocument": "Sin documento",
+    "refundedOutside": "Dinero devuelto por fuera de la plataforma",
+    "paymentsCount_one": "{{count}} pago",
+    "paymentsCount_other": "{{count}} pagos",
+    "status": {
+      "pending": "Por facturar",
+      "invoiced": "Facturado",
+      "excluded": "No se factura"
+    },
+    "invoiceStatus": {
+      "issued": "Vigente",
+      "voided": "Anulada"
+    },
+    "exclusionKinds": {
+      "collaboration": "Taller en colaboración",
+      "zero_amount": "Pago en $0"
+    },
+    "purchaseTypes": {
+      "plan": "Plan",
+      "event": "Evento",
+      "event_installment": "Cuota de evento",
+      "merch": "Merch",
+      "studio_rental": "Alquiler de estudio",
+      "class_recovery": "Recuperación de clases"
+    },
+    "filters": {
+      "person": "Persona",
+      "personPlaceholder": "Nombre, correo o documento",
+      "invoice": "Factura",
+      "invoicePlaceholder": "Número, nombre o documento",
+      "status": "Estado",
+      "all": "Todos",
+      "billing": "Factura"
+    },
+    "summary": {
+      "pending": "Por facturar"
+    },
+    "table": {
+      "person": "Persona",
+      "actions": "Acciones"
+    },
+    "actions": {
+      "register": "Registrar factura",
+      "exclude": "No facturar",
+      "include": "Volver a «Por facturar»",
+      "detail": "Ver detalle",
+      "void": "Anular"
+    },
+    "register": {
+      "title": "Registrar factura",
+      "description": "Pagos por facturar de {{name}}. Marca los que cubre la factura.",
+      "payments": "Pagos",
+      "amount": "Valor facturado",
+      "adjustmentNote": "¿Por qué cambió el valor?",
+      "total": "Total: {{total}}",
+      "number": "Número de factura",
+      "issuedOn": "Fecha de la factura",
+      "cufe": "CUFE (opcional)",
+      "buyer": "Datos en la factura",
+      "minorNotice": "Quien compró es menor de edad. Usamos los datos para menores; puedes cambiarlos.",
+      "buyerName": "Nombre",
+      "buyerDocumentType": "Tipo de documento",
+      "buyerDocumentNumber": "Número de documento",
+      "buyerEmail": "Correo (opcional)",
+      "note": "Nota (opcional)",
+      "save": "Registrar",
+      "success": "Factura registrada.",
+      "buyerAddress": "Dirección (opcional)"
+    },
+    "exclude": {
+      "title": "No facturar este pago",
+      "description": "El pago de {{name}} saldrá de «Por facturar». Puedes revertirlo después.",
+      "reason": "Motivo",
+      "confirm": "No facturar",
+      "success": "El pago quedó como «No se factura».",
+      "removed": "El pago volvió a «Por facturar»."
+    },
+    "void": {
+      "title": "Anular la factura {{number}}",
+      "description": "Primero haz la nota crédito en Siigo. Los pagos volverán a «Por facturar».",
+      "creditNote": "Número de la nota crédito",
+      "reason": "Motivo",
+      "confirm": "Anular factura",
+      "success": "Factura anulada."
+    },
+    "detail": {
+      "title": "Factura {{number}}",
+      "loading": "Cargando…",
+      "issuedOn": "Fecha",
+      "buyer": "Nombre",
+      "document": "Documento",
+      "email": "Correo",
+      "cufe": "CUFE",
+      "note": "Nota",
+      "creditNote": "Nota crédito",
+      "voidReason": "Motivo de la anulación",
+      "address": "Dirección"
+    },
+    "errors": {
+      "INVOICE_PAYMENT_NOT_FOUND": "No encontramos ese pago aprobado.",
+      "INVOICE_NOT_FOUND": "No encontramos esa factura.",
+      "INVOICE_EXCLUSION_NOT_FOUND": "Ese pago no está excluido.",
+      "INVOICE_PAYMENT_ALREADY_INVOICED": "Uno de los pagos ya tiene una factura vigente.",
+      "INVOICE_PAYMENT_EXCLUDED": "Uno de los pagos está marcado como «No se factura».",
+      "INVOICE_NUMBER_TAKEN": "Ese número de factura ya está registrado.",
+      "INVOICE_ALREADY_VOIDED": "Esta factura ya estaba anulada.",
+      "INVOICE_PAYMENTS_OF_SEVERAL_PEOPLE": "Una factura solo puede tener pagos de una persona.",
+      "INVOICE_PAYMENT_REPEATED": "Hay un pago repetido.",
+      "INVOICE_ADJUSTMENT_NOTE_REQUIRED": "Escribe por qué cambió el valor.",
+      "INVOICE_BUYER_DOCUMENT_REQUIRED": "Falta el documento de quien recibe la factura.",
+      "INVOICE_DATE_IN_FUTURE": "La fecha de la factura no puede ser futura.",
+      "generic": "No pudimos guardar el cambio. Inténtalo de nuevo."
+    },
+    "section": {
+      "title": "Factura"
+    }
+  },
   "payroll": {
     "title": "Nómina",
     "subtitle": "Pagos a instructores y líderes de área: cuánto, cuándo y con qué soportes.",

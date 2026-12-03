@@ -13,6 +13,7 @@ import { ClassRecoveryAPI } from './class-recovery/class-recovery.api';
 import { abortInFlight, DansshipHttpClient } from './dansship-http-client';
 import { getResponseError, logger } from './dansship.error';
 import { DoorCodeAdminAPI } from './door-code/door-code.admin.api';
+import { ElectronicInvoicesAdminAPI } from './electronic-invoices/electronic-invoices.admin.api';
 import { EntryAPI } from './eventos/entry.api';
 import { EventosAdminAPI } from './eventos/eventos.admin.api';
 import { EventosAPI } from './eventos/eventos.api';
@@ -74,6 +75,7 @@ export class DansshipAPI {
   static classLevels = new ClassLevelsAPI(this.httpClient);
   static classRecovery = new ClassRecoveryAPI(this.httpClient);
   static classRecoveryAdmin = new ClassRecoveryAdminAPI(this.httpClient);
+  static electronicInvoicesAdmin = new ElectronicInvoicesAdminAPI(this.httpClient);
   static family = new FamilyAPI(this.httpClient);
   static figures = new FiguresAPI(this.httpClient);
   static figuresAdmin = new FiguresAdminAPI(this.httpClient);
