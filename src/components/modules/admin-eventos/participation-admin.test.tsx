@@ -232,6 +232,21 @@ describe('participant-type admin', () => {
     );
   });
 
+  it('takes no decisions on a cancelled event and sends its money to the refunds', async () => {
+    vi.mocked(DansshipAPI.participationAdmin.getSignup).mockResolvedValue(
+      ok({ ...detail, event_cancelled: true, approved_amount: '90000.00', refund_due: true }),
+    );
+    inRouter(<SignupDetail eventId='event-1' signupId='signup-1' />);
+
+    expect(await screen.findByText(/ya no se aprueban ni se rechazan/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Aprobar' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Marcar como devuelto por fuera de la plataforma' })).toBeNull();
+    expect(screen.getByRole('link', { name: /Ir a las devoluciones/ })).toHaveAttribute(
+      'href',
+      expect.stringContaining('tab=people'),
+    );
+  });
+
   it('marks a not-approved paid signup as refunded outside the platform and undoes it', async () => {
     const refundable = { ...detail, status: 'not_approved' as const, approved_amount: '90000.00', refund_due: true };
     const marked = {

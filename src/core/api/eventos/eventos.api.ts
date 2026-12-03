@@ -10,6 +10,7 @@ import type {
   DirectRegistrationPayload,
   PartnerLookupResponse,
   EventCatalogCard,
+  EventCatalogSection,
   EventImageConfirmRequest,
   EventImageUploadRequest,
   EventImageUploadResponse,
@@ -31,7 +32,7 @@ export class EventosAPI {
   constructor(private readonly httpClient: HttpClient<DansshipAPIError>) {}
 
   /** One page of the published catalog, newest to oldest; the API orders, filters and paginates. */
-  async listCatalogPage(params: OffsetPageParams) {
+  async listCatalogPage(params: OffsetPageParams & { section: EventCatalogSection }) {
     return this.httpClient.callNoError<OffsetPage<EventCatalogCard>>({
       path: '/events/catalog/page',
       method: 'GET',

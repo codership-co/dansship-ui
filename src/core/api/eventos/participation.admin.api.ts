@@ -249,6 +249,15 @@ export class ParticipationAdminAPI {
     });
   }
 
+  /** Final: credits the payer's wallet with the full amount. */
+  async refundToWallet(signupId: string) {
+    return this.httpClient.callNoError<AdminSignupDetail, { person_accepted: boolean }>({
+      path: `/admin/events/signups/${signupId}/refund-to-wallet`,
+      method: 'POST',
+      data: { person_accepted: true },
+    });
+  }
+
   async setDonationReceived(signupId: string, received: boolean) {
     return this.httpClient.callNoError<AdminSignupDetail, { received: boolean }>({
       path: `/admin/events/signups/${signupId}/donation-received`,

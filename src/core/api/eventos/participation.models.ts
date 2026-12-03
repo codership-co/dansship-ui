@@ -1,5 +1,7 @@
 /** Participant types and signups of an event (ADR-064, events redesign). Mirrors polership-api participation_schema.py. */
 
+import type { EventRefundMethod } from './eventos.models';
+
 /** "¿Quién se inscribe?": one entry per kind; the UI registries key on these. */
 export type RegistrationOptionKind = 'single' | 'pair' | 'group' | 'multi_ticket' | 'group_booking';
 export type PricingModelKind = 'per_person' | 'package';
@@ -408,6 +410,9 @@ export interface AdminSignupDetail extends MySignup {
   refund_due?: boolean;
   refunded_outside_at?: string | null;
   refunded_outside_by_name?: string | null;
+  /** A cancelled event takes no decisions; its money is solved in the event's refunds. */
+  event_cancelled?: boolean;
+  refund_method?: EventRefundMethod | null;
 }
 
 export type TermsSource = 'self' | 'admin';
@@ -440,6 +445,8 @@ export interface MyParticipationRow {
   /** `registration` = a legacy event (served by `/events/registrations/me` in the UI until the API closes gap G3). */
   kind: 'signup' | 'ticket' | 'registration';
   repayable: boolean;
+  /** The event was cancelled: shown in history only, without QR nor payments. */
+  event_cancelled?: boolean;
   id: string;
   signup_id: string | null;
   event_id: string;
@@ -512,6 +519,7 @@ export interface ParticipationPersonRow {
   /** Not approved with an approved payment, not yet marked as refunded outside the platform. */
   refund_due?: boolean;
   refunded_outside?: boolean;
+  refund_method?: EventRefundMethod | null;
   terms_source?: TermsSource | null;
 }
 

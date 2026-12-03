@@ -32,6 +32,7 @@ export * from './schedules/schedules.helpers';
 export * from './studio-rental/studio-rental.models';
 export * from './subscriptions/subscriptions.models';
 export * from './eventos/eventos.models';
+export * from './eventos/eventos.helpers';
 export * from './eventos/participation.models';
 export * from './eventos/entry.models';
 export * from './eventos/entry.helpers';

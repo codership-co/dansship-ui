@@ -86,6 +86,7 @@ const SCAN_REASONS = new Set([
   'registration_in_review',
   'not_holding',
   'not_enterable',
+  'event_cancelled',
   'minor_enters_with_adult',
 ]);
 

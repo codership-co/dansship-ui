@@ -7,6 +7,8 @@ import { Link } from 'react-router';
 import { toast } from 'sonner';
 
 import { DirectRegistrationForm } from './direct-registration-form';
+import { EventNote } from './event-note';
+import { EventPhaseBadge } from './event-phase-badge';
 
 import { Badge } from '@components/ui';
 import {
@@ -63,7 +65,19 @@ export function CollaboratorEvent({
   const locale = useDateLocale();
   const [tab, setTab] = useState<Tab>('roster');
   const [reviewingId, setReviewingId] = useState<string | null>(null);
+  const cancelled = event.phase === 'cancelled';
   const pendingCount = payments.filter(payment => payment.status === PENDING_REVIEW).length;
+  // A cancelled event takes nobody else: only who was enrolled and what to return remain.
+  const tabs: Array<[Tab, string]> = [
+    ['roster', t('eventos:managed.tabRoster')],
+    ['payments', t('eventos:managed.tabPayments', { count: pendingCount })],
+    ...(cancelled
+      ? []
+      : ([
+          ['register', t('eventos:managed.tabRegister')],
+          ['qr', t('eventos:managed.tabQr')],
+        ] satisfies Array<[Tab, string]>)),
+  ];
   const paymentsByPurchase = useMemo(() => {
     const map = new Map<string, CollaboratorPaymentItem>();
 
@@ -96,6 +110,9 @@ export function CollaboratorEvent({
           <Badge variant='outlineTertiary' size='small'>
             {event.type_label ?? t('eventos:managed.collaboratorBadge')}
           </Badge>
+          {event.phase === 'cancelled' || event.phase === 'finished' ? (
+            <EventPhaseBadge phase={event.phase} size='small' />
+          ) : null}
           <span className='text-sm font-medium text-primary'>
             {format(parseISO(event.starts_at), 'EEE. d MMM, yyyy', { locale }).toLowerCase()}
           </span>
@@ -106,15 +123,15 @@ export function CollaboratorEvent({
         </p>
       </div>
 
-      <div className='grid grid-cols-4 gap-1 rounded-full bg-white p-1 shadow-sm'>
-        {(
-          [
-            ['roster', t('eventos:managed.tabRoster')],
-            ['payments', t('eventos:managed.tabPayments', { count: pendingCount })],
-            ['register', t('eventos:managed.tabRegister')],
-            ['qr', t('eventos:managed.tabQr')],
-          ] as const
-        ).map(([value, label]) => (
+      {cancelled ? (
+        <EventNote tone='warning'>
+          <b className='block font-semibold'>{t('eventos:managed.cancelledTitle')}</b>
+          {payments.some(payment => payment.refund_due) ? t('eventos:managed.cancelledHint') : null}
+        </EventNote>
+      ) : null}
+
+      <div className={cn('grid gap-1 rounded-full bg-white p-1 shadow-sm', cancelled ? 'grid-cols-2' : 'grid-cols-4')}>
+        {tabs.map(([value, label]) => (
           <button
             key={value}
             type='button'
@@ -186,22 +203,28 @@ export function CollaboratorEvent({
                       <UploadedLabel at={payment.proof_uploaded_at ?? payment.created_at} />
                     </p>
                   </div>
-                  <Badge
-                    variant={
-                      payment.status === 'approved'
-                        ? 'outlineActive'
+                  {payment.refund_due || payment.refunded_outside ? (
+                    <Badge variant={payment.refund_due ? 'outlineTertiary' : 'outlineActive'} size='small'>
+                      {t(payment.refund_due ? 'eventos:managed.refundDue' : 'eventos:managed.refunded')}
+                    </Badge>
+                  ) : (
+                    <Badge
+                      variant={
+                        payment.status === 'approved'
+                          ? 'outlineActive'
+                          : payment.status === 'rejected'
+                            ? 'destructive'
+                            : 'outlineTertiary'
+                      }
+                      size='small'
+                    >
+                      {payment.status === 'approved'
+                        ? t('eventos:managed.approved')
                         : payment.status === 'rejected'
-                          ? 'destructive'
-                          : 'outlineTertiary'
-                    }
-                    size='small'
-                  >
-                    {payment.status === 'approved'
-                      ? t('eventos:managed.approved')
-                      : payment.status === 'rejected'
-                        ? t('eventos:managed.rejected')
-                        : t('eventos:managed.toReview')}
-                  </Badge>
+                          ? t('eventos:managed.rejected')
+                          : t('eventos:managed.toReview')}
+                    </Badge>
+                  )}
                 </div>
                 {payment.status === PENDING_REVIEW ? (
                   <div className='flex gap-2'>

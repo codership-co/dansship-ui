@@ -181,3 +181,23 @@ describe('findNextTeaching', () => {
     expect(next).toMatchObject({ kind: 'class', scheduledClass: { id: 'later' } });
   });
 });
+
+describe('findNextTeaching with a cancelled event', () => {
+  it('skips it', () => {
+    const next = findNextTeaching(
+      [],
+      [
+        event({
+          id: 'cancelled',
+          starts_at: '2026-09-21T15:00:00.000Z',
+          ends_at: '2026-09-21T17:00:00.000Z',
+          is_cancelled: true,
+        }),
+        event({ id: 'next', starts_at: '2026-09-22T15:00:00.000Z', ends_at: '2026-09-22T17:00:00.000Z' }),
+      ],
+      new Date('2026-09-21T12:00:00.000Z'),
+    );
+
+    expect(next).toMatchObject({ kind: 'event', event: { id: 'next' } });
+  });
+});

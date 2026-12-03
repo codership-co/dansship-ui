@@ -5,6 +5,8 @@ import { LuInfo } from 'react-icons/lu';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 
+import { EventNote } from './event-note';
+import { EventPhaseBadge } from './event-phase-badge';
 import { EventoCheckoutModal } from './evento-checkout-modal';
 import { landingHasInstallmentAmounts, paymentNotice } from './installment-notice';
 import { PreviewBanner } from './preview-banner';
@@ -19,6 +21,7 @@ import { useAuth, useOrPermissions } from '@contexts';
 import {
   DansshipAPI,
   DansshipAPIError,
+  isClosedPhase,
   type EventLanding,
   type LandingParticipantType,
   type LandingPriceRow,
@@ -52,7 +55,9 @@ function LandingHero({ landing, showCapacity }: { landing: EventLanding; showCap
           </Badge>
           {landing.requires_partner ? <Badge variant='outlineTertiary'>{t('eventos:landing.pairBadge')}</Badge> : null}
         </div>
-        {showCapacity ? (
+        {isClosedPhase(landing.phase) ? (
+          <EventPhaseBadge phase={landing.phase} />
+        ) : showCapacity ? (
           <Badge variant={landing.sold_out ? 'destructive' : 'outlineActive'}>
             {landing.sold_out
               ? t('eventos:landing.soldOut')
@@ -109,6 +114,29 @@ function EventDetails({ landing, showInstructor }: { landing: EventLanding; show
         </div>
       ) : null}
     </div>
+  );
+}
+
+/** Why a finished or cancelled event takes no signups; a cancelled one adds the team's message. */
+function ClosedNote({ landing }: { landing: EventLanding }) {
+  const { t } = useTranslation();
+
+  if (landing.phase === 'finished') {
+    return (
+      <EventNote>
+        <b className='font-semibold'>{t('eventos:landing.finishedTitle')}</b>. {t('eventos:landing.finishedText')}
+      </EventNote>
+    );
+  }
+
+  return (
+    <EventNote tone='warning'>
+      <b className='font-semibold'>{t('eventos:landing.cancelledTitle')}</b>
+      {landing.cancellation_message ? (
+        <span className='block whitespace-pre-wrap'>{landing.cancellation_message}</span>
+      ) : null}
+      {landing.viewer_refund_due ? <span className='block'>{t('eventos:landing.refundNotice')}</span> : null}
+    </EventNote>
   );
 }
 
@@ -211,7 +239,7 @@ export function EventoLanding({
 
     const pending = consumePendingEventoCheckoutIntent();
 
-    if (pending === landing.slug && !landing.already_registered && !landing.sold_out) {
+    if (pending === landing.slug && !isClosedPhase(landing.phase) && !landing.already_registered && !landing.sold_out) {
       setCheckoutOpen(true);
     }
   }, [isAuthenticated, landing]);
@@ -237,6 +265,20 @@ export function EventoLanding({
 
   if (!landing) {
     return <p className='text-muted-foreground'>{t('eventos:landing.notFound')}</p>;
+  }
+
+  if (isClosedPhase(landing.phase)) {
+    return (
+      <div className='mx-auto grid max-w-xl gap-5 pb-8 lg:max-w-3xl'>
+        {useAdminPreview ? <PreviewBanner /> : null}
+        <LandingHero landing={landing} showCapacity={false} />
+        <ClosedNote landing={landing} />
+        {landing.kind === 'event' ? <EventDetails landing={landing} showInstructor={!landing.participation} /> : null}
+        <Link className='w-fit text-sm font-semibold text-primary' to={PageURLS.eventos} viewTransition>
+          {t('eventos:landing.backToEvents')}
+        </Link>
+      </div>
+    );
   }
 
   const goToLogin = (path: string = PageURLS.auth.login) => {

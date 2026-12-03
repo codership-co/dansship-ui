@@ -23,6 +23,7 @@ export function EntryPassCard({ pass, fraction, isOnline, isStale = false }: Ent
   const start = new Date(pass.event.starts_at);
   const entered = pass.entered_at ? new Date(pass.entered_at) : null;
   const live = isOnline && !isStale;
+  const cancelled = Boolean(pass.event.is_cancelled);
 
   return (
     <article className='mx-auto grid w-full max-w-sm gap-4 rounded-3xl border border-primary/20 bg-white p-4 shadow-sm'>
@@ -34,9 +35,16 @@ export function EntryPassCard({ pass, fraction, isOnline, isStale = false }: Ent
         </p>
       </header>
 
-      <EntryQrCanvas code={pass.code} dimmed={!live || Boolean(entered)} />
+      {cancelled ? (
+        <div className='grid gap-1 rounded-xl border border-warning-300 bg-warning-50 p-3 text-center' role='status'>
+          <p className='m-0 text-sm font-semibold text-foreground'>{t('eventos:entry.cancelledTitle')}</p>
+          <p className='m-0 text-xs text-muted-foreground'>{t('eventos:entry.cancelledHint')}</p>
+        </div>
+      ) : (
+        <EntryQrCanvas code={pass.code} dimmed={!live || Boolean(entered)} />
+      )}
 
-      {entered ? (
+      {cancelled ? null : entered ? (
         <p
           className='m-0 rounded-xl bg-active-50 px-3 py-2 text-center text-sm font-semibold text-active-700'
           role='status'
@@ -50,7 +58,7 @@ export function EntryPassCard({ pass, fraction, isOnline, isStale = false }: Ent
         </div>
       ) : null}
 
-      {!live ? (
+      {!live && !cancelled ? (
         <div className='grid gap-1 rounded-xl border border-warning-300 bg-warning-50 p-3 text-center' role='status'>
           <p className='m-0 flex items-center justify-center gap-2 text-sm font-semibold text-foreground'>
             <LuWifiOff aria-hidden className='size-4' />
@@ -69,7 +77,9 @@ export function EntryPassCard({ pass, fraction, isOnline, isStale = false }: Ent
         <p className='m-0 font-title text-2xl leading-tight font-bold break-words text-foreground'>
           {pass.holder_name}
         </p>
-        {!entered ? <p className='m-0 text-sm text-muted-foreground'>{t('eventos:entry.instructions')}</p> : null}
+        {!entered && !cancelled ? (
+          <p className='m-0 text-sm text-muted-foreground'>{t('eventos:entry.instructions')}</p>
+        ) : null}
         {pass.minors.length > 0 ? (
           <p className='m-0 text-sm text-foreground'>
             {t('eventos:entry.minors', { names: pass.minors.map(minor => minor.full_name).join(', ') })}

@@ -13,6 +13,7 @@ import { DoorSearch } from './door-search';
 
 import { SectionHeading } from '@components/containers';
 import { SpinnerLoader } from '@components/loaders';
+import { EventNote } from '@components/modules/eventos';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@components/ui';
 import {
   DansshipAPI,
@@ -139,7 +140,7 @@ export function DoorValidation({ eventId }: { eventId: string }) {
           {t('eventos:door.backToEvents')}
         </Link>
         <SectionHeading className='mb-0' title={event?.name ?? t('eventos:door.title')} />
-        {event ? (
+        {event && !event.is_cancelled ? (
           <p className='m-0 text-sm text-muted-foreground'>
             {event.is_open
               ? t('eventos:door.openUntil', { time: format(new Date(event.entry_closes_at), 'HH:mm') })
@@ -147,6 +148,13 @@ export function DoorValidation({ eventId }: { eventId: string }) {
           </p>
         ) : null}
       </div>
+
+      {event?.is_cancelled ? (
+        <EventNote tone='warning'>
+          <b className='block font-semibold'>{t('eventos:door.cancelledTitle')}</b>
+          {t('eventos:door.cancelledText')}
+        </EventNote>
+      ) : null}
 
       <DoorCounters counters={counters?.data ?? null} />
 

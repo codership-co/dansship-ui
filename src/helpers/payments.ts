@@ -6,6 +6,23 @@ export function formatPrice(amount: number, currency: string): string {
   }).format(amount);
 }
 
+/**
+ * Rows that explain how a payment adds up: the tax breakdown saved with it
+ * (never recomputed here) and the wallet part. The tax covers the whole
+ * purchase, so subtotal + tax = wallet part + amount paid.
+ */
+export function paymentBreakdown(intent: {
+  base_amount?: number | null;
+  tax_amount?: number | null;
+  wallet_amount_applied?: number | null;
+}): Array<{ labelKey: string; amount: number }> {
+  return [
+    { labelKey: 'payments:subtotal', amount: intent.base_amount },
+    { labelKey: 'payments:iva', amount: intent.tax_amount },
+    { labelKey: 'payments:walletApplied', amount: intent.wallet_amount_applied || null },
+  ].filter((row): row is { labelKey: string; amount: number } => row.amount !== null && row.amount !== undefined);
+}
+
 export function paymentMethodLabelKey(method: string): string {
   return `payments:method.${method}`;
 }

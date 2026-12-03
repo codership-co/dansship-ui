@@ -25,9 +25,11 @@ export function ParticipationReservationCard({ row, tone = 'upcoming' }: Partici
   const navigate = useNavigate();
   const locale = useDateLocale();
   const start = new Date(row.starts_at);
-  const history = tone === 'history' ? entryHistoryState(row) : null;
-  const performed = tone === 'history' && !row.issues_entry_qr && row.kind === 'signup' && row.status === 'approved';
-  const showEntry = tone === 'upcoming' && canOpenEntry(row);
+  const cancelled = Boolean(row.event_cancelled);
+  const history = tone === 'history' && !cancelled ? entryHistoryState(row) : null;
+  const performed =
+    tone === 'history' && !cancelled && !row.issues_entry_qr && row.kind === 'signup' && row.status === 'approved';
+  const showEntry = tone === 'upcoming' && !cancelled && canOpenEntry(row);
 
   return (
     <article
@@ -74,7 +76,9 @@ export function ParticipationReservationCard({ row, tone = 'upcoming' }: Partici
           </p>
         ) : null}
         <div className='mt-2 flex min-w-0 flex-wrap items-center justify-between gap-2'>
-          {history ? (
+          {cancelled ? (
+            <p className='m-0 text-xs font-medium text-destructive'>{t('bookings:participation.cancelled')}</p>
+          ) : history ? (
             <p className='m-0 text-xs font-medium text-muted-foreground'>
               {t(`bookings:participation.history.${history}`, {
                 time: row.entered_at ? format(new Date(row.entered_at), 'HH:mm') : '',
@@ -85,54 +89,69 @@ export function ParticipationReservationCard({ row, tone = 'upcoming' }: Partici
           ) : (
             <SignupStatusBadge status={row.status} />
           )}
-          {showEntry ? (
-            <Button
-              color='primary'
-              variant='solid'
-              size='small'
-              type='button'
-              onClick={() => navigate(PageURLS.profile.entry(row.person_id ?? ''), { viewTransition: true })}
-            >
-              {row.kind === 'signup' ? t('bookings:participation.viewMyEntry') : t('bookings:participation.viewQr')}
-            </Button>
-          ) : null}
-          {row.repayable && row.purchase_id ? (
-            <Button
-              color='primary'
-              variant='solid'
-              size='small'
-              type='button'
-              onClick={() =>
-                navigate(PageURLS.eventoRepay(row.event_slug, row.purchase_id ?? ''), { viewTransition: true })
-              }
-            >
-              {t('bookings:participation.repay')}
-            </Button>
-          ) : null}
-          {row.kind === 'ticket' && !row.repayable && row.payment_intent_id && row.status === 'pending_payment' ? (
-            <Button
-              color='primary'
-              variant='outlined'
-              size='small'
-              type='button'
-              onClick={() => navigate(`${PageURLS.paymentsResult}?intentId=${row.payment_intent_id}`)}
-            >
-              {t('bookings:viewPayment')}
-            </Button>
-          ) : null}
-          {row.kind === 'signup' && !row.is_attendee && row.signup_id ? (
-            <Button
-              color='primary'
-              variant='outlined'
-              size='small'
-              type='button'
-              onClick={() => navigate(PageURLS.profile.signup(row.signup_id ?? ''), { viewTransition: true })}
-            >
-              {t('bookings:participation.viewSignup')}
-            </Button>
-          ) : null}
+          <div className='flex flex-wrap items-center justify-end gap-2'>
+            {showEntry ? (
+              <Button
+                color='primary'
+                variant='solid'
+                size='small'
+                type='button'
+                onClick={() => navigate(PageURLS.profile.entry(row.person_id ?? ''), { viewTransition: true })}
+              >
+                {row.kind === 'signup' ? t('bookings:participation.viewMyEntry') : t('bookings:participation.viewQr')}
+              </Button>
+            ) : null}
+            {!cancelled && row.repayable && row.purchase_id ? (
+              <Button
+                color='primary'
+                variant='solid'
+                size='small'
+                type='button'
+                onClick={() =>
+                  navigate(PageURLS.eventoRepay(row.event_slug, row.purchase_id ?? ''), { viewTransition: true })
+                }
+              >
+                {t('bookings:participation.repay')}
+              </Button>
+            ) : null}
+            {/* Whoever already started a payment may still send its proof, also after a cancellation. */}
+            {row.payment_intent_id &&
+            (cancelled || (row.kind === 'ticket' && !row.repayable && row.status === 'pending_payment')) ? (
+              <Button
+                color='primary'
+                variant='outlined'
+                size='small'
+                type='button'
+                onClick={() => navigate(`${PageURLS.paymentsResult}?intentId=${row.payment_intent_id}`)}
+              >
+                {t('bookings:viewPayment')}
+              </Button>
+            ) : null}
+            {cancelled ? (
+              <Button
+                color='primary'
+                variant='outlined'
+                size='small'
+                type='button'
+                onClick={() => navigate(PageURLS.eventoLanding(row.event_slug), { viewTransition: true })}
+              >
+                {t('bookings:participation.viewEvent')}
+              </Button>
+            ) : null}
+            {!cancelled && row.kind === 'signup' && !row.is_attendee && row.signup_id ? (
+              <Button
+                color='primary'
+                variant='outlined'
+                size='small'
+                type='button'
+                onClick={() => navigate(PageURLS.profile.signup(row.signup_id ?? ''), { viewTransition: true })}
+              >
+                {t('bookings:participation.viewSignup')}
+              </Button>
+            ) : null}
+          </div>
         </div>
-        {tone === 'upcoming' && !row.is_attendee ? <SignupPayActions row={row} /> : null}
+        {tone === 'upcoming' && !cancelled && !row.is_attendee ? <SignupPayActions row={row} /> : null}
       </div>
     </article>
   );
