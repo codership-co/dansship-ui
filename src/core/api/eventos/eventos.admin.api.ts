@@ -14,12 +14,15 @@ import type {
   PartnerLookupResponse,
   PriceConditionCatalogItem,
   EventAdmin,
+  EventCancelPayload,
+  EventCancelPreview,
   EventCreatePayload,
   EventImageConfirmRequest,
   EventImageUploadRequest,
   EventImageUploadResponse,
   EventInvite,
   EventLanding,
+  EventRefundList,
   EventRosterEntry,
   EventSession,
   EventTypeLabel,
@@ -413,6 +416,29 @@ export class EventosAdminAPI {
     return this.httpClient.callNoError<EventAdmin>({
       path: `/admin/events/${eventId}/payment-qr`,
       method: 'DELETE',
+    });
+  }
+
+  async getCancelPreview(eventId: string) {
+    return this.httpClient.callNoError<EventCancelPreview>({
+      path: `/admin/events/${eventId}/cancel-preview`,
+      method: 'GET',
+    });
+  }
+
+  /** Final: to hold it again, duplicate it. */
+  async cancelEvent(eventId: string, payload: EventCancelPayload) {
+    return this.httpClient.callNoError<EventAdmin, EventCancelPayload>({
+      path: `/admin/events/${eventId}/cancel`,
+      method: 'POST',
+      data: payload,
+    });
+  }
+
+  async listRefunds(eventId: string) {
+    return this.httpClient.callNoError<EventRefundList>({
+      path: `/admin/events/${eventId}/refunds`,
+      method: 'GET',
     });
   }
 

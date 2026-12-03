@@ -63,7 +63,7 @@ function EventForm({ person, initialEventId }: { person: PersonSearchResult; ini
   const [note, setNote] = useState('');
   const [registered, setRegistered] = useState(false);
   const [formKey, setFormKey] = useState(0);
-  const events = (response?.data ?? []).filter(event => event.kind === 'event');
+  const events = (response?.data ?? []).filter(event => event.kind === 'event' && event.phase !== 'cancelled');
   const event = events.find(item => item.id === eventId);
   // The list marks events configured by participant types with `type: "configured"` (they enroll; legacy events pay).
   const configured = event?.type === 'configured';

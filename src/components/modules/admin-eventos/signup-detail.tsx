@@ -138,9 +138,11 @@ export function SignupDetail({ eventId, signupId }: { eventId: string; signupId:
     apply(data);
   };
 
+  const cancelled = Boolean(detail.event_cancelled);
   const canApprove = detail.status === 'in_review';
   const approvedAmount = toNumber(detail.approved_amount ?? 0);
   const showsPayment = approvedAmount > 0 || Boolean(detail.refund_due) || Boolean(detail.refunded_outside_at);
+  const refundedToWallet = detail.refund_method === 'wallet';
   const canReject = detail.status === 'in_review' || detail.status === 'approved';
   const copyLabel = (key: string) => detail.answers.find(item => item.key === key)?.label ?? key;
 
@@ -322,26 +324,30 @@ export function SignupDetail({ eventId, signupId }: { eventId: string; signupId:
                   {t('eventos:participation.detail.reviewedAt', { date: formatDateTime(detail.reviewed_at, 'es') })}
                 </small>
               ) : null}
-              <div className='flex flex-wrap gap-2'>
-                <Button
-                  type='button'
-                  variant='solid'
-                  color='primary'
-                  disabled={!canApprove || busy}
-                  onClick={() => setDecision('approve')}
-                >
-                  {t('eventos:participation.detail.approve')}
-                </Button>
-                <Button
-                  type='button'
-                  variant='solid'
-                  color='alert'
-                  disabled={!canReject || busy}
-                  onClick={() => setDecision('reject')}
-                >
-                  {t('eventos:participation.detail.reject')}
-                </Button>
-              </div>
+              {cancelled ? (
+                <p className='m-0 text-sm text-muted-foreground'>{t('eventos:participation.detail.eventCancelled')}</p>
+              ) : (
+                <div className='flex flex-wrap gap-2'>
+                  <Button
+                    type='button'
+                    variant='solid'
+                    color='primary'
+                    disabled={!canApprove || busy}
+                    onClick={() => setDecision('approve')}
+                  >
+                    {t('eventos:participation.detail.approve')}
+                  </Button>
+                  <Button
+                    type='button'
+                    variant='solid'
+                    color='alert'
+                    disabled={!canReject || busy}
+                    onClick={() => setDecision('reject')}
+                  >
+                    {t('eventos:participation.detail.reject')}
+                  </Button>
+                </div>
+              )}
             </CardContent>
           </Card>
           {showsPayment ? (
@@ -353,7 +359,21 @@ export function SignupDetail({ eventId, signupId }: { eventId: string; signupId:
                 <p className='m-0 text-sm'>
                   {t('eventos:participation.detail.approvedAmount', { amount: formatPrice(approvedAmount, 'COP') })}
                 </p>
-                {detail.refund_due ? (
+                {detail.refund_due && cancelled ? (
+                  <>
+                    <p className='m-0 text-sm text-muted-foreground'>
+                      {t('eventos:participation.detail.refundInEvent')}
+                    </p>
+                    <Link
+                      className='w-fit text-sm font-semibold text-primary'
+                      to={`${PageURLS.admin.eventoEdit(eventId)}?tab=people`}
+                      viewTransition
+                    >
+                      {t('eventos:participation.detail.goToRefunds')}
+                    </Link>
+                  </>
+                ) : null}
+                {detail.refund_due && !cancelled ? (
                   <>
                     <p className='m-0 text-sm text-muted-foreground'>
                       {t('eventos:participation.detail.refundDueHint')}
@@ -372,20 +392,22 @@ export function SignupDetail({ eventId, signupId }: { eventId: string; signupId:
                 {detail.refunded_outside_at ? (
                   <>
                     <p className='m-0 text-sm'>
-                      {t('eventos:participation.detail.refundedAt', {
+                      {t(`eventos:participation.detail.${refundedToWallet ? 'refundedToWalletAt' : 'refundedAt'}`, {
                         date: formatDateTime(detail.refunded_outside_at, 'es'),
                         name: detail.refunded_outside_by_name ?? '',
                       })}
                     </p>
-                    <Button
-                      type='button'
-                      variant='flat'
-                      color='secondary'
-                      disabled={busy}
-                      onClick={() => setDecision('not_refunded')}
-                    >
-                      {t('eventos:participation.detail.undoRefunded')}
-                    </Button>
+                    {refundedToWallet ? null : (
+                      <Button
+                        type='button'
+                        variant='flat'
+                        color='secondary'
+                        disabled={busy}
+                        onClick={() => setDecision('not_refunded')}
+                      >
+                        {t('eventos:participation.detail.undoRefunded')}
+                      </Button>
+                    )}
                   </>
                 ) : null}
               </CardContent>

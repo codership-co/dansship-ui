@@ -44,6 +44,22 @@ describe('door results', () => {
   });
 });
 
+describe('the door of a cancelled event', () => {
+  afterEach(cleanup);
+
+  it('says the entry is not valid', () => {
+    render(
+      <DoorScanResult
+        result={{ status: 'invalid', reason: 'event_cancelled', person: null }}
+        onEnterMinor={vi.fn()}
+        onNext={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText('Este evento se canceló. La entrada no es válida.')).toBeVisible();
+  });
+});
+
 describe('door search', () => {
   afterEach(cleanup);
 

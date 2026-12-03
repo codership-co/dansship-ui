@@ -1,18 +1,23 @@
 import { Button } from 'polpo/components';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuEye } from 'react-icons/lu';
+import { LuCopy, LuEye } from 'react-icons/lu';
 import { Link, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 
 import { InfoTooltip } from './editor-field';
 import { ADMIN_FIELDS, ADMIN_TAB, ADMIN_TABS_LIST } from './event-admin-styles';
+import { EventCancelButton } from './event-cancel-button';
 import { EventInfoForm } from './event-info-form';
+import { EventLifecycleNote } from './event-lifecycle-note';
+import { EventRefundsPanel } from './event-refunds-panel';
 import { ParticipantTypesPanel } from './participant-types-panel';
 import { ParticipationPeopleTable } from './participation-people-table';
 import { ParticipationSummaryPanel } from './participation-summary';
+import { useDuplicateEvent } from './use-duplicate-event';
 
-import { Badge, Switch, Tabs, TabsContent, TabsList, TabsTrigger } from '@components/ui';
+import { EventPhaseBadge } from '@components/modules/eventos';
+import { Switch, Tabs, TabsContent, TabsList, TabsTrigger } from '@components/ui';
 import { useOrPermissions } from '@contexts';
 import { DansshipAPI, participationErrorMessage, type EventAdmin } from '@core/api';
 import { PageURLS } from '@core/constants';
@@ -40,6 +45,9 @@ export function EventWorkspace({ event: initialEvent }: { event?: EventAdmin }) 
   const [publishing, setPublishing] = useState(false);
   const tabs = event ? EVENT_ADMIN_TABS : CREATE_TABS;
   const tab = asTab(params.get('tab'), tabs);
+  const { duplicate, duplicatingId } = useDuplicateEvent();
+  /** Remounts what shows signups after a cancellation or a refund. */
+  const [refreshKey, setRefreshKey] = useState(0);
   const canValidate = useOrPermissions([PERMISSION.EVENT_ENTRY_VALIDATE]);
 
   const changeTab = (value: string) =>
@@ -75,8 +83,16 @@ export function EventWorkspace({ event: initialEvent }: { event?: EventAdmin }) 
     }
   };
 
-  const published = event?.status === 'published';
-  const statusText = published ? t('eventos:admin.published') : t('eventos:admin.draft');
+  const onCancelled = (cancelledEvent: EventAdmin) => {
+    setEvent(cancelledEvent);
+    setRefreshKey(value => value + 1);
+  };
+
+  const phase = event?.phase ?? 'draft';
+  const published = phase === 'published';
+  const cancelled = phase === 'cancelled';
+  const canSwitch = phase === 'draft' || published;
+  const unpublishLocked = published && event?.can_unpublish === false;
 
   return (
     <Tabs value={tab} onValueChange={changeTab} className={cn('gap-5', ADMIN_FIELDS)}>
@@ -87,22 +103,22 @@ export function EventWorkspace({ event: initialEvent }: { event?: EventAdmin }) 
           </Link>
           <div className='flex flex-wrap items-center gap-2.5'>
             <h2 className='m-0 text-primary'>{event?.name ?? t('eventos:info.newEvent')}</h2>
-            <Badge variant={published ? 'default' : 'outline'}>{statusText}</Badge>
+            <EventPhaseBadge phase={phase} />
           </div>
-          <p className='m-0 text-sm text-muted-foreground'>
-            {event?.type_label ?? (published ? null : t('eventos:info.unpublished'))}
-          </p>
+          <p className='m-0 text-sm text-muted-foreground'>{event?.type_label ?? t('eventos:info.unpublished')}</p>
         </div>
         <div className='flex flex-wrap items-center gap-2.5'>
-          <label className='flex items-center gap-2 rounded-full border border-border bg-white px-3 py-1.5 text-sm font-semibold'>
-            {statusText}
-            <Switch
-              aria-label={t('eventos:admin.published')}
-              checked={published}
-              disabled={!event || publishing}
-              onCheckedChange={value => void setPublished(value)}
-            />
-          </label>
+          {canSwitch ? (
+            <label className='flex items-center gap-2 rounded-full border border-border bg-white px-3 py-1.5 text-sm font-semibold'>
+              {t(`eventos:lifecycle.phase.${phase}`)}
+              <Switch
+                aria-label={t('eventos:admin.published')}
+                checked={published}
+                disabled={!event || publishing || unpublishLocked}
+                onCheckedChange={value => void setPublished(value)}
+              />
+            </label>
+          ) : null}
           {event ? (
             event.starts_at ? (
               <Link to={PageURLS.eventoPreview(event.slug)} target='_blank' rel='noreferrer'>
@@ -121,13 +137,26 @@ export function EventWorkspace({ event: initialEvent }: { event?: EventAdmin }) 
               </span>
             )
           ) : null}
-          {event && canValidate ? (
+          {event && cancelled ? (
+            <Button
+              type='button'
+              variant='outlined'
+              color='primary'
+              disabled={duplicatingId !== null}
+              onClick={() => void duplicate(event.id)}
+            >
+              <LuCopy className='size-4' aria-hidden />
+              {t('eventos:lifecycle.duplicate')}
+            </Button>
+          ) : null}
+          {event && canValidate && !cancelled ? (
             <Link to={PageURLS.admin.entryDoorEvent(event.id)} viewTransition>
               <Button type='button' variant='outlined' color='primary'>
                 {t('eventos:door.fromEvent')}
               </Button>
             </Link>
           ) : null}
+          {event ? <EventCancelButton event={event} onCancelled={onCancelled} /> : null}
         </div>
       </div>
       <TabsList className={ADMIN_TABS_LIST}>
@@ -137,8 +166,12 @@ export function EventWorkspace({ event: initialEvent }: { event?: EventAdmin }) 
           </TabsTrigger>
         ))}
       </TabsList>
+      {event ? <EventLifecycleNote event={event} /> : null}
       <TabsContent value='info' forceMount className='data-[state=inactive]:hidden'>
-        <EventInfoForm event={event} onSaved={setEvent} />
+        {/* A cancelled event is read-only: to hold it again, it is duplicated. */}
+        <fieldset disabled={cancelled} className='m-0 min-w-0 border-0 p-0'>
+          <EventInfoForm event={event} onSaved={setEvent} />
+        </fieldset>
       </TabsContent>
       <TabsContent value='types' forceMount className='data-[state=inactive]:hidden'>
         {event ? (
@@ -147,6 +180,7 @@ export function EventWorkspace({ event: initialEvent }: { event?: EventAdmin }) 
             eventCapacity={event.capacity}
             isPrivate={event.visibility === 'invite_only'}
             isDraftEvent={event.status === 'draft'}
+            isReadOnly={cancelled}
           />
         ) : (
           <p className='rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground'>
@@ -157,14 +191,21 @@ export function EventWorkspace({ event: initialEvent }: { event?: EventAdmin }) 
       {event ? (
         <>
           <TabsContent value='summary' forceMount className='data-[state=inactive]:hidden'>
-            <ParticipationSummaryPanel eventId={event.id} />
+            <ParticipationSummaryPanel key={refreshKey} eventId={event.id} />
           </TabsContent>
           <TabsContent value='people' forceMount className='data-[state=inactive]:hidden'>
+            {cancelled ? (
+              <div className='mb-6'>
+                <EventRefundsPanel eventId={event.id} onChanged={() => setRefreshKey(value => value + 1)} />
+              </div>
+            ) : null}
             <ParticipationPeopleTable
+              key={refreshKey}
               eventId={event.id}
               eventSlug={event.slug}
               eventName={event.name}
               eventStartsAt={event.starts_at}
+              isCancelled={cancelled}
             />
           </TabsContent>
         </>

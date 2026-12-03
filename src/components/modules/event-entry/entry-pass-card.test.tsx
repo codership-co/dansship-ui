@@ -41,6 +41,16 @@ describe('EntryPassCard', () => {
     expect(screen.getByRole('img', { name: 'Código QR de tu entrada' })).toHaveClass('opacity-15');
   });
 
+  it('shows no code when the event was cancelled', () => {
+    const pass = { ...entryPass, event: { ...entryPass.event, is_cancelled: true } };
+
+    render(<EntryPassCard pass={pass} fraction={0.5} isOnline />);
+
+    expect(screen.getByText('Este evento se canceló')).toBeVisible();
+    expect(screen.queryByRole('img', { name: 'Código QR de tu entrada' })).toBeNull();
+    expect(screen.queryByText('El código se actualiza solo')).toBeNull();
+  });
+
   it('says when the entry was recorded', () => {
     render(<EntryPassCard pass={{ ...entryPass, entered_at: '2026-12-12T21:05:00Z' }} fraction={1} isOnline />);
 
