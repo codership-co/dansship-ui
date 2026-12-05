@@ -6,8 +6,11 @@ import { LuInfo } from 'react-icons/lu';
 import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 
+import { SignupActsFields } from './signup-acts-fields';
 import {
+  actFieldsOf,
   initialSignupValues,
+  signupFieldsOf,
   toSignupApplication,
   toSignupPayload,
   validateSignup,
@@ -64,10 +67,18 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
   const [submitting, setSubmitting] = useState(false);
   const [ticketErrors, setTicketErrors] = useState<Record<number, string>>({});
   const [checkout, setCheckout] = useState<PendingCheckout | null>(null);
-  const options = useMemo(() => form.registration_options ?? [], [form.registration_options]);
+  const allowsActs = Boolean(form.allows_multiple_acts);
+  const editing = Boolean(signup);
+  // Act types: one individual signup per person; she adds acts to it, but may still sign up a group or pair.
+  const ownSignupId = allowsActs && !editing && !preview ? form.my_signup_id : null;
+  const options = useMemo(
+    () => (form.registration_options ?? []).filter(option => !ownSignupId || option.kind !== 'single'),
+    [form.registration_options, ownSignupId],
+  );
+  const actFields = useMemo(() => actFieldsOf(form.fields, allowsActs), [form.fields, allowsActs]);
   const defaultValues = useMemo(
-    () => initialSignupValues(form.fields, signup, options),
-    [form.fields, signup, options],
+    () => initialSignupValues(form.fields, signup, options, allowsActs),
+    [form.fields, signup, options, allowsActs],
   );
   const { control, handleSubmit, setError, clearErrors, setValue } = useForm<SignupFormValues>({ defaultValues });
   const [answers, donations, acceptedTerms, chosenKind, packageId] = useWatch({
@@ -79,11 +90,12 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
   );
   const packages = landingType?.pricing_model === 'package' ? landingType.packages : [];
   // The `people` field kind no longer decides whether members are asked: the chosen option does.
-  const visibleFields = form.fields.filter(field => field.kind !== 'people' && isFieldVisible(field, answers ?? {}));
+  const visibleFields = signupFieldsOf(form.fields, allowsActs).filter(
+    field => field.kind !== 'people' && isFieldVisible(field, answers ?? {}),
+  );
   const chosen = options.find(option => option.kind === chosenKind) ?? null;
   const OptionFields = chosen ? SIGNUP_OPTION_RENDERERS[chosen.kind] : null;
   const editsLabel = bogotaDeadlineLabel(form.edits_close_at);
-  const editing = Boolean(signup);
   const eventUrl = preview ? PageURLS.eventoPreview(form.event_slug) : PageURLS.eventoLanding(form.event_slug);
   // File questions upload through the person's route; the admin preview has no uploads.
   const fileUploader = useMemo(
@@ -99,12 +111,21 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
       field_key?: string;
       index?: number;
       indexes?: Array<number>;
+      act_index?: number;
+      reason?: string;
     };
     const message = participationErrorMessage(error, t, 'eventos:participation.form.submitFailed');
     const code = error instanceof DansshipAPIError ? error.body.error_code : '';
 
-    if (code === DANSSHIP_ERROR_CODE.EVENT_TICKET_EMAIL_TAKEN && details.indexes) {
-      setTicketErrors(Object.fromEntries(details.indexes.map(index => [index, t('eventos:tickets.emailTaken')])));
+    if (typeof details.act_index === 'number' && details.field_key) {
+      setError(`acts.${details.act_index}.answers.${details.field_key}`, { type: 'server', message });
+    } else if (code === DANSSHIP_ERROR_CODE.EVENT_PERSON_HAS_TICKET && details.indexes) {
+      details.indexes.forEach(index => setError(`members.${index}.email`, { type: 'server', message }));
+    } else if (code === DANSSHIP_ERROR_CODE.EVENT_TICKET_EMAIL_TAKEN && details.indexes) {
+      // «performer»: the email already enters as an artist or member (one entry per person).
+      const taken = details.reason === 'performer' ? message : t('eventos:tickets.emailTaken');
+
+      setTicketErrors(Object.fromEntries(details.indexes.map(index => [index, taken])));
     } else if (
       details.field_key === 'tickets' ||
       (chosenKind === 'multi_ticket' && typeof details.index === 'number')
@@ -138,7 +159,7 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
       return;
     }
 
-    const errors = validateSignup(values, visibleFields, t, chosen);
+    const errors = validateSignup(values, visibleFields, t, chosen, actFields);
     const foundTickets =
       values.registration_option === 'multi_ticket'
         ? validateTickets(values.tickets, form.minors.per_adult_max, t)
@@ -172,6 +193,8 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
       if (signup) {
         const payload = toSignupPayload(values, visibleFields, {
           termsVersionId: form.terms?.version_id ?? null,
+          actFields,
+          allowsActs,
         });
         const { ok, data, error } = await DansshipAPI.participation.update(signup.id, payload);
 
@@ -190,6 +213,8 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
       const application = toSignupApplication(values, visibleFields, {
         participantTypeId: form.participant_type_id,
         termsVersionId: form.terms?.version_id ?? null,
+        actFields,
+        allowsActs,
       });
       // One quote for every type: it says whether the signup charges money.
       const quote = await DansshipAPI.participation.quoteSignup(form.event_slug, application, preview);
@@ -264,6 +289,18 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
         <p className='m-0 flex items-start gap-2.5 rounded-xl bg-secondary px-3.5 py-3 text-sm'>
           <LuInfo className='mt-0.5 size-4 flex-none' aria-hidden />
           <span>{t('eventos:participation.form.editUntil', { date: editsLabel })}</span>
+        </p>
+      ) : null}
+
+      {ownSignupId ? (
+        <p className='m-0 flex flex-wrap items-start gap-2.5 rounded-xl bg-secondary px-3.5 py-3 text-sm'>
+          <LuInfo className='mt-0.5 size-4 flex-none' aria-hidden />
+          <span className='grid gap-1'>
+            <span>{t('eventos:participation.acts.ownSignupNotice')}</span>
+            <Link className='font-semibold text-primary' to={PageURLS.profile.signupEdit(ownSignupId)} viewTransition>
+              {t('eventos:participation.acts.addToOwnSignup')}
+            </Link>
+          </span>
         </p>
       ) : null}
 
@@ -374,6 +411,7 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
 
       <AnswerFileUploaderProvider value={preview ? null : fileUploader}>
         <DynamicFormSections control={control} name='answers' items={visibleFields} />
+        {allowsActs ? <SignupActsFields control={control} actFields={actFields} /> : null}
       </AnswerFileUploaderProvider>
 
       {form.takes_donations && donationOptions.length > 0 ? (

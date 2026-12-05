@@ -13,6 +13,7 @@ import type {
   AdminEnrollmentQuote,
   AdminEnrollmentResult,
   AdminSignupDetail,
+  AdminSignupReviewPayload,
   AdminSignupUpdatePayload,
   AnswerFileDownloads,
   AnswerFileUpload,
@@ -173,6 +174,24 @@ export class ParticipationAdminAPI {
     await downloadCsvFile(`/admin/events/${eventId}/participation/people.csv`, filename, peopleParams(query));
   }
 
+  /** «Números (CSV)»: one row per live act of the event's types with acts (optionally one type). */
+  async downloadActsCsv(eventId: string, filename: string, participantTypeId?: string | null) {
+    await downloadCsvFile(
+      `/admin/events/${eventId}/participation/acts.csv`,
+      filename,
+      participantTypeId ? { participant_type_id: participantTypeId } : undefined,
+    );
+  }
+
+  /** Decides several acts of one signup at once: one email to the signer. */
+  async reviewActs(signupId: string, payload: AdminSignupReviewPayload) {
+    return this.httpClient.callNoError<AdminSignupDetail, AdminSignupReviewPayload>({
+      path: `/admin/events/signups/${signupId}/review`,
+      method: 'POST',
+      data: payload,
+    });
+  }
+
   async getSignup(signupId: string) {
     return this.httpClient.callNoError<AdminSignupDetail>({
       path: `/admin/events/signups/${signupId}`,
@@ -182,11 +201,14 @@ export class ParticipationAdminAPI {
 
   /** A short-lived link to a person's uploaded file (listen or download). */
   /** `download`: the link saves the file with its original name instead of opening it. */
-  async getAnswerFile(signupId: string, fieldKey: string, download = false) {
+  /** `actId`: the file of one act when the field is asked in each act. */
+  async getAnswerFile(signupId: string, fieldKey: string, download = false, actId?: string | null) {
+    const params = { ...(download ? { download: 'true' } : {}), ...(actId ? { act_id: actId } : {}) };
+
     return this.httpClient.callNoError<AnswerFileView>({
       path: `/admin/events/signups/${signupId}/answers/${fieldKey}/file`,
       method: 'GET',
-      params: download ? { download: 'true' } : undefined,
+      params: Object.keys(params).length > 0 ? params : undefined,
     });
   }
 

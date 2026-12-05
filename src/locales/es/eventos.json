@@ -566,7 +566,13 @@
       "extraMessagePlaceholder": "Por ejemplo: llega 30 minutos antes.",
       "extraMessageTooltip": "Se agrega al final de los correos de este tipo.",
       "unsaved": "Sin guardar",
-      "unsavedNotice": "Evento guardado como borrador. Revisa el tipo «General» y guárdalo; después puedes publicar."
+      "unsavedNotice": "Evento guardado como borrador. Revisa el tipo «General» y guárdalo; después puedes publicar.",
+      "multipleActs": "Permite varios números",
+      "multipleActsTooltip": "Una persona o un grupo presenta más de un número en la misma inscripción. Cada número se revisa por separado.",
+      "multipleActsHint": "Al prenderlo, las inscripciones ya enviadas quedan como número 1, con sus respuestas y su estado; no se borra nada.",
+      "multipleActsOnHint": "Marca «Se pide en cada número» en las preguntas que cambian de un número a otro. No se puede apagar si alguna inscripción ya tiene dos números.",
+      "multipleActsPaid": "Solo en tipos sin pago.",
+      "perActNotice": "Este tipo permite varios números: marca «Se pide en cada número» en lo que cambia de un número a otro (tipo, duración, canción, mensaje…). Lo demás, como el nombre del grupo, se pide una sola vez."
     },
     "terms": {
       "hint": "Se piden con una casilla obligatoria al inscribirse o comprar.",
@@ -982,6 +988,52 @@
       "cancel": "Cancelar",
       "empty": "Todavía nadie ha subido archivos en esta pregunta.",
       "failed": "No pudimos descargar los archivos. Inténtalo de nuevo."
+    },
+    "actStatus": {
+      "in_review": "En revisión",
+      "approved": "Aprobado",
+      "not_approved": "No aprobado"
+    },
+    "acts": {
+      "title_one": "Tus números · {{count}}",
+      "title_other": "Tus números · {{count}}",
+      "hint": "Puedes presentar más de un número. Cada uno se revisa por separado.",
+      "number": "Número {{number}}",
+      "numberTitle": "Número {{number}} · {{title}}",
+      "remove": "Quitar este número",
+      "add": "Agregar otro número",
+      "finalNotApproved": "Este número no fue aprobado. No se cambia ni se vuelve a enviar.",
+      "locked": "Este número ya no se puede cambiar.",
+      "ownSignupNotice": "Ya tienes tu inscripción individual. Para presentar otro número tuyo, agrégalo allí. Aquí puedes inscribir un grupo o una pareja.",
+      "addToOwnSignup": "Agregar un número a tu inscripción",
+      "signUpGroup": "Inscribir un grupo",
+      "viewSent": "Ver lo que enviaste",
+      "mineHint": "Para agregar un número, cambiar uno o quitar uno que siga en revisión, usa «Editar inscripción».",
+      "editWithActs": "Editar inscripción o agregar números",
+      "copyLabel": "{{label}} (lo que se anuncia)",
+      "adminFinal": "No aprobado. Es final: no se cambia ni se vuelve a enviar.",
+      "decisionFor": "Decisión del número {{number}}",
+      "marked": {
+        "approve": "Se aprobará al guardar",
+        "reject": "No se aprobará al guardar"
+      },
+      "undo": "Deshacer",
+      "approve": "Aprobar",
+      "approved": "Aprobado",
+      "reject": "No aprobar",
+      "reviewHint": "La inscripción queda aprobada si al menos un número está aprobado. Marca cada número y guarda: la persona recibe un solo correo con el estado de cada número que decidiste.",
+      "pending_one": "{{count}} número por guardar",
+      "pending_other": "{{count}} números por guardar",
+      "saveReview": "Guardar revisión",
+      "approveAll": "Aprobar todo",
+      "approveAllTitle": "¿Aprobar los números en revisión?",
+      "approveAllDescription": "Se aprueban todos los números que siguen en revisión. La persona recibe un solo correo con el estado de cada número.",
+      "reviewSaved": "Guardamos la revisión.",
+      "csv": "Números (CSV)",
+      "summaryDetail": "Números: {{approved}} aprobados · {{review}} en revisión · {{rejected}} no aprobados",
+      "signUpPair": "Inscribir una pareja",
+      "signUpGroupOrPair": "Inscribir un grupo o pareja",
+      "removeNumber": "Quitar el número {{number}}"
     }
   },
   "tickets": {

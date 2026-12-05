@@ -46,7 +46,8 @@ function EventoInscripcionPage() {
     );
   }
 
-  if (form.my_signup_id && !preview) {
+  // Act types: her individual signup does not close the form; she may still sign up a group or pair.
+  if (form.my_signup_id && !preview && !form.allows_multiple_acts) {
     return <Navigate to={PageURLS.profile.signup(form.my_signup_id)} replace />;
   }
 

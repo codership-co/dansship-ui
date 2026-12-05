@@ -3,7 +3,7 @@ import { Controller, type FieldValues } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
-import { FieldError, FieldHint, type AnswerInputProps } from './answer-parts';
+import { answerInputId, FieldError, FieldHint, type AnswerInputProps } from './answer-parts';
 import { acceptedFileTypes, isFileAnswer, type FileFormAnswer, type FormItem } from './form-items';
 
 import { OptionalFileUpload } from '@components/forms';
@@ -37,10 +37,13 @@ interface FileOrLinkControlProps {
   error?: string;
   /** Overrides the context uploader (the replace dialog uploads with its own route). */
   uploader?: AnswerFileUploader | null;
+  /** The input's DOM id; unique per answer path when several lists ask the same question. */
+  inputId?: string;
 }
 
 /** «Archivo o enlace»: the file picker, and a link tab when the question allows it. */
-export function FileOrLinkControl({ item, value, onChange, error, uploader }: FileOrLinkControlProps) {
+export function FileOrLinkControl({ item, value, onChange, error, uploader, inputId }: FileOrLinkControlProps) {
+  const id = inputId ?? `answer-${item.key}`;
   const { t } = useTranslation();
   const contextUploader = useAnswerFileUploader();
   const active = uploader === undefined ? contextUploader : uploader;
@@ -106,7 +109,7 @@ export function FileOrLinkControl({ item, value, onChange, error, uploader }: Fi
 
   return (
     <div className='grid gap-2'>
-      <Label htmlFor={`answer-${item.key}`}>{item.label}</Label>
+      <Label htmlFor={id}>{item.label}</Label>
       <FieldHint>{item.help_text}</FieldHint>
       {allowLink ? (
         <Tabs value={tab} onValueChange={next => setTab(next as 'file' | 'link')}>
@@ -117,7 +120,7 @@ export function FileOrLinkControl({ item, value, onChange, error, uploader }: Fi
           <TabsContent value='file'>{filePanel}</TabsContent>
           <TabsContent value='link'>
             <Input
-              id={`answer-${item.key}`}
+              id={id}
               type='url'
               placeholder='https://'
               maxLength={500}
@@ -131,13 +134,8 @@ export function FileOrLinkControl({ item, value, onChange, error, uploader }: Fi
       )}
       {item.options.with_note ? (
         <div className='grid gap-1'>
-          <Label htmlFor={`answer-${item.key}-note`}>{t('forms:answer.linkNote')}</Label>
-          <Input
-            id={`answer-${item.key}-note`}
-            maxLength={300}
-            value={note}
-            onChange={change => setNote(change.target.value)}
-          />
+          <Label htmlFor={`${id}-note`}>{t('forms:answer.linkNote')}</Label>
+          <Input id={`${id}-note`} maxLength={300} value={note} onChange={change => setNote(change.target.value)} />
         </div>
       ) : null}
       <FieldError message={error} />
@@ -157,6 +155,7 @@ export function FileOrLinkInput<T extends FieldValues>({ control, name, item }: 
       render={({ field: input, fieldState }) => (
         <FileOrLinkControl
           item={item}
+          inputId={answerInputId(name)}
           value={input.value}
           onChange={input.onChange}
           error={fieldState.error?.message}

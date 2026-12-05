@@ -2,11 +2,12 @@ import { Button } from 'polpo/components';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 
+import { ActStatusBadge } from './act-status-badge';
 import { MyFileAnswer } from './my-file-answer';
 import { SignupStatusBadge } from './signup-status-badge';
 
 import { SectionHeading } from '@components/containers';
-import { answerText, bogotaDeadlineLabel, type MySignup } from '@core/api';
+import { answerText, bogotaDeadlineLabel, type MySignup, type SignupAnswerView } from '@core/api';
 import { PageURLS } from '@core/constants';
 import { buildStudioWhatsAppLink, formatDateTime } from '@helpers';
 
@@ -25,12 +26,84 @@ function statusMessage(signup: MySignup, t: (key: string, options?: Record<strin
   return t('eventos:participation.mine.inReview');
 }
 
+/** Her answers, read-only: a file can be opened (and replaced while its window is open). */
+function MyAnswerItems({
+  signup,
+  answers,
+  actId = null,
+}: {
+  signup: MySignup;
+  answers: Array<SignupAnswerView>;
+  actId?: string | null;
+}) {
+  const { t } = useTranslation();
+
+  return answers.map(item =>
+    item.kind === 'file' ? (
+      <MyFileAnswer
+        key={item.key}
+        signupId={signup.id}
+        participantTypeId={signup.participant_type_id}
+        answer={item}
+        actId={actId}
+      />
+    ) : (
+      <div key={item.key} className='grid gap-0.5'>
+        <dt className='text-xs font-semibold text-muted-foreground'>{item.label}</dt>
+        <dd className='m-0 text-sm break-words whitespace-pre-wrap'>{answerText(item.value, t)}</dd>
+      </div>
+    ),
+  );
+}
+
+/** «Tus números»: each act with its own status and what she sent for it. */
+function MyActs({ signup }: { signup: MySignup }) {
+  const { t } = useTranslation();
+  const acts = signup.acts ?? [];
+
+  return (
+    <section className='grid gap-3' aria-labelledby='my-acts-title'>
+      <h2 id='my-acts-title' className='m-0 text-base font-semibold'>
+        {t('eventos:participation.acts.title', { count: acts.length })}
+      </h2>
+      {acts.map(act => (
+        <article key={act.id} className='grid gap-2 rounded-[14px] border border-border bg-white p-4'>
+          <div className='flex flex-wrap items-center justify-between gap-2'>
+            <p className='m-0 text-sm font-semibold'>
+              {act.title
+                ? t('eventos:participation.acts.numberTitle', { number: act.number, title: act.title })
+                : t('eventos:participation.acts.number', { number: act.number })}
+            </p>
+            <ActStatusBadge status={act.status} />
+          </div>
+          {act.status === 'not_approved' ? (
+            <p className='m-0 text-xs text-muted-foreground'>{t('eventos:participation.acts.finalNotApproved')}</p>
+          ) : null}
+          <details className='group'>
+            <summary className='cursor-pointer text-sm font-semibold text-primary'>
+              {t('eventos:participation.acts.viewSent')}
+            </summary>
+            <dl className='m-0 mt-3 grid gap-3'>
+              <MyAnswerItems signup={signup} answers={act.answers} actId={act.id} />
+            </dl>
+          </details>
+        </article>
+      ))}
+      {signup.editable ? (
+        <p className='m-0 text-xs text-muted-foreground'>{t('eventos:participation.acts.mineHint')}</p>
+      ) : null}
+    </section>
+  );
+}
+
 /** "Tu inscripción": what she sent, its status and "Editar inscripción" until the type's edit deadline. */
 export function MySignupSummary({ signup }: { signup: MySignup }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const editsLabel = bogotaDeadlineLabel(signup.edits_close_at);
-  const showEdit = signup.status !== 'not_approved';
+  const hasActs = Boolean(signup.allows_multiple_acts) && (signup.acts?.length ?? 0) > 0;
+  // With acts, a signup not approved can still take a new act until the edit deadline.
+  const showEdit = signup.status !== 'not_approved' || (hasActs && signup.editable);
 
   return (
     <div className='grid gap-5'>
@@ -50,24 +123,11 @@ export function MySignupSummary({ signup }: { signup: MySignup }) {
         <SignupStatusBadge status={signup.status} />
         <p className='m-0 text-sm'>{statusMessage(signup, t)}</p>
       </section>
+      {hasActs ? <MyActs signup={signup} /> : null}
       <section className='grid gap-3 rounded-[14px] border border-border bg-white p-4'>
         <h2 className='m-0 text-base font-semibold'>{t('eventos:participation.mine.sent')}</h2>
         <dl className='m-0 grid gap-3'>
-          {signup.answers.map(item =>
-            item.kind === 'file' ? (
-              <MyFileAnswer
-                key={item.key}
-                signupId={signup.id}
-                participantTypeId={signup.participant_type_id}
-                answer={item}
-              />
-            ) : (
-              <div key={item.key} className='grid gap-0.5'>
-                <dt className='text-xs font-semibold text-muted-foreground'>{item.label}</dt>
-                <dd className='m-0 text-sm break-words whitespace-pre-wrap'>{answerText(item.value, t)}</dd>
-              </div>
-            ),
-          )}
+          <MyAnswerItems signup={signup} answers={signup.answers} />
           {signup.members.length > 0 ? (
             <div className='grid gap-0.5'>
               <dt className='text-xs font-semibold text-muted-foreground'>{t('eventos:participation.mine.members')}</dt>
@@ -106,7 +166,7 @@ export function MySignupSummary({ signup }: { signup: MySignup }) {
             disabled={!signup.editable}
             onClick={() => navigate(PageURLS.profile.signupEdit(signup.id), { viewTransition: true })}
           >
-            {t('eventos:participation.mine.edit')}
+            {t(hasActs ? 'eventos:participation.acts.editWithActs' : 'eventos:participation.mine.edit')}
           </Button>
         </div>
       ) : (

@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 
 import { AdminFileAnswer } from './admin-file-answer';
 import { PersonStatusBadge } from './participation-people-table';
+import { SignupActCard } from './signup-act-card';
 
 import { SectionHeading } from '@components/containers';
 import { SpinnerLoader } from '@components/loaders';
@@ -25,12 +26,35 @@ import {
   TableRow,
   Textarea,
 } from '@components/ui';
-import { answerText, DansshipAPI, participationErrorMessage, toNumber, type AdminSignupDetail } from '@core/api';
+import {
+  answerText,
+  DansshipAPI,
+  participationErrorMessage,
+  toNumber,
+  type ActDecision,
+  type AdminSignupDetail,
+} from '@core/api';
 import { PageURLS } from '@core/constants';
 import { formatDateTime, formatPrice } from '@helpers';
 import { usePromise } from '@hooks';
 
-type Decision = 'approve' | 'reject' | 'refunded' | 'not_refunded';
+type Decision = 'approve' | 'approve_all' | 'reject' | 'refunded' | 'not_refunded';
+
+/** Each act's announcement copies: the team's text, else her original answer. */
+function actCopiesOf(detail: AdminSignupDetail): Record<string, Record<string, string>> {
+  return Object.fromEntries(
+    (detail.acts ?? []).map(act => [
+      act.id,
+      Object.fromEntries(
+        act.editable_copy_fields.map(key => {
+          const original = act.raw_answers[key];
+
+          return [key, act.admin_copies[key] ?? (typeof original === 'string' ? original : '')];
+        }),
+      ),
+    ]),
+  );
+}
 
 /**
  * One signup of any participant type for the admin: what was sent, the payment, the decision
@@ -46,6 +70,9 @@ export function SignupDetail({ eventId, signupId }: { eventId: string; signupId:
   const [note, setNote] = useState('');
   const [decision, setDecision] = useState<Decision | null>(null);
   const [busy, setBusy] = useState(false);
+  // Signups with acts: the decisions marked on each act (saved together) and each act's copies.
+  const [marks, setMarks] = useState<Record<string, ActDecision>>({});
+  const [actCopies, setActCopies] = useState<Record<string, Record<string, string>>>({});
 
   useEffect(() => {
     const data = response?.data;
@@ -63,6 +90,7 @@ export function SignupDetail({ eventId, signupId }: { eventId: string; signupId:
       ),
     );
     setNote(data.admin_note ?? '');
+    setActCopies(actCopiesOf(data));
   }, [response?.data]);
 
   if (isLoading && !detail) {
@@ -73,9 +101,14 @@ export function SignupDetail({ eventId, signupId }: { eventId: string; signupId:
     return <p className='text-muted-foreground'>{t('eventos:participation.detail.notFound')}</p>;
   }
 
-  const apply = (next: AdminSignupDetail) => {
+  /** Takes the server's answer; `reset` says which unsaved edits that answer settled (others are kept). */
+  const apply = (next: AdminSignupDetail, reset: { marks?: boolean; actCopies?: boolean } = {}) => {
     setDetail(next);
     setNote(next.admin_note ?? '');
+
+    if (reset.actCopies) setActCopies(actCopiesOf(next));
+
+    if (reset.marks) setMarks({});
   };
 
   const decide = async () => {
@@ -85,6 +118,8 @@ export function SignupDetail({ eventId, signupId }: { eventId: string; signupId:
     try {
       const calls = {
         approve: () => DansshipAPI.participationAdmin.approve(signupId),
+        // With acts: approves every act still in review.
+        approve_all: () => DansshipAPI.participationAdmin.approve(signupId),
         reject: () => DansshipAPI.participationAdmin.reject(signupId),
         refunded: () => DansshipAPI.participationAdmin.setRefundedOutside(signupId, true),
         not_refunded: () => DansshipAPI.participationAdmin.setRefundedOutside(signupId, false),
@@ -97,7 +132,7 @@ export function SignupDetail({ eventId, signupId }: { eventId: string; signupId:
         return;
       }
 
-      apply(data);
+      apply(data, { marks: true });
       toast.success(t(DECISION_COPY[decision].success));
     } finally {
       setBusy(false);
@@ -108,9 +143,13 @@ export function SignupDetail({ eventId, signupId }: { eventId: string; signupId:
   const saveNotes = async () => {
     setBusy(true);
     try {
+      const actsWithCopies = (detail.acts ?? []).filter(act => act.editable_copy_fields.length > 0);
       const { ok, data, error } = await DansshipAPI.participationAdmin.updateAdminFields(signupId, {
         admin_copies: copies,
         admin_note: note,
+        ...(actsWithCopies.length > 0
+          ? { acts: actsWithCopies.map(act => ({ act_id: act.id, admin_copies: actCopies[act.id] ?? {} })) }
+          : {}),
       });
 
       if (!ok || !data) {
@@ -119,8 +158,30 @@ export function SignupDetail({ eventId, signupId }: { eventId: string; signupId:
         return;
       }
 
-      apply(data);
+      apply(data, { actCopies: true });
       toast.success(t('eventos:participation.detail.saved'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const saveReview = async () => {
+    const decided = Object.entries(marks).map(([actId, value]) => ({ act_id: actId, decision: value }));
+
+    if (decided.length === 0) return;
+
+    setBusy(true);
+    try {
+      const { ok, data, error } = await DansshipAPI.participationAdmin.reviewActs(signupId, { acts: decided });
+
+      if (!ok || !data) {
+        toast.error(participationErrorMessage(error, t, 'eventos:participation.detail.decisionFailed'));
+
+        return;
+      }
+
+      apply(data, { marks: true });
+      toast.success(t('eventos:participation.acts.reviewSaved'));
     } finally {
       setBusy(false);
     }
@@ -145,6 +206,10 @@ export function SignupDetail({ eventId, signupId }: { eventId: string; signupId:
   const refundedToWallet = detail.refund_method === 'wallet';
   const canReject = detail.status === 'in_review' || detail.status === 'approved';
   const copyLabel = (key: string) => detail.answers.find(item => item.key === key)?.label ?? key;
+  const acts = detail.acts ?? [];
+  const hasActs = acts.length > 0;
+  const pendingMarks = Object.keys(marks).length;
+  const anyActInReview = acts.some(act => act.status === 'in_review');
 
   return (
     <div className='grid gap-5'>
@@ -205,6 +270,37 @@ export function SignupDetail({ eventId, signupId }: { eventId: string; signupId:
               </dl>
             </CardContent>
           </Card>
+
+          {hasActs ? (
+            <section className='grid gap-3' aria-labelledby='admin-acts-title'>
+              <h2 id='admin-acts-title' className='m-0 text-base font-semibold'>
+                {t('eventos:participation.acts.title', { count: acts.length })}
+              </h2>
+              {acts.map(act => (
+                <SignupActCard
+                  key={act.id}
+                  signupId={detail.id}
+                  act={act}
+                  mark={marks[act.id] ?? null}
+                  onMark={value =>
+                    setMarks(current => {
+                      const next = { ...current };
+
+                      if (value) next[act.id] = value;
+                      else delete next[act.id];
+
+                      return next;
+                    })
+                  }
+                  copies={actCopies[act.id] ?? {}}
+                  onCopy={(key, value) =>
+                    setActCopies(current => ({ ...current, [act.id]: { ...current[act.id], [key]: value } }))
+                  }
+                  decisionsLocked={cancelled}
+                />
+              ))}
+            </section>
+          ) : null}
 
           {detail.members.length > 0 ? (
             <Card>
@@ -326,6 +422,35 @@ export function SignupDetail({ eventId, signupId }: { eventId: string; signupId:
               ) : null}
               {cancelled ? (
                 <p className='m-0 text-sm text-muted-foreground'>{t('eventos:participation.detail.eventCancelled')}</p>
+              ) : hasActs ? (
+                <div className='grid gap-3'>
+                  <small className='text-xs text-muted-foreground'>{t('eventos:participation.acts.reviewHint')}</small>
+                  {pendingMarks > 0 ? (
+                    <p className='m-0 text-sm font-medium'>
+                      {t('eventos:participation.acts.pending', { count: pendingMarks })}
+                    </p>
+                  ) : null}
+                  <div className='flex flex-wrap gap-2'>
+                    <Button
+                      type='button'
+                      variant='solid'
+                      color='primary'
+                      disabled={pendingMarks === 0 || busy}
+                      onClick={() => void saveReview()}
+                    >
+                      {t('eventos:participation.acts.saveReview')}
+                    </Button>
+                    <Button
+                      type='button'
+                      variant='outlined'
+                      color='primary'
+                      disabled={!anyActInReview || pendingMarks > 0 || busy}
+                      onClick={() => setDecision('approve_all')}
+                    >
+                      {t('eventos:participation.acts.approveAll')}
+                    </Button>
+                  </div>
+                </div>
               ) : (
                 <div className='flex flex-wrap gap-2'>
                   <Button
@@ -452,6 +577,12 @@ const DETAIL = 'eventos:participation.detail';
 
 /** Copy of each confirmed admin action on a signup. */
 const DECISION_COPY: Record<Decision, { title: string; description: string; confirm: string; success: string }> = {
+  approve_all: {
+    title: 'eventos:participation.acts.approveAllTitle',
+    description: 'eventos:participation.acts.approveAllDescription',
+    confirm: 'eventos:participation.acts.approveAll',
+    success: 'eventos:participation.acts.reviewSaved',
+  },
   approve: {
     title: `${DETAIL}.approveTitle`,
     description: `${DETAIL}.approveDescription`,
