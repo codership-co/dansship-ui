@@ -247,6 +247,52 @@ describe('ParticipantSignupForm', () => {
     );
   });
 
+  it('asks the act questions in each act and sends two acts in one signup', async () => {
+    const perAct = new Set(['act_type', 'act_name', 'music', 'announcement', 'photo_video']);
+    renderForm({
+      ...artistForm,
+      allows_multiple_acts: true,
+      fields: artistForm.fields.map(field => ({ ...field, per_act: perAct.has(field.key) })),
+    });
+    fireEvent.click(screen.getByRole('radio', { name: 'Sola' }));
+    await fillArtistAnswers();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar otro número' }));
+
+    expect(screen.getByText('Número 2')).toBeVisible();
+    expect(screen.getAllByLabelText('Nombre de la presentación')).toHaveLength(2);
+    // The second act is still empty: nothing is sent.
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar inscripción' }));
+    await waitFor(() => expect(DansshipAPI.participation.submitSignup).not.toHaveBeenCalled());
+
+    const secondName = screen.getAllByLabelText('Nombre de la presentación')[1];
+    fireEvent.change(secondName, { target: { value: 'Vuelo' } });
+    const triggers = screen.getAllByRole('combobox', { name: 'Tipo de presentación' });
+    triggers[1].focus();
+    fireEvent.keyDown(triggers[1], { key: 'ArrowDown', code: 'ArrowDown' });
+    fireEvent.click(await screen.findByRole('option', { name: 'Pole' }));
+    fireEvent.change(screen.getAllByLabelText('Música')[1], { target: { value: 'https://youtu.be/y' } });
+    fireEvent.change(screen.getAllByLabelText('Mensaje antes de la presentación')[1], { target: { value: 'Hola' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar inscripción' }));
+
+    await waitFor(() => expect(DansshipAPI.participation.submitSignup).toHaveBeenCalledTimes(1));
+    const [, body] = vi.mocked(DansshipAPI.participation.submitSignup).mock.calls[0];
+    expect(body.answers).toEqual({});
+    expect(body.acts?.map(item => item.answers.act_name)).toEqual(['Raíces', 'Vuelo']);
+  });
+
+  it('points to her own signup when she already has one, and only offers a group', () => {
+    renderForm({ ...artistForm, allows_multiple_acts: true, my_signup_id: 'signup-9' });
+
+    expect(screen.getByRole('link', { name: 'Agregar un número a tu inscripción' })).toHaveAttribute(
+      'href',
+      '/profile/bookings/inscripciones/signup-9/editar',
+    );
+    // «Sola» is gone (she already has her individual signup): the group is the only way left.
+    expect(screen.queryByRole('radio', { name: 'Sola' })).toBeNull();
+    expect(screen.getByText('Tu grupo')).toBeVisible();
+  });
+
   it('opens the checkout for a paid type instead of submitting', async () => {
     vi.mocked(DansshipAPI.participation.quoteSignup).mockResolvedValue(quoteResult(true));
     renderForm();
@@ -313,6 +359,46 @@ describe('ParticipantSignupForm', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Enviar inscripción' }));
 
     expect((await screen.findAllByText(/no tiene cuenta Dansship/)).length).toBeGreaterThan(0);
+  });
+
+  it('marks the answer of the act the API names', async () => {
+    const { DansshipAPIError, DANSSHIP_ERROR_CATEGORY } = await import('@core/api');
+
+    vi.mocked(DansshipAPI.participation.quoteSignup).mockResolvedValue({
+      ok: false,
+      status: 422,
+      data: null,
+      error: new DansshipAPIError(
+        {
+          category: DANSSHIP_ERROR_CATEGORY.VALIDATION_ERROR,
+          error_code: 'EVENT_SIGNUP_FIELD_INVALID',
+          message: 'no',
+          details: { field_key: 'act_name', act_index: 0 },
+        } as never,
+        422,
+      ),
+    } as never);
+    renderForm({
+      ...artistForm,
+      allows_multiple_acts: true,
+      terms: null,
+      registration_options: [{ kind: 'single' }],
+      fields: [
+        {
+          key: 'act_name',
+          label: 'Nombre del número',
+          kind: 'short_text',
+          required: false,
+          options: {},
+          per_act: true,
+        },
+      ],
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar inscripción' }));
+
+    // The message lands under the act's field (no toaster is mounted here).
+    expect(await screen.findByText('Revisa los datos de la inscripción.')).toBeVisible();
   });
 
   it('edits an existing registration', async () => {

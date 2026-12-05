@@ -17,3 +17,11 @@ export interface AnswerInputProps<T extends FieldValues = FieldValues> {
   name: Path<T>;
   item: FormItem;
 }
+
+/**
+ * The input's DOM id, unique per answer path: `answers.music` → `answer-music` (as before); an answer inside a
+ * list, e.g. `acts.1.answers.music`, gets its own id so each label points at its own input.
+ */
+export function answerInputId(name: string): string {
+  return `answer-${name.replace(/^answers\./, '').replace(/\./g, '-')}`;
+}

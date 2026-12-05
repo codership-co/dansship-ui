@@ -177,19 +177,22 @@ export class ParticipationAPI {
   }
 
   /** A short-lived link to my uploaded file. */
-  async getMyAnswerFile(signupId: string, fieldKey: string) {
+  /** `actId`: the file of one act («número») when the field is asked in each act. */
+  async getMyAnswerFile(signupId: string, fieldKey: string, actId?: string | null) {
     return this.httpClient.callNoError<AnswerFileView>({
       path: `/events/signups/${signupId}/answers/${fieldKey}/file`,
       method: 'GET',
+      params: actId ? { act_id: actId } : undefined,
     });
   }
 
-  /** Replaces one file answer while its window is open, even after the type closed. */
-  async replaceAnswer(signupId: string, fieldKey: string, value: FileAnswer | LinkAnswer) {
+  /** Replaces one file answer while its window is open, even after the type closed (of one act with `actId`). */
+  async replaceAnswer(signupId: string, fieldKey: string, value: FileAnswer | LinkAnswer, actId?: string | null) {
     return this.httpClient.callNoError<SignupAnswerView, { value: FileAnswer | LinkAnswer }>({
       path: `/events/signups/${signupId}/answers/${fieldKey}`,
       method: 'PUT',
       data: { value },
+      params: actId ? { act_id: actId } : undefined,
     });
   }
 

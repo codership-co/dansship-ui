@@ -42,6 +42,32 @@ describe('MySignupSummary', () => {
     expect(screen.getByRole('button', { name: 'Editar inscripción' })).toBeDisabled();
   });
 
+  it('lists her acts with the status of each, and keeps editing open to add one', () => {
+    renderSummary({
+      status: 'not_approved',
+      editable: true,
+      allows_multiple_acts: true,
+      acts: [
+        {
+          id: 'act-1',
+          number: 1,
+          title: 'Raíces',
+          status: 'not_approved',
+          answers: [{ key: 'act_name', label: 'Nombre de la presentación', kind: 'short_text', value: 'Raíces' }],
+          raw_answers: { act_name: 'Raíces' },
+          editable: false,
+          removable: false,
+        },
+      ],
+    });
+
+    expect(screen.getByText('Tus números · 1')).toBeVisible();
+    expect(screen.getByText('Número 1 · Raíces')).toBeVisible();
+    expect(screen.getByText('No aprobado')).toBeVisible();
+    expect(screen.getByText(/No se cambia ni se vuelve a enviar/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Editar inscripción o agregar números' })).toBeEnabled();
+  });
+
   it('shows "No aprobada" without any edit button', () => {
     renderSummary({ status: 'not_approved', editable: false });
 

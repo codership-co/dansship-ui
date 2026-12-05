@@ -7,6 +7,7 @@ import { LuDownload, LuPlus, LuPrinter } from 'react-icons/lu';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 
+import { DownloadActsCsv } from './download-acts-csv';
 import { DownloadAnswerFiles } from './download-answer-files';
 import { EntryPersonDialog } from './entry-person-dialog';
 import { ParticipationPrintList, PRINT_BODY_CLASS } from './participation-print-list';
@@ -280,6 +281,7 @@ export function ParticipationPeopleTable({
             <LuDownload className='size-4' aria-hidden />
             {t('eventos:participation.people.exportCsv')}
           </Button>
+          <DownloadActsCsv eventId={eventId} eventSlug={eventSlug} />
         </div>
       </div>
       <div className='grid gap-2 sm:grid-cols-[minmax(0,1fr)_14rem_14rem]'>

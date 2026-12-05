@@ -63,6 +63,20 @@ describe('participant type helpers', () => {
     expect(upsert.email_settings).toEqual({ enabled: ['entry_pass'], extra_message: null });
   });
 
+  it('keeps «Permite varios números» and the per-act mark of each field, only on a type without money', () => {
+    const type = typeAdmin({
+      contribution_model: 'in_kind',
+      allows_multiple_acts: true,
+      fields: [{ key: 'act_name', label: 'Nombre', kind: 'short_text', required: true, options: {}, per_act: true }],
+    });
+    const values = participantTypeFormValues(type);
+
+    expect(values.allows_multiple_acts).toBe(true);
+    expect(toParticipantTypeUpsert(values, []).allows_multiple_acts).toBe(true);
+    expect(toParticipantTypeUpsert(values, []).fields[0].per_act).toBe(true);
+    expect(toParticipantTypeUpsert({ ...values, contribution_model: 'money' }, []).allows_multiple_acts).toBe(false);
+  });
+
   it('points save errors at the field the API names', () => {
     expect(editorErrorPath(apiError('EVENT_PARTICIPANT_TYPE_INVALID', { field: 'card_copy', key: 'title' }))).toBe(
       'card_copy.title',
@@ -117,6 +131,10 @@ describe('participant type helpers', () => {
       'EVENT_SIGNUP_NOT_PAYABLE',
       'EVENT_SIGNUP_NOT_REFUNDABLE',
       'EVENT_TICKET_EMAIL_TAKEN',
+      'EVENT_SIGNUP_ACT_NOT_FOUND',
+      'EVENT_SIGNUP_ACT_NOT_REMOVABLE',
+      'EVENT_ACTS_CONFIG_LOCKED',
+      'EVENT_PERSON_HAS_TICKET',
       'EVENT_FULL_ACCOUNT_REQUIRED',
       'EVENT_PRIVATE_SELF_SIGNUP',
       'EVENT_USE_ENROLLMENT',

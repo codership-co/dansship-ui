@@ -279,6 +279,7 @@ export function draftParticipantType(eventId: string, name: string, position: nu
     installment_reminder_days: null,
     pay_later_deadline: null,
     email_settings: null,
+    allows_multiple_acts: false,
     available_notices: [],
     donation_types: [],
     signup_count: 0,

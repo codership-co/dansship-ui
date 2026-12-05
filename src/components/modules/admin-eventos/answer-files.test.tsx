@@ -40,7 +40,8 @@ describe('admin file answers', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Escuchar' }));
 
     await waitFor(() => expect(container.querySelector('audio')).toHaveAttribute('src', 'https://view.example/a.mp3'));
-    expect(view).toHaveBeenCalledWith('s-1', 'music', false);
+    // No act: the signup's own file.
+    expect(view).toHaveBeenCalledWith('s-1', 'music', false, null);
   });
 
   it('shows nothing for a link answer', () => {

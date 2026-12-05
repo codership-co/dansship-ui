@@ -7,16 +7,18 @@ import {
   isAnswerItem,
   isFileAnswer,
 } from '@components/modules/dynamic-form/form-items';
-
-import type {
-  MySignup,
-  ParticipantField,
-  RegistrationOption,
-  RegistrationOptionKind,
-  SignupAnswerValue,
-  SignupApplication,
-  SignupMemberPayload,
-  SignupSubmitPayload,
+import {
+  isFieldVisible,
+  type MySignup,
+  type ParticipantField,
+  type RegistrationOption,
+  type RegistrationOptionKind,
+  type SignupActPayload,
+  type SignupActStatus,
+  type SignupAnswerValue,
+  type SignupApplication,
+  type SignupMemberPayload,
+  type SignupSubmitPayload,
 } from '@core/api';
 
 export interface MemberDraft {
@@ -27,10 +29,24 @@ export interface MemberDraft {
   family_minor_user_id: string;
 }
 
+/** One act («número») in the form: `id` is empty for a new one. */
+export interface ActDraft {
+  id: string;
+  status: SignupActStatus | 'new';
+  number: number | null;
+  title: string | null;
+  answers: Record<string, SignupAnswerValue>;
+  /** False for an act the person can no longer change (e.g. «No aprobado»). */
+  editable: boolean;
+  removable: boolean;
+}
+
 export interface SignupFormValues {
   /** "¿Cómo te inscribes?": the chosen option; the people inputs come from it. */
   registration_option: RegistrationOptionKind | '';
   answers: Record<string, SignupAnswerValue>;
+  /** Types with «Permite varios números»: the acts, each with its own answers. */
+  acts: Array<ActDraft>;
   members: Array<MemberDraft>;
   tickets: Array<TicketDraft>;
   partner_email: string;
@@ -42,17 +58,27 @@ export interface SignupFormValues {
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
-export function initialSignupValues(
+/** Fields answered inside each act; empty when the form takes no acts. */
+export function actFieldsOf(fields: Array<ParticipantField>, allowsActs: boolean): Array<ParticipantField> {
+  return allowsActs ? fields.filter(field => field.per_act) : [];
+}
+
+/** Fields answered once per signup (every field when the form takes no acts). */
+export function signupFieldsOf(fields: Array<ParticipantField>, allowsActs: boolean): Array<ParticipantField> {
+  return allowsActs ? fields.filter(field => !field.per_act) : fields;
+}
+
+/** Saved answers → form answers: a saved file stays as is; a saved link fills both inputs. */
+export function initialAnswers(
   fields: Array<ParticipantField>,
-  signup?: MySignup | null,
-  options: Array<RegistrationOption> = [],
-): SignupFormValues {
+  raw?: Record<string, SignupAnswerValue> | null,
+): Record<string, SignupAnswerValue> {
   const answers: Record<string, SignupAnswerValue> = {};
 
   fields.forEach(field => {
     if (!isAnswerItem(field)) return;
 
-    const saved = signup?.raw_answers[field.key];
+    const saved = raw?.[field.key];
 
     // A saved file stays as is; a saved link fills both inputs.
     answers[field.key] =
@@ -65,9 +91,49 @@ export function initialSignupValues(
         : (saved ?? (emptyAnswer(field) as SignupAnswerValue));
   });
 
+  return answers;
+}
+
+/** A new act with empty answers. */
+export function newActDraft(actFields: Array<ParticipantField>): ActDraft {
+  return {
+    id: '',
+    status: 'new',
+    number: null,
+    title: null,
+    answers: initialAnswers(actFields),
+    editable: true,
+    removable: true,
+  };
+}
+
+export function initialSignupValues(
+  fields: Array<ParticipantField>,
+  signup?: MySignup | null,
+  options: Array<RegistrationOption> = [],
+  allowsActs = false,
+): SignupFormValues {
+  const actFields = actFieldsOf(fields, allowsActs);
+  const answers = initialAnswers(signupFieldsOf(fields, allowsActs), signup?.raw_answers);
+  const savedActs = signup?.acts ?? [];
+  const acts: Array<ActDraft> = !allowsActs
+    ? []
+    : savedActs.length > 0
+      ? savedActs.map(act => ({
+          id: act.id,
+          status: act.status,
+          number: act.number,
+          title: act.title,
+          answers: initialAnswers(actFields, act.raw_answers),
+          editable: act.editable && act.status !== 'not_approved',
+          removable: act.removable,
+        }))
+      : [newActDraft(actFields)];
+
   return {
     registration_option: signup?.registration_option ?? (options.length === 1 ? options[0].kind : ''),
     answers,
+    acts,
     tickets: [emptyTicket()],
     partner_email: '',
     package_id: '',
@@ -86,20 +152,27 @@ export function initialSignupValues(
 
 const isEmpty = (field: ParticipantField, value: SignupAnswerValue) => isAnswerEmpty(field, value);
 
-/** Client-side checks that mirror the server (which stays the source of truth). Keys are form paths. */
-export function validateSignup(
-  values: SignupFormValues,
-  visibleFields: Array<ParticipantField>,
-  t: Translate,
-  option?: RegistrationOption | null,
-): Record<string, string> {
-  const errors: Record<string, string> = {};
+/** The act's fields shown now: a per-act field may depend on a signup answer or on another answer of the act. */
+export function visibleActFields(
+  actFields: Array<ParticipantField>,
+  signupAnswers: Record<string, SignupAnswerValue>,
+  actAnswers: Record<string, SignupAnswerValue>,
+): Array<ParticipantField> {
+  return actFields.filter(field => isFieldVisible(field, { ...signupAnswers, ...actAnswers }));
+}
 
-  visibleFields.forEach(field => {
+function checkAnswers(
+  fields: Array<ParticipantField>,
+  answers: Record<string, SignupAnswerValue>,
+  prefix: string,
+  t: Translate,
+  errors: Record<string, string>,
+) {
+  fields.forEach(field => {
     if (!isAnswerItem(field)) return;
 
-    const value = values.answers[field.key];
-    const path = answerErrorPath('answers', field);
+    const value = answers[field.key];
+    const path = answerErrorPath(prefix, field);
 
     if (field.required && isEmpty(field, value)) {
       errors[path] = t('validation:required');
@@ -112,6 +185,30 @@ export function validateSignup(
 
       if (value.length > max) errors[path] = t('eventos:participation.form.tooLong', { max });
     }
+  });
+}
+
+/** Client-side checks that mirror the server (which stays the source of truth). Keys are form paths. */
+export function validateSignup(
+  values: SignupFormValues,
+  visibleFields: Array<ParticipantField>,
+  t: Translate,
+  option?: RegistrationOption | null,
+  actFields: Array<ParticipantField> = [],
+): Record<string, string> {
+  const errors: Record<string, string> = {};
+
+  checkAnswers(visibleFields, values.answers, 'answers', t, errors);
+  values.acts.forEach((act, index) => {
+    if (!act.editable) return;
+
+    checkAnswers(
+      visibleActFields(actFields, values.answers, act.answers),
+      act.answers,
+      `acts.${index}.answers`,
+      t,
+      errors,
+    );
   });
 
   if (values.registration_option === 'group' && option?.members_required !== false && values.members.length === 0) {
@@ -141,20 +238,17 @@ export function validateSignup(
   return errors;
 }
 
-/** Only the answers of visible fields, trimmed; empty optional answers are left out. */
-export function toSignupPayload(
-  values: SignupFormValues,
-  visibleFields: Array<ParticipantField>,
-  extra: { termsVersionId: string | null },
-): SignupSubmitPayload {
+/** Only the answers of the given (visible) fields, trimmed; empty optional answers are left out. */
+function cleanAnswers(
+  fields: Array<ParticipantField>,
+  source: Record<string, SignupAnswerValue>,
+): Record<string, SignupAnswerValue> {
   const answers: Record<string, SignupAnswerValue> = {};
-  // Members come from the chosen option ("En grupo"), not from a form field.
-  const showsMembers = values.registration_option === 'group';
 
-  visibleFields.forEach(field => {
+  fields.forEach(field => {
     if (!isAnswerItem(field)) return;
 
-    const value = values.answers[field.key];
+    const value = source[field.key];
 
     if (isEmpty(field, value) && field.kind !== 'checkbox') return;
 
@@ -168,6 +262,30 @@ export function toSignupPayload(
       answers[field.key] = value;
     }
   });
+
+  return answers;
+}
+
+/** The acts to send: kept ones by `id`; an act she can't change goes by `id` alone (its answers stay). */
+function actsPayload(values: SignupFormValues, actFields: Array<ParticipantField>): Array<SignupActPayload> {
+  return values.acts.map(act => {
+    if (!act.editable) return { id: act.id, answers: {} };
+
+    const answers = cleanAnswers(visibleActFields(actFields, values.answers, act.answers), act.answers);
+
+    return act.id ? { id: act.id, answers } : { answers };
+  });
+}
+
+/** Only the answers of visible fields, trimmed; empty optional answers are left out. */
+export function toSignupPayload(
+  values: SignupFormValues,
+  visibleFields: Array<ParticipantField>,
+  extra: { termsVersionId: string | null; actFields?: Array<ParticipantField>; allowsActs?: boolean },
+): SignupSubmitPayload {
+  const answers = cleanAnswers(visibleFields, values.answers);
+  // Members come from the chosen option ("En grupo"), not from a form field.
+  const showsMembers = values.registration_option === 'group';
 
   const members: Array<SignupMemberPayload> = showsMembers
     ? values.members.map(member =>
@@ -188,6 +306,7 @@ export function toSignupPayload(
 
   return {
     answers,
+    ...(extra.allowsActs ? { acts: actsPayload(values, extra.actFields ?? []) } : {}),
     members,
     donation_type_ids: values.donation_type_ids,
     accepted_terms: values.accepted_terms,
@@ -200,15 +319,25 @@ export function toSignupPayload(
 export function toSignupApplication(
   values: SignupFormValues,
   visibleFields: Array<ParticipantField>,
-  extra: { participantTypeId: string; termsVersionId: string | null },
+  extra: {
+    participantTypeId: string;
+    termsVersionId: string | null;
+    actFields?: Array<ParticipantField>;
+    allowsActs?: boolean;
+  },
 ): SignupApplication {
-  const base = toSignupPayload(values, visibleFields, { termsVersionId: extra.termsVersionId });
+  const base = toSignupPayload(values, visibleFields, {
+    termsVersionId: extra.termsVersionId,
+    actFields: extra.actFields,
+    allowsActs: extra.allowsActs,
+  });
   const option = values.registration_option;
 
   return {
     participant_type_id: extra.participantTypeId,
     registration_option: option || null,
     answers: base.answers,
+    ...(base.acts ? { acts: base.acts } : {}),
     members: base.members,
     tickets: option === 'multi_ticket' ? ticketPayload(values.tickets) : [],
     partner_email: option === 'pair' ? values.partner_email.trim() : null,

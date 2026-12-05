@@ -65,6 +65,8 @@ export interface ParticipantTypeFormValues {
   edit_days_before_event: NumberInput;
   issues_entry_qr: boolean;
   is_active: boolean;
+  /** «Permite varios números» (free types only). */
+  allows_multiple_acts: boolean;
   card_copy: Required<{ [K in keyof CardCopy]: string }>;
   /** Notices switched on; every available notice when the API says `enabled: null`. */
   email_enabled: Array<ParticipantNoticeKind>;
@@ -137,6 +139,7 @@ export function participantTypeFormValues(type: ParticipantTypeAdmin): Participa
     edit_days_before_event: type.edit_days_before_event ?? null,
     issues_entry_qr: type.issues_entry_qr,
     is_active: type.is_active,
+    allows_multiple_acts: Boolean(type.allows_multiple_acts),
     card_copy: {
       button_text: type.card_copy?.button_text ?? '',
       title: type.card_copy?.title ?? '',
@@ -235,6 +238,7 @@ export function toParticipantTypeUpsert(
     email_settings:
       allEnabled && !extraMessage ? null : { enabled: allEnabled ? null : enabled, extra_message: extraMessage },
     donation_types: takesDonations(values.contribution_model) ? values.donation_types : [],
+    allows_multiple_acts: !money && values.allows_multiple_acts,
   };
 }
 

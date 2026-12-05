@@ -16,13 +16,15 @@ interface MyFileAnswerProps {
   signupId: string;
   participantTypeId: string;
   answer: SignupAnswerView;
+  /** The act the file belongs to, when the question is asked in each act. */
+  actId?: string | null;
 }
 
 /**
  * A file answer in "Tu inscripción": the file (listen or open it) and, while its window is open,
  * «Cambiar archivo» even after the signup closed.
  */
-export function MyFileAnswer({ signupId, participantTypeId, answer }: MyFileAnswerProps) {
+export function MyFileAnswer({ signupId, participantTypeId, answer, actId = null }: MyFileAnswerProps) {
   const { t } = useTranslation();
   const [current, setCurrent] = useState(answer);
   const [viewUrl, setViewUrl] = useState<string | null>(null);
@@ -37,7 +39,7 @@ export function MyFileAnswer({ signupId, participantTypeId, answer }: MyFileAnsw
   };
 
   const open = async () => {
-    const response = await DansshipAPI.participation.getMyAnswerFile(signupId, current.key);
+    const response = await DansshipAPI.participation.getMyAnswerFile(signupId, current.key, actId);
 
     if (!response.ok) {
       toast.error(t('eventos:participation.mine.fileUnavailable'));
@@ -68,7 +70,7 @@ export function MyFileAnswer({ signupId, participantTypeId, answer }: MyFileAnsw
 
     setSaving(true);
 
-    const response = await DansshipAPI.participation.replaceAnswer(signupId, current.key, draft as never);
+    const response = await DansshipAPI.participation.replaceAnswer(signupId, current.key, draft as never, actId);
 
     setSaving(false);
 

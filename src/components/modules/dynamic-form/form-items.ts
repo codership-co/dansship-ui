@@ -44,6 +44,8 @@ export interface FormItem {
   visible_when?: FormItemVisibleWhen | null;
   admin_editable_copy?: boolean;
   show_in_admin_list?: boolean;
+  /** Answered once per act («Se pide en cada número»), when the form allows several acts. */
+  per_act?: boolean;
 }
 
 export interface FileFormAnswer {

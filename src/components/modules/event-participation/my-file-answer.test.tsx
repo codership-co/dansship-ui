@@ -49,7 +49,9 @@ describe('MyFileAnswer', () => {
     fireEvent.change(screen.getByPlaceholderText('https://'), { target: { value: 'https://youtu.be/x' } });
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
 
-    await waitFor(() => expect(replace).toHaveBeenCalledWith('s-1', 'music', { url: 'https://youtu.be/x', note: '' }));
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith('s-1', 'music', { url: 'https://youtu.be/x', note: '' }, null),
+    );
     expect(await screen.findByText('https://youtu.be/x')).toBeVisible();
   });
 

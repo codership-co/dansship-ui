@@ -112,6 +112,7 @@ export function FormBuilder<T extends FormItem>({
               hint={[
                 section ? (item.help_text ?? null) : t(`forms:kinds.${item.kind}`),
                 item.visible_when ? t('forms:builder.visibleWhenHint', { value: item.visible_when.equals }) : null,
+                features?.perAct && item.per_act ? t('forms:builder.perAct') : null,
               ]
                 .filter(Boolean)
                 .join(' · ')}

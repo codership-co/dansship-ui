@@ -2,7 +2,7 @@ import { type ComponentType } from 'react';
 import { Controller, useWatch, type FieldValues, type Path } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { FieldError, FieldHint, type AnswerInputProps } from './answer-parts';
+import { answerInputId, FieldError, FieldHint, type AnswerInputProps } from './answer-parts';
 import { FileOrLinkInput } from './file-answer-input';
 import { FORM_ITEM_KINDS, LONG_TEXT_DEFAULT_MAX, type FormItem, type FormItemKind } from './form-items';
 import { choiceRowClass } from './form-styles';
@@ -47,7 +47,7 @@ export function CheckRow({
 function ShortTextInput<T extends FieldValues>({ control, name, item }: AnswerInputProps<T>) {
   return (
     <div className='grid gap-1'>
-      <TextField control={control} name={name} id={`answer-${item.key}`} label={item.label} maxLength={200} />
+      <TextField control={control} name={name} id={answerInputId(name)} label={item.label} maxLength={200} />
       <FieldHint>{item.help_text}</FieldHint>
     </div>
   );
@@ -65,7 +65,7 @@ function LongTextInput<T extends FieldValues>({ control, name, item }: AnswerInp
       <TextareaField
         control={control}
         name={name}
-        id={`answer-${item.key}`}
+        id={answerInputId(name)}
         label={item.label}
         rows={4}
         maxLength={max}
@@ -92,7 +92,7 @@ function LinkInput<T extends FieldValues>({ control, name, item }: AnswerInputPr
         <TextField
           control={control}
           name={`${name}.url` as Path<T>}
-          id={`answer-${item.key}`}
+          id={answerInputId(name)}
           type='url'
           label={item.label}
           placeholder='https://'
@@ -104,7 +104,7 @@ function LinkInput<T extends FieldValues>({ control, name, item }: AnswerInputPr
         <TextField
           control={control}
           name={`${name}.note` as Path<T>}
-          id={`answer-${item.key}-note`}
+          id={`${answerInputId(name)}-note`}
           label={t('forms:answer.linkNote')}
           maxLength={300}
         />
@@ -116,7 +116,7 @@ function LinkInput<T extends FieldValues>({ control, name, item }: AnswerInputPr
 /** «Lista»: one answer from a dropdown. */
 function ChoiceInput<T extends FieldValues>({ control, name, item }: AnswerInputProps<T>) {
   const { t } = useTranslation();
-  const id = `answer-${item.key}`;
+  const id = answerInputId(name);
 
   return (
     <Controller
@@ -161,7 +161,7 @@ function MultiChoiceInput<T extends FieldValues>({ control, name, item }: Answer
             {(item.options.choices ?? []).map((choice, index) => (
               <CheckRow
                 key={choice}
-                id={`answer-${item.key}-${index}`}
+                id={`${answerInputId(name)}-${index}`}
                 label={choice}
                 checked={selected.includes(choice)}
                 onChange={on => input.onChange(on ? [...selected, choice] : selected.filter(value => value !== choice))}
@@ -184,7 +184,7 @@ function CheckboxInput<T extends FieldValues>({ control, name, item }: AnswerInp
       render={({ field: input, fieldState }) => (
         <div className='grid gap-1'>
           <CheckRow
-            id={`answer-${item.key}`}
+            id={answerInputId(name)}
             label={item.label}
             hint={item.help_text}
             checked={input.value === true}

@@ -8,8 +8,7 @@ import { REGISTRATION_OPTION_EDITORS, REGISTRATION_OPTION_KINDS, type OptionSett
 import { type TypeEditorSectionProps } from './section-props';
 
 import { Card, CardContent, CardHeader, CardTitle, Checkbox, Input, Label, Switch } from '@components/ui';
-
-import type { RegistrationOption, RegistrationOptionKind } from '@core/api';
+import { chargesMoney, type RegistrationOption, type RegistrationOptionKind } from '@core/api';
 
 interface OptionSettingInputProps {
   index: number;
@@ -55,7 +54,8 @@ function OptionSettingInput({ index, setting, option, onChange }: OptionSettingI
 export function GeneralSection({ form, type, isPrivate }: TypeEditorSectionProps) {
   const { t } = useTranslation();
   const { control, register, formState } = form;
-  const options = useWatch({ control, name: 'registration_options' });
+  const [options, contribution] = useWatch({ control, name: ['registration_options', 'contribution_model'] });
+  const paid = chargesMoney(contribution);
   const inUse = new Set(
     type.signup_count > 0 || type.people_count > 0 ? type.registration_options.map(item => item.kind) : [],
   );
@@ -215,6 +215,35 @@ export function GeneralSection({ form, type, isPrivate }: TypeEditorSectionProps
             )}
           />
         </div>
+
+        <Controller
+          control={control}
+          name='allows_multiple_acts'
+          render={({ field }) => (
+            <div className='grid gap-1'>
+              <SwitchRow
+                label={t('eventos:participation.editor.multipleActs')}
+                tooltip={t('eventos:participation.editor.multipleActsTooltip')}
+              >
+                <Switch
+                  aria-label={t('eventos:participation.editor.multipleActs')}
+                  checked={field.value && !paid}
+                  disabled={paid}
+                  onCheckedChange={field.onChange}
+                />
+              </SwitchRow>
+              <small className='text-xs text-muted-foreground'>
+                {t(
+                  paid
+                    ? 'eventos:participation.editor.multipleActsPaid'
+                    : field.value
+                      ? 'eventos:participation.editor.multipleActsOnHint'
+                      : 'eventos:participation.editor.multipleActsHint',
+                )}
+              </small>
+            </div>
+          )}
+        />
       </CardContent>
     </Card>
   );

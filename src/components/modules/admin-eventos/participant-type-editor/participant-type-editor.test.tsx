@@ -239,6 +239,24 @@ describe('ParticipantTypeEditor reference configurations', () => {
     });
   });
 
+  it('turns on «Permite varios números» for Clausura artists, never on a paid type', async () => {
+    const onSave = renderEditor({ ...artistTypeAdmin, contribution_model: 'in_kind', fees: [] });
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Permite varios números' }));
+
+    expect(screen.getByText(/marca «Se pide en cada número»/)).toBeVisible();
+    expect(await save(onSave)).toMatchObject({ allows_multiple_acts: true });
+    cleanup();
+
+    renderEditor({
+      ...artistTypeAdmin,
+      contribution_model: 'money',
+      fees: [{ id: 'fee-all', label: 'Inscripción', condition_type: null, condition_params: {}, price: '30000.00' }],
+    });
+    expect(screen.getByRole('switch', { name: 'Permite varios números' })).toBeDisabled();
+    expect(screen.getByText('Solo en tipos sin pago.')).toBeVisible();
+  });
+
   it('saves Clausura guests as free tickets checked by each person', async () => {
     const onSave = renderEditor(
       typeAdmin({

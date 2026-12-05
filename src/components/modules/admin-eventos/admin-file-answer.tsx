@@ -11,10 +11,13 @@ export function AdminFileAnswer({
   signupId,
   fieldKey,
   value,
+  actId = null,
 }: {
   signupId: string;
   fieldKey: string;
   value: SignupAnswerValue;
+  /** The act the file belongs to, when the question is asked in each act. */
+  actId?: string | null;
 }) {
   const { t } = useTranslation();
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -27,7 +30,7 @@ export function AdminFileAnswer({
   const fetchUrl = async (download = false) => {
     setLoading(true);
 
-    const response = await DansshipAPI.participationAdmin.getAnswerFile(signupId, fieldKey, download);
+    const response = await DansshipAPI.participationAdmin.getAnswerFile(signupId, fieldKey, download, actId);
 
     setLoading(false);
 

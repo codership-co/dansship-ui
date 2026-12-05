@@ -120,7 +120,11 @@
     "EVENT_REFUND_NOT_ACCEPTED": "Confirma que la persona aceptó recibirlo en su billetera.",
     "EVENT_REFUND_WALLET_UNAVAILABLE": "Este pago no se puede devolver a la billetera.",
     "EVENT_REFUND_WALLET_FINAL": "Ya se devolvió a la billetera y no se puede deshacer.",
-    "EVENT_REFUND_ALREADY_MARKED": "Ya está marcado como devuelto por fuera. Desmárcalo primero."
+    "EVENT_REFUND_ALREADY_MARKED": "Ya está marcado como devuelto por fuera. Desmárcalo primero.",
+    "EVENT_SIGNUP_ACT_NOT_FOUND": "No encontramos ese número. Recarga la página e inténtalo de nuevo.",
+    "EVENT_SIGNUP_ACT_NOT_REMOVABLE": "Un número aprobado no se puede quitar. Si necesitas cambiarlo, escríbenos.",
+    "EVENT_ACTS_CONFIG_LOCKED": "No se puede apagar «Permite varios números»: hay inscripciones con más de un número.",
+    "EVENT_PERSON_HAS_TICKET": "Esta persona ya tiene entrada de invitada para este evento. Para inscribirla como artista o integrante, primero hay que devolver esa entrada."
   },
   "combo": {
     "addFigureFailed": "Error al agregar la figura al combo",
@@ -137,6 +141,11 @@
     "file_not_owned": "Ese archivo no es tuyo. Sube el tuyo de nuevo.",
     "link_not_allowed": "Aquí hay que subir el archivo; no se acepta un enlace.",
     "edit_window_closed": "Ya pasó la fecha para hacer cambios en tu inscripción.",
-    "edit_deadline_before_close": "El plazo para cambiar los datos no puede terminar antes del cierre de inscripción."
+    "edit_deadline_before_close": "El plazo para cambiar los datos no puede terminar antes del cierre de inscripción.",
+    "single_exists": "Ya tienes tu inscripción individual. Agrega el número a ella desde «Mis reservas».",
+    "performer": "Este correo ya entra al evento como artista o integrante de un grupo. Su entrada ya está incluida.",
+    "members_per_act": "Las integrantes del grupo se piden una sola vez: esa pregunta no puede ir «en cada número».",
+    "depends_on_act_field": "Una pregunta de la inscripción no puede depender de una que se pide en cada número.",
+    "no_open_acts": "No hay números por decidir en esta inscripción."
   }
 }
