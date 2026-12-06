@@ -244,6 +244,23 @@ export function EventoLanding({
     }
   }, [isAuthenticated, landing]);
 
+  // Signed out on a direct link to a "Registro simple" type's form: open the simple registration here.
+  const simpleSignupTypeId = (location.state as { simpleSignupTypeId?: string } | null)?.simpleSignupTypeId;
+
+  useEffect(() => {
+    if (!landing || !simpleSignupTypeId || isAuthenticated) {
+      return;
+    }
+
+    navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+    const type = landing.participation?.types.find(item => item.id === simpleSignupTypeId);
+
+    if (type && !type.requires_account) {
+      setPendingTypeId(type.id);
+      setSimpleOpen(true);
+    }
+  }, [isAuthenticated, landing, location.pathname, location.search, navigate, simpleSignupTypeId]);
+
   if (preview && ready && !canPreview) {
     return <p className='text-muted-foreground'>{t('eventos:landing.notFound')}</p>;
   }
