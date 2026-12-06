@@ -51,9 +51,9 @@ function failedLanding(status: number, message: string) {
   };
 }
 
-function renderLanding() {
+function renderLanding(state?: unknown) {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[{ pathname: '/eventos/video-class-halloween', state }]}>
       <EventoLanding slug='video-class-halloween' preview={false} />
     </MemoryRouter>,
   );
@@ -173,6 +173,54 @@ describe('EventoLanding', () => {
     expect(screen.getByText('Menores de 12 años (con un adulto)')).toBeVisible();
     expect(screen.getByText('Gratis')).toBeVisible();
     expect(DansshipAPI.eventos.getBySlug).toHaveBeenCalledWith('video-class-halloween');
+  });
+
+  it('opens the simple registration when a direct form link of a simple type sent the visitor here', async () => {
+    vi.mocked(DansshipAPI.eventos.getBySlug).mockResolvedValue({
+      ok: true,
+      data: {
+        ...landing,
+        type: 'configured',
+        participation: {
+          remaining: 100,
+          capacity: 100,
+          terms: null,
+          types: [landingType({ id: 'guests', name: 'Invitados', requires_account: false })],
+        },
+      } as EventLanding,
+      status: 200,
+      error: null,
+    });
+
+    renderLanding({ simpleSignupTypeId: 'guests' });
+
+    expect(await screen.findByRole('dialog', { name: 'Inscríbete al evento' })).toBeVisible();
+  });
+
+  it('does not open the simple registration for a type that needs a full account', async () => {
+    vi.mocked(DansshipAPI.eventos.getBySlug).mockResolvedValue({
+      ok: true,
+      data: {
+        ...landing,
+        type: 'configured',
+        participation: {
+          remaining: 100,
+          capacity: 100,
+          terms: null,
+          types: [
+            landingType({ id: 'artists', requires_account: true }),
+            landingType({ id: 'guests', name: 'Invitados', requires_account: false }),
+          ],
+        },
+      } as EventLanding,
+      status: 200,
+      error: null,
+    });
+
+    renderLanding({ simpleSignupTypeId: 'artists' });
+
+    expect(await screen.findByRole('heading', { name: 'Invitados' })).toBeVisible();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('keeps the purchase button on events without participant types', async () => {
