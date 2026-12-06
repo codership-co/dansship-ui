@@ -17,22 +17,27 @@ interface InstructorEventCardProps {
 
 export function InstructorEventCard({ event, highlighted = false, onClick }: InstructorEventCardProps) {
   const { t } = useTranslation();
+  const cancelled = Boolean(event.is_cancelled);
   const isFull = event.registered_count >= event.capacity;
 
   return (
     <section
-      role='button'
-      tabIndex={0}
-      onClick={onClick}
+      role={cancelled ? undefined : 'button'}
+      tabIndex={cancelled ? undefined : 0}
+      onClick={cancelled ? undefined : onClick}
       onKeyDown={event => {
+        if (cancelled) return;
+
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
           onClick();
         }
       }}
       className={cn(
-        'relative select-none rounded-2xl gap-3 px-4 py-4 pt-20 xs:pt-30 sm:pt-40 transition-all cursor-pointer',
-        'hover:scale-102 hover:shadow-[0_40px_30px_-30px_#00000055]',
+        'relative select-none rounded-2xl gap-3 px-4 py-4 pt-20 xs:pt-30 sm:pt-40 transition-all',
+        cancelled
+          ? 'opacity-70 grayscale'
+          : 'cursor-pointer hover:scale-102 hover:shadow-[0_40px_30px_-30px_#00000055]',
         'group relative grid content-end',
         highlighted && 'ring-2 ring-primary/40',
       )}
@@ -48,14 +53,20 @@ export function InstructorEventCard({ event, highlighted = false, onClick }: Ins
         {event.type_label ?? t('eventos:types.taller')}
       </Badge>
 
-      <p
-        className={cn(
-          'absolute block font-bold top-0 right-0 m-4 py-1 px-4 bg-accent-200 text-primary rounded-2xl',
-          isFull && 'bg-gray-100 text-gray-400',
-        )}
-      >
-        {isFull ? t('bookings:spotsFull') : `${event.registered_count} / ${event.capacity}`}
-      </p>
+      {cancelled ? (
+        <Badge variant='destructive' className='absolute top-0 right-0 m-4 px-4 py-1'>
+          {t('eventos:lifecycle.phase.cancelled')}
+        </Badge>
+      ) : (
+        <p
+          className={cn(
+            'absolute block font-bold top-0 right-0 m-4 py-1 px-4 bg-accent-200 text-primary rounded-2xl',
+            isFull && 'bg-gray-100 text-gray-400',
+          )}
+        >
+          {isFull ? t('bookings:spotsFull') : `${event.registered_count} / ${event.capacity}`}
+        </p>
+      )}
 
       <section className='bg-white/50 backdrop-blur-md py-4 px-8 grid gap-4 rounded-xl'>
         <h3 className='text-primary text-center sm:text-left m-0'>{event.name}</h3>
@@ -88,16 +99,18 @@ export function InstructorEventCard({ event, highlighted = false, onClick }: Ins
         ) : null}
       </section>
 
-      <Button
-        type='button'
-        color='primary'
-        variant='solid'
-        className='absolute top-full right-8 -translate-y-1/2'
-        tabIndex={-1}
-      >
-        <LuClipboardList className='size-4' />
-        {t('instructor:home.viewRoster')}
-      </Button>
+      {cancelled ? null : (
+        <Button
+          type='button'
+          color='primary'
+          variant='solid'
+          className='absolute top-full right-8 -translate-y-1/2'
+          tabIndex={-1}
+        >
+          <LuClipboardList className='size-4' />
+          {t('instructor:home.viewRoster')}
+        </Button>
+      )}
     </section>
   );
 }

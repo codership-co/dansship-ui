@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle, Checkbox, Switch, Badge } fro
 import {
   DANSSHIP_ERROR_CODE,
   DansshipAPI,
+  isClosedPhase,
   DansshipAPIError,
   PaymentProofContentType,
   type ComboAdmin,
@@ -47,7 +48,12 @@ export function ComboEditForm({ combo }: ComboEditFormProps) {
   const { response: listResponse } = usePromise(() => DansshipAPI.eventosAdmin.list());
   const { response: conditionsResponse } = usePromise(() => DansshipAPI.eventosAdmin.listPriceConditions());
   const events = (listResponse?.data ?? []).filter(
-    item => item.kind === 'event' && item.type !== 'clase_especial' && item.type !== 'recital',
+    item =>
+      item.kind === 'event' &&
+      item.type !== 'clase_especial' &&
+      item.type !== 'recital' &&
+      // A component that closed later stays listed while it is selected, so it can be removed.
+      (!isClosedPhase(item.phase) || selectedIds.includes(item.id)),
   );
   const conditions = Array.isArray(conditionsResponse?.data) ? conditionsResponse.data : [];
 
@@ -74,7 +80,7 @@ export function ComboEditForm({ combo }: ComboEditFormProps) {
       if (combo) {
         const { ok } = await DansshipAPI.eventosAdmin.updateCombo(combo.id, {
           ...payload,
-          status,
+          status: status === 'cancelled' ? undefined : status,
         });
 
         if (!ok) {

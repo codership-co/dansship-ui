@@ -16,6 +16,7 @@
   "intentDetailsMissing": "No encontramos un pago para mostrar.\nAbre de nuevo el enlace de confirmación.",
   "retryIntentDetails": "Volver a buscar",
   "iva": "IVA",
+  "walletApplied": "Billetera aplicada",
   "intentStatus": "Estado",
   "currentIntentStatus": "Estado actual de tu pago",
   "referenceId": "ID de referencia",
@@ -137,8 +138,8 @@
     "expired": "Expirado"
   },
   "admin": {
-    "pageTitle": "Revisión de Pagos",
-    "pageSubtitle": "Revisa y aprueba intentos de pago offline.",
+    "pageTitle": "Pagos",
+    "pageSubtitle": "Revisa y aprueba los pagos.",
     "title": "Pagos",
     "empty": "No se encontraron intentos de pago.",
     "review": "Revisar",
@@ -187,7 +188,19 @@
       "all": "Todos los estados",
       "status": "Filtrar por estado",
       "allTypes": "Todos los tipos",
-      "type": "Tipo de compra"
+      "type": "Tipo de compra",
+      "paymentStatus": "Estado del pago",
+      "month": "Mes"
+    },
+    "pageSubtitleInvoicing": "Revisa los pagos y controla sus facturas en un solo lugar.",
+    "summary": {
+      "review": "Por revisar"
+    },
+    "table": {
+      "purchase": "Compra",
+      "date": "Fecha",
+      "received": "Recibido",
+      "payment": "Pago"
     }
   }
 }

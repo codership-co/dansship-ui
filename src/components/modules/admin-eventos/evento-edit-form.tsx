@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 
+import { EventCancelButton } from './event-cancel-button';
+import { EventLifecycleNote } from './event-lifecycle-note';
 import { EventSessionsPanel } from './event-sessions-panel';
 import { EventoRoster } from './evento-roster';
 import { InstallmentPaymentDialog } from './installment-payment-dialog';
@@ -13,8 +15,9 @@ import { PriceTiersEditor } from './price-tiers-editor';
 import { SectionHeading } from '@components/containers';
 import { OptionalFileUpload } from '@components/forms/optional-file-upload';
 import { SpinnerLoader } from '@components/loaders';
+import { EventPhaseBadge } from '@components/modules/eventos';
 import { DirectRegistrationForm } from '@components/modules/eventos/direct-registration-form';
-import { Card, CardContent, CardHeader, CardTitle, Input, Label, Switch, Textarea, Badge } from '@components/ui';
+import { Card, CardContent, CardHeader, CardTitle, Input, Label, Switch, Textarea } from '@components/ui';
 import { useOrPermissions } from '@contexts';
 import {
   DansshipAPI,
@@ -72,14 +75,16 @@ function defaultStart() {
 
 interface EventoEditFormProps {
   event: EventAdmin;
+  onCancelled: (event: EventAdmin) => void;
 }
 
 /**
  * Edit view of legacy events (recital, the combo's workshops), which the API still serves.
  * Creating legacy events is closed (`EVENT_LEGACY_CREATE_CLOSED`): new events use `EventWorkspace`.
  */
-export function EventoEditForm({ event }: EventoEditFormProps) {
+export function EventoEditForm({ event, onCancelled }: EventoEditFormProps) {
   const { t } = useTranslation();
+  const cancelled = event.phase === 'cancelled';
   const locked = Boolean(event.fields_locked);
   const startParts = colombiaParts(event.starts_at ?? defaultStart());
   const endParts = colombiaParts(event.ends_at ?? defaultStart());
@@ -245,7 +250,7 @@ export function EventoEditForm({ event }: EventoEditFormProps) {
     try {
       const { data, ok } = await DansshipAPI.eventosAdmin.updateEvent(event.id, {
         ...payload,
-        status,
+        status: status === 'cancelled' ? undefined : status,
       });
 
       if (!ok || !data) {
@@ -302,23 +307,25 @@ export function EventoEditForm({ event }: EventoEditFormProps) {
           </Link>
           <div className='flex flex-wrap items-center gap-2.5'>
             <SectionHeading className='mb-0' title={t('eventos:admin.editEvent')} />
-            <Badge variant={status === 'published' ? 'default' : 'outline'}>
-              {status === 'published' ? t('eventos:admin.published') : t('eventos:admin.draft')}
-            </Badge>
+            <EventPhaseBadge phase={event.phase === 'finished' ? 'finished' : status} />
           </div>
           {event.name ? <p className='m-0 text-sm text-muted-foreground'>{event.name}</p> : null}
         </div>
         <div className='flex flex-wrap items-center gap-2.5'>
-          <label className='flex cursor-pointer items-center gap-2 rounded-full border bg-white px-3 py-1.5'>
-            <span className='text-sm font-semibold'>
-              {status === 'published' ? t('eventos:admin.published') : t('eventos:admin.draft')}
-            </span>
-            <Switch
-              checked={status === 'published'}
-              onCheckedChange={checked => setStatus(checked ? 'published' : 'draft')}
-              className='data-[state=unchecked]:border-border data-[state=unchecked]:bg-gray-300'
-            />
-          </label>
+          {event.phase === 'draft' || event.phase === 'published' ? (
+            <label className='flex cursor-pointer items-center gap-2 rounded-full border bg-white px-3 py-1.5'>
+              <span className='text-sm font-semibold'>
+                {status === 'published' ? t('eventos:admin.published') : t('eventos:admin.draft')}
+              </span>
+              <Switch
+                checked={status === 'published'}
+                disabled={event.phase === 'published' && event.can_unpublish === false}
+                onCheckedChange={checked => setStatus(checked ? 'published' : 'draft')}
+                className='data-[state=unchecked]:border-border data-[state=unchecked]:bg-gray-300'
+              />
+            </label>
+          ) : null}
+          <EventCancelButton event={event} onCancelled={onCancelled} />
           {event ? (
             <Link to={`${PageURLS.eventoLanding(event.slug)}?preview=1`} target='_blank' rel='noreferrer'>
               <Button color='primary' variant='outlined'>
@@ -326,408 +333,415 @@ export function EventoEditForm({ event }: EventoEditFormProps) {
               </Button>
             </Link>
           ) : null}
-          <Button color='primary' variant='solid' type='submit' disabled={saving}>
-            {saving ? t('eventos:admin.saving') : t('eventos:admin.save')}
-          </Button>
+          {cancelled ? null : (
+            <Button color='primary' variant='solid' type='submit' disabled={saving}>
+              {saving ? t('eventos:admin.saving') : t('eventos:admin.save')}
+            </Button>
+          )}
         </div>
       </div>
 
-      {locked ? (
-        <p className='rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm'>{t('eventos:admin.lockBanner')}</p>
-      ) : null}
+      <EventLifecycleNote event={event} />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('eventos:admin.general')}</CardTitle>
-        </CardHeader>
-        <CardContent className='grid gap-4'>
-          <div className='grid gap-2'>
-            <Label htmlFor='event-name'>{t('eventos:admin.name')}</Label>
-            <Input id='event-name' value={name} onChange={event => setName(event.target.value)} required />
-          </div>
-          <div className='grid gap-2'>
-            <Label htmlFor='event-description'>{t('eventos:admin.description')}</Label>
-            <Textarea
-              id='event-description'
-              value={description}
-              onChange={event => setDescription(event.target.value)}
-            />
-          </div>
-          <div className='grid gap-4 md:grid-cols-4'>
-            <div className='grid gap-2'>
-              <Label>{t('eventos:admin.date')}</Label>
-              <Input
-                type='date'
-                disabled={locked}
-                value={date}
-                onChange={event => setDate(event.target.value)}
-                required
-              />
-            </div>
-            <div className='grid gap-2'>
-              <Label>{t('eventos:admin.startTime')}</Label>
-              <Input
-                type='time'
-                disabled={locked}
-                value={startTime}
-                onChange={event => setStartTime(event.target.value)}
-                required
-              />
-            </div>
-            <div className='grid gap-2'>
-              <Label>{t('eventos:admin.endTime')}</Label>
-              <Input
-                type='time'
-                disabled={locked}
-                value={endTime}
-                onChange={event => setEndTime(event.target.value)}
-                required
-              />
-            </div>
-            <div className='grid gap-2'>
-              <Label>{t('eventos:admin.type')}</Label>
-              <select
-                className='h-10 rounded-md border border-input bg-background px-3 text-sm'
-                disabled={locked}
-                value={eventType}
-                onChange={change => setEventType(change.target.value as EventType)}
-              >
-                <option value='taller'>{t('eventos:types.taller')}</option>
-                <option value='clase_especial'>{t('eventos:types.clase_especial')}</option>
-                <option value='recital'>{t('eventos:types.recital')}</option>
-                <option value='showcase'>{t('eventos:types.showcase')}</option>
-              </select>
-            </div>
-            <div className='grid gap-2'>
-              <Label>{t('eventos:admin.capacity')}</Label>
-              <Input
-                type='number'
-                min={1}
-                disabled={locked}
-                value={capacity}
-                onChange={event => setCapacity(event.target.value)}
-                required
-              />
-            </div>
-          </div>
-          <div className='grid gap-4 md:grid-cols-2'>
-            <div className='grid gap-2'>
-              {usesExternalPlace ? (
-                <>
-                  <Label htmlFor='event-location'>{t('eventos:admin.externalLocation')}</Label>
-                  <Input
-                    id='event-location'
-                    value={externalLocation}
-                    onChange={change => setExternalLocation(change.target.value)}
-                    required
-                  />
-                </>
-              ) : (
-                <>
-                  <Label htmlFor='event-room'>{t('eventos:admin.room')}</Label>
-                  <select
-                    id='event-room'
-                    className='rounded-2xl bg-gray-200/50 px-6 py-4'
-                    value={roomId}
-                    onChange={change => setRoomId(change.target.value)}
-                    required
-                  >
-                    <option value='' />
-                    {rooms.map(room => (
-                      <option key={room.id} value={room.id}>
-                        {room.name}
-                      </option>
-                    ))}
-                  </select>
-                </>
-              )}
-            </div>
-            <div className='grid gap-2'>
-              <Label htmlFor='event-instructor'>{t('eventos:admin.instructor')}</Label>
-              <select
-                id='event-instructor'
-                className='rounded-2xl bg-gray-200/50 px-6 py-4'
-                value={instructorId}
-                onChange={event => setInstructorId(event.target.value)}
-                required
-              >
-                <option value='' />
-                {instructors.map(instructor => (
-                  <option key={instructor.id ?? instructor.user_id} value={instructor.id ?? ''}>
-                    {instructor.full_name || instructor.email}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      {/* A cancelled event is read-only. */}
+      <fieldset disabled={cancelled} className='m-0 grid min-w-0 gap-6 border-0 p-0'>
+        {locked ? (
+          <p className='rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm'>{t('eventos:admin.lockBanner')}</p>
+        ) : null}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('eventos:admin.image')}</CardTitle>
-        </CardHeader>
-        <CardContent className='grid gap-3'>
-          <OptionalFileUpload
-            value={imageFile}
-            previewUrl={previewUrl}
-            acceptedTypes={Object.values(PaymentProofContentType)}
-            isUploading={saving}
-            helperText={t('eventos:admin.imageHint')}
-            onChange={(file, nextPreviewUrl) => {
-              setImageFile(file);
-              setPreviewUrl(nextPreviewUrl ?? event.image_url ?? null);
-            }}
-          />
-        </CardContent>
-      </Card>
-
-      {usesExternalPlace ? null : (
         <Card>
           <CardHeader>
-            <CardTitle>{t('eventos:admin.collaboration')}</CardTitle>
+            <CardTitle>{t('eventos:admin.general')}</CardTitle>
           </CardHeader>
           <CardContent className='grid gap-4'>
-            <div className='flex items-center justify-between gap-4'>
-              <span>{t('eventos:admin.isCollaboration')}</span>
-              <Switch checked={isCollaboration} onCheckedChange={checked => setIsCollaboration(checked)} />
+            <div className='grid gap-2'>
+              <Label htmlFor='event-name'>{t('eventos:admin.name')}</Label>
+              <Input id='event-name' value={name} onChange={event => setName(event.target.value)} required />
             </div>
-            {isCollaboration ? (
-              <>
-                <div className='grid gap-2'>
-                  <Label htmlFor='collaborator-email'>{t('eventos:admin.collaboratorEmail')}</Label>
-                  <Input
-                    id='collaborator-email'
-                    type='email'
-                    value={collaboratorEmail}
-                    onChange={event => setCollaboratorEmail(event.target.value)}
-                  />
-                  {collaboratorName ? (
-                    <p className='m-0 text-sm text-primary'>{collaboratorName}</p>
-                  ) : collaboratorError ? (
-                    <p className='m-0 text-sm text-destructive'>{t('eventos:admin.collaboratorNotFound')}</p>
-                  ) : null}
-                </div>
-                <div className='grid gap-2'>
-                  <Label htmlFor='participation'>{t('eventos:admin.participation')}</Label>
-                  <Input
-                    id='participation'
-                    type='number'
-                    min={0}
-                    max={100}
-                    value={participation}
-                    onChange={event => setParticipation(event.target.value)}
-                  />
-                  <p className='m-0 text-xs text-muted-foreground'>{t('eventos:admin.participationHint')}</p>
-                </div>
-                <OptionalFileUpload
-                  value={qrFile}
-                  previewUrl={qrPreviewUrl}
-                  acceptedTypes={Object.values(PaymentProofContentType)}
-                  isUploading={saving}
-                  helperText={t('eventos:admin.qrHint')}
-                  onChange={(file, nextPreviewUrl) => {
-                    setQrFile(file);
-                    setQrPreviewUrl(nextPreviewUrl ?? event.payment_qr_url ?? null);
-                  }}
-                />
-              </>
-            ) : null}
-          </CardContent>
-        </Card>
-      )}
-
-      {isShowcase ? null : (
-        <Card>
-          <CardContent className='flex items-center justify-between gap-4 pt-6'>
-            <span className='grid gap-1'>
-              <span>{t('eventos:admin.simpleRegistration')}</span>
-              <span className='text-sm text-muted-foreground'>{t('eventos:admin.simpleRegistrationHint')}</span>
-            </span>
-            <Switch checked={simpleRegistration} onCheckedChange={checked => setSimpleRegistration(checked)} />
-          </CardContent>
-        </Card>
-      )}
-
-      {usesExternalPlace ? null : (
-        <Card>
-          <CardContent className='flex items-center justify-between gap-4 pt-6'>
-            <span>{t('eventos:admin.requiresPartner')}</span>
-            <Switch
-              checked={requiresPartner}
-              disabled={locked}
-              onCheckedChange={checked => setRequiresPartner(checked)}
-            />
-          </CardContent>
-        </Card>
-      )}
-
-      {isShowcase ? null : (
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              {eventType === 'recital' ? t('eventos:admin.installments') : t('eventos:admin.priceRules')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {eventType === 'recital' ? (
-              <div className='grid gap-4'>
-                {installmentDrafts.map((row, index) => (
-                  <div key={index} className='grid gap-2 md:grid-cols-[1fr_1fr_1fr_auto]'>
-                    <div className='grid gap-1'>
-                      <Label>{t('eventos:admin.installmentDue')}</Label>
-                      <Input
-                        type='date'
-                        disabled={locked}
-                        value={row.due_date}
-                        onChange={change =>
-                          setInstallmentDrafts(current =>
-                            current.map((item, itemIndex) =>
-                              itemIndex === index ? { ...item, due_date: change.target.value } : item,
-                            ),
-                          )
-                        }
-                        required
-                      />
-                    </div>
-                    <div className='grid gap-1'>
-                      <Label>{t('eventos:admin.installmentBase')}</Label>
-                      <Input
-                        type='number'
-                        min={1}
-                        disabled={locked}
-                        value={row.base}
-                        onChange={change =>
-                          setInstallmentDrafts(current =>
-                            current.map((item, itemIndex) =>
-                              itemIndex === index ? { ...item, base: change.target.value } : item,
-                            ),
-                          )
-                        }
-                        required
-                      />
-                    </div>
-                    <div className='grid gap-1'>
-                      <Label>{t('eventos:admin.installmentPlan')}</Label>
-                      <Input
-                        type='number'
-                        min={1}
-                        disabled={locked}
-                        value={row.plan}
-                        onChange={change =>
-                          setInstallmentDrafts(current =>
-                            current.map((item, itemIndex) =>
-                              itemIndex === index ? { ...item, plan: change.target.value } : item,
-                            ),
-                          )
-                        }
-                        required
-                      />
-                    </div>
-                    <div className='flex items-end'>
-                      <Button
-                        color='primary'
-                        variant='outlined'
-                        type='button'
-                        disabled={locked || installmentDrafts.length < 2}
-                        onClick={() =>
-                          setInstallmentDrafts(current => current.filter((_, itemIndex) => itemIndex !== index))
-                        }
-                      >
-                        {t('eventos:admin.removeInstallment')}
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-                <Button
-                  color='primary'
-                  variant='outlined'
-                  type='button'
+            <div className='grid gap-2'>
+              <Label htmlFor='event-description'>{t('eventos:admin.description')}</Label>
+              <Textarea
+                id='event-description'
+                value={description}
+                onChange={event => setDescription(event.target.value)}
+              />
+            </div>
+            <div className='grid gap-4 md:grid-cols-4'>
+              <div className='grid gap-2'>
+                <Label>{t('eventos:admin.date')}</Label>
+                <Input
+                  type='date'
                   disabled={locked}
-                  onClick={() => setInstallmentDrafts(current => [...current, { due_date: '', base: '', plan: '' }])}
-                >
-                  {t('eventos:admin.addInstallment')}
-                </Button>
-                {installmentDateError ? (
-                  <p className='m-0 text-sm text-destructive'>{t('eventos:admin.installmentDueBeforeEvent')}</p>
-                ) : null}
-                <p className='m-0 text-sm'>
-                  {t('eventos:admin.installmentTotalBase')}:{' '}
-                  {formatPrice(
-                    installmentDrafts.reduce((sum, row) => sum + Number(row.base || 0), 0),
-                    'COP',
-                  )}
-                </p>
-                <p className='m-0 text-sm'>
-                  {t('eventos:admin.installmentTotalPlan')}:{' '}
-                  {formatPrice(
-                    installmentDrafts.reduce((sum, row) => sum + Number(row.plan || 0), 0),
-                    'COP',
-                  )}
-                </p>
+                  value={date}
+                  onChange={event => setDate(event.target.value)}
+                  required
+                />
               </div>
-            ) : (
-              <PriceTiersEditor
-                conditions={conditions}
-                tiers={tiers}
-                basePrice={basePrice}
-                baseLabel={requiresPartner ? t('eventos:admin.basePricePair') : t('eventos:admin.basePrice')}
-                locked={locked}
-                onChange={setTiers}
-                onBasePriceChange={setBasePrice}
-              />
-            )}
+              <div className='grid gap-2'>
+                <Label>{t('eventos:admin.startTime')}</Label>
+                <Input
+                  type='time'
+                  disabled={locked}
+                  value={startTime}
+                  onChange={event => setStartTime(event.target.value)}
+                  required
+                />
+              </div>
+              <div className='grid gap-2'>
+                <Label>{t('eventos:admin.endTime')}</Label>
+                <Input
+                  type='time'
+                  disabled={locked}
+                  value={endTime}
+                  onChange={event => setEndTime(event.target.value)}
+                  required
+                />
+              </div>
+              <div className='grid gap-2'>
+                <Label>{t('eventos:admin.type')}</Label>
+                <select
+                  className='h-10 rounded-md border border-input bg-background px-3 text-sm'
+                  disabled={locked}
+                  value={eventType}
+                  onChange={change => setEventType(change.target.value as EventType)}
+                >
+                  <option value='taller'>{t('eventos:types.taller')}</option>
+                  <option value='clase_especial'>{t('eventos:types.clase_especial')}</option>
+                  <option value='recital'>{t('eventos:types.recital')}</option>
+                  <option value='showcase'>{t('eventos:types.showcase')}</option>
+                </select>
+              </div>
+              <div className='grid gap-2'>
+                <Label>{t('eventos:admin.capacity')}</Label>
+                <Input
+                  type='number'
+                  min={1}
+                  disabled={locked}
+                  value={capacity}
+                  onChange={event => setCapacity(event.target.value)}
+                  required
+                />
+              </div>
+            </div>
+            <div className='grid gap-4 md:grid-cols-2'>
+              <div className='grid gap-2'>
+                {usesExternalPlace ? (
+                  <>
+                    <Label htmlFor='event-location'>{t('eventos:admin.externalLocation')}</Label>
+                    <Input
+                      id='event-location'
+                      value={externalLocation}
+                      onChange={change => setExternalLocation(change.target.value)}
+                      required
+                    />
+                  </>
+                ) : (
+                  <>
+                    <Label htmlFor='event-room'>{t('eventos:admin.room')}</Label>
+                    <select
+                      id='event-room'
+                      className='rounded-2xl bg-gray-200/50 px-6 py-4'
+                      value={roomId}
+                      onChange={change => setRoomId(change.target.value)}
+                      required
+                    >
+                      <option value='' />
+                      {rooms.map(room => (
+                        <option key={room.id} value={room.id}>
+                          {room.name}
+                        </option>
+                      ))}
+                    </select>
+                  </>
+                )}
+              </div>
+              <div className='grid gap-2'>
+                <Label htmlFor='event-instructor'>{t('eventos:admin.instructor')}</Label>
+                <select
+                  id='event-instructor'
+                  className='rounded-2xl bg-gray-200/50 px-6 py-4'
+                  value={instructorId}
+                  onChange={event => setInstructorId(event.target.value)}
+                  required
+                >
+                  <option value='' />
+                  {instructors.map(instructor => (
+                    <option key={instructor.id ?? instructor.user_id} value={instructor.id ?? ''}>
+                      {instructor.full_name || instructor.email}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
           </CardContent>
         </Card>
-      )}
-      <EventSessionsPanel event={event} rooms={rooms} />
-      <LegacyEventAccessPanel event={event} />
 
-      {isCollaboration || event.type === 'recital' ? (
         <Card>
           <CardHeader>
-            <CardTitle>{t('eventos:admin.roster')}</CardTitle>
+            <CardTitle>{t('eventos:admin.image')}</CardTitle>
           </CardHeader>
-          <CardContent className='grid gap-4'>
-            {isCollaboration ? (
-              <DirectRegistrationForm
-                onSubmit={async payload => {
-                  const { ok } = await DansshipAPI.eventosAdmin.registerDirectly(event.id, payload);
-
-                  if (ok) {
-                    await reFetchRoster();
-                  }
-
-                  return ok;
-                }}
-              />
-            ) : null}
-            {event.type === 'recital' && canRegisterPayment ? (
-              <Button color='primary' variant='outlined' type='button' onClick={() => setPaymentOpen(true)}>
-                {t('eventos:admin.registerInstallmentPayment')}
-              </Button>
-            ) : null}
-            <EventoRoster
-              rows={rosterResponse?.data ?? []}
-              eventId={event.id}
-              canWithdraw={event.type === 'recital' && canWithdraw}
-              onWithdrawn={() => {
-                void reFetchRoster();
+          <CardContent className='grid gap-3'>
+            <OptionalFileUpload
+              value={imageFile}
+              previewUrl={previewUrl}
+              acceptedTypes={Object.values(PaymentProofContentType)}
+              isUploading={saving}
+              helperText={t('eventos:admin.imageHint')}
+              onChange={(file, nextPreviewUrl) => {
+                setImageFile(file);
+                setPreviewUrl(nextPreviewUrl ?? event.image_url ?? null);
               }}
             />
-            {event.type === 'recital' ? (
-              <InstallmentPaymentDialog
+          </CardContent>
+        </Card>
+
+        {usesExternalPlace ? null : (
+          <Card>
+            <CardHeader>
+              <CardTitle>{t('eventos:admin.collaboration')}</CardTitle>
+            </CardHeader>
+            <CardContent className='grid gap-4'>
+              <div className='flex items-center justify-between gap-4'>
+                <span>{t('eventos:admin.isCollaboration')}</span>
+                <Switch checked={isCollaboration} onCheckedChange={checked => setIsCollaboration(checked)} />
+              </div>
+              {isCollaboration ? (
+                <>
+                  <div className='grid gap-2'>
+                    <Label htmlFor='collaborator-email'>{t('eventos:admin.collaboratorEmail')}</Label>
+                    <Input
+                      id='collaborator-email'
+                      type='email'
+                      value={collaboratorEmail}
+                      onChange={event => setCollaboratorEmail(event.target.value)}
+                    />
+                    {collaboratorName ? (
+                      <p className='m-0 text-sm text-primary'>{collaboratorName}</p>
+                    ) : collaboratorError ? (
+                      <p className='m-0 text-sm text-destructive'>{t('eventos:admin.collaboratorNotFound')}</p>
+                    ) : null}
+                  </div>
+                  <div className='grid gap-2'>
+                    <Label htmlFor='participation'>{t('eventos:admin.participation')}</Label>
+                    <Input
+                      id='participation'
+                      type='number'
+                      min={0}
+                      max={100}
+                      value={participation}
+                      onChange={event => setParticipation(event.target.value)}
+                    />
+                    <p className='m-0 text-xs text-muted-foreground'>{t('eventos:admin.participationHint')}</p>
+                  </div>
+                  <OptionalFileUpload
+                    value={qrFile}
+                    previewUrl={qrPreviewUrl}
+                    acceptedTypes={Object.values(PaymentProofContentType)}
+                    isUploading={saving}
+                    helperText={t('eventos:admin.qrHint')}
+                    onChange={(file, nextPreviewUrl) => {
+                      setQrFile(file);
+                      setQrPreviewUrl(nextPreviewUrl ?? event.payment_qr_url ?? null);
+                    }}
+                  />
+                </>
+              ) : null}
+            </CardContent>
+          </Card>
+        )}
+
+        {isShowcase ? null : (
+          <Card>
+            <CardContent className='flex items-center justify-between gap-4 pt-6'>
+              <span className='grid gap-1'>
+                <span>{t('eventos:admin.simpleRegistration')}</span>
+                <span className='text-sm text-muted-foreground'>{t('eventos:admin.simpleRegistrationHint')}</span>
+              </span>
+              <Switch checked={simpleRegistration} onCheckedChange={checked => setSimpleRegistration(checked)} />
+            </CardContent>
+          </Card>
+        )}
+
+        {usesExternalPlace ? null : (
+          <Card>
+            <CardContent className='flex items-center justify-between gap-4 pt-6'>
+              <span>{t('eventos:admin.requiresPartner')}</span>
+              <Switch
+                checked={requiresPartner}
+                disabled={locked}
+                onCheckedChange={checked => setRequiresPartner(checked)}
+              />
+            </CardContent>
+          </Card>
+        )}
+
+        {isShowcase ? null : (
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                {eventType === 'recital' ? t('eventos:admin.installments') : t('eventos:admin.priceRules')}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {eventType === 'recital' ? (
+                <div className='grid gap-4'>
+                  {installmentDrafts.map((row, index) => (
+                    <div key={index} className='grid gap-2 md:grid-cols-[1fr_1fr_1fr_auto]'>
+                      <div className='grid gap-1'>
+                        <Label>{t('eventos:admin.installmentDue')}</Label>
+                        <Input
+                          type='date'
+                          disabled={locked}
+                          value={row.due_date}
+                          onChange={change =>
+                            setInstallmentDrafts(current =>
+                              current.map((item, itemIndex) =>
+                                itemIndex === index ? { ...item, due_date: change.target.value } : item,
+                              ),
+                            )
+                          }
+                          required
+                        />
+                      </div>
+                      <div className='grid gap-1'>
+                        <Label>{t('eventos:admin.installmentBase')}</Label>
+                        <Input
+                          type='number'
+                          min={1}
+                          disabled={locked}
+                          value={row.base}
+                          onChange={change =>
+                            setInstallmentDrafts(current =>
+                              current.map((item, itemIndex) =>
+                                itemIndex === index ? { ...item, base: change.target.value } : item,
+                              ),
+                            )
+                          }
+                          required
+                        />
+                      </div>
+                      <div className='grid gap-1'>
+                        <Label>{t('eventos:admin.installmentPlan')}</Label>
+                        <Input
+                          type='number'
+                          min={1}
+                          disabled={locked}
+                          value={row.plan}
+                          onChange={change =>
+                            setInstallmentDrafts(current =>
+                              current.map((item, itemIndex) =>
+                                itemIndex === index ? { ...item, plan: change.target.value } : item,
+                              ),
+                            )
+                          }
+                          required
+                        />
+                      </div>
+                      <div className='flex items-end'>
+                        <Button
+                          color='primary'
+                          variant='outlined'
+                          type='button'
+                          disabled={locked || installmentDrafts.length < 2}
+                          onClick={() =>
+                            setInstallmentDrafts(current => current.filter((_, itemIndex) => itemIndex !== index))
+                          }
+                        >
+                          {t('eventos:admin.removeInstallment')}
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                  <Button
+                    color='primary'
+                    variant='outlined'
+                    type='button'
+                    disabled={locked}
+                    onClick={() => setInstallmentDrafts(current => [...current, { due_date: '', base: '', plan: '' }])}
+                  >
+                    {t('eventos:admin.addInstallment')}
+                  </Button>
+                  {installmentDateError ? (
+                    <p className='m-0 text-sm text-destructive'>{t('eventos:admin.installmentDueBeforeEvent')}</p>
+                  ) : null}
+                  <p className='m-0 text-sm'>
+                    {t('eventos:admin.installmentTotalBase')}:{' '}
+                    {formatPrice(
+                      installmentDrafts.reduce((sum, row) => sum + Number(row.base || 0), 0),
+                      'COP',
+                    )}
+                  </p>
+                  <p className='m-0 text-sm'>
+                    {t('eventos:admin.installmentTotalPlan')}:{' '}
+                    {formatPrice(
+                      installmentDrafts.reduce((sum, row) => sum + Number(row.plan || 0), 0),
+                      'COP',
+                    )}
+                  </p>
+                </div>
+              ) : (
+                <PriceTiersEditor
+                  conditions={conditions}
+                  tiers={tiers}
+                  basePrice={basePrice}
+                  baseLabel={requiresPartner ? t('eventos:admin.basePricePair') : t('eventos:admin.basePrice')}
+                  locked={locked}
+                  onChange={setTiers}
+                  onBasePriceChange={setBasePrice}
+                />
+              )}
+            </CardContent>
+          </Card>
+        )}
+        <EventSessionsPanel event={event} rooms={rooms} />
+        <LegacyEventAccessPanel event={event} />
+
+        {isCollaboration || event.type === 'recital' ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>{t('eventos:admin.roster')}</CardTitle>
+            </CardHeader>
+            <CardContent className='grid gap-4'>
+              {isCollaboration ? (
+                <DirectRegistrationForm
+                  onSubmit={async payload => {
+                    const { ok } = await DansshipAPI.eventosAdmin.registerDirectly(event.id, payload);
+
+                    if (ok) {
+                      await reFetchRoster();
+                    }
+
+                    return ok;
+                  }}
+                />
+              ) : null}
+              {event.type === 'recital' && canRegisterPayment ? (
+                <Button color='primary' variant='outlined' type='button' onClick={() => setPaymentOpen(true)}>
+                  {t('eventos:admin.registerInstallmentPayment')}
+                </Button>
+              ) : null}
+              <EventoRoster
+                rows={rosterResponse?.data ?? []}
                 eventId={event.id}
-                open={paymentOpen}
-                onOpenChange={setPaymentOpen}
-                onRegistered={() => {
+                canWithdraw={event.type === 'recital' && canWithdraw}
+                onWithdrawn={() => {
                   void reFetchRoster();
                 }}
               />
-            ) : null}
-          </CardContent>
-        </Card>
-      ) : null}
+              {event.type === 'recital' ? (
+                <InstallmentPaymentDialog
+                  eventId={event.id}
+                  open={paymentOpen}
+                  onOpenChange={setPaymentOpen}
+                  onRegistered={() => {
+                    void reFetchRoster();
+                  }}
+                />
+              ) : null}
+            </CardContent>
+          </Card>
+        ) : null}
+      </fieldset>
     </form>
   );
 }

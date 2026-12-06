@@ -69,7 +69,7 @@
   },
   "cash": {
     "title": "Ingresos en efectivo",
-    "description": "Cobros aprobados. El efectivo es el cargo en pasarela; el reconocido suma la billetera aplicada.",
+    "description": "Cobros aprobados. El efectivo es el cargo en pasarela; el reconocido suma la billetera aplicada. No incluye pagos devueltos.",
     "intents": "Intents",
     "cashCollected": "Efectivo cobrado",
     "walletApplied": "Billetera aplicada",

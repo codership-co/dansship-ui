@@ -24,6 +24,7 @@ import { EventSessionsPanel, conflictMessage } from './event-sessions-panel';
 import { EventTermsEditor } from './event-terms-editor';
 import { EventTypeLabelsDialog } from './event-type-labels-dialog';
 import { UndatedSessionTemplates } from './undated-session-templates';
+import { useDuplicateEvent } from './use-duplicate-event';
 
 import { OptionalFileUpload } from '@components/forms/optional-file-upload';
 import { SpinnerLoader } from '@components/loaders';
@@ -32,8 +33,8 @@ import {
   DansshipAPI,
   PaymentProofContentType,
   bogotaDateTimeToIso,
+  isDuplicableEvent,
   participationErrorMessage,
-  type AdminEventListItem,
   type EventAdmin,
   type EventCreatePayload,
   type EventUpdatePayload,
@@ -169,6 +170,7 @@ interface EventInfoFormProps {
 export function EventInfoForm({ event, onSaved }: EventInfoFormProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { duplicate } = useDuplicateEvent();
   const isNew = !event;
   const asksSession = isNew || !event.starts_at;
   const locked = Boolean(event?.fields_locked);
@@ -191,10 +193,7 @@ export function EventInfoForm({ event, onSaved }: EventInfoFormProps) {
 
   const rooms = roomsResponse?.data ?? [];
   const instructors = (instructorsResponse?.data ?? []).filter(item => Boolean(item.id));
-  // The list carries `type: "configured"` for events configured by participant types (no `configuration_model`).
-  const duplicable = (eventsResponse?.data ?? []).filter(
-    (item: AdminEventListItem) => item.kind === 'event' && item.type === 'configured',
-  );
+  const duplicable = (eventsResponse?.data ?? []).filter(isDuplicableEvent);
   const labelOptions = labels.filter(label => label.is_offered || label.id === event?.type_label_id);
 
   if (!roomsResponse || !instructorsResponse) {
@@ -273,19 +272,6 @@ export function EventInfoForm({ event, onSaved }: EventInfoFormProps) {
         setHasOwnQr(true);
       }
     }
-  };
-
-  const duplicate = async (sourceId: string) => {
-    const { ok, data, error } = await DansshipAPI.eventosAdmin.duplicate(sourceId);
-
-    if (!ok || !data) {
-      toast.error(participationErrorMessage(error, t, 'eventos:info.duplicateFailed'));
-
-      return;
-    }
-
-    toast.success(t('eventos:info.duplicated'));
-    navigate(PageURLS.admin.eventoEdit(data.id), { viewTransition: true });
   };
 
   const create = async (values: EventInfoValues) => {
@@ -457,7 +443,7 @@ export function EventInfoForm({ event, onSaved }: EventInfoFormProps) {
       {event && !event.starts_at ? (
         <p className='m-0 rounded-xl bg-secondary px-3.5 py-3 text-sm font-medium'>{t('eventos:info.undatedNotice')}</p>
       ) : null}
-      {locked ? (
+      {locked && event?.phase !== 'cancelled' ? (
         <p className='m-0 rounded-xl border border-destructive/35 bg-destructive/10 px-3.5 py-3 text-sm font-medium'>
           {t('eventos:info.lockedNotice')}
         </p>

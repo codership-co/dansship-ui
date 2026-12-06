@@ -9,16 +9,22 @@ import { type TypeEditorSectionProps } from './section-props';
 
 import { FormBuilder, FormBuilderRow } from '@components/modules/dynamic-form';
 import { Badge, Card, CardContent, CardHeader, CardTitle } from '@components/ui';
-
-import type { ParticipantField } from '@core/api';
+import { chargesMoney, type ParticipantField } from '@core/api';
 
 /** The team edits the copy and picks the Inscritos columns of an event form. */
 const EVENT_FORM_FEATURES = { listColumn: true, adminCopy: true };
+/** With «Permite varios números», each item can be asked once per act. */
+const ACTS_FORM_FEATURES = { ...EVENT_FORM_FEATURES, perAct: true };
 
 /** Formulario: the type's questions grouped in sections (the shared `FormBuilder`); ticket options add fixed rows. */
 export function FormSection({ form }: TypeEditorSectionProps) {
   const { t } = useTranslation();
-  const [fields, options] = useWatch({ control: form.control, name: ['fields', 'registration_options'] });
+  const [fields, options, allowsActs, contribution] = useWatch({
+    control: form.control,
+    name: ['fields', 'registration_options', 'allows_multiple_acts', 'contribution_model'],
+  });
+  // The knob only exists on types that charge no money (the save drops it otherwise).
+  const multipleActs = allowsActs && !chargesMoney(contribution);
   const asksTickets = options.some(option => REGISTRATION_OPTION_EDITORS[option.kind].asksTicketPeople);
   const always = (
     <Badge variant='outline' size='small' className='text-muted-foreground'>
@@ -32,10 +38,15 @@ export function FormSection({ form }: TypeEditorSectionProps) {
         <CardTitle>{t('eventos:participation.editor.form')}</CardTitle>
         <InfoTooltip content={t('forms:builder.sectionsHint')} />
       </CardHeader>
-      <CardContent>
+      <CardContent className='grid gap-3'>
+        {multipleActs ? (
+          <p className='m-0 rounded-xl bg-secondary px-3.5 py-3 text-sm'>
+            {t('eventos:participation.editor.perActNotice')}
+          </p>
+        ) : null}
         <FormBuilder<ParticipantField>
           items={fields}
-          features={EVENT_FORM_FEATURES}
+          features={multipleActs ? ACTS_FORM_FEATURES : EVENT_FORM_FEATURES}
           onChange={next => form.setValue('fields', next, { shouldDirty: true })}
           leading={
             // Name and email are always asked: from each ticket, or from the person who signs up.

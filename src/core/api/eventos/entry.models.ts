@@ -11,6 +11,7 @@ export interface EntryEventInfo {
   name: string;
   starts_at: string;
   place: string | null;
+  is_cancelled?: boolean;
 }
 
 /** What the QR screen shows. `code` is filled only by the code endpoints. */
@@ -49,6 +50,7 @@ export interface DoorEvent {
   entry_opens_at: string;
   entry_closes_at: string;
   is_open: boolean;
+  is_cancelled?: boolean;
   counters: EntryCounters;
 }
 

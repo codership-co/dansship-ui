@@ -1,5 +1,7 @@
 /** Participant types and signups of an event (ADR-064, events redesign). Mirrors polership-api participation_schema.py. */
 
+import type { EventRefundMethod } from './eventos.models';
+
 /** "¿Quién se inscribe?": one entry per kind; the UI registries key on these. */
 export type RegistrationOptionKind = 'single' | 'pair' | 'group' | 'multi_ticket' | 'group_booking';
 export type PricingModelKind = 'per_person' | 'package';
@@ -66,6 +68,8 @@ export interface ParticipantField {
   visible_when?: FieldVisibleWhen | null;
   admin_editable_copy?: boolean;
   show_in_admin_list?: boolean;
+  /** «Se pide en cada número»: answered inside each act (only while the type's `allows_multiple_acts`). */
+  per_act?: boolean;
 }
 
 export interface ParticipantFee {
@@ -198,6 +202,8 @@ export interface ParticipantTypeUpsert {
   pay_later_deadline: PayLaterDeadline | null;
   email_settings: EmailSettings | null;
   donation_types: Array<DonationType>;
+  /** «Permite varios números»: one signup holds several acts (free types only). */
+  allows_multiple_acts: boolean;
 }
 
 export interface ParticipantTypeAdmin extends ParticipantTypeUpsert {
@@ -239,7 +245,9 @@ export interface LandingParticipantType {
   minors: ParticipantMinorsRules;
   pricing_model: PricingModelKind;
   packages: Array<PublicPackage>;
+  /** With acts: her individual signup (she may still sign up a group or pair). */
   my_signup_id: string | null;
+  allows_multiple_acts?: boolean;
 }
 
 export interface LandingParticipation {
@@ -276,7 +284,11 @@ export interface ParticipantForm {
   family_minors: Array<FamilyMinorOption>;
   registration_options: Array<RegistrationOption>;
   terms: ParticipantTermsPreview | null;
+  /** With acts: her individual signup (one per person); null if none. */
   my_signup_id: string | null;
+  allows_multiple_acts?: boolean;
+  /** Every registration she signed in the type (her own and the groups she leads), oldest first. */
+  my_signup_ids?: Array<string>;
 }
 
 export interface LinkAnswer {
@@ -335,8 +347,16 @@ export interface SignupMemberPayload {
   family_minor_user_id?: string | null;
 }
 
+/** One act of a signup: `id` keeps an existing act, none adds one. */
+export interface SignupActPayload {
+  id?: string;
+  answers: Record<string, SignupAnswerValue>;
+}
+
 export interface SignupSubmitPayload {
   answers: Record<string, SignupAnswerValue>;
+  /** Types with acts: the acts to keep (by `id`) and the new ones; an act in review left out is withdrawn. */
+  acts?: Array<SignupActPayload>;
   members: Array<SignupMemberPayload>;
   donation_type_ids: Array<string>;
   accepted_terms: boolean;
@@ -366,6 +386,35 @@ export interface SignupAnswerView {
   replaceable?: boolean;
 }
 
+export type SignupActStatus = 'in_review' | 'approved' | 'not_approved';
+
+/** One act («número») of a signup, as the person sees it. */
+export interface SignupAct {
+  id: string;
+  /** 1, 2, … over the live acts. */
+  number: number;
+  title: string | null;
+  status: SignupActStatus;
+  answers: Array<SignupAnswerView>;
+  raw_answers: Record<string, SignupAnswerValue>;
+  editable: boolean;
+  removable: boolean;
+}
+
+export interface AdminSignupAct extends SignupAct {
+  admin_copies: Record<string, string>;
+  reviewed_at: string | null;
+  /** The act's answers the team may rewrite (the announcement). */
+  editable_copy_fields: Array<string>;
+}
+
+export interface MyActRow {
+  id: string;
+  number: number;
+  title: string | null;
+  status: SignupActStatus;
+}
+
 export interface MySignup {
   id: string;
   event_id: string;
@@ -387,9 +436,13 @@ export interface MySignup {
   edits_close_at: string | null;
   editable: boolean;
   submitted_at: string;
+  allows_multiple_acts?: boolean;
+  /** Signup fields only live in `answers`; the per-act ones are in each act. */
+  acts?: Array<SignupAct>;
 }
 
-export interface AdminSignupDetail extends MySignup {
+export interface AdminSignupDetail extends Omit<MySignup, 'acts'> {
+  acts?: Array<AdminSignupAct>;
   signer_name: string;
   signer_email: string | null;
   signer_phone: string | null;
@@ -408,6 +461,9 @@ export interface AdminSignupDetail extends MySignup {
   refund_due?: boolean;
   refunded_outside_at?: string | null;
   refunded_outside_by_name?: string | null;
+  /** A cancelled event takes no decisions; its money is solved in the event's refunds. */
+  event_cancelled?: boolean;
+  refund_method?: EventRefundMethod | null;
 }
 
 export type TermsSource = 'self' | 'admin';
@@ -422,6 +478,15 @@ export interface SignupTermsAcceptance {
 export interface AdminSignupUpdatePayload {
   admin_copies?: Record<string, string>;
   admin_note?: string;
+  /** The announcement copy of each act. */
+  acts?: Array<{ act_id: string; admin_copies: Record<string, string> }>;
+}
+
+export type ActDecision = 'approve' | 'reject';
+
+/** `POST /admin/events/signups/{id}/review`: several acts at once, one email. */
+export interface AdminSignupReviewPayload {
+  acts: Array<{ act_id: string; decision: ActDecision }>;
 }
 
 export type InstallmentViewStatus = 'pending' | 'overdue' | 'in_review' | 'paid';
@@ -440,6 +505,8 @@ export interface MyParticipationRow {
   /** `registration` = a legacy event (served by `/events/registrations/me` in the UI until the API closes gap G3). */
   kind: 'signup' | 'ticket' | 'registration';
   repayable: boolean;
+  /** The event was cancelled: shown in history only, without QR nor payments. */
+  event_cancelled?: boolean;
   id: string;
   signup_id: string | null;
   event_id: string;
@@ -464,6 +531,8 @@ export interface MyParticipationRow {
   issues_entry_qr: boolean;
   installments?: Array<SignupInstallmentView>;
   pay_action?: ParticipationPayAction;
+  /** A signup with acts: its live acts. */
+  acts?: Array<MyActRow>;
 }
 
 export interface PeopleFilterChip {
@@ -512,6 +581,7 @@ export interface ParticipationPersonRow {
   /** Not approved with an approved payment, not yet marked as refunded outside the platform. */
   refund_due?: boolean;
   refunded_outside?: boolean;
+  refund_method?: EventRefundMethod | null;
   terms_source?: TermsSource | null;
 }
 
@@ -538,6 +608,10 @@ export interface ParticipationSummary {
     approved: number;
     not_approved: number;
     total: number;
+    /** Types with acts: the live acts by status (null otherwise). */
+    acts_in_review?: number | null;
+    acts_approved?: number | null;
+    acts_not_approved?: number | null;
   }>;
   expected_people: { total: number; tickets: number; ticket_minors: number; performers: number; members: number };
   revenue: {
@@ -659,6 +733,8 @@ export interface SignupApplication {
   participant_type_id: string;
   registration_option?: RegistrationOptionKind | null;
   answers: Record<string, SignupAnswerValue>;
+  /** Types with acts: the acts (free types only). */
+  acts?: Array<SignupActPayload>;
   members: Array<SignupMemberPayload>;
   tickets: Array<TicketInputPayload>;
   partner_email?: string | null;

@@ -433,12 +433,12 @@ export function BookingModal({
                 <ProfilePicture
                   className='size-20 border-primary border-2'
                   image={selectedClass.instructor?.photo_url || undefined}
-                  alt={selectedClass.instructor?.full_name || t('bookings:instructorTBA')}
+                  alt={selectedClass.instructor?.public_name || t('bookings:instructorTBA')}
                   useAuthFallback={false}
                 />
               </section>
               <section className='grid content-center text-center xs:text-right'>
-                <p className='m-0 font-bold'>{selectedClass.instructor?.full_name || t('bookings:instructorTBA')}</p>
+                <p className='m-0 font-bold'>{selectedClass.instructor?.public_name || t('bookings:instructorTBA')}</p>
                 <label className='m-0 whitespace-nowrap'>{t('bookings:instructor')}</label>
               </section>
             </section>

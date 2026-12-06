@@ -141,6 +141,8 @@ export function findNextTeaching(
   }
 
   for (const event of events) {
+    if (event.is_cancelled) continue;
+
     if (new Date(event.ends_at).getTime() <= nowMs) continue;
 
     candidates.push({

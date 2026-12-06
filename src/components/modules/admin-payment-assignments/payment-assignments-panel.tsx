@@ -137,7 +137,7 @@ export function PaymentAssignmentsPanel({ onReady }: { onReady: (openCreate: () 
     (payload: {
       user_id: string;
       payment_type: PaymentType;
-      amount: number;
+      amount: number | null;
       start_date: string;
       end_date: string | null;
     }) => DansshipAPI.instructorPaymentsAdmin.createPaymentAssignment(payload),
@@ -147,7 +147,7 @@ export function PaymentAssignmentsPanel({ onReady }: { onReady: (openCreate: () 
       assignmentId: string,
       payload: {
         payment_type: PaymentType;
-        amount: number;
+        amount: number | null;
         start_date: string;
         end_date: string | null;
       },
@@ -195,7 +195,7 @@ export function PaymentAssignmentsPanel({ onReady }: { onReady: (openCreate: () 
     setPerson({ id: assignment.user_id, full_name: assignment.full_name, email: assignment.email });
     setQuery('');
     setPaymentType(assignment.payment_type);
-    setAmount(String(assignment.amount));
+    setAmount(assignment.amount === null ? '' : String(assignment.amount));
     setStartDate(assignment.start_date);
     setEndDate(assignment.end_date ?? '');
   };
@@ -208,9 +208,16 @@ export function PaymentAssignmentsPanel({ onReady }: { onReady: (openCreate: () 
   const formatDay = (value: string) => format(parseISO(value), 'd MMM yyyy', { locale });
 
   const handleSave = async () => {
+    const extrasOnly = paymentType === 'extras_only';
     const parsedAmount = Number(amount);
 
-    if (!person || !startDate || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+    if (!person || !startDate) {
+      toast.error(t('admin:paymentAssignments.invalidBasics'));
+
+      return;
+    }
+
+    if (!extrasOnly && (!Number.isFinite(parsedAmount) || parsedAmount <= 0)) {
       toast.error(t('admin:paymentAssignments.invalid'));
 
       return;
@@ -224,7 +231,7 @@ export function PaymentAssignmentsPanel({ onReady }: { onReady: (openCreate: () 
 
     const payload = {
       payment_type: paymentType,
-      amount: parsedAmount,
+      amount: extrasOnly ? null : parsedAmount,
       start_date: startDate,
       end_date: endDate || null,
     };
@@ -314,10 +321,12 @@ export function PaymentAssignmentsPanel({ onReady }: { onReady: (openCreate: () 
                           {t(`admin:paymentAssignments.states.${row.state}`)}
                         </Badge>
                       </div>
-                      <p className='text-sm'>
-                        {formatPrice(row.amount, 'COP')}
-                        {t(`admin:paymentAssignments.amountSuffix.${row.payment_type}`)}
-                      </p>
+                      {row.amount === null ? null : (
+                        <p className='text-sm'>
+                          {formatPrice(row.amount, 'COP')}
+                          {t(`admin:paymentAssignments.amountSuffix.${row.payment_type}`)}
+                        </p>
+                      )}
                       <p className='text-sm text-muted-foreground'>
                         {row.end_date
                           ? t('admin:paymentAssignments.range', {
@@ -412,21 +421,24 @@ export function PaymentAssignmentsPanel({ onReady }: { onReady: (openCreate: () 
                 <SelectContent>
                   <SelectItem value='hourly_classes'>{t('admin:paymentAssignments.types.hourly_classes')}</SelectItem>
                   <SelectItem value='fixed_amount'>{t('admin:paymentAssignments.types.fixed_amount')}</SelectItem>
+                  <SelectItem value='extras_only'>{t('admin:paymentAssignments.types.extras_only')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
-            <div className='grid gap-1.5'>
-              <Label htmlFor='payment-assignment-amount'>{t('admin:paymentAssignments.amount')}</Label>
-              <Input
-                id='payment-assignment-amount'
-                type='number'
-                min='1'
-                step='1'
-                value={amount}
-                onChange={event => setAmount(event.target.value)}
-              />
-            </div>
+            {paymentType === 'extras_only' ? null : (
+              <div className='grid gap-1.5'>
+                <Label htmlFor='payment-assignment-amount'>{t('admin:paymentAssignments.amount')}</Label>
+                <Input
+                  id='payment-assignment-amount'
+                  type='number'
+                  min='1'
+                  step='1'
+                  value={amount}
+                  onChange={event => setAmount(event.target.value)}
+                />
+              </div>
+            )}
 
             <div className='grid gap-1.5'>
               <Label htmlFor='payment-assignment-start'>{t('admin:paymentAssignments.start')}</Label>

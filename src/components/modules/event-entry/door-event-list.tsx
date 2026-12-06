@@ -36,9 +36,15 @@ export function DoorEventList() {
               >
                 <div className='flex items-start justify-between gap-2'>
                   <p className='m-0 font-title text-lg font-bold'>{event.name}</p>
-                  <Badge variant={event.is_open ? 'outlineActive' : 'outlineNeutral'} size='small'>
-                    {event.is_open ? t('eventos:door.open') : t('eventos:door.notOpen')}
-                  </Badge>
+                  {event.is_cancelled ? (
+                    <Badge variant='destructive' size='small'>
+                      {t('eventos:lifecycle.phase.cancelled')}
+                    </Badge>
+                  ) : (
+                    <Badge variant={event.is_open ? 'outlineActive' : 'outlineNeutral'} size='small'>
+                      {event.is_open ? t('eventos:door.open') : t('eventos:door.notOpen')}
+                    </Badge>
+                  )}
                 </div>
                 <p className='m-0 text-sm text-muted-foreground'>
                   {[format(new Date(event.starts_at), t('eventos:entry.dateFormat'), { locale }), event.place]

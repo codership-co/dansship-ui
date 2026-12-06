@@ -14,6 +14,22 @@ interface ParticipantTypeCardProps {
 }
 
 /** One card per active participant type on the event page: its copy, price and state. */
+/**
+ * Act types: one individual signup per person, groups and pairs without limit. Once she has her own signup,
+ * the card offers another one only through the group or pair options the type has (null when it has none).
+ */
+function anotherSignupLabel(type: LandingParticipantType): string | null {
+  const kinds = new Set(type.registration_options.map(option => option.kind));
+  const group = kinds.has('group');
+  const pair = kinds.has('pair');
+
+  if (group && pair) return 'eventos:participation.acts.signUpGroupOrPair';
+
+  if (group) return 'eventos:participation.acts.signUpGroup';
+
+  return pair ? 'eventos:participation.acts.signUpPair' : null;
+}
+
 export function ParticipantTypeCard({ type, onStart }: ParticipantTypeCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -21,6 +37,7 @@ export function ParticipantTypeCard({ type, onStart }: ParticipantTypeCardProps)
   const closesLabel = bogotaDayLabel(type.closes_at);
   const prices = displayPrice(type, t('eventos:participation.card.minorsRow', { age: type.minors.max_age ?? '' }));
   const title = type.card_copy.title || type.name;
+  const otherSignupLabel = anotherSignupLabel(type);
 
   return (
     <section className='grid gap-3 rounded-[14px] border border-primary/30 bg-white p-4'>
@@ -67,6 +84,18 @@ export function ParticipantTypeCard({ type, onStart }: ParticipantTypeCardProps)
       ) : null}
       {/* Full width on phones (easy to reach with the thumb), right-aligned from tablets up. */}
       <div className='grid gap-2 sm:flex sm:flex-wrap sm:justify-end'>
+        {type.my_signup_id && type.allows_multiple_acts && open && otherSignupLabel ? (
+          // Act types: one individual signup per person, groups and pairs without limit.
+          <Button
+            className='w-full sm:w-auto'
+            type='button'
+            variant='outlined'
+            color='primary'
+            onClick={() => onStart(type)}
+          >
+            {t(otherSignupLabel)}
+          </Button>
+        ) : null}
         {type.my_signup_id ? (
           <Button
             className='w-full sm:w-auto'

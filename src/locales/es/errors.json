@@ -100,7 +100,7 @@
     "PARTNER_NOT_FOUND": "Ese correo no tiene cuenta Dansship. Tu pareja debe tener una cuenta.",
     "PARTNER_SELF_REFERENCE": "Escribe el correo de tu pareja, no el tuyo.",
     "EVENT_SIGNUP_NOT_PAYABLE": "Esta inscripción no tiene un pago pendiente ahora.",
-    "EVENT_SIGNUP_NOT_REFUNDABLE": "Solo se marca como devuelta una inscripción no aprobada con un pago aprobado.",
+    "EVENT_SIGNUP_NOT_REFUNDABLE": "Esta inscripción no tiene dinero por devolver.",
     "EVENT_USE_ENROLLMENT": "Este evento se inscribe con «Inscribir persona».",
     "EVENT_ENROLLMENT_INVALID": "Indica si la persona ya pagó o paga después.",
     "EVENT_PROOF_KEY_INVALID": "No pudimos usar ese comprobante. Súbelo de nuevo.",
@@ -111,7 +111,24 @@
     "EVENT_ANSWER_FILE_NOT_FOUND": "No encontramos ese archivo.",
     "EVENT_FORM_FIELD_NOT_FOUND": "No encontramos esa pregunta del formulario.",
     "EVENT_ANSWER_FILE_UPLOAD_NOT_CONFIGURED": "La subida de archivos no está disponible en este momento.",
-    "EVENT_ANSWER_FILE_UPLOAD_FAILED": "No pudimos preparar la subida del archivo. Inténtalo de nuevo."
+    "EVENT_ANSWER_FILE_UPLOAD_FAILED": "No pudimos preparar la subida del archivo. Inténtalo de nuevo.",
+    "EVENT_CANCELLED": "Este evento se canceló.",
+    "EVENT_FINISHED": "Este evento ya pasó y no recibe más inscripciones.",
+    "EVENT_UNPUBLISH_BLOCKED": "No puedes pasarlo a Borrador: tiene inscripciones o pagos en curso. Si no se va a hacer, cancélalo.",
+    "EVENT_CANCEL_NOT_DATED": "Este borrador no tiene fechas, así que no se puede cancelar.",
+    "EVENT_CANCEL_LEGACY_HAS_REGISTRATIONS": "Este evento es del modelo anterior y ya tuvo inscripciones o compras, así que no se puede cancelar.",
+    "EVENT_CANCEL_REASON_REQUIRED": "Escribe el motivo interno.",
+    "EVENT_CANCEL_CAUSE_REQUIRED": "Elige quién causó la cancelación.",
+    "EVENT_CANCEL_CAUSE_NOT_ALLOWED": "Solo un evento privado pregunta quién causó la cancelación.",
+    "EVENT_REFUND_PAYMENT_OPEN": "Esta persona tiene un pago en curso. Resuélvelo antes de marcar la devolución.",
+    "EVENT_REFUND_NOT_ACCEPTED": "Confirma que la persona aceptó recibirlo en su billetera.",
+    "EVENT_REFUND_WALLET_UNAVAILABLE": "Este pago no se puede devolver a la billetera.",
+    "EVENT_REFUND_WALLET_FINAL": "Ya se devolvió a la billetera y no se puede deshacer.",
+    "EVENT_REFUND_ALREADY_MARKED": "Ya está marcado como devuelto por fuera. Desmárcalo primero.",
+    "EVENT_SIGNUP_ACT_NOT_FOUND": "No encontramos ese número. Recarga la página e inténtalo de nuevo.",
+    "EVENT_SIGNUP_ACT_NOT_REMOVABLE": "Un número aprobado no se puede quitar. Si necesitas cambiarlo, escríbenos.",
+    "EVENT_ACTS_CONFIG_LOCKED": "No se puede apagar «Permite varios números»: hay inscripciones con más de un número.",
+    "EVENT_PERSON_HAS_TICKET": "Esta persona ya tiene entrada de invitada para este evento. Para inscribirla como artista o integrante, primero hay que devolver esa entrada."
   },
   "combo": {
     "addFigureFailed": "Error al agregar la figura al combo",
@@ -128,6 +145,11 @@
     "file_not_owned": "Ese archivo no es tuyo. Sube el tuyo de nuevo.",
     "link_not_allowed": "Aquí hay que subir el archivo; no se acepta un enlace.",
     "edit_window_closed": "Ya pasó la fecha para hacer cambios en tu inscripción.",
-    "edit_deadline_before_close": "El plazo para cambiar los datos no puede terminar antes del cierre de inscripción."
+    "edit_deadline_before_close": "El plazo para cambiar los datos no puede terminar antes del cierre de inscripción.",
+    "single_exists": "Ya tienes tu inscripción individual. Agrega el número a ella desde «Mis reservas».",
+    "performer": "Este correo ya entra al evento como artista o integrante de un grupo. Su entrada ya está incluida.",
+    "members_per_act": "Las integrantes del grupo se piden una sola vez: esa pregunta no puede ir «en cada número».",
+    "depends_on_act_field": "Una pregunta de la inscripción no puede depender de una que se pide en cada número.",
+    "no_open_acts": "No hay números por decidir en esta inscripción."
   }
 }

@@ -7,6 +7,7 @@ import { LuDownload, LuPlus, LuPrinter } from 'react-icons/lu';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 
+import { DownloadActsCsv } from './download-acts-csv';
 import { DownloadAnswerFiles } from './download-answer-files';
 import { EntryPersonDialog } from './entry-person-dialog';
 import { ParticipationPrintList, PRINT_BODY_CLASS } from './participation-print-list';
@@ -49,8 +50,12 @@ export function PersonStatusBadge({ row }: { row: Pick<ParticipationPersonRow, '
   );
 }
 
-/** A not-approved paid signup: its money is returned outside the platform, then marked. */
-export function RefundBadge({ row }: { row: Pick<ParticipationPersonRow, 'refund_due' | 'refunded_outside'> }) {
+/** Money to return (not approved, or a cancelled event), or already returned and how. */
+export function RefundBadge({
+  row,
+}: {
+  row: Pick<ParticipationPersonRow, 'refund_due' | 'refunded_outside' | 'refund_method'>;
+}) {
   const { t } = useTranslation();
 
   if (row.refund_due) {
@@ -63,7 +68,11 @@ export function RefundBadge({ row }: { row: Pick<ParticipationPersonRow, 'refund
 
   return row.refunded_outside ? (
     <Badge variant='outlineNeutral' size='small'>
-      {t('eventos:participation.people.refundedOutside')}
+      {t(
+        row.refund_method === 'wallet'
+          ? 'eventos:participation.people.refundedWallet'
+          : 'eventos:participation.people.refundedOutside',
+      )}
     </Badge>
   ) : null;
 }
@@ -88,6 +97,8 @@ interface ParticipationPeopleTableProps {
   eventSlug: string;
   eventName?: string;
   eventStartsAt?: string | null;
+  /** Nobody else is enrolled in a cancelled event. */
+  isCancelled?: boolean;
 }
 
 export function ParticipationPeopleTable({
@@ -95,6 +106,7 @@ export function ParticipationPeopleTable({
   eventSlug,
   eventName = '',
   eventStartsAt,
+  isCancelled = false,
 }: ParticipationPeopleTableProps) {
   const { t } = useTranslation();
   const canEnroll = useOrPermissions(AssistedPermissions.eventEnroll);
@@ -246,7 +258,7 @@ export function ParticipationPeopleTable({
           })}
         </div>
         <div className='flex flex-wrap gap-2'>
-          {canEnroll ? (
+          {canEnroll && !isCancelled ? (
             <Link to={PageURLS.admin.assistedEvent(eventId)} viewTransition>
               <Button type='button' variant='solid' color='primary'>
                 <LuPlus className='size-4' aria-hidden />
@@ -269,6 +281,7 @@ export function ParticipationPeopleTable({
             <LuDownload className='size-4' aria-hidden />
             {t('eventos:participation.people.exportCsv')}
           </Button>
+          <DownloadActsCsv eventId={eventId} eventSlug={eventSlug} />
         </div>
       </div>
       <div className='grid gap-2 sm:grid-cols-[minmax(0,1fr)_14rem_14rem]'>

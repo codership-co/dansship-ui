@@ -43,7 +43,8 @@
     "required": "Obligatorio",
     "requiredFor": "Obligatorio: {{label}}",
     "visibleWhenHint": "solo si es {{value}}",
-    "sectionsHint": "Agrupa las preguntas en secciones, como en Google Forms: cada sección tiene un título y, si quieres, una descripción. Las preguntas que van después de una sección le pertenecen."
+    "sectionsHint": "Agrupa las preguntas en secciones, como en Google Forms: cada sección tiene un título y, si quieres, una descripción. Las preguntas que van después de una sección le pertenecen.",
+    "perAct": "En cada número"
   },
   "dialog": {
     "addQuestion": "Agregar pregunta",
@@ -85,6 +86,8 @@
     },
     "fileVideoHint": "Los videos se piden por enlace: pesan demasiado para subirlos.",
     "allowLink": "Permitir un enlace en lugar del archivo",
-    "allowLinkHint": "Por ejemplo, el enlace de un video en YouTube o Google Drive."
+    "allowLinkHint": "Por ejemplo, el enlace de un video en YouTube o Google Drive.",
+    "perAct": "Se pide en cada número",
+    "perActHint": "Se responde una vez por cada número (por ejemplo, la canción). Si no, se pide una sola vez por inscripción."
   }
 }

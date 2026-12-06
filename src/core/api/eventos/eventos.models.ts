@@ -1,6 +1,11 @@
 import type { LandingParticipation } from './participation.models';
 
-export type EventStatus = 'draft' | 'published';
+export type EventStatus = 'draft' | 'published' | 'cancelled';
+/** What the event is now; "finished" is computed by the API. Badges and behavior use this. */
+export type EventPhase = 'draft' | 'published' | 'finished' | 'cancelled';
+export type EventCatalogSection = 'upcoming' | 'past';
+export type EventCancellationCause = 'academy' | 'customer';
+export type EventRefundMethod = 'outside' | 'wallet';
 export type EventType = 'taller' | 'clase_especial' | 'recital' | 'showcase' | 'configured';
 /** `participant_types`: Información + participant types; `legacy`: the old flat events. Chooses the editor. */
 export type EventConfigurationModel = 'legacy' | 'participant_types';
@@ -106,6 +111,7 @@ export interface EventCatalogCard {
   sold_out: boolean;
   type?: EventType | null;
   type_label?: string | null;
+  phase: EventPhase;
 }
 
 export interface LandingPriceRow {
@@ -167,6 +173,72 @@ export interface EventLanding {
   payment_qr_url?: string | null;
   /** ADR-064: participant types this viewer can see (showcase events only). */
   participation?: LandingParticipation | null;
+  /** Finished or cancelled: the page stays, without prices nor signups. */
+  phase: EventPhase;
+  cancellation_message?: string | null;
+  /** This viewer paid and the academy cancelled. */
+  viewer_refund_due?: boolean;
+}
+
+export interface EventCancellation {
+  cancelled_at: string;
+  cancelled_by_name: string | null;
+  cause: EventCancellationCause;
+  /** Internal: only admins see it. */
+  reason: string;
+  message: string | null;
+  paid_total: string | number;
+  /** What was still owed; above zero, the paid money is a deposit. */
+  unpaid_balance: string | number;
+}
+
+export interface EventPaymentTotals {
+  count: number;
+  amount: string | number;
+}
+
+export interface EventCancelPreview {
+  can_cancel: boolean;
+  blocked_by: string | null;
+  asks_cause: boolean;
+  people: number;
+  approved: EventPaymentTotals;
+  in_review: EventPaymentTotals;
+  without_proof: EventPaymentTotals;
+  booked_by: Array<string>;
+  unpaid_balance: string | number;
+}
+
+export interface EventCancelPayload {
+  reason: string;
+  message?: string | null;
+  cause?: EventCancellationCause | null;
+}
+
+export type EventRefundStatus = 'due' | 'in_review' | 'refunded';
+
+export interface EventRefundRow {
+  signup_id: string;
+  person_name: string;
+  email: string | null;
+  participant_type_name: string;
+  cash_amount: string | number;
+  wallet_amount: string | number;
+  total: string | number;
+  status: EventRefundStatus;
+  payment_intent_id: string | null;
+  refund_method: EventRefundMethod | null;
+  refunded_at: string | null;
+  refunded_by_name: string | null;
+  wallet_available: boolean;
+  wallet_unavailable_reason: 'not_cancelled' | 'collaboration' | 'no_account' | 'minor' | null;
+}
+
+export interface EventRefundList {
+  rows: Array<EventRefundRow>;
+  due_count: number;
+  in_review_count: number;
+  refunded_count: number;
 }
 
 export interface AdminEventListItem {
@@ -177,6 +249,7 @@ export interface AdminEventListItem {
   date_label: string | null;
   starts_at: string | null;
   status: EventStatus;
+  phase: EventPhase;
   /** `configured` marks an event configured by participant types (the list carries no `configuration_model`). */
   type?: EventType | null;
   type_label?: string | null;
@@ -244,6 +317,10 @@ export interface EventAdmin {
   configuration_model?: EventConfigurationModel;
   tax_type_id: string;
   status: EventStatus;
+  phase: EventPhase;
+  cancellation?: EventCancellation | null;
+  /** False with people enrolled or payments in progress: the event is cancelled instead. */
+  can_unpublish?: boolean;
   published_at: string | null;
   price_tiers: Array<EventPriceTier>;
   installments?: Array<EventInstallmentDefinition>;
@@ -326,7 +403,7 @@ export interface EventUpdatePayload {
   collaborator_participation_percentage?: number | string;
   base_price?: number | string;
   type?: EventType;
-  status?: EventStatus;
+  status?: Exclude<EventStatus, 'cancelled'>;
   price_tiers?: Array<EventPriceTierInput>;
   external_location?: string | null;
   installments?: Array<EventInstallmentDefinition>;
@@ -341,7 +418,7 @@ export interface ComboCreatePayload {
 export interface ComboUpdatePayload {
   event_ids?: Array<string>;
   base_price?: number | string;
-  status?: EventStatus;
+  status?: Exclude<EventStatus, 'cancelled'>;
   price_tiers?: Array<EventPriceTierInput>;
 }
 
@@ -395,6 +472,7 @@ export interface InstructorTeachingEvent {
   type_label?: string | null;
   capacity: number;
   registered_count: number;
+  is_cancelled?: boolean;
   sessions?: Array<InstructorTeachingSession>;
 }
 
@@ -553,6 +631,7 @@ export interface CollaboratorEventSummary {
   starts_at: string;
   ends_at: string;
   status: EventStatus;
+  phase: EventPhase;
   payment_qr_url: string | null;
   enrolled_count: number;
   pending_review_count: number;
@@ -578,4 +657,7 @@ export interface CollaboratorPaymentItem {
   proof_uploaded_at: string | null;
   has_proof: boolean;
   proof_view_url: string | null;
+  refunded_outside?: boolean;
+  /** The academy cancelled the event and this payment is still to be returned. */
+  refund_due?: boolean;
 }

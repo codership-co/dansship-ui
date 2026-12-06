@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { Navigate, useParams, useSearchParams } from 'react-router';
+import { Navigate, useLocation, useParams, useSearchParams } from 'react-router';
 
 import { Section } from '@components/containers';
 import { SpinnerLoader } from '@components/loaders';
 import { ParticipantSignupForm } from '@components/modules/event-participation';
 import { PreviewBanner } from '@components/modules/eventos';
-import { FEATURE_FLAG, SecurityGuard, useOrPermissions } from '@contexts';
+import { FEATURE_FLAG, SecurityGuard, useAuth, useOrPermissions } from '@contexts';
 import { DansshipAPI } from '@core/api';
 import { PageURLS } from '@core/constants';
 import { AdminPermissions } from '@core/permissions';
@@ -46,7 +46,8 @@ function EventoInscripcionPage() {
     );
   }
 
-  if (form.my_signup_id && !preview) {
+  // Act types: her individual signup does not close the form; she may still sign up a group or pair.
+  if (form.my_signup_id && !preview && !form.allows_multiple_acts) {
     return <Navigate to={PageURLS.profile.signup(form.my_signup_id)} replace />;
   }
 
@@ -60,8 +61,49 @@ function EventoInscripcionPage() {
   );
 }
 
-export const SecureEventoInscripcionPage = SecurityGuard(EventoInscripcionPage, {
+/**
+ * Signed out on a direct link to a type's form: the same as the type's button on the event page.
+ * A type with "Registro simple" opens the simple registration there; any other type asks to sign in.
+ */
+export function SignedOutSignupRedirect() {
+  const { slug = '', typeId = '' } = useParams();
+  const location = useLocation();
+  const { response, isLoading, error } = usePromise(() => DansshipAPI.eventos.getBySlug(slug), Boolean(slug), [slug]);
+
+  if (isLoading || (slug && response === null && !error)) {
+    return (
+      <Section navbarPadding>
+        <SpinnerLoader />
+      </Section>
+    );
+  }
+
+  const type = response?.ok ? response.data.participation?.types.find(item => item.id === typeId) : undefined;
+
+  if (type && !type.requires_account) {
+    return <Navigate to={PageURLS.eventoLanding(slug)} state={{ simpleSignupTypeId: type.id }} replace />;
+  }
+
+  return <Navigate to={PageURLS.auth.login} state={{ from: location }} />;
+}
+
+const GuardedEventoInscripcionPage = SecurityGuard(EventoInscripcionPage, {
   featureFlags: [FEATURE_FLAG.areUserPagesEnabled, FEATURE_FLAG.isTalleresPageEnabled],
   requiresAuth: true,
   redirect: PageURLS.auth.login,
+});
+
+/** Only a known signed-out visitor takes the redirect; everything else (session, onboarding) stays with the guard. */
+function EventoInscripcionEntry() {
+  const { ready, sessionStatus } = useAuth();
+
+  if (ready && sessionStatus === 'anonymous') {
+    return <SignedOutSignupRedirect />;
+  }
+
+  return <GuardedEventoInscripcionPage />;
+}
+
+export const SecureEventoInscripcionPage = SecurityGuard(EventoInscripcionEntry, {
+  featureFlags: [FEATURE_FLAG.areUserPagesEnabled, FEATURE_FLAG.isTalleresPageEnabled],
 });

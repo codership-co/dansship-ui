@@ -26,4 +26,5 @@ export * from './my-bookings';
 export * from './studio-rental';
 export * from './eventos';
 export * from './dynamic-form';
+export * from './admin-invoicing';
 export * from './admin-payroll';

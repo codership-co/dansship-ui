@@ -66,6 +66,9 @@ export enum PERMISSION {
   PAYROLL_READ = 'read:payroll',
   PAYROLL_ADJUSTMENTS_MANAGE = 'manage:payroll_adjustments',
 
+  // ELECTRONIC INVOICES
+  ELECTRONIC_INVOICE_MANAGE = 'manage:electronic_invoice',
+
   // ORDER
   ORDER_CREATE = 'create:order',
 
@@ -150,6 +153,8 @@ export enum PERMISSION {
   EVENT_ENTRY_VALIDATE = 'validate:event_entry',
   /** "+ Inscribir persona" on events configured by participant types (admin only). */
   EVENT_ENROLL = 'enroll:event',
+  /** Cancel an event and return its payments to a wallet (admin only). */
+  EVENT_CANCEL = 'cancel:event',
 
   // CLASS FEEDBACK
   CLASS_FEEDBACK_READ = 'read:class_feedback',

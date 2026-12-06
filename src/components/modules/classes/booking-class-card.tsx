@@ -102,11 +102,11 @@ export function BookingClassCard({
             <ProfilePicture
               className='size-20 border-primary border-2'
               image={bookingClass.instructor?.photo_url || undefined}
-              alt={bookingClass.instructor?.full_name || t('bookings:instructorTBA')}
+              alt={bookingClass.instructor?.public_name || t('bookings:instructorTBA')}
               useAuthFallback={false}
             />
             <p className='font-bold m-0 text-primary'>
-              {bookingClass.instructor?.full_name || t('bookings:instructorTBA')}
+              {bookingClass.instructor?.public_name || t('bookings:instructorTBA')}
             </p>
           </section>
         </section>

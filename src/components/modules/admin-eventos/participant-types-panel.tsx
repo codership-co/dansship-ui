@@ -27,6 +27,8 @@ interface ParticipantTypesPanelProps {
   isPrivate: boolean;
   /** Saved types can be deleted only while the event is a draft (and nobody signed up). */
   isDraftEvent: boolean;
+  /** A cancelled event: its types are only seen. */
+  isReadOnly?: boolean;
 }
 
 /**
@@ -34,7 +36,13 @@ interface ParticipantTypesPanelProps {
  * "+ Agregar tipo de participante" only adds a draft here ("Sin guardar"); "Guardar tipo" creates it.
  * An event without types starts with a draft «General».
  */
-export function ParticipantTypesPanel({ eventId, eventCapacity, isPrivate, isDraftEvent }: ParticipantTypesPanelProps) {
+export function ParticipantTypesPanel({
+  eventId,
+  eventCapacity,
+  isPrivate,
+  isDraftEvent,
+  isReadOnly = false,
+}: ParticipantTypesPanelProps) {
   const { t } = useTranslation();
   const { types, isLoading, savedCount, addDraft, removeDraft, deleteType, saveType } = useParticipantTypes(eventId);
   const { response: conditionsResponse } = usePromise(() => DansshipAPI.eventosAdmin.listPriceConditions());
@@ -53,11 +61,11 @@ export function ParticipantTypesPanel({ eventId, eventCapacity, isPrivate, isDra
   const startedWithGeneral = useRef(false);
 
   useEffect(() => {
-    if (savedCount !== 0 || startedWithGeneral.current) return;
+    if (savedCount !== 0 || startedWithGeneral.current || isReadOnly) return;
 
     startedWithGeneral.current = true;
     addDraft(t('eventos:participation.editor.generalName'));
-  }, [addDraft, savedCount, t]);
+  }, [addDraft, isReadOnly, savedCount, t]);
 
   if (isLoading) {
     return <SpinnerLoader />;
@@ -155,35 +163,39 @@ export function ParticipantTypesPanel({ eventId, eventCapacity, isPrivate, isDra
               <span className='text-sm text-muted-foreground'>{summary(item)}</span>
             </button>
           ))}
-          <Button type='button' variant='outlined' color='primary' fullWidth onClick={add}>
-            <LuPlus className='size-4' aria-hidden />
-            {t('eventos:participation.editor.addType')}
-          </Button>
+          {isReadOnly ? null : (
+            <Button type='button' variant='outlined' color='primary' fullWidth onClick={add}>
+              <LuPlus className='size-4' aria-hidden />
+              {t('eventos:participation.editor.addType')}
+            </Button>
+          )}
           <p className='m-0 text-xs text-muted-foreground'>{t('eventos:participation.editor.typesHint')}</p>
         </aside>
         {selected ? (
-          <ParticipantTypeEditor
-            key={`${selected.id}:${revision}`}
-            type={selected}
-            conditions={conditions}
-            eventCapacity={eventCapacity}
-            isPrivate={isPrivate}
-            isNew={isDraftType(selected)}
-            onDiscard={isDraftType(selected) ? () => discard(selected.id) : undefined}
-            onDelete={canDelete(selected) ? () => setDeleting(selected) : undefined}
-            onSave={async payload => {
-              const result = await saveType(selected.id, payload);
+          <fieldset disabled={isReadOnly} className='m-0 min-w-0 border-0 p-0'>
+            <ParticipantTypeEditor
+              key={`${selected.id}:${revision}`}
+              type={selected}
+              conditions={conditions}
+              eventCapacity={eventCapacity}
+              isPrivate={isPrivate}
+              isNew={isDraftType(selected)}
+              onDiscard={isDraftType(selected) ? () => discard(selected.id) : undefined}
+              onDelete={canDelete(selected) ? () => setDeleting(selected) : undefined}
+              onSave={async payload => {
+                const result = await saveType(selected.id, payload);
 
-              if (result.ok) {
-                setSelectedId(result.data.id);
-                setRevision(current => current + 1);
+                if (result.ok) {
+                  setSelectedId(result.data.id);
+                  setRevision(current => current + 1);
 
-                return { ok: true, data: result.data };
-              }
+                  return { ok: true, data: result.data };
+                }
 
-              return { ok: false, error: result.error };
-            }}
-          />
+                return { ok: false, error: result.error };
+              }}
+            />
+          </fieldset>
         ) : (
           <p className='rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground'>
             {t('eventos:participation.editor.empty')}

@@ -193,6 +193,8 @@
       "overdue": "Vencida",
       "in_review": "En revisión",
       "paid": "Pagada"
-    }
+    },
+    "cancelled": "Evento cancelado",
+    "viewEvent": "Ver evento"
   }
 }

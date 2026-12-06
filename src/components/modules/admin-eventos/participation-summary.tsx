@@ -48,11 +48,23 @@ export function ParticipationSummaryPanel({ eventId }: { eventId: string }) {
             key={row.participant_type_id}
             title={t('eventos:participation.summary.registrations', { name: row.name })}
             value={String(row.total)}
-            detail={t('eventos:participation.summary.registrationsDetail', {
-              approved: row.approved,
-              review: row.in_review,
-              rejected: row.not_approved,
-            })}
+            detail={[
+              t('eventos:participation.summary.registrationsDetail', {
+                approved: row.approved,
+                review: row.in_review,
+                rejected: row.not_approved,
+              }),
+              // Types with acts: the acts by status too.
+              row.acts_in_review === null || row.acts_in_review === undefined
+                ? null
+                : t('eventos:participation.acts.summaryDetail', {
+                    approved: row.acts_approved ?? 0,
+                    review: row.acts_in_review,
+                    rejected: row.acts_not_approved ?? 0,
+                  }),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           />
         ))}
         <StatCard

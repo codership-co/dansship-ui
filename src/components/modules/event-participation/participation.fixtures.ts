@@ -110,6 +110,7 @@ export function typeAdmin(overrides: Partial<ParticipantTypeAdmin> = {}): Partic
     edit_days_before_event: null,
     issues_entry_qr: false,
     is_active: true,
+    allows_multiple_acts: false,
     fields: [],
     fees: [{ id: 'fee-all', label: 'Público general', condition_type: null, condition_params: {}, price: '75000.00' }],
     pricing_model: 'per_person',

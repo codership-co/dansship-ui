@@ -33,6 +33,8 @@ const FILE_CATEGORIES = Object.keys(FILE_CATEGORY_TYPES) as Array<FileCategory>;
 export interface FormBuilderFeatures {
   listColumn?: boolean;
   adminCopy?: boolean;
+  /** «Se pide en cada número»: the item is answered once per act (events whose type allows several acts). */
+  perAct?: boolean;
 }
 
 interface FormItemDialogProps<T extends FormItem> {
@@ -71,6 +73,7 @@ export function FormItemDialog<T extends FormItem>({
   const [withNote, setWithNote] = useState(false);
   const [showInList, setShowInList] = useState(false);
   const [adminCopy, setAdminCopy] = useState(false);
+  const [perAct, setPerAct] = useState(false);
   const [visibleField, setVisibleField] = useState('');
   const [visibleValue, setVisibleValue] = useState('');
   const [accepts, setAccepts] = useState<Array<FileCategory>>(['audio']);
@@ -88,6 +91,7 @@ export function FormItemDialog<T extends FormItem>({
     setWithNote(Boolean(item?.options.with_note));
     setShowInList(Boolean(item?.show_in_admin_list));
     setAdminCopy(Boolean(item?.admin_editable_copy));
+    setPerAct(Boolean(item?.per_act));
     setVisibleField(item?.visible_when?.field_key ?? '');
     setVisibleValue(item?.visible_when?.equals ?? '');
     setAccepts(item?.options.accepts?.length ? item.options.accepts : ['audio']);
@@ -137,6 +141,7 @@ export function FormItemDialog<T extends FormItem>({
         !isSection && visibleField && visibleValue ? { field_key: visibleField, equals: visibleValue } : null,
       show_in_admin_list: Boolean(features.listColumn && meta.listColumn) && showInList,
       admin_editable_copy: Boolean(features.adminCopy && meta.adminCopy) && adminCopy,
+      ...(features.perAct ? { per_act: kind !== 'people' && perAct } : {}),
     } as T);
   };
 
@@ -279,6 +284,16 @@ export function FormItemDialog<T extends FormItem>({
                 <small className='text-xs text-muted-foreground'>{t('forms:dialog.adminCopyHint')}</small>
               </span>
               <Switch checked={adminCopy} onCheckedChange={setAdminCopy} />
+            </label>
+          ) : null}
+          {/* The group's members are asked once per signup, never in each act. */}
+          {features.perAct && kind !== 'people' ? (
+            <label className='flex items-center justify-between gap-3'>
+              <span className='grid gap-0.5'>
+                <span className='text-sm'>{t('forms:dialog.perAct')}</span>
+                <small className='text-xs text-muted-foreground'>{t('forms:dialog.perActHint')}</small>
+              </span>
+              <Switch checked={perAct} onCheckedChange={setPerAct} />
             </label>
           ) : null}
           {!isSection && listItems.length > 0 ? (

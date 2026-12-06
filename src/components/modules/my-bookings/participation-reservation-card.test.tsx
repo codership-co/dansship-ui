@@ -60,6 +60,25 @@ describe('ParticipationReservationCard', () => {
     expect(screen.getByText('Te presentaste')).toBeVisible();
   });
 
+  it('keeps "Ver pago" of a cancelled event only while its payment is open', () => {
+    const cancelled = { ...row, event_cancelled: true, status: 'reserved' as MyParticipationRow['status'] };
+    const { rerender } = render(
+      <MemoryRouter>
+        <ParticipationReservationCard row={{ ...cancelled, payment_intent_id: 'intent-1' }} tone='history' />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Evento cancelado')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Ver pago' })).toBeVisible();
+
+    rerender(
+      <MemoryRouter>
+        <ParticipationReservationCard row={cancelled} tone='history' />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole('button', { name: 'Ver pago' })).toBeNull();
+  });
+
   it('shows a rejected ticket with its minors and "Volver a pagar"', () => {
     render(
       <MemoryRouter>
@@ -198,6 +217,47 @@ describe('ParticipationReservationCard', () => {
     );
 
     expect(screen.queryByRole('button', { name: /^Pagar/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Volver a pagar' })).toBeNull();
+  });
+});
+
+describe('a cancelled event in Mis reservas', () => {
+  afterEach(cleanup);
+
+  const cancelled: MyParticipationRow = {
+    ...row,
+    kind: 'ticket',
+    status: 'confirmed',
+    event_cancelled: true,
+    repayable: true,
+    purchase_id: 'purchase-1',
+    has_entry_pass: true,
+    issues_entry_qr: true,
+  };
+
+  it('only offers to see the event', () => {
+    render(
+      <MemoryRouter>
+        <ParticipationReservationCard row={cancelled} tone='history' />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Evento cancelado')).toBeVisible();
+    expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual(['Ver evento']);
+    expect(screen.queryByText('No usada')).toBeNull();
+  });
+
+  it('keeps the payment already started at hand', () => {
+    render(
+      <MemoryRouter>
+        <ParticipationReservationCard
+          row={{ ...cancelled, kind: 'signup', status: 'pending_payment', payment_intent_id: 'intent-1' }}
+          tone='history'
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getAllByRole('button')).toHaveLength(2);
     expect(screen.queryByRole('button', { name: 'Volver a pagar' })).toBeNull();
   });
 });

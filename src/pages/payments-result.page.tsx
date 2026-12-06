@@ -16,7 +16,7 @@ import {
   PaymentStatus,
 } from '@core/api';
 import { PageURLS } from '@core/constants';
-import { cn, formatDateTime, formatPrice } from '@helpers';
+import { cn, formatDateTime, formatPrice, paymentBreakdown } from '@helpers';
 import { useCallablePromise, useMetaPixelPurchase } from '@hooks';
 
 export interface PaymentsResultsLoaderData {
@@ -171,14 +171,10 @@ function PaymentsResultPage() {
                       label: '',
                       value: '',
                     },
-                    {
-                      label: t('payments:subtotal'),
-                      value: formatPrice(intent.amount * 0.81, intent.currency),
-                    },
-                    {
-                      label: t('payments:iva'),
-                      value: formatPrice(intent.amount * 0.19, intent.currency),
-                    },
+                    ...paymentBreakdown(intent).map(({ labelKey, amount }) => ({
+                      label: t(labelKey),
+                      value: formatPrice(amount, intent.currency),
+                    })),
                     {
                       label: t('payments:ammount'),
                       value: formatPrice(intent.amount, intent.currency),

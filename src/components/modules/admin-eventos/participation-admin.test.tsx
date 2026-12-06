@@ -79,6 +79,7 @@ const configuredEvent = {
 
 const detail: AdminSignupDetail = {
   ...mySignup,
+  acts: undefined,
   answers: [...mySignup.answers, { key: 'announcement', label: 'Mensaje', kind: 'long_text', value: 'Hola' }],
   signer_name: 'Valentina Ríos',
   signer_email: 'valentina@example.com',
@@ -232,6 +233,21 @@ describe('participant-type admin', () => {
     );
   });
 
+  it('takes no decisions on a cancelled event and sends its money to the refunds', async () => {
+    vi.mocked(DansshipAPI.participationAdmin.getSignup).mockResolvedValue(
+      ok({ ...detail, event_cancelled: true, approved_amount: '90000.00', refund_due: true }),
+    );
+    inRouter(<SignupDetail eventId='event-1' signupId='signup-1' />);
+
+    expect(await screen.findByText(/ya no se aprueban ni se rechazan/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Aprobar' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Marcar como devuelto por fuera de la plataforma' })).toBeNull();
+    expect(screen.getByRole('link', { name: /Ir a las devoluciones/ })).toHaveAttribute(
+      'href',
+      expect.stringContaining('tab=people'),
+    );
+  });
+
   it('marks a not-approved paid signup as refunded outside the platform and undoes it', async () => {
     const refundable = { ...detail, status: 'not_approved' as const, approved_amount: '90000.00', refund_due: true };
     const marked = {
@@ -297,6 +313,77 @@ describe('participant-type admin', () => {
 
     await waitFor(() => expect(DansshipAPI.participationAdmin.approve).toHaveBeenCalledWith('signup-1'));
     expect(await screen.findAllByText('Aprobada')).not.toHaveLength(0);
+  });
+
+  it('reviews each act and saves the decisions together, with the announcement of each act', async () => {
+    const actView = (id: string, number: number, title: string) => ({
+      id,
+      number,
+      title,
+      status: 'in_review' as const,
+      answers: [
+        { key: 'announcement', label: 'Mensaje', kind: 'long_text' as const, value: `Les presentamos ${title}` },
+      ],
+      raw_answers: { announcement: `Les presentamos ${title}` },
+      editable: true,
+      removable: true,
+      admin_copies: {},
+      reviewed_at: null,
+      editable_copy_fields: ['announcement'],
+    });
+    const withActs: AdminSignupDetail = {
+      ...detail,
+      allows_multiple_acts: true,
+      acts: [actView('act-1', 1, 'Raíces'), actView('act-2', 2, 'Vuelo')],
+    };
+    vi.mocked(DansshipAPI.participationAdmin.getSignup).mockResolvedValue(ok(withActs));
+    vi.spyOn(DansshipAPI.participationAdmin, 'reviewActs').mockResolvedValue(
+      ok({ ...withActs, status: 'approved', acts: [{ ...withActs.acts![0], status: 'approved' }, withActs.acts![1]] }),
+    );
+    vi.spyOn(DansshipAPI.participationAdmin, 'updateAdminFields').mockResolvedValue(ok(withActs));
+
+    inRouter(<SignupDetail eventId='event-1' signupId='signup-1' />);
+
+    expect(await screen.findByText('Número 1 · Raíces')).toBeVisible();
+    expect(screen.getByText('Número 2 · Vuelo')).toBeVisible();
+    const save = screen.getByRole('button', { name: 'Guardar revisión' });
+    expect(save).toBeDisabled();
+
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Decisión del número 1' })).getByRole('button', { name: 'Aprobar' }),
+    );
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Decisión del número 2' })).getByRole('button', { name: 'No aprobar' }),
+    );
+    expect(screen.getByText('2 números por guardar')).toBeVisible();
+    fireEvent.click(save);
+
+    await waitFor(() =>
+      expect(DansshipAPI.participationAdmin.reviewActs).toHaveBeenCalledWith('signup-1', {
+        acts: [
+          { act_id: 'act-1', decision: 'approve' },
+          { act_id: 'act-2', decision: 'reject' },
+        ],
+      }),
+    );
+    expect(DansshipAPI.participationAdmin.approve).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText('Mensaje (lo que se anuncia)', { selector: '#copy-act-2-announcement' }), {
+      target: { value: 'Y ahora, Vuelo' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    await waitFor(() =>
+      expect(DansshipAPI.participationAdmin.updateAdminFields).toHaveBeenCalledWith(
+        'signup-1',
+        expect.objectContaining({
+          acts: [
+            { act_id: 'act-1', admin_copies: { announcement: 'Les presentamos Raíces' } },
+            { act_id: 'act-2', admin_copies: { announcement: 'Y ahora, Vuelo' } },
+          ],
+        }),
+      ),
+    );
   });
 
   it('links the door from the event for people who can validate', () => {

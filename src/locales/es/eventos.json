@@ -9,8 +9,10 @@
     "fromPricePair": "Desde {{price}} /pareja",
     "fromInstallment": "Desde {{price}} por cuota",
     "totalFrom": "Total desde {{price}}",
-    "empty": "Aún no hay eventos publicados.",
-    "loading": "Cargando eventos..."
+    "loading": "Cargando eventos...",
+    "upcoming": "Próximos eventos",
+    "past": "Eventos pasados",
+    "emptyUpcoming": "Aún no hay eventos próximos. Pronto publicaremos más."
   },
   "landing": {
     "eventBadge": "Evento único",
@@ -62,7 +64,12 @@
     "viewEvent": "Ver detalle del evento →",
     "comboDescription": "Inscríbanse en pareja a ambos eventos y ahorren frente al precio individual de cada uno.",
     "notFound": "No encontramos este evento.",
-    "place": "Lugar"
+    "place": "Lugar",
+    "finishedTitle": "Este evento ya pasó",
+    "finishedText": "Gracias a quienes lo vivieron con nosotras. Mira los próximos en Eventos.",
+    "cancelledTitle": "Este evento se canceló",
+    "refundNotice": "Si pagaste, te devolveremos el total. Te escribimos a tu correo.",
+    "backToEvents": "← Eventos"
   },
   "checkout": {
     "reviewTitle": "Revisa tu registro",
@@ -149,7 +156,8 @@
       "date": "Fecha",
       "status": "Estado",
       "enrolled": "Inscritos",
-      "edit": "Editar"
+      "edit": "Editar",
+      "actions": "Acciones"
     },
     "draft": "Borrador",
     "published": "Publicado",
@@ -345,7 +353,11 @@
     "reviewFailed": "No se pudo actualizar el pago.",
     "qr": "QR de pago",
     "qrSaved": "QR actualizado.",
-    "qrFailed": "No se pudo subir el QR."
+    "qrFailed": "No se pudo subir el QR.",
+    "cancelledTitle": "Este evento se canceló.",
+    "cancelledHint": "Devuelve a cada persona lo que pagó a tu QR y avísanos para marcarlo.",
+    "refundDue": "Por devolver",
+    "refunded": "Devuelto"
   },
   "simpleRegistration": {
     "title": "Inscríbete al evento",
@@ -554,7 +566,13 @@
       "extraMessagePlaceholder": "Por ejemplo: llega 30 minutos antes.",
       "extraMessageTooltip": "Se agrega al final de los correos de este tipo.",
       "unsaved": "Sin guardar",
-      "unsavedNotice": "Evento guardado como borrador. Revisa el tipo «General» y guárdalo; después puedes publicar."
+      "unsavedNotice": "Evento guardado como borrador. Revisa el tipo «General» y guárdalo; después puedes publicar.",
+      "multipleActs": "Permite varios números",
+      "multipleActsTooltip": "Una persona o un grupo presenta más de un número en la misma inscripción. Cada número se revisa por separado.",
+      "multipleActsHint": "Al prenderlo, las inscripciones ya enviadas quedan como número 1, con sus respuestas y su estado; no se borra nada.",
+      "multipleActsOnHint": "Marca «Se pide en cada número» en las preguntas que cambian de un número a otro. No se puede apagar si alguna inscripción ya tiene dos números.",
+      "multipleActsPaid": "Solo en tipos sin pago.",
+      "perActNotice": "Este tipo permite varios números: marca «Se pide en cada número» en lo que cambia de un número a otro (tipo, duración, canción, mensaje…). Lo demás, como el nombre del grupo, se pide una sola vez."
     },
     "terms": {
       "hint": "Se piden con una casilla obligatoria al inscribirse o comprar.",
@@ -615,10 +633,10 @@
       "closingNotYet": "Aún sin ingresar",
       "refunds": "Devoluciones",
       "refundsDue": "Por devolver",
-      "refundsDone": "Devuelto por fuera",
+      "refundsDone": "Devuelto",
       "refundsCount_one": "{{count}} inscripción",
       "refundsCount_other": "{{count}} inscripciones",
-      "refundsHint": "Inscripciones pagadas que no se aprobaron: el dinero se devuelve por fuera de la plataforma y se marca en su detalle."
+      "refundsHint": "Pagos de inscripciones no aprobadas o de un evento cancelado. Cada uno se marca en Inscritos."
     },
     "people": {
       "typeFilter": "Filtrar por tipo",
@@ -671,7 +689,8 @@
       "refundDue": "Por devolver",
       "refundedOutside": "Devuelto por fuera",
       "enroll": "Inscribir persona",
-      "termsByAdmin": "Términos registrados por el admin"
+      "termsByAdmin": "Términos registrados por el admin",
+      "refundedWallet": "Devuelto a la billetera"
     },
     "detail": {
       "notFound": "No encontramos esta inscripción.",
@@ -726,7 +745,11 @@
       "listen": "Escuchar",
       "download": "Descargar",
       "openFile": "Ver archivo",
-      "fileUnavailable": "No pudimos abrir el archivo. Inténtalo de nuevo."
+      "fileUnavailable": "No pudimos abrir el archivo. Inténtalo de nuevo.",
+      "refundedToWalletAt": "Devuelto a la billetera el {{date}} · {{name}}",
+      "eventCancelled": "El evento se canceló: ya no se aprueban ni se rechazan inscripciones.",
+      "refundInEvent": "El evento se canceló y este pago está por devolver.",
+      "goToRefunds": "Ir a las devoluciones →"
     },
     "card": {
       "viewSignup": "Ver inscripción",
@@ -965,6 +988,52 @@
       "cancel": "Cancelar",
       "empty": "Todavía nadie ha subido archivos en esta pregunta.",
       "failed": "No pudimos descargar los archivos. Inténtalo de nuevo."
+    },
+    "actStatus": {
+      "in_review": "En revisión",
+      "approved": "Aprobado",
+      "not_approved": "No aprobado"
+    },
+    "acts": {
+      "title_one": "Tus números · {{count}}",
+      "title_other": "Tus números · {{count}}",
+      "hint": "Puedes presentar más de un número. Cada uno se revisa por separado.",
+      "number": "Número {{number}}",
+      "numberTitle": "Número {{number}} · {{title}}",
+      "remove": "Quitar este número",
+      "add": "Agregar otro número",
+      "finalNotApproved": "Este número no fue aprobado. No se cambia ni se vuelve a enviar.",
+      "locked": "Este número ya no se puede cambiar.",
+      "ownSignupNotice": "Ya tienes tu inscripción individual. Para presentar otro número tuyo, agrégalo allí. Aquí puedes inscribir un grupo o una pareja.",
+      "addToOwnSignup": "Agregar un número a tu inscripción",
+      "signUpGroup": "Inscribir un grupo",
+      "viewSent": "Ver lo que enviaste",
+      "mineHint": "Para agregar un número, cambiar uno o quitar uno que siga en revisión, usa «Editar inscripción».",
+      "editWithActs": "Editar inscripción o agregar números",
+      "copyLabel": "{{label}} (lo que se anuncia)",
+      "adminFinal": "No aprobado. Es final: no se cambia ni se vuelve a enviar.",
+      "decisionFor": "Decisión del número {{number}}",
+      "marked": {
+        "approve": "Se aprobará al guardar",
+        "reject": "No se aprobará al guardar"
+      },
+      "undo": "Deshacer",
+      "approve": "Aprobar",
+      "approved": "Aprobado",
+      "reject": "No aprobar",
+      "reviewHint": "La inscripción queda aprobada si al menos un número está aprobado. Marca cada número y guarda: la persona recibe un solo correo con el estado de cada número que decidiste.",
+      "pending_one": "{{count}} número por guardar",
+      "pending_other": "{{count}} números por guardar",
+      "saveReview": "Guardar revisión",
+      "approveAll": "Aprobar todo",
+      "approveAllTitle": "¿Aprobar los números en revisión?",
+      "approveAllDescription": "Se aprueban todos los números que siguen en revisión. La persona recibe un solo correo con el estado de cada número.",
+      "reviewSaved": "Guardamos la revisión.",
+      "csv": "Números (CSV)",
+      "summaryDetail": "Números: {{approved}} aprobados · {{review}} en revisión · {{rejected}} no aprobados",
+      "signUpPair": "Inscribir una pareja",
+      "signUpGroupOrPair": "Inscribir un grupo o pareja",
+      "removeNumber": "Quitar el número {{number}}"
     }
   },
   "tickets": {
@@ -1016,11 +1085,14 @@
       "registration_in_review": "Inscripción en revisión: todavía no puede ingresar.",
       "not_holding": "Esta persona ya no tiene cupo.",
       "not_enterable": "Esta persona no puede ingresar.",
-      "minor_enters_with_adult": "Los menores ingresan con su adulto."
+      "minor_enters_with_adult": "Los menores ingresan con su adulto.",
+      "event_cancelled": "Este evento se canceló. La entrada no es válida."
     },
     "dateFormat": "EEEE d 'de' MMMM · HH:mm",
     "staleTitle": "No pudimos actualizar el código",
-    "staleHint": "Revisa tu conexión. Mientras tanto, en la puerta te buscan por tu nombre o por este correo:"
+    "staleHint": "Revisa tu conexión. Mientras tanto, en la puerta te buscan por tu nombre o por este correo:",
+    "cancelledTitle": "Este evento se canceló",
+    "cancelledHint": "Tu entrada ya no es válida. Te escribimos a tu correo."
   },
   "door": {
     "nav": "Validar entradas",
@@ -1067,7 +1139,9 @@
     "markDonation": "Donación recibida",
     "donationReceived": "Donación recibida ✓",
     "actionFailed": "No se pudo completar. Intenta de nuevo.",
-    "fromEvent": "Validar entradas"
+    "fromEvent": "Validar entradas",
+    "cancelledTitle": "Evento cancelado",
+    "cancelledText": "Este evento se canceló. La entrada no es válida."
   },
   "labels": {
     "edit": "Editar lista",
@@ -1187,5 +1261,110 @@
     "banner": "Vista previa: así ve la gente este evento. Puedes seguir la inscripción, pero no se guarda nada ni se toma ningún pago.",
     "freeDone": "Vista previa: aquí la persona quedaría inscrita. No se guardó ninguna inscripción.",
     "payBlocked": "Vista previa: aquí la persona pagaría. En la vista previa no se puede pagar."
+  },
+  "lifecycle": {
+    "phase": {
+      "draft": "Borrador",
+      "published": "Publicado",
+      "finished": "Finalizado",
+      "cancelled": "Cancelado"
+    },
+    "view": "Ver",
+    "duplicate": "Duplicar",
+    "edit": "Editar",
+    "unpublishLocked": "No puedes pasarlo a Borrador: tiene inscripciones o pagos en curso. Si no se va a hacer, cancélalo.",
+    "finishedNote": "Este evento ya pasó y nadie puede inscribirse en línea. Tú todavía puedes inscribir, aprobar pagos y cobrar saldos.",
+    "cancelled": {
+      "title": "Evento cancelado",
+      "by": "por {{name}}.",
+      "cause": {
+        "academy": "Causa: la academia.",
+        "customer": "Causa: quien reservó."
+      },
+      "reason": "Motivo interno: {{reason}}",
+      "nothingDue": "No tiene dinero por devolver.",
+      "notReturned": "Lo pagado ({{amount}}) no se devuelve.",
+      "depositNotReturned": "El anticipo de {{amount}} no se devuelve."
+    },
+    "cancel": {
+      "button": "Cancelar evento",
+      "title": "¿Cancelar «{{name}}»?",
+      "hint": "Revisa qué pasa antes de confirmar.",
+      "people": "Personas inscritas",
+      "approved": "Pagos aprobados",
+      "inReview": "Comprobantes por revisar",
+      "withoutProof": "Compras sin comprobante",
+      "bookedBy": "Persona que reservó",
+      "unpaid": "Saldo sin pagar",
+      "totals": "{{count}} · {{amount}}",
+      "nothing": "No tiene inscritas ni pagos. No hay dinero por devolver.",
+      "causeTitle": "¿Quién causó la cancelación?",
+      "causeAcademy": "La academia",
+      "causeAcademyHint": "Se devuelve el total pagado.",
+      "causeCustomer": "Quien reservó",
+      "causeCustomerHint": "Por ejemplo, no pagó el saldo. Lo pagado no se devuelve.",
+      "customerNotice": "Se avisa por correo que lo pagado ({{amount}}) no se devuelve.",
+      "reason": "Motivo interno",
+      "reasonPlaceholder": "Solo lo ve el equipo",
+      "message": "Mensaje para las personas",
+      "optional": "(opcional)",
+      "messagePlaceholder": "Se incluye en el correo y en la página del evento",
+      "ack": "Entiendo que esto no se puede deshacer",
+      "back": "Volver",
+      "done": "Evento cancelado. Se avisó por correo.",
+      "doneQuiet": "Evento cancelado.",
+      "failed": "No pudimos cancelar el evento.",
+      "loadFailed": "No pudimos revisar el evento. Cierra esta ventana e intenta de nuevo.",
+      "academyNotice": "Se avisa por correo. Los {{amount}} quedan «Por devolver».",
+      "depositNotice": "Se avisa por correo que el anticipo de {{amount}} no se devuelve."
+    },
+    "refunds": {
+      "filter": "Filtrar",
+      "all": "Todos · {{count}}",
+      "due": "Por devolver · {{count}}",
+      "done": "Devueltos · {{count}}",
+      "person": "Persona",
+      "total": "Total pagado",
+      "status": "Estado",
+      "actions": "Acciones",
+      "cashOnly": "En dinero",
+      "split": "{{cash}} en dinero + {{wallet}} de billetera",
+      "statuses": {
+        "due": "Por devolver",
+        "in_review": "Pago en revisión",
+        "outside": "Devuelto por fuera",
+        "wallet": "Devuelto a la billetera"
+      },
+      "refund": "Devolver",
+      "undo": "Desmarcar",
+      "review": "Aprobar pago",
+      "emptyFilter": "No hay personas con este filtro.",
+      "loadFailed": "No pudimos cargar los pagos por devolver.",
+      "title": "Devolver a {{name}}",
+      "hint": "Siempre se devuelve el total.",
+      "paidCash": "Pagó en dinero",
+      "paidWallet": "Pagó con billetera",
+      "totalDue": "Total a devolver",
+      "how": "Cómo se devuelve",
+      "toWallet": "A su billetera",
+      "toWalletHint": "Se suman {{amount}} a su saldo de inmediato. No se puede deshacer.",
+      "outside": "Por fuera de la plataforma",
+      "outsideHint": "Ya le transferiste los {{amount}}. Aquí solo queda registrado.",
+      "accepted": "La persona aceptó recibirlo en su billetera",
+      "confirmWallet": "Devolver a la billetera",
+      "confirmOutside": "Marcar como devuelto",
+      "doneWallet": "Devuelto a la billetera.",
+      "doneOutside": "Marcado como devuelto.",
+      "undone": "Quedó por devolver.",
+      "failed": "No pudimos registrar la devolución.",
+      "noWallet": {
+        "collaboration": "Evento en colaboración: devuelve quien recibió el dinero. Aquí solo lo marcas.",
+        "minor": "Esta cuenta no puede tener billetera.",
+        "no_account": "Esta persona no tiene cuenta con billetera.",
+        "not_cancelled": "Esta devolución se hace por fuera de la plataforma.",
+        "no_permission": "Tu rol no puede devolver a la billetera."
+      },
+      "approved": "Pago aprobado. Queda «Por devolver»."
+    }
   }
 }

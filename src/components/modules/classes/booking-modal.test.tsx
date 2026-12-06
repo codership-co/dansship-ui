@@ -252,4 +252,31 @@ describe('BookingModal 2x1 companion', () => {
     expect(((await screen.findByRole('button', { name: 'Mi familia' })) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole('button', { name: 'Correo' }) as HTMLButtonElement).disabled).toBe(true);
   });
+
+  it('shows the public name from the API and not the legal name', async () => {
+    render(
+      <MemoryRouter>
+        <BookingModal
+          isOpen
+          onClose={vi.fn()}
+          selectedClass={
+            {
+              ...twoForOneClass,
+              instructor: {
+                id: 'instructor-1',
+                full_name: 'Ana María López',
+                public_name: 'Ana',
+              },
+            } as PublishedClass
+          }
+          attendeeUserId='guardian'
+          attendeeName='Yo'
+          attendeeOptions={family}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('Ana')).toBeTruthy();
+    expect(screen.queryByText('Ana María López')).toBeNull();
+  });
 });
