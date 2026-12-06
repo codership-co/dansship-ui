@@ -997,6 +997,8 @@
     "acts": {
       "title_one": "Tus números · {{count}}",
       "title_other": "Tus números · {{count}}",
+      "adminTitle_one": "Números · {{count}}",
+      "adminTitle_other": "Números · {{count}}",
       "hint": "Puedes presentar más de un número. Cada uno se revisa por separado.",
       "number": "Número {{number}}",
       "numberTitle": "Número {{number}} · {{title}}",

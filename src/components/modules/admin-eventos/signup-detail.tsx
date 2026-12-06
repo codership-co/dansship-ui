@@ -274,7 +274,7 @@ export function SignupDetail({ eventId, signupId }: { eventId: string; signupId:
           {hasActs ? (
             <section className='grid gap-3' aria-labelledby='admin-acts-title'>
               <h2 id='admin-acts-title' className='m-0 text-base font-semibold'>
-                {t('eventos:participation.acts.title', { count: acts.length })}
+                {t('eventos:participation.acts.adminTitle', { count: acts.length })}
               </h2>
               {acts.map(act => (
                 <SignupActCard

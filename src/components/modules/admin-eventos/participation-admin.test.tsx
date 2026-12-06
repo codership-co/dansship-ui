@@ -346,6 +346,9 @@ describe('participant-type admin', () => {
 
     expect(await screen.findByText('Número 1 · Raíces')).toBeVisible();
     expect(screen.getByText('Número 2 · Vuelo')).toBeVisible();
+    // The admin's title, not the artist's «Tus números».
+    expect(screen.getByRole('heading', { name: 'Números · 2' })).toBeVisible();
+    expect(screen.queryByText(/Tus números/)).not.toBeInTheDocument();
     const save = screen.getByRole('button', { name: 'Guardar revisión' });
     expect(save).toBeDisabled();
 
