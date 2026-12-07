@@ -184,7 +184,8 @@ export function EventWorkspace({ event: initialEvent }: { event?: EventAdmin }) 
           </TabsTrigger>
         ))}
       </TabsList>
-      {event ? <EventLifecycleNote event={event} /> : null}
+      {/* The event's lifecycle note is about the event, not its running order: it would confuse in Cronograma. */}
+      {event && tab !== 'schedule' ? <EventLifecycleNote event={event} /> : null}
       <TabsContent value='info' forceMount className='data-[state=inactive]:hidden'>
         {/* A cancelled event is read-only: to hold it again, it is duplicated. */}
         <fieldset disabled={cancelled} className='m-0 min-w-0 border-0 p-0'>

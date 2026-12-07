@@ -27,7 +27,13 @@ import type {
   ParticipationPeopleQuery,
   ParticipationSummary,
 } from './participation.models';
-import type { EventSchedule, ScheduleMusic, ScheduleSavePayload } from './schedule.models';
+import type {
+  EventSchedule,
+  ScheduleMusic,
+  ScheduleProgress,
+  ScheduleProgressMove,
+  ScheduleSavePayload,
+} from './schedule.models';
 import type { PresignedUrlResponse } from '../payments/payments.models';
 
 function peopleParams(query: ParticipationPeopleQuery): Record<string, string> {
@@ -315,6 +321,31 @@ export class ParticipationAdminAPI {
     return this.httpClient.callNoError<ScheduleMusic>({
       path: `/admin/events/${eventId}/schedule/music`,
       method: 'GET',
+    });
+  }
+
+  /** Where the show is (every admin screen polls it). */
+  async getScheduleProgress(eventId: string) {
+    return this.httpClient.callNoError<ScheduleProgress>({
+      path: `/admin/events/${eventId}/schedule/progress`,
+      method: 'GET',
+    });
+  }
+
+  /** «Siguiente», «Saltar», «Anterior» or a touched row. */
+  async moveScheduleProgress(eventId: string, payload: ScheduleProgressMove) {
+    return this.httpClient.callNoError<ScheduleProgress, ScheduleProgressMove>({
+      path: `/admin/events/${eventId}/schedule/progress`,
+      method: 'POST',
+      data: payload,
+    });
+  }
+
+  /** «Reiniciar»: every row back to pending. */
+  async resetScheduleProgress(eventId: string) {
+    return this.httpClient.callNoError<ScheduleProgress>({
+      path: `/admin/events/${eventId}/schedule/progress/reset`,
+      method: 'POST',
     });
   }
 }

@@ -16,6 +16,7 @@ import { Link } from 'react-router';
 import { toast } from 'sonner';
 
 import { zipFiles } from './download-answer-files';
+import { InfoTooltip } from './editor-field';
 
 import { Badge, Input } from '@components/ui';
 import {
@@ -29,6 +30,7 @@ import {
   firstUntitledRow,
   participationErrorMessage,
   scheduleCopyText,
+  stageLabel,
   toSavePayload,
   unplacedActs,
   type EventSchedule,
@@ -39,6 +41,7 @@ import {
 import { saveBlobAs } from '@core/api/common/download-csv';
 import { PageURLS } from '@core/constants';
 import { cn } from '@helpers';
+import { useScheduleProgress } from '@hooks';
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
@@ -52,6 +55,7 @@ interface EventSchedulePanelProps {
 }
 
 const CARD = 'grid gap-3 rounded-[14px] border border-border bg-white p-4';
+const STAGE_BADGE = { on_stage: 'default', done: 'outlineActive', skipped: 'outlineTertiary' } as const;
 const ICON_BUTTON =
   'grid size-11 shrink-0 place-items-center rounded-lg border border-border bg-white text-primary disabled:cursor-default disabled:opacity-35';
 
@@ -92,7 +96,8 @@ function warningText(warning: ScheduleWarning, schedule: EventSchedule, t: Trans
  * «Cronograma» (ADR-064 addenda 2026-12-06): the admin orders the approved acts, adds rows that are not acts
  * (welcome, break, raffle) and an optional time, saves and publishes. Positions, warnings and who sees what come
  * from the API; while editing, the positions are only previewed. Copy for social media, the music in order and the
- * tablet view read the saved schedule.
+ * tablet view read the saved schedule. «En dónde vamos» shows where the show is (moved from the tablet, saved and seen
+ * by every admin) and lets the admin reset it.
  */
 export function EventSchedulePanel({ eventId, eventName, eventSlug, eventStartsAt, active }: EventSchedulePanelProps) {
   const { t } = useTranslation();
@@ -103,6 +108,7 @@ export function EventSchedulePanel({ eventId, eventName, eventSlug, eventStartsA
   const [busy, setBusy] = useState<'save' | 'publish' | 'unpublish' | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [music, setMusic] = useState<{ done: number; total: number } | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
   const dirtyRef = useRef(dirty);
 
   dirtyRef.current = dirty;
@@ -128,6 +134,18 @@ export function EventSchedulePanel({ eventId, eventName, eventSlug, eventStartsA
   useEffect(() => {
     if (active && !dirtyRef.current) void load();
   }, [active, load]);
+
+  // Polls only while the tab is open; a new order from another screen reloads (keeping unsaved edits).
+  const progressState = useScheduleProgress({ eventId, schedule: active ? schedule : null, onOrderChanged: load });
+
+  const onReset = async () => {
+    const result = await progressState.reset();
+
+    setConfirmReset(false);
+
+    if (result.ok) toast.success(t('eventos:schedule.progress.resetDone'));
+    else toast.error(participationErrorMessage(result.error, t, 'eventos:schedule.progress.resetFailed'));
+  };
 
   const edit = (change: (draft: Array<ScheduleDraftRow>) => Array<ScheduleDraftRow>) => {
     setRows(current => change([...current]));
@@ -286,6 +304,16 @@ export function EventSchedulePanel({ eventId, eventName, eventSlug, eventStartsA
   const savedFirst = dirty ? t('eventos:schedule.saveFirst') : undefined;
   const rowName = (row: ScheduleDraftRow) =>
     (row.act ? row.act.title : row.title.trim()) || t('eventos:schedule.rowFallback');
+  const progress = progressState.progress ?? schedule.progress;
+  const stages = new Map(progress.items.map(item => [item.item_id, item.stage]));
+  const onStage = schedule.items.find(item => item.id === progress.on_stage_item_id);
+  const started = onStage !== undefined || progress.counts.done + progress.counts.skipped > 0;
+  const progressText = [
+    t('eventos:schedule.progress.count', { done: progress.counts.done, total: progress.counts.total }),
+    progress.counts.skipped ? t('eventos:schedule.progress.countSkipped', { count: progress.counts.skipped }) : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <div className='grid gap-4'>
@@ -295,13 +323,11 @@ export function EventSchedulePanel({ eventId, eventName, eventSlug, eventStartsA
             <Badge variant={schedule.published ? 'default' : 'outline'}>
               {schedule.published ? t('eventos:schedule.published') : t('eventos:schedule.unpublished')}
             </Badge>
+            {schedule.published ? null : <InfoTooltip content={t('eventos:schedule.hintUnpublished')} />}
             {dirty ? (
               <span className='text-[13px] font-semibold text-primary'>{t('eventos:schedule.dirty')}</span>
             ) : null}
           </div>
-          <p className='m-0 text-sm text-muted-foreground'>
-            {schedule.published ? t('eventos:schedule.hintPublished') : t('eventos:schedule.hintUnpublished')}
-          </p>
         </div>
         <div className='flex flex-wrap gap-2'>
           <Button
@@ -385,6 +411,77 @@ export function EventSchedulePanel({ eventId, eventName, eventSlug, eventStartsA
           {t('eventos:schedule.musicProgress', music)}
         </p>
       ) : null}
+      {schedule.items.length > 0 ? (
+        <section className={CARD} aria-label={t('eventos:schedule.progress.title')}>
+          <div className='flex flex-wrap items-center justify-between gap-2'>
+            <h3 className='m-0 flex items-center gap-1.5 text-base font-semibold'>
+              {t('eventos:schedule.progress.title')}
+              <InfoTooltip content={t('eventos:schedule.progress.hint')} />
+            </h3>
+            <Button
+              type='button'
+              variant='text'
+              color='alert'
+              size='small'
+              disabled={!started || progressState.busy}
+              onClick={() => setConfirmReset(true)}
+            >
+              {t('eventos:schedule.progress.reset')}
+            </Button>
+          </div>
+          <div className='flex items-center gap-3'>
+            <span
+              className={cn(
+                'grid size-11 shrink-0 place-items-center rounded-xl font-title text-lg font-bold',
+                onStage?.act ? 'bg-primary text-primary-foreground' : 'bg-secondary text-primary',
+              )}
+              aria-hidden
+            >
+              {onStage?.act ? onStage.position : <LuMic className='size-5' />}
+            </span>
+            <div className='grid min-w-0 gap-0.5'>
+              <p className='m-0 text-[15px] font-semibold break-words'>
+                {onStage
+                  ? t('eventos:schedule.progress.onStage', {
+                      title: onStage.act
+                        ? (onStage.act.title ?? t('eventos:schedule.untitledAct'))
+                        : (onStage.title ?? ''),
+                    })
+                  : started
+                    ? t('eventos:schedule.progress.ended')
+                    : t('eventos:schedule.progress.notStarted')}
+              </p>
+              <p className='m-0 text-sm text-muted-foreground'>{progressText}</p>
+            </div>
+          </div>
+          {confirmReset ? (
+            <div className='flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/40 bg-warning/5 px-3 py-2'>
+              <p className='m-0 text-sm'>{t('eventos:schedule.progress.resetConfirm')}</p>
+              <div className='flex gap-2'>
+                <Button
+                  type='button'
+                  variant='outlined'
+                  color='primary'
+                  size='small'
+                  onClick={() => setConfirmReset(false)}
+                >
+                  {t('eventos:schedule.progress.cancel')}
+                </Button>
+                <Button
+                  type='button'
+                  variant='solid'
+                  color='alert'
+                  size='small'
+                  isLoading={progressState.busy}
+                  onClick={() => void onReset()}
+                >
+                  {t('eventos:schedule.progress.reset')}
+                </Button>
+              </div>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
       {copied ? (
         <section className={CARD}>
           <div className='flex items-center justify-between gap-3'>
@@ -419,11 +516,13 @@ export function EventSchedulePanel({ eventId, eventName, eventSlug, eventStartsA
       <fieldset disabled={busy !== null} className='m-0 grid min-w-0 gap-4 border-0 p-0'>
         <section className='rounded-[14px] border border-border bg-white' aria-label={t('eventos:schedule.orderTitle')}>
           <div className='grid gap-1 p-4'>
-            <div className='flex flex-wrap items-baseline justify-between gap-2'>
-              <h3 className='m-0 text-base font-semibold'>{t('eventos:schedule.orderTitle')}</h3>
+            <div className='flex flex-wrap items-center justify-between gap-2'>
+              <h3 className='m-0 flex items-center gap-1.5 text-base font-semibold'>
+                {t('eventos:schedule.orderTitle')}
+                <InfoTooltip content={t('eventos:schedule.orderHint')} />
+              </h3>
               <p className='m-0 text-sm text-muted-foreground'>{countText}</p>
             </div>
-            <p className='m-0 text-sm text-muted-foreground'>{t('eventos:schedule.orderHint')}</p>
           </div>
           {rows.length === 0 ? (
             <p className='m-0 border-t border-border p-4 text-sm text-muted-foreground'>
@@ -435,6 +534,8 @@ export function EventSchedulePanel({ eventId, eventName, eventSlug, eventStartsA
                 const position = positions[index];
                 const off = Boolean(row.act && position === null);
                 const name = rowName(row);
+                const stage = row.itemId ? stages.get(row.itemId) : undefined;
+                const stageText = off ? '' : stageLabel(stage, t);
 
                 return (
                   <li
@@ -469,6 +570,21 @@ export function EventSchedulePanel({ eventId, eventName, eventSlug, eventStartsA
                       )}
                     </div>
                     <div className='grid min-w-0 flex-[1_1_220px] gap-1'>
+                      {stage && stageText && stage.status !== 'pending' ? (
+                        <div className='flex'>
+                          <Badge
+                            variant={STAGE_BADGE[stage.status]}
+                            size='small'
+                            title={
+                              stage.changed_by_name
+                                ? t('eventos:schedule.progress.statusBy', { name: stage.changed_by_name })
+                                : undefined
+                            }
+                          >
+                            {stageText}
+                          </Badge>
+                        </div>
+                      ) : null}
                       {row.act ? (
                         <>
                           <p className='m-0 text-[15px] font-semibold break-words'>
@@ -567,7 +683,7 @@ export function EventSchedulePanel({ eventId, eventName, eventSlug, eventStartsA
               <LuPlus className='size-4' aria-hidden />
               {t('eventos:schedule.addRow')}
             </Button>
-            <p className='m-0 text-sm text-muted-foreground'>{t('eventos:schedule.addRowHint')}</p>
+            <InfoTooltip content={t('eventos:schedule.addRowHint')} />
           </div>
         </section>
         <section className={CARD} aria-label={t('eventos:schedule.unplacedTitle', { count: unplaced.length })}>
