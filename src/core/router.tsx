@@ -32,6 +32,7 @@ import {
   SecureAdminEventoComboEditPage,
   SecureAdminEventoEditPage,
   SecureAdminEventoInscripcionPage,
+  SecureAdminEventoCronogramaPage,
   SecureAdminEntradasPage,
   SecureAdminEntradaValidarPage,
   SecureAdminUserDetailsPage,
@@ -268,6 +269,7 @@ const routes: Array<RouteObject> = [
               { path: 'eventos/combos/:comboId', Component: SecureAdminEventoComboEditPage },
               { path: 'eventos/:eventId', Component: SecureAdminEventoEditPage },
               { path: 'eventos/:eventId/inscripciones/:signupId', Component: SecureAdminEventoInscripcionPage },
+              { path: 'eventos/:eventId/cronograma', Component: SecureAdminEventoCronogramaPage },
               { path: 'entradas', Component: SecureAdminEntradasPage },
               { path: 'entradas/:eventId', Component: SecureAdminEntradaValidarPage },
               {

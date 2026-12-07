@@ -170,6 +170,10 @@
   "participation": {
     "signupLabel": "Inscripción · {{type}}",
     "actName": "Presentación: {{name}}",
+    "schedulePlace": "Sales en el puesto {{position}}",
+    "schedulePlaceWith": "Sales en el puesto {{position}} con «{{title}}»",
+    "schedulePlaceMore": "en el {{position}} con «{{title}}»",
+    "schedulePlaceAnd": " y {{last}}",
     "viewSignup": "Ver inscripción",
     "performed": "Te presentaste",
     "ticketFor": "Entrada de {{name}}",

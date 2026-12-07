@@ -1,5 +1,5 @@
 import { Button } from 'polpo/components';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuCopy, LuEye } from 'react-icons/lu';
 import { Link, useSearchParams } from 'react-router';
@@ -11,6 +11,7 @@ import { EventCancelButton } from './event-cancel-button';
 import { EventInfoForm } from './event-info-form';
 import { EventLifecycleNote } from './event-lifecycle-note';
 import { EventRefundsPanel } from './event-refunds-panel';
+import { EventSchedulePanel } from './event-schedule-panel';
 import { ParticipantTypesPanel } from './participant-types-panel';
 import { ParticipationPeopleTable } from './participation-people-table';
 import { ParticipationSummaryPanel } from './participation-summary';
@@ -23,8 +24,9 @@ import { DansshipAPI, participationErrorMessage, type EventAdmin } from '@core/a
 import { PageURLS } from '@core/constants';
 import { PERMISSION } from '@core/permissions';
 import { cn } from '@helpers';
+import { usePromise } from '@hooks';
 
-export const EVENT_ADMIN_TABS = ['info', 'types', 'summary', 'people'] as const;
+export const EVENT_ADMIN_TABS = ['info', 'types', 'summary', 'people', 'schedule'] as const;
 export type EventAdminTab = (typeof EVENT_ADMIN_TABS)[number];
 
 /** While creating, only Información and Tipos de participante exist. */
@@ -43,8 +45,24 @@ export function EventWorkspace({ event: initialEvent }: { event?: EventAdmin }) 
   const [params, setParams] = useSearchParams();
   const [event, setEvent] = useState(initialEvent);
   const [publishing, setPublishing] = useState(false);
-  const tabs = event ? EVENT_ADMIN_TABS : CREATE_TABS;
-  const tab = asTab(params.get('tab'), tabs);
+  const tab0 = params.get('tab');
+  /*
+   * «Cronograma» exists while a type allows acts (ADR-064 addenda 2026-12-06); checked again on each tab change,
+   * so turning «Permite varios números» on in Tipos de participante shows it.
+   */
+  const { response: typesResponse } = usePromise(
+    () => DansshipAPI.participationAdmin.listTypes(event?.id ?? ''),
+    Boolean(event),
+    [event?.id, tab0],
+  );
+  const [hasActs, setHasActs] = useState(false);
+
+  // A failed reload keeps the tab (and its unsaved changes) as it was.
+  useEffect(() => {
+    if (typesResponse?.ok) setHasActs(typesResponse.data.some(type => type.allows_multiple_acts));
+  }, [typesResponse]);
+  const tabs = event ? EVENT_ADMIN_TABS.filter(item => item !== 'schedule' || hasActs) : CREATE_TABS;
+  const tab = asTab(tab0, tabs);
   const { duplicate, duplicatingId } = useDuplicateEvent();
   /** Remounts what shows signups after a cancellation or a refund. */
   const [refreshKey, setRefreshKey] = useState(0);
@@ -208,6 +226,17 @@ export function EventWorkspace({ event: initialEvent }: { event?: EventAdmin }) 
               isCancelled={cancelled}
             />
           </TabsContent>
+          {hasActs ? (
+            <TabsContent value='schedule' forceMount className='data-[state=inactive]:hidden'>
+              <EventSchedulePanel
+                eventId={event.id}
+                eventName={event.name}
+                eventSlug={event.slug}
+                eventStartsAt={event.starts_at}
+                active={tab === 'schedule'}
+              />
+            </TabsContent>
+          ) : null}
         </>
       ) : null}
     </Tabs>

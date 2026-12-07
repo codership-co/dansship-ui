@@ -11,3 +11,5 @@ export * from './participation-people-table';
 export * from './participation-summary';
 export * from './entry-person-dialog';
 export * from './entry-window-editor';
+export * from './event-schedule-panel';
+export * from './event-schedule-tablet';

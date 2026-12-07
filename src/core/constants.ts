@@ -169,6 +169,8 @@ export const PageURLS = {
     eventos: '/admin/eventos',
     eventoNew: '/admin/eventos/new',
     eventoEdit: (id: string) => `/admin/eventos/${id}`,
+    /** «Ver en tablet»: the running order on the coordinator's tablet (ADR-064 addenda 2026-12-06). */
+    eventoSchedule: (id: string) => `/admin/eventos/${id}/cronograma`,
     eventoSignup: (eventId: string, signupId: string) => `/admin/eventos/${eventId}/inscripciones/${signupId}`,
     entryDoor: '/admin/entradas',
     entryDoorEvent: (eventId: string) => `/admin/entradas/${eventId}`,
