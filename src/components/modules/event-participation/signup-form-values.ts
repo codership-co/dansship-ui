@@ -107,11 +107,21 @@ export function newActDraft(actFields: Array<ParticipantField>): ActDraft {
   };
 }
 
+/** «A», «A» ni «B», or «A», «B» ni «C» — the names of donations the studio no longer takes. */
+export function quotedDonationNames(names: Array<string> | undefined): string {
+  const quoted = (names ?? []).filter(Boolean).map(name => `«${name}»`);
+
+  if (quoted.length <= 1) return quoted[0] ?? '';
+
+  return `${quoted.slice(0, -1).join(', ')} ni ${quoted[quoted.length - 1]}`;
+}
+
 export function initialSignupValues(
   fields: Array<ParticipantField>,
   signup?: MySignup | null,
   options: Array<RegistrationOption> = [],
   allowsActs = false,
+  activeDonationIds?: Array<string>,
 ): SignupFormValues {
   const actFields = actFieldsOf(fields, allowsActs);
   const answers = initialAnswers(signupFieldsOf(fields, allowsActs), signup?.raw_answers);
@@ -145,7 +155,9 @@ export function initialSignupValues(
       phone: member.phone ?? '',
       family_minor_user_id: member.family_minor_user_id ?? '',
     })),
-    donation_type_ids: signup?.donation_type_ids ?? [],
+    donation_type_ids: (signup?.donation_type_ids ?? []).filter(
+      id => !activeDonationIds || activeDonationIds.includes(id),
+    ),
     accepted_terms: false,
   };
 }
@@ -195,6 +207,7 @@ export function validateSignup(
   t: Translate,
   option?: RegistrationOption | null,
   actFields: Array<ParticipantField> = [],
+  requiresDonation = false,
 ): Record<string, string> {
   const errors: Record<string, string> = {};
 
@@ -221,6 +234,10 @@ export function validateSignup(
 
   if (values.registration_option === 'group_booking' && !(Number(values.people_count) > 0)) {
     errors.people_count = t('validation:required');
+  }
+
+  if (requiresDonation && values.donation_type_ids.length === 0) {
+    errors.donation_type_ids = t('eventos:participation.form.donationRequired');
   }
 
   (values.registration_option === 'group' ? values.members : []).forEach((member, index) => {

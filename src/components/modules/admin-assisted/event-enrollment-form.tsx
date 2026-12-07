@@ -5,7 +5,12 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import { CheckoutPaymentProofForm } from '@components/forms/checkout-payment-proof-form';
-import { AnswerFileUploaderProvider, DynamicFormSections } from '@components/modules/dynamic-form';
+import {
+  AnswerFileUploaderProvider,
+  CheckRow,
+  DynamicFormSections,
+  FieldError,
+} from '@components/modules/dynamic-form';
 import {
   SIGNUP_OPTION_RENDERERS,
   initialSignupValues,
@@ -20,6 +25,7 @@ import {
   DansshipAPI,
   PaymentMethod,
   isFieldVisible,
+  takesDonations,
   participationErrorMessage,
   type AdminEnrollmentPayload,
   type EnrollmentPayment,
@@ -140,8 +146,9 @@ function TypeEnrollment({ type, eventId, eventName, person, hasTerms, onEnrolled
   const form = useForm<SignupFormValues>({
     defaultValues: initialSignupValues(type.fields, null, type.registration_options),
   });
-  const { control, setError, clearErrors, getValues } = form;
+  const { control, setError, clearErrors, getValues, formState } = form;
   const values = useWatch({ control });
+  const donationIds = useWatch({ control, name: 'donation_type_ids' });
   // The admin uploads the files on the person's behalf (enroll:event).
   const fileUploader = useMemo(
     () => ({
@@ -213,7 +220,7 @@ function TypeEnrollment({ type, eventId, eventName, person, hasTerms, onEnrolled
     clearErrors();
     setTicketErrors({});
     const current = getValues();
-    const errors = validateSignup(current, visibleFields, t, chosen);
+    const errors = validateSignup(current, visibleFields, t, chosen, [], takesDonations(type.contribution_model));
     const tickets =
       current.registration_option === 'multi_ticket' ? validateTickets(current.tickets, minors.per_adult_max, t) : {};
 
@@ -305,6 +312,38 @@ function TypeEnrollment({ type, eventId, eventName, person, hasTerms, onEnrolled
       <AnswerFileUploaderProvider value={fileUploader}>
         <DynamicFormSections control={control} name='answers' items={visibleFields} columns={1} />
       </AnswerFileUploaderProvider>
+
+      {takesDonations(type.contribution_model) ? (
+        <section className='grid gap-3'>
+          <div className='grid gap-1'>
+            <h3 className='m-0 text-base font-semibold'>{t('eventos:participation.form.donationsTitle')}</h3>
+            <p className='m-0 text-xs text-muted-foreground'>{t('eventos:participation.form.donationsHint')}</p>
+          </div>
+          <div className='grid gap-2.5'>
+            {type.donation_types.flatMap(option => {
+              if (!option.id) return [];
+
+              const id = option.id;
+
+              return [
+                <CheckRow
+                  key={id}
+                  id={`enroll-donation-${id}`}
+                  label={option.label}
+                  checked={(donationIds ?? []).includes(id)}
+                  onChange={on =>
+                    form.setValue(
+                      'donation_type_ids',
+                      on ? [...(donationIds ?? []), id] : (donationIds ?? []).filter(item => item !== id),
+                    )
+                  }
+                />,
+              ];
+            })}
+          </div>
+          <FieldError message={formState.errors.donation_type_ids?.message} />
+        </section>
+      ) : null}
 
       {summary ? (
         <div className='divide-y divide-border overflow-hidden rounded-2xl border border-border bg-white'>

@@ -10,6 +10,7 @@ import { SignupActsFields } from './signup-acts-fields';
 import {
   actFieldsOf,
   initialSignupValues,
+  quotedDonationNames,
   signupFieldsOf,
   toSignupApplication,
   toSignupPayload,
@@ -21,7 +22,12 @@ import { choiceRowClass, EVENT_CARD, EVENT_FIELDS } from './signup-styles';
 import { validateTickets } from './tickets';
 
 import { SectionHeading } from '@components/containers';
-import { AnswerFileUploaderProvider, CheckRow, DynamicFormSections } from '@components/modules/dynamic-form';
+import {
+  AnswerFileUploaderProvider,
+  CheckRow,
+  DynamicFormSections,
+  FieldError,
+} from '@components/modules/dynamic-form';
 import { SignupCheckoutModal } from '@components/modules/eventos/signup-checkout-modal';
 import { PromotionTermsLink } from '@components/modules/payments/promotion-terms-link';
 import { Checkbox, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@components/ui';
@@ -77,10 +83,19 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
   );
   const actFields = useMemo(() => actFieldsOf(form.fields, allowsActs), [form.fields, allowsActs]);
   const defaultValues = useMemo(
-    () => initialSignupValues(form.fields, signup, options, allowsActs),
-    [form.fields, signup, options, allowsActs],
+    () =>
+      initialSignupValues(
+        form.fields,
+        signup,
+        options,
+        allowsActs,
+        form.donation_types.map(option => option.id),
+      ),
+    [form.fields, signup, options, allowsActs, form.donation_types],
   );
-  const { control, handleSubmit, setError, clearErrors, setValue } = useForm<SignupFormValues>({ defaultValues });
+  const { control, handleSubmit, setError, clearErrors, setValue, formState } = useForm<SignupFormValues>({
+    defaultValues,
+  });
   const [answers, donations, acceptedTerms, chosenKind, packageId] = useWatch({
     control,
     name: ['answers', 'donation_type_ids', 'accepted_terms', 'registration_option', 'package_id'],
@@ -138,7 +153,12 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
       });
     } else if (details.field_key === 'partner_email' || details.field_key === 'registration_option') {
       setError(details.field_key, { type: 'server', message });
-    } else if (details.field_key && details.field_key !== 'members' && details.field_key !== 'donations') {
+    } else if (details.field_key === 'donations') {
+      setError('donation_type_ids', {
+        type: 'server',
+        message: details.reason === 'required' ? t('eventos:participation.form.donationRequired') : message,
+      });
+    } else if (details.field_key && details.field_key !== 'members') {
       setError(`answers.${details.field_key}`, { type: 'server', message });
     }
 
@@ -159,7 +179,7 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
       return;
     }
 
-    const errors = validateSignup(values, visibleFields, t, chosen, actFields);
+    const errors = validateSignup(values, visibleFields, t, chosen, actFields, form.takes_donations);
     const foundTickets =
       values.registration_option === 'multi_ticket'
         ? validateTickets(values.tickets, form.minors.per_adult_max, t)
@@ -414,12 +434,19 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
         {allowsActs ? <SignupActsFields control={control} actFields={actFields} /> : null}
       </AnswerFileUploaderProvider>
 
-      {form.takes_donations && donationOptions.length > 0 ? (
+      {form.takes_donations ? (
         <section className={cn('grid gap-3 p-4 sm:p-5', EVENT_CARD)}>
           <div className='grid gap-1'>
             <h3 className='m-0 text-base font-semibold'>{t('eventos:participation.form.donationsTitle')}</h3>
             <p className='m-0 text-xs text-muted-foreground'>{t('eventos:participation.form.donationsHint')}</p>
           </div>
+          {quotedDonationNames(signup?.removed_donations) ? (
+            <p className='m-0 text-sm text-alert-600'>
+              {t('eventos:participation.form.donationRemoved', {
+                names: quotedDonationNames(signup?.removed_donations),
+              })}
+            </p>
+          ) : null}
           <div className='grid gap-2.5'>
             {donationOptions.map(option => (
               <CheckRow
@@ -436,6 +463,7 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
               />
             ))}
           </div>
+          <FieldError message={formState.errors.donation_type_ids?.message} />
         </section>
       ) : null}
 
