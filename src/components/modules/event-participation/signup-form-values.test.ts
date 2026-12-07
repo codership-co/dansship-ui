@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { artistForm, mySignup } from './participation.fixtures';
 import {
   initialSignupValues,
+  quotedDonationNames,
   toSignupApplication,
   toSignupPayload,
   validateSignup,
@@ -33,6 +34,11 @@ describe('signup form values', () => {
     expect(prefilled.answers.music).toEqual({ url: 'https://youtu.be/x', note: 'Desde 0:08' });
     expect(prefilled.answers.photo_video).toBe(false);
     expect(prefilled.donation_type_ids).toEqual(['don-1']);
+    expect(
+      initialSignupValues(artistForm.fields, { ...mySignup, donation_type_ids: ['don-1', 'gone'] }, [], false, [
+        'don-1',
+      ]).donation_type_ids,
+    ).toEqual(['don-1']);
     expect(prefilled.registration_option).toBe('single');
   });
 
@@ -134,5 +140,20 @@ describe('signup form values', () => {
     expect(tickets.tickets).toEqual([{ full_name: 'Ana', is_minor: false, email: 'ana@x.com' }]);
     expect(tickets.partner_email).toBeNull();
     expect(booking).toMatchObject({ package_id: 'pkg-1', people_count: 8, terms_version_id: 'terms-1' });
+  });
+
+  it('names the donations the studio no longer takes and requires one on submit', () => {
+    const join = (key: string) => (key.endsWith('donationNamesJoin') ? 'ni' : key);
+
+    expect(quotedDonationNames(['Útiles'], join)).toBe('«Útiles»');
+    expect(quotedDonationNames(['A', 'B'], join)).toBe('«A» ni «B»');
+    expect(quotedDonationNames(['A', 'B', 'C'], join)).toBe('«A», «B» ni «C»');
+
+    expect(validateSignup(values(), artistForm.fields, t, null, [], true).donation_type_ids).toBe(
+      'eventos:participation.form.donationRequired',
+    );
+    expect(
+      validateSignup(values({ donation_type_ids: ['don-1'] }), artistForm.fields, t, null, [], true),
+    ).not.toHaveProperty('donation_type_ids');
   });
 });

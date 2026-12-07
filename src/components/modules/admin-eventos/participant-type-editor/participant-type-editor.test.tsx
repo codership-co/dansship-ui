@@ -298,6 +298,15 @@ describe('ParticipantTypeEditor reference configurations', () => {
     ]);
   });
 
+  it('refuses to save an in-kind type without a donation option', async () => {
+    const onSave = renderEditor({ ...artistTypeAdmin, donation_types: [], signup_count: 0, people_count: 0 });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+    expect(await screen.findByText('Agrega al menos un tipo de donación.')).toBeVisible();
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
   it('refuses to save without an option or a fee for everyone', async () => {
     const onSave = renderEditor(typeAdmin({ fees: [] }));
 

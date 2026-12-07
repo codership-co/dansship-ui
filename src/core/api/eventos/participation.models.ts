@@ -433,6 +433,8 @@ export interface MySignup {
   members: Array<SignupPerson>;
   donation_type_ids: Array<string>;
   donations: Array<string>;
+  /** Donations this signup still stores that the studio no longer accepts. */
+  removed_donations?: Array<string>;
   closes_at: string | null;
   /** Until when the signup can be changed (the type's edit deadline); null = no limit. */
   edits_close_at: string | null;
