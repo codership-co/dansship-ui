@@ -27,6 +27,7 @@ import type {
   ParticipationPeopleQuery,
   ParticipationSummary,
 } from './participation.models';
+import type { EventSchedule, ScheduleMusic, ScheduleSavePayload } from './schedule.models';
 import type { PresignedUrlResponse } from '../payments/payments.models';
 
 function peopleParams(query: ParticipationPeopleQuery): Record<string, string> {
@@ -285,6 +286,35 @@ export class ParticipationAdminAPI {
       path: `/admin/events/signups/${signupId}/donation-received`,
       method: 'PUT',
       data: { received },
+    });
+  }
+  /** «Cronograma»: the event's running order, the acts not placed yet and the warnings. */
+  async getSchedule(eventId: string) {
+    return this.httpClient.callNoError<EventSchedule>({ path: `/admin/events/${eventId}/schedule`, method: 'GET' });
+  }
+
+  /** Replaces the schedule's rows, in this order. */
+  async saveSchedule(eventId: string, payload: ScheduleSavePayload) {
+    return this.httpClient.callNoError<EventSchedule, ScheduleSavePayload>({
+      path: `/admin/events/${eventId}/schedule`,
+      method: 'PUT',
+      data: payload,
+    });
+  }
+
+  /** Artists and members see (or stop seeing) their position in Mis reservas. */
+  async setSchedulePublished(eventId: string, published: boolean) {
+    return this.httpClient.callNoError<EventSchedule>({
+      path: `/admin/events/${eventId}/schedule/${published ? 'publish' : 'unpublish'}`,
+      method: 'POST',
+    });
+  }
+
+  /** «Descargar música en orden»: short-lived links named "01 - Act - Artist.mp3", and the acts without a track. */
+  async getScheduleMusic(eventId: string) {
+    return this.httpClient.callNoError<ScheduleMusic>({
+      path: `/admin/events/${eventId}/schedule/music`,
+      method: 'GET',
     });
   }
 }

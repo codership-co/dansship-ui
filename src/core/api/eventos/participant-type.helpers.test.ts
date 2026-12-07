@@ -152,6 +152,11 @@ describe('participant type helpers', () => {
       'EVENT_INSTALLMENT_TRANSFER_ONLY',
       'PARTNER_NOT_FOUND',
       'PAYMENT_IDEMPOTENCY_CONFLICT',
+      'EVENT_SCHEDULE_NOT_AVAILABLE',
+      'EVENT_SCHEDULE_ITEM_INVALID',
+      'EVENT_SCHEDULE_ACT_INVALID',
+      'EVENT_SCHEDULE_ACT_DUPLICATE',
+      'EVENT_SCHEDULE_ACT_NOT_APPROVED',
     ];
     const copy = esErrors.codes as Record<string, string>;
 

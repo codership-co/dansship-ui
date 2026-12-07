@@ -413,6 +413,8 @@ export interface MyActRow {
   number: number;
   title: string | null;
   status: SignupActStatus;
+  /** «Sales en el puesto N»: its position while the event's schedule is published, else null. */
+  schedule_position?: number | null;
 }
 
 export interface MySignup {
