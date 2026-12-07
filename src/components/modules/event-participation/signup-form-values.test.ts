@@ -143,9 +143,11 @@ describe('signup form values', () => {
   });
 
   it('names the donations the studio no longer takes and requires one on submit', () => {
-    expect(quotedDonationNames(['Útiles'])).toBe('«Útiles»');
-    expect(quotedDonationNames(['A', 'B'])).toBe('«A» ni «B»');
-    expect(quotedDonationNames(['A', 'B', 'C'])).toBe('«A», «B» ni «C»');
+    const join = (key: string) => (key.endsWith('donationNamesJoin') ? 'ni' : key);
+
+    expect(quotedDonationNames(['Útiles'], join)).toBe('«Útiles»');
+    expect(quotedDonationNames(['A', 'B'], join)).toBe('«A» ni «B»');
+    expect(quotedDonationNames(['A', 'B', 'C'], join)).toBe('«A», «B» ni «C»');
 
     expect(validateSignup(values(), artistForm.fields, t, null, [], true).donation_type_ids).toBe(
       'eventos:participation.form.donationRequired',

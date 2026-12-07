@@ -26,6 +26,7 @@ import {
   PaymentMethod,
   isFieldVisible,
   takesDonations,
+  participationErrorDetails,
   participationErrorMessage,
   type AdminEnrollmentPayload,
   type EnrollmentPayment,
@@ -243,7 +244,21 @@ function TypeEnrollment({ type, eventId, eventName, person, hasTerms, onEnrolled
     const outcome = await enroll(body, proof);
 
     if (!outcome.ok) {
-      toast.error(participationErrorMessage(outcome.error, t, 'assisted:event.enroll.failed'));
+      const details = participationErrorDetails(outcome.error);
+      const donationMissing = details.field_key === 'donations' && details.reason === 'required';
+
+      if (donationMissing) {
+        setError('donation_type_ids', {
+          type: 'server',
+          message: t('eventos:participation.form.donationRequired'),
+        });
+      }
+
+      toast.error(
+        donationMissing
+          ? t('eventos:participation.form.donationRequired')
+          : participationErrorMessage(outcome.error, t, 'assisted:event.enroll.failed'),
+      );
 
       return;
     }

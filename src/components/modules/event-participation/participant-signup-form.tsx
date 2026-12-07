@@ -440,11 +440,14 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
             <h3 className='m-0 text-base font-semibold'>{t('eventos:participation.form.donationsTitle')}</h3>
             <p className='m-0 text-xs text-muted-foreground'>{t('eventos:participation.form.donationsHint')}</p>
           </div>
-          {quotedDonationNames(signup?.removed_donations) ? (
+          {quotedDonationNames(signup?.removed_donations, t) ? (
             <p className='m-0 text-sm text-alert-600'>
-              {t('eventos:participation.form.donationRemoved', {
-                names: quotedDonationNames(signup?.removed_donations),
-              })}
+              {t(
+                (donations ?? []).length > 0
+                  ? 'eventos:participation.form.donationRemoved'
+                  : 'eventos:participation.form.donationRemovedChoose',
+                { names: quotedDonationNames(signup?.removed_donations, t) },
+              )}
             </p>
           ) : null}
           <div className='grid gap-2.5'>

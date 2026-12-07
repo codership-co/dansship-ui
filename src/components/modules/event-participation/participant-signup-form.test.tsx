@@ -428,7 +428,23 @@ describe('ParticipantSignupForm', () => {
 
     expect(screen.getByRole('checkbox', { name: 'Juguetes para niños' })).toBeChecked();
     expect(screen.queryByRole('checkbox', { name: 'Útiles escolares' })).toBeNull();
-    expect(screen.getByText('Ya no recibimos «Útiles escolares». Elige otra donación.')).toBeVisible();
+    expect(screen.getByText('Ya no recibimos «Útiles escolares».')).toBeVisible();
+    expect(screen.queryByText(/Elige otra donación/)).toBeNull();
+  });
+
+  it('asks for another donation when every stored one was removed', () => {
+    renderForm(
+      { ...artistForm, donation_types: [{ id: 'don-1', label: 'Juguetes para niños' }] },
+      {
+        ...mySignup,
+        registration_option: 'single',
+        donation_type_ids: ['gone', 'also-gone'],
+        removed_donations: ['Útiles escolares', 'Ropa'],
+      },
+    );
+
+    expect(screen.getByRole('checkbox', { name: 'Juguetes para niños' })).not.toBeChecked();
+    expect(screen.getByText('Ya no recibimos «Útiles escolares» ni «Ropa». Elige otra donación.')).toBeVisible();
   });
 
   it('edits an existing registration', async () => {

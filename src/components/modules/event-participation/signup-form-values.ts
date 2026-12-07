@@ -107,13 +107,15 @@ export function newActDraft(actFields: Array<ParticipantField>): ActDraft {
   };
 }
 
-/** «A», «A» ni «B», or «A», «B» ni «C» — the names of donations the studio no longer takes. */
-export function quotedDonationNames(names: Array<string> | undefined): string {
+/** Quoted names of donations the studio no longer takes. The joining word is a locale string. */
+export function quotedDonationNames(names: Array<string> | undefined, t: Translate): string {
   const quoted = (names ?? []).filter(Boolean).map(name => `«${name}»`);
 
   if (quoted.length <= 1) return quoted[0] ?? '';
 
-  return `${quoted.slice(0, -1).join(', ')} ni ${quoted[quoted.length - 1]}`;
+  const join = t('eventos:participation.form.donationNamesJoin');
+
+  return `${quoted.slice(0, -1).join(', ')} ${join} ${quoted[quoted.length - 1]}`;
 }
 
 export function initialSignupValues(
