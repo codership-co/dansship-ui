@@ -7,7 +7,14 @@ import { EventScheduleTablet } from './event-schedule-tablet';
 import { EventWorkspace } from './event-workspace';
 
 import { artistTypeAdmin } from '@components/modules/event-participation/participation.fixtures';
-import { DansshipAPI, type EventAdmin, type EventSchedule, type ScheduleAct } from '@core/api';
+import {
+  DansshipAPI,
+  DansshipAPIError,
+  type EventAdmin,
+  type EventSchedule,
+  type ScheduleAct,
+  type ScheduleStage,
+} from '@core/api';
 import '@core/i18n';
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }));
@@ -42,14 +49,43 @@ function act(id: string, overrides: Partial<ScheduleAct> = {}): ScheduleAct {
   };
 }
 
-const schedule: EventSchedule = {
+const PENDING = { status: 'pending', changed_at: null, changed_by_name: null } as const;
+
+function progressOf(items: EventSchedule['items'], onStage: string | null = null, next: string | null = null) {
+  return {
+    event_id: 'event-1',
+    updated_at: null,
+    on_stage_item_id: onStage,
+    next_item_id: next,
+    items: items.map(item => ({ item_id: item.id, walked: !item.act || item.act.on_stage, stage: item.stage })),
+    counts: { done: 0, skipped: 0, total: items.filter(item => !item.act || item.act.on_stage).length },
+  };
+}
+
+const scheduleBase: Omit<EventSchedule, 'progress'> = {
   event_id: 'event-1',
   published: false,
   published_at: null,
   updated_at: null,
   items: [
-    { id: 'i1', kind: 'break', position: null, title: 'Bienvenida', approx_time: '15:30:00', act: null },
-    { id: 'i2', kind: 'act', position: 1, title: null, approx_time: null, act: act('a', { has_track: false }) },
+    {
+      id: 'i1',
+      kind: 'break',
+      position: null,
+      title: 'Bienvenida',
+      approx_time: '15:30:00',
+      act: null,
+      stage: PENDING,
+    },
+    {
+      id: 'i2',
+      kind: 'act',
+      position: 1,
+      title: null,
+      approx_time: null,
+      act: act('a', { has_track: false }),
+      stage: PENDING,
+    },
     {
       id: 'i3',
       kind: 'act',
@@ -57,6 +93,7 @@ const schedule: EventSchedule = {
       title: null,
       approx_time: null,
       act: act('b', { on_stage: false, status: 'not_approved' }),
+      stage: PENDING,
     },
     {
       id: 'i4',
@@ -65,12 +102,33 @@ const schedule: EventSchedule = {
       title: null,
       approx_time: null,
       act: act('c', { members: [{ name: 'Sofía', is_minor: true }] }),
+      stage: PENDING,
     },
   ],
   unplaced: [act('d')],
   warnings: [{ code: 'act_not_approved', item_ids: ['i3'], positions: [], person_name: null, act_title: 'Baile b' }],
   counts: { acts: 2, breaks: 1, without_track: 1 },
 };
+
+const schedule: EventSchedule = { ...scheduleBase, progress: progressOf(scheduleBase.items) };
+
+const DONE_AT: ScheduleStage = { status: 'done', changed_at: '2026-12-12T20:31:00Z', changed_by_name: 'Laura' };
+const ON_STAGE: ScheduleStage = { status: 'on_stage', changed_at: '2026-12-12T20:31:00Z', changed_by_name: 'Laura' };
+
+/** The schedule with these rows' stages, the row on stage and what follows (as the API computes them). */
+function staged(stages: Record<string, ScheduleStage>, onStage: string | null, next: string | null): EventSchedule {
+  const items = scheduleBase.items.map(item => ({ ...item, stage: stages[item.id] ?? PENDING }));
+  const progress = progressOf(items, onStage, next);
+  const walked = progress.items.filter(item => item.walked);
+
+  progress.counts = {
+    done: walked.filter(item => item.stage.status === 'done').length,
+    skipped: walked.filter(item => item.stage.status === 'skipped').length,
+    total: walked.length,
+  };
+
+  return { ...scheduleBase, items, progress };
+}
 
 const event = {
   id: 'event-1',
@@ -136,6 +194,26 @@ describe('Cronograma', () => {
     expect(await screen.findByText('Orden de la muestra')).toBeVisible();
   });
 
+  it('hides the event lifecycle note in Cronograma only', async () => {
+    vi.spyOn(DansshipAPI.participationAdmin, 'listTypes').mockResolvedValue(
+      ok([{ ...artistTypeAdmin, allows_multiple_acts: true }]),
+    );
+    vi.spyOn(DansshipAPI.participationAdmin, 'listPeople').mockResolvedValue(
+      ok({ filters: [], columns: [], rows: [] }),
+    );
+    vi.spyOn(DansshipAPI.eventosAdmin, 'listPriceConditions').mockResolvedValue(ok([]));
+    const locked = { ...event, status: 'published', phase: 'published', can_unpublish: false } as EventAdmin;
+
+    inRouter(<EventWorkspace event={locked} />, '/admin/eventos/event-1?tab=schedule');
+
+    expect(await screen.findByText('Orden de la muestra')).toBeVisible();
+    expect(screen.queryByText(/No puedes pasarlo a Borrador/)).toBeNull();
+
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Información' }));
+
+    expect(await screen.findByText(/No puedes pasarlo a Borrador/)).toBeVisible();
+  });
+
   it('shows positions, the act no longer approved and the warnings from the API', async () => {
     panel();
 
@@ -172,7 +250,7 @@ describe('Cronograma', () => {
     await waitFor(() =>
       expect(save).toHaveBeenCalledWith('event-1', {
         items: [
-          { title: 'Bienvenida', approx_time: '15:30' },
+          { id: 'i1', title: 'Bienvenida', approx_time: '15:30' },
           { act_id: 'a', approx_time: null },
           { act_id: 'b', approx_time: null },
           { act_id: 'd', approx_time: null },
@@ -181,6 +259,41 @@ describe('Cronograma', () => {
       }),
     );
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Cronograma guardado.'));
+  });
+
+  it('shows where the show is and each row state, from the saved progress', async () => {
+    vi.spyOn(DansshipAPI.participationAdmin, 'getSchedule').mockResolvedValue(
+      ok(staged({ i1: DONE_AT, i2: ON_STAGE }, 'i2', 'i4')),
+    );
+    panel();
+
+    const card = await screen.findByRole('region', { name: 'En dónde vamos' });
+
+    expect(within(card).getByText('En escena: Baile a')).toBeVisible();
+    expect(within(card).getByText('1 de 3 filas completadas')).toBeVisible();
+    expect(screen.getByText(/^Completada · 3:31/)).toHaveAttribute('title', 'Marcó Laura');
+    expect(screen.getByText(/^En escena · /)).toBeInTheDocument();
+  });
+
+  it('resets the progress from the tab after confirming', async () => {
+    vi.spyOn(DansshipAPI.participationAdmin, 'getSchedule').mockResolvedValue(
+      ok(staged({ i1: DONE_AT, i2: ON_STAGE }, 'i2', 'i4')),
+    );
+    const reset = vi
+      .spyOn(DansshipAPI.participationAdmin, 'resetScheduleProgress')
+      .mockResolvedValue(ok(staged({}, null, 'i1').progress));
+
+    panel();
+
+    const card = await screen.findByRole('region', { name: 'En dónde vamos' });
+
+    fireEvent.click(within(card).getByRole('button', { name: 'Reiniciar' }));
+    expect(reset).not.toHaveBeenCalled();
+    fireEvent.click(within(card).getAllByRole('button', { name: 'Reiniciar' })[1]);
+
+    await waitFor(() => expect(reset).toHaveBeenCalledWith('event-1'));
+    expect(await within(card).findByText('La muestra no ha empezado.')).toBeVisible();
+    expect(within(card).getByRole('button', { name: 'Reiniciar' })).toBeDisabled();
   });
 
   it('refuses a row without a title before calling the API', async () => {
@@ -242,21 +355,25 @@ describe('Cronograma', () => {
 });
 
 describe('Cronograma en la tablet', () => {
+  const started = staged({ i1: ON_STAGE }, 'i1', 'i2');
+
   beforeEach(() => {
-    vi.spyOn(DansshipAPI.participationAdmin, 'getSchedule').mockResolvedValue(ok(schedule));
+    vi.spyOn(DansshipAPI.participationAdmin, 'getSchedule').mockResolvedValue(ok(started));
     vi.spyOn(DansshipAPI.eventosAdmin, 'getEvent').mockResolvedValue(ok(event));
   });
 
   afterEach(() => {
     cleanup();
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.clearAllMocks();
     vi.unstubAllGlobals();
-    window.localStorage.clear();
   });
 
-  it('walks the rows on stage with every answer, skipping acts no longer approved', async () => {
+  it('shows the saved row on stage and moves the show with «Siguiente»', async () => {
     const request = vi.fn().mockResolvedValue({ release: vi.fn().mockResolvedValue(undefined) });
+    const after = staged({ i1: DONE_AT, i2: ON_STAGE }, 'i2', 'i4');
+    const move = vi.spyOn(DansshipAPI.participationAdmin, 'moveScheduleProgress').mockResolvedValue(ok(after.progress));
 
     vi.stubGlobal('navigator', { ...navigator, wakeLock: { request } });
     inRouter(<EventScheduleTablet eventId='event-1' />);
@@ -270,46 +387,149 @@ describe('Cronograma en la tablet', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
 
-    expect(within(stage).getByRole('heading', { name: 'Baile a' })).toBeVisible();
+    await waitFor(() => expect(within(stage).getByRole('heading', { name: 'Baile a' })).toBeVisible());
+    expect(move).toHaveBeenCalledWith('event-1', { action: 'next', expected_item_id: 'i1', item_id: null });
     expect(within(stage).getAllByText('Sin pista').length).toBeGreaterThan(0);
     expect(within(stage).getByText('Hola a todas')).toBeVisible();
     expect(within(stage).getByText('Baile c')).toBeVisible();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
-
-    expect(within(stage).getByText('Sofía')).toBeVisible();
-    expect(within(stage).getByText('Es la última fila del cronograma.')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Siguiente' })).toBeDisabled();
+    expect(screen.getByText('Cronograma · 2 de 3')).toBeVisible();
     expect(screen.queryByText('Baile b')).toBeNull();
-    expect(window.localStorage.getItem('dansship.schedule-stage.event-1')).toBe('i4');
   });
 
-  it('keeps the row on stage by its id, and a failed load does not forget it', async () => {
-    window.localStorage.setItem('dansship.schedule-stage.event-1', 'i4');
-    const { unmount } = inRouter(<EventScheduleTablet eventId='event-1' />);
+  it('skips the row on stage and marks it in the list', async () => {
+    const after = staged({ i1: { ...DONE_AT, status: 'skipped' }, i2: ON_STAGE }, 'i2', 'i4');
+    const move = vi.spyOn(DansshipAPI.participationAdmin, 'moveScheduleProgress').mockResolvedValue(ok(after.progress));
 
-    expect(await screen.findByText('Cronograma · 3 de 3')).toBeVisible();
-    unmount();
+    inRouter(<EventScheduleTablet eventId='event-1' />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Saltar' }));
 
-    vi.spyOn(DansshipAPI.participationAdmin, 'getSchedule').mockResolvedValue({
+    await waitFor(() => expect(move).toHaveBeenCalledWith('event-1', expect.objectContaining({ action: 'skip' })));
+    const list = screen.getByRole('region', { name: 'Cronograma completo' });
+
+    await waitFor(() => expect(within(list).getByText(/Saltada · /)).toBeInTheDocument());
+  });
+
+  it('starts the show with «Empezar» when nothing is on stage yet', async () => {
+    vi.spyOn(DansshipAPI.participationAdmin, 'getSchedule').mockResolvedValue(ok(staged({}, null, 'i1')));
+    const move = vi
+      .spyOn(DansshipAPI.participationAdmin, 'moveScheduleProgress')
+      .mockResolvedValue(ok(started.progress));
+
+    inRouter(<EventScheduleTablet eventId='event-1' />);
+
+    expect(await screen.findByText(/La muestra no ha empezado/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Saltar' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Anterior' })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Empezar' }));
+
+    await waitFor(() =>
+      expect(move).toHaveBeenCalledWith('event-1', { action: 'next', expected_item_id: null, item_id: null }),
+    );
+    expect(await screen.findByText('Cronograma · 1 de 3')).toBeVisible();
+  });
+
+  it('tells the admin when another admin moved the show first, and shows where it is', async () => {
+    const elsewhere = staged({ i1: DONE_AT, i2: ON_STAGE }, 'i2', 'i4');
+
+    vi.spyOn(DansshipAPI.participationAdmin, 'moveScheduleProgress').mockResolvedValue({
       ok: false,
       data: null,
-      status: 500,
-      error: new Error('down'),
+      status: 409,
+      error: new DansshipAPIError({ error_code: 'EVENT_SCHEDULE_PROGRESS_CHANGED' } as never, 409),
     } as never);
-    inRouter(<EventScheduleTablet eventId='event-1' />);
+    const refresh = vi
+      .spyOn(DansshipAPI.participationAdmin, 'getScheduleProgress')
+      .mockResolvedValue(ok(elsewhere.progress));
 
-    expect(await screen.findByText('No pudimos cargar el cronograma.')).toBeVisible();
-    expect(window.localStorage.getItem('dansship.schedule-stage.event-1')).toBe('i4');
+    inRouter(<EventScheduleTablet eventId='event-1' />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Siguiente' }));
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith('Alguien más movió el avance. Ya te mostramos en dónde va.'),
+    );
+    expect(refresh).toHaveBeenCalled();
+    expect(await screen.findByText('Cronograma · 2 de 3')).toBeVisible();
   });
 
-  it('puts a row on stage from the list', async () => {
-    inRouter(<EventScheduleTablet eventId='event-1' />);
+  it('puts a touched row on stage, a skipped one too', async () => {
+    const move = vi
+      .spyOn(DansshipAPI.participationAdmin, 'moveScheduleProgress')
+      .mockResolvedValue(ok(staged({ i4: ON_STAGE }, 'i4', 'i2').progress));
 
+    inRouter(<EventScheduleTablet eventId='event-1' />);
     fireEvent.click(await screen.findByRole('button', { name: 'Lista' }));
     fireEvent.click(within(screen.getByRole('region', { name: 'Cronograma completo' })).getByText('Baile c'));
 
-    expect(screen.getByText('Cronograma · 3 de 3')).toBeVisible();
+    await waitFor(() =>
+      expect(move).toHaveBeenCalledWith('event-1', { action: 'go', expected_item_id: 'i1', item_id: 'i4' }),
+    );
+    expect(await screen.findByText('Cronograma · 3 de 3')).toBeVisible();
     expect(screen.getByRole('button', { name: 'En escena' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('resets the progress only after confirming', async () => {
+    const reset = vi
+      .spyOn(DansshipAPI.participationAdmin, 'resetScheduleProgress')
+      .mockResolvedValue(ok(staged({}, null, 'i1').progress));
+
+    inRouter(<EventScheduleTablet eventId='event-1' />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Lista' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reiniciar el avance' }));
+
+    expect(reset).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reiniciar' }));
+
+    await waitFor(() => expect(reset).toHaveBeenCalledWith('event-1'));
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith('Avance reiniciado. La muestra empieza desde la primera fila.'),
+    );
+  });
+
+  it('polls where the show is and reloads the order when it changed elsewhere', async () => {
+    const poll = vi
+      .spyOn(DansshipAPI.participationAdmin, 'getScheduleProgress')
+      .mockResolvedValue(ok({ ...started.progress, updated_at: '2026-12-12T21:00:00Z' }));
+
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    inRouter(<EventScheduleTablet eventId='event-1' />);
+    await screen.findByText('Cronograma · 1 de 3');
+
+    expect(poll).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(10_000);
+
+    await waitFor(() => expect(poll).toHaveBeenCalledWith('event-1'));
+    await waitFor(() => expect(DansshipAPI.participationAdmin.getSchedule).toHaveBeenCalledTimes(2));
+  });
+
+  it('drops from the list an act that stopped being approved during the show', async () => {
+    const progress = {
+      ...started.progress,
+      items: started.progress.items.map(item => (item.item_id === 'i2' ? { ...item, walked: false } : item)),
+    };
+
+    vi.spyOn(DansshipAPI.participationAdmin, 'getScheduleProgress').mockResolvedValue(ok(progress));
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    inRouter(<EventScheduleTablet eventId='event-1' />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Lista' }));
+    const list = screen.getByRole('region', { name: 'Cronograma completo' });
+
+    expect(within(list).getByText('Baile a')).toBeInTheDocument();
+
+    await vi.advanceTimersByTimeAsync(10_000);
+
+    await waitFor(() => expect(within(list).queryByText('Baile a')).toBeNull());
+    expect(DansshipAPI.participationAdmin.getSchedule).toHaveBeenCalledTimes(1);
+  });
+
+  it('is drawn on the page body, above the app header, with a way out', async () => {
+    const { container } = inRouter(<EventScheduleTablet eventId='event-1' />);
+
+    const exit = await screen.findByRole('link', { name: '← Salir' });
+
+    expect(exit).toHaveAttribute('href', '/admin/eventos/event-1?tab=schedule');
+    expect(container.contains(exit)).toBe(false);
   });
 });

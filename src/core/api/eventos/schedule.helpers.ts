@@ -1,5 +1,12 @@
 import type { MyActRow } from './participation.models';
-import type { EventSchedule, ScheduleAct, ScheduleItem, ScheduleSavePayload } from './schedule.models';
+import type {
+  EventSchedule,
+  ScheduleAct,
+  ScheduleItem,
+  ScheduleProgress,
+  ScheduleSavePayload,
+  ScheduleStage,
+} from './schedule.models';
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
@@ -7,6 +14,8 @@ type Translate = (key: string, options?: Record<string, unknown>) => string;
 export interface ScheduleDraftRow {
   /** Stable key for React and for moving rows. */
   key: string;
+  /** The saved row's id (null for a new row): sent for rows that are not acts so they keep their stage state. */
+  itemId: string | null;
   act: ScheduleAct | null;
   title: string;
   /** "HH:MM" or "" (the time input's value). */
@@ -25,6 +34,7 @@ function nextKey(): string {
 export function draftFromSchedule(schedule: EventSchedule): Array<ScheduleDraftRow> {
   return schedule.items.map(item => ({
     key: item.id,
+    itemId: item.id,
     act: item.act,
     title: item.title ?? '',
     time: item.approx_time ? item.approx_time.slice(0, 5) : '',
@@ -32,11 +42,11 @@ export function draftFromSchedule(schedule: EventSchedule): Array<ScheduleDraftR
 }
 
 export function draftActRow(act: ScheduleAct): ScheduleDraftRow {
-  return { key: nextKey(), act, title: '', time: '' };
+  return { key: nextKey(), itemId: null, act, title: '', time: '' };
 }
 
 export function draftBreakRow(): ScheduleDraftRow {
-  return { key: nextKey(), act: null, title: '', time: '' };
+  return { key: nextKey(), itemId: null, act: null, title: '', time: '' };
 }
 
 /**
@@ -60,7 +70,11 @@ export function toSavePayload(rows: Array<ScheduleDraftRow>): ScheduleSavePayloa
     items: rows.map(row => {
       const approx_time = row.time || null;
 
-      return row.act ? { act_id: row.act.act_id, approx_time } : { title: row.title.trim(), approx_time };
+      if (row.act) return { act_id: row.act.act_id, approx_time };
+
+      return row.itemId
+        ? { id: row.itemId, title: row.title.trim(), approx_time }
+        : { title: row.title.trim(), approx_time };
     }),
   };
 }
@@ -93,9 +107,42 @@ export function clockLabel(time: string | null): string {
   return `${hours % 12 || 12}:${String(minutes).padStart(2, '0')} ${suffix}`;
 }
 
-/** The rows the tablet walks through: every row but the acts no longer approved. */
+/**
+ * The rows the tablet walks through: every row but the acts no longer approved, as the latest progress says (an act
+ * can stop being approved during the show without the order changing).
+ */
 export function tabletRows(schedule: EventSchedule): Array<ScheduleItem> {
-  return schedule.items.filter(item => !item.act || item.act.on_stage);
+  const walked = new Set(schedule.progress.items.filter(item => item.walked).map(item => item.item_id));
+
+  return schedule.items.filter(item => walked.has(item.id));
+}
+
+/** The schedule with the latest progress (every row's stage, from a tap or a poll). */
+export function withProgress(schedule: EventSchedule, progress: ScheduleProgress): EventSchedule {
+  const stages = new Map(progress.items.map(item => [item.item_id, item.stage]));
+
+  return {
+    ...schedule,
+    progress,
+    items: schedule.items.map(item => ({ ...item, stage: stages.get(item.id) ?? item.stage })),
+  };
+}
+
+/** "Completada · 4:12 p. m." (time in Bogotá) for a row that is not pending; "" while pending. */
+export function stageLabel(stage: ScheduleStage | undefined, t: Translate): string {
+  if (!stage || stage.status === 'pending') return '';
+
+  const status = t(`eventos:schedule.progress.status.${stage.status}`);
+
+  if (!stage.changed_at) return status;
+
+  const time = new Intl.DateTimeFormat('es-CO', {
+    timeZone: 'America/Bogota',
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(new Date(stage.changed_at));
+
+  return t('eventos:schedule.progress.statusAt', { status, time });
 }
 
 /** «Copiar para redes»: the acts with a position, in order, without times nor rows that are not acts. */

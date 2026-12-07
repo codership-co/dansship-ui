@@ -9,9 +9,11 @@ import {
   firstUntitledRow,
   scheduleCopyText,
   schedulePlaceText,
+  stageLabel,
   tabletRows,
   toSavePayload,
   unplacedActs,
+  withProgress,
 } from './schedule.helpers';
 
 import type { EventSchedule, ScheduleAct } from './schedule.models';
@@ -36,21 +38,44 @@ function act(id: string, overrides: Partial<ScheduleAct> = {}): ScheduleAct {
 
 const off = act('b', { on_stage: false, status: 'not_approved' });
 
-const schedule: EventSchedule = {
+const PENDING = { status: 'pending', changed_at: null, changed_by_name: null } as const;
+
+function progressOf(items: EventSchedule['items'], onStage: string | null = null, next: string | null = null) {
+  return {
+    event_id: 'e1',
+    updated_at: null,
+    on_stage_item_id: onStage,
+    next_item_id: next,
+    items: items.map(item => ({ item_id: item.id, walked: !item.act || item.act.on_stage, stage: item.stage })),
+    counts: { done: 0, skipped: 0, total: items.filter(item => !item.act || item.act.on_stage).length },
+  };
+}
+
+const scheduleBase: Omit<EventSchedule, 'progress'> = {
   event_id: 'e1',
   published: false,
   published_at: null,
   updated_at: null,
   items: [
-    { id: 'i1', kind: 'break', position: null, title: 'Bienvenida', approx_time: '15:30:00', act: null },
-    { id: 'i2', kind: 'act', position: 1, title: null, approx_time: null, act: act('a') },
-    { id: 'i3', kind: 'act', position: null, title: null, approx_time: null, act: off },
-    { id: 'i4', kind: 'act', position: 2, title: null, approx_time: '16:05:00', act: act('c') },
+    {
+      id: 'i1',
+      kind: 'break',
+      position: null,
+      title: 'Bienvenida',
+      approx_time: '15:30:00',
+      act: null,
+      stage: PENDING,
+    },
+    { id: 'i2', kind: 'act', position: 1, title: null, approx_time: null, act: act('a'), stage: PENDING },
+    { id: 'i3', kind: 'act', position: null, title: null, approx_time: null, act: off, stage: PENDING },
+    { id: 'i4', kind: 'act', position: 2, title: null, approx_time: '16:05:00', act: act('c'), stage: PENDING },
   ],
   unplaced: [act('d')],
   warnings: [],
   counts: { acts: 2, breaks: 1, without_track: 0 },
 };
+
+const schedule: EventSchedule = { ...scheduleBase, progress: progressOf(scheduleBase.items) };
 
 const t = (key: string, options?: Record<string, unknown>) => `${key}${options ? JSON.stringify(options) : ''}`;
 
@@ -66,7 +91,7 @@ describe('schedule draft', () => {
     ]);
     expect(toSavePayload(rows)).toEqual({
       items: [
-        { title: 'Bienvenida', approx_time: '15:30' },
+        { id: 'i1', title: 'Bienvenida', approx_time: '15:30' },
         { act_id: 'a', approx_time: null },
         { act_id: 'b', approx_time: null },
         { act_id: 'c', approx_time: '16:05' },
@@ -150,5 +175,40 @@ describe('schedulePlaceText', () => {
       'Sales en el puesto 1 con «A», en el 3 con «Número 2» y en el 7 con «C»',
     );
     expect(schedulePlaceText([row(1, 'A', 4), row(2, 'B', null)], es)).toBe('Sales en el puesto 4 con «A»');
+  });
+});
+
+describe('schedule progress', () => {
+  it('sends the id of a saved row that is not an act, and none for a new one', () => {
+    const rows = [...draftFromSchedule(schedule), draftBreakRow()];
+
+    rows[4] = { ...rows[4], title: 'Rifa' };
+
+    expect(toSavePayload(rows).items[0]).toEqual({ id: 'i1', title: 'Bienvenida', approx_time: '15:30' });
+    expect(toSavePayload(rows).items[4]).toEqual({ title: 'Rifa', approx_time: null });
+  });
+
+  it('merges the latest progress into the rows', () => {
+    const done = { status: 'done' as const, changed_at: '2026-12-12T20:31:00Z', changed_by_name: 'Laura' };
+    const progress = {
+      ...schedule.progress,
+      on_stage_item_id: 'i2',
+      items: schedule.progress.items.map(item => (item.item_id === 'i1' ? { ...item, stage: done } : item)),
+    };
+
+    const merged = withProgress(schedule, progress);
+
+    expect(merged.progress.on_stage_item_id).toBe('i2');
+    expect(merged.items.map(item => item.stage.status)).toEqual(['done', 'pending', 'pending', 'pending']);
+  });
+
+  it('labels the state with its time in Bogotá, and nothing while pending', () => {
+    expect(stageLabel({ status: 'pending', changed_at: null, changed_by_name: null }, t)).toBe('');
+    expect(stageLabel({ status: 'skipped', changed_at: null, changed_by_name: null }, t)).toBe(
+      'eventos:schedule.progress.status.skipped',
+    );
+    expect(stageLabel({ status: 'done', changed_at: '2026-12-12T21:12:00Z', changed_by_name: 'Laura' }, t)).toMatch(
+      /^eventos:schedule\.progress\.statusAt\{"status":"eventos:schedule\.progress\.status\.done","time":"4:12/,
+    );
   });
 });
