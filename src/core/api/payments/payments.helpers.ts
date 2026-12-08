@@ -97,8 +97,6 @@ export function normalizeAdminList(response: AdminPaymentListResponse): AdminPay
   return {
     items: (response.items ?? []).map(normalizeIntent),
     total: toNumber(response.total),
-    limit: toNumber(response.limit),
-    offset: toNumber(response.offset),
   };
 }
 

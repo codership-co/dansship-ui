@@ -34,12 +34,14 @@ export function UserWalletTab({ userId }: { userId: string }) {
   const { response, isLoading, reFetch } = usePromise(() => DansshipAPI.walletsAdmin.getUserWallet(userId), !!userId);
   const { response: paymentsResponse, isLoading: isLoadingPayments } = usePromise(
     () =>
-      DansshipAPI.paymentsAdmin.getAdminPayments({
-        user_id: userId,
-        status: PaymentStatus.APPROVED,
-        limit: RECENT_PAYMENTS_LIMIT,
-        offset: 0,
-      }),
+      DansshipAPI.paymentsAdmin.getAdminPaymentsPage(
+        {
+          user_id: userId,
+          status: PaymentStatus.APPROVED,
+        },
+        1,
+        RECENT_PAYMENTS_LIMIT,
+      ),
     !!userId,
   );
   const wallet = response?.data;
