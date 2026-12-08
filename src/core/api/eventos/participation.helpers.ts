@@ -178,7 +178,9 @@ export function participationErrorMessage(error: unknown, t: Translate, fallback
     }
 
     const code = error.body.error_code;
-    const message = t(`errors:codes.${code}`, { defaultValue: '' });
+    const message =
+      t(`errors:codes.${code}`, { defaultValue: '' }) ||
+      t(`eventos:participation.apiErrors.${code}`, { defaultValue: '' });
 
     if (message) {
       return message;

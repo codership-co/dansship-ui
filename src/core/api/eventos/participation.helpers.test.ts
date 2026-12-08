@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DansshipAPIError } from '../dansship.error';
+import { DANSSHIP_ERROR_CODE, DansshipAPIError } from '../dansship.error';
 
 import {
   answerText,
@@ -12,6 +12,8 @@ import {
   participationErrorMessage,
   signupStatusTone,
 } from './participation.helpers';
+
+import i18n from '@core/i18n';
 
 import type { MyParticipationRow, ParticipantField } from './participation.models';
 
@@ -93,5 +95,15 @@ describe('participationErrorMessage', () => {
     );
 
     expect(participationErrorMessage(error, translate, 'fallback')).toBe('El archivo es muy pesado.');
+  });
+
+  it('says a participant type has no seats left, without naming the type', () => {
+    const error = new DansshipAPIError({ error_code: DANSSHIP_ERROR_CODE.EVENT_TYPE_QUOTA_FULL } as never, 422);
+    const translate = (key: string, options?: Record<string, unknown>) =>
+      String(i18n.t(key, { defaultValue: '', ...(options ?? {}) }));
+
+    expect(participationErrorMessage(error, translate, 'fallback')).toBe(
+      'Este tipo de participación ya no tiene cupos disponibles.',
+    );
   });
 });
