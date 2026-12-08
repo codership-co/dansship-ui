@@ -138,6 +138,8 @@ export interface GetAdminPaymentsParams {
   status?: PaymentStatus;
   purchase_type?: PurchaseType;
   user_id?: string;
+  limit?: number;
+  offset?: number;
 }
 
 export interface PaymentAttempt {
@@ -200,6 +202,8 @@ export interface AdminPaymentsPage {
 export interface AdminPaymentListResponse {
   items: Array<PaymentIntent>;
   total: number;
+  limit: number;
+  offset: number;
 }
 
 export interface PaymentPreviewRequest {

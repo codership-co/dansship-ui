@@ -1,6 +1,6 @@
 import { format, parseISO } from 'date-fns';
 import { Button } from 'polpo/components';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
@@ -37,14 +37,13 @@ export function UserWalletTab({ userId }: { userId: string }) {
       DansshipAPI.paymentsAdmin.getAdminPayments({
         user_id: userId,
         status: PaymentStatus.APPROVED,
+        limit: RECENT_PAYMENTS_LIMIT,
+        offset: 0,
       }),
     !!userId,
   );
   const wallet = response?.data;
-  const recentPayments = useMemo(
-    () => (paymentsResponse?.data?.items ?? []).slice(0, RECENT_PAYMENTS_LIMIT),
-    [paymentsResponse?.data?.items],
-  );
+  const recentPayments = paymentsResponse?.data?.items ?? [];
   const { call: createEntry, isLoading: isSubmitting } = useCallablePromise((payload: CreateWalletEntryPayload) =>
     DansshipAPI.walletsAdmin.createEntry(userId, payload),
   );
