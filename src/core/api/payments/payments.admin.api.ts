@@ -2,18 +2,16 @@ import { HttpClient } from 'polpo-http-client';
 
 import { uploadFileWithPresignedRetry } from '../common/put-file-to-presigned-url';
 
-import { normalizeAdminDetail, normalizeAdminList, normalizeAdminPage, normalizeIntent } from './payments.helpers';
+import { normalizeAdminDetail, normalizeAdminPage, normalizeIntent } from './payments.helpers';
 
 import { DansshipAPIError, PaymentProofContentType } from '@core/api';
 
 import type {
-  AdminPaymentListResponse,
   AdminPaymentReviewPayload,
   AdminPaymentsPage,
   AdminPaymentsQuery,
   BoldFallbackSyncResponse,
   ConfirmPaymentProofPayload,
-  GetAdminPaymentsParams,
   PaymentIntent,
   PaymentIntentDetail,
   PaymentProofUploadRequest,
@@ -24,18 +22,7 @@ import type {
 export class PaymentsAdminAPI {
   constructor(private readonly httpClient: HttpClient<DansshipAPIError>) {}
 
-  async getAdminPayments(payload?: GetAdminPaymentsParams) {
-    return this.httpClient.callNoError<AdminPaymentListResponse>(
-      {
-        path: '/admin/payments',
-        method: 'GET',
-        params: payload,
-      },
-      normalizeAdminList,
-    );
-  }
-
-  async getAdminPaymentsPage({ month, ...query }: AdminPaymentsQuery, page: number, pageSize: number) {
+  async getAdminPayments({ month, ...query }: AdminPaymentsQuery, page: number, pageSize: number) {
     const params: Record<string, string> = { page: String(page), page_size: String(pageSize) };
 
     for (const [key, value] of Object.entries(query)) {
@@ -50,7 +37,7 @@ export class PaymentsAdminAPI {
     }
 
     return this.httpClient.callNoError<AdminPaymentsPage>(
-      { path: '/admin/payments/page', method: 'GET', params },
+      { path: '/admin/payments', method: 'GET', params },
       normalizeAdminPage,
     );
   }

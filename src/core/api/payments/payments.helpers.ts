@@ -1,7 +1,6 @@
 import { normalizeBillablePayment } from '../electronic-invoices/electronic-invoices.models';
 
 import type {
-  AdminPaymentListResponse,
   AdminPaymentsPage,
   BoldCheckoutConfig,
   PaymentIntent,
@@ -90,13 +89,6 @@ export function normalizeIntent(intent: PaymentIntent): PaymentIntent {
     tax_rate_percentage_snapshot: toOptionalNumber(intent.tax_rate_percentage_snapshot),
     tax_amount: toOptionalNumber(intent.tax_amount),
     base_amount: toOptionalNumber(intent.base_amount),
-  };
-}
-
-export function normalizeAdminList(response: AdminPaymentListResponse): AdminPaymentListResponse {
-  return {
-    items: (response.items ?? []).map(normalizeIntent),
-    total: toNumber(response.total),
   };
 }
 
