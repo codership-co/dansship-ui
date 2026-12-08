@@ -374,6 +374,7 @@
     "apiErrors": {
       "EVENT_TYPE_QUOTA_FULL": "Este tipo de participación ya no tiene cupos disponibles."
     },
+    "undatedDraft": "Este borrador todavía no tiene fecha.",
     "yes": "Sí",
     "no": "No",
     "free": "Gratis",
