@@ -17,6 +17,7 @@ import { ParticipationPeopleTable } from './participation-people-table';
 import { ParticipationSummaryPanel } from './participation-summary';
 import { useDuplicateEvent } from './use-duplicate-event';
 
+import { SectionEmpty } from '@components/containers/section-empty';
 import { EventPhaseBadge } from '@components/modules/eventos';
 import { Switch, Tabs, TabsContent, TabsList, TabsTrigger } from '@components/ui';
 import { useOrPermissions } from '@contexts';
@@ -210,22 +211,32 @@ export function EventWorkspace({ event: initialEvent }: { event?: EventAdmin }) 
       {event ? (
         <>
           <TabsContent value='summary' forceMount className='data-[state=inactive]:hidden'>
-            <ParticipationSummaryPanel key={refreshKey} eventId={event.id} />
+            {event.starts_at ? (
+              <ParticipationSummaryPanel key={refreshKey} eventId={event.id} />
+            ) : (
+              <SectionEmpty message={t('eventos:participation.undatedDraft')} />
+            )}
           </TabsContent>
           <TabsContent value='people' forceMount className='data-[state=inactive]:hidden'>
-            {cancelled ? (
-              <div className='mb-6'>
-                <EventRefundsPanel eventId={event.id} onChanged={() => setRefreshKey(value => value + 1)} />
-              </div>
-            ) : null}
-            <ParticipationPeopleTable
-              key={refreshKey}
-              eventId={event.id}
-              eventSlug={event.slug}
-              eventName={event.name}
-              eventStartsAt={event.starts_at}
-              isCancelled={cancelled}
-            />
+            {event.starts_at ? (
+              <>
+                {cancelled ? (
+                  <div className='mb-6'>
+                    <EventRefundsPanel eventId={event.id} onChanged={() => setRefreshKey(value => value + 1)} />
+                  </div>
+                ) : null}
+                <ParticipationPeopleTable
+                  key={refreshKey}
+                  eventId={event.id}
+                  eventSlug={event.slug}
+                  eventName={event.name}
+                  eventStartsAt={event.starts_at}
+                  isCancelled={cancelled}
+                />
+              </>
+            ) : (
+              <SectionEmpty message={t('eventos:participation.undatedDraft')} />
+            )}
           </TabsContent>
           {hasActs ? (
             <TabsContent value='schedule' forceMount className='data-[state=inactive]:hidden'>

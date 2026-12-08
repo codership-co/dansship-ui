@@ -371,6 +371,7 @@
     "failed": "No se pudo crear la cuenta. Intenta de nuevo."
   },
   "participation": {
+    "undatedDraft": "Este borrador todavía no tiene fecha.",
     "yes": "Sí",
     "no": "No",
     "free": "Gratis",
