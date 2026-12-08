@@ -134,12 +134,6 @@ export interface PaymentIntent {
   subscription?: PaymentEntityReference | null;
 }
 
-export interface GetAdminPaymentsParams {
-  status?: PaymentStatus;
-  purchase_type?: PurchaseType;
-  user_id?: string;
-}
-
 export interface PaymentAttempt {
   gateway_transaction_id: string | null;
   status: PaymentStatus;
@@ -196,11 +190,6 @@ export interface AdminPaymentsPage {
     pending_invoice_count: number | null;
     pending_invoice_amount: number | null;
   };
-}
-
-export interface AdminPaymentListResponse {
-  items: Array<PaymentIntent>;
-  total: number;
 }
 
 export interface PaymentPreviewRequest {
