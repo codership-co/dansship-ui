@@ -11,15 +11,15 @@ function apiWithSpy() {
   return { api: new PaymentsAdminAPI({ callNoError } as never), callNoError };
 }
 
-describe('PaymentsAdminAPI.getAdminPaymentsPage', () => {
+describe('PaymentsAdminAPI.getAdminPayments', () => {
   it('asks the person list for one page of the existing payments list', async () => {
     const { api, callNoError } = apiWithSpy();
 
-    await api.getAdminPaymentsPage({ user_id: 'person-1', status: 'approved' as never }, 2, 20);
+    await api.getAdminPayments({ user_id: 'person-1', status: 'approved' as never }, 2, 20);
 
     expect(callNoError).toHaveBeenCalledWith(
       expect.objectContaining({
-        path: '/admin/payments/page',
+        path: '/admin/payments',
         method: 'GET',
         params: { user_id: 'person-1', status: 'approved', page: '2', page_size: '20' },
       }),
@@ -30,7 +30,7 @@ describe('PaymentsAdminAPI.getAdminPaymentsPage', () => {
   it('asks the wallet for the ten approved payments', async () => {
     const { api, callNoError } = apiWithSpy();
 
-    await api.getAdminPaymentsPage({ user_id: 'person-1', status: 'approved' as never }, 1, 10);
+    await api.getAdminPayments({ user_id: 'person-1', status: 'approved' as never }, 1, 10);
 
     expect(callNoError.mock.calls[0][0].params).toEqual({
       user_id: 'person-1',

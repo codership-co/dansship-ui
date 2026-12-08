@@ -62,7 +62,7 @@ export function AdminPaymentList({ userId }: { userId: string }) {
   );
 
   const { response: payments, isLoading } = usePromise(
-    () => DansshipAPI.paymentsAdmin.getAdminPaymentsPage(filters, page, PAGE_SIZE),
+    () => DansshipAPI.paymentsAdmin.getAdminPayments(filters, page, PAGE_SIZE),
     true,
     [filters, page],
   );

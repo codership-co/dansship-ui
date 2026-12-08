@@ -22,7 +22,7 @@ import type {
 export class PaymentsAdminAPI {
   constructor(private readonly httpClient: HttpClient<DansshipAPIError>) {}
 
-  async getAdminPaymentsPage({ month, ...query }: AdminPaymentsQuery, page: number, pageSize: number) {
+  async getAdminPayments({ month, ...query }: AdminPaymentsQuery, page: number, pageSize: number) {
     const params: Record<string, string> = { page: String(page), page_size: String(pageSize) };
 
     for (const [key, value] of Object.entries(query)) {
@@ -37,7 +37,7 @@ export class PaymentsAdminAPI {
     }
 
     return this.httpClient.callNoError<AdminPaymentsPage>(
-      { path: '/admin/payments/page', method: 'GET', params },
+      { path: '/admin/payments', method: 'GET', params },
       normalizeAdminPage,
     );
   }

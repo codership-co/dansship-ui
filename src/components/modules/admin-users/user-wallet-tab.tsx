@@ -34,7 +34,7 @@ export function UserWalletTab({ userId }: { userId: string }) {
   const { response, isLoading, reFetch } = usePromise(() => DansshipAPI.walletsAdmin.getUserWallet(userId), !!userId);
   const { response: paymentsResponse, isLoading: isLoadingPayments } = usePromise(
     () =>
-      DansshipAPI.paymentsAdmin.getAdminPaymentsPage(
+      DansshipAPI.paymentsAdmin.getAdminPayments(
         {
           user_id: userId,
           status: PaymentStatus.APPROVED,

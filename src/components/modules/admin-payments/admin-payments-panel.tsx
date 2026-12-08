@@ -116,7 +116,7 @@ export function AdminPaymentsPanel() {
 
   const { response, isLoading, reFetch } = usePromise(
     () =>
-      DansshipAPI.paymentsAdmin.getAdminPaymentsPage(
+      DansshipAPI.paymentsAdmin.getAdminPayments(
         {
           q: q.trim() || undefined,
           status: status === ALL ? undefined : (status as PaymentStatus),
