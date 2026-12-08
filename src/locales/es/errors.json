@@ -89,7 +89,6 @@
     "EVENT_PACKAGE_INVALID": "Ese paquete no es válido para este tipo.",
     "EVENT_SOLD_OUT": "Ya no quedan cupos.",
     "EVENT_ALREADY_REGISTERED": "Esta persona ya tiene un cupo en el evento.",
-    "EVENT_TYPE_QUOTA_FULL": "Ya no quedan cupos para este tipo de participante.",
     "EVENT_INSTALLMENT_TRANSFER_ONLY": "Las cuotas se pagan por transferencia con comprobante.",
     "EVENT_FULL_ACCOUNT_REQUIRED": "Para inscribirte necesitas una cuenta Dansship completa. Crea tu contraseña o entra con Google.",
     "EVENT_PRIVATE_SELF_SIGNUP": "Este evento es privado: el estudio inscribe a cada persona.",
