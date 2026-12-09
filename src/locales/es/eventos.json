@@ -363,7 +363,7 @@
     "title": "Inscríbete al evento",
     "description": "Solo necesitamos tres datos. No tienes que crear una contraseña para pagar.",
     "continue": "Continuar al pago",
-    "terms": "Acepto los Términos y Condiciones y la Política de tratamiento de datos.",
+    "terms": "Acepto los <LinkTerms>Términos y Condiciones</LinkTerms> y la <LinkPrivacy>Política de tratamiento de datos</LinkPrivacy>.",
     "exists": "Ya tienes una cuenta con este correo o celular.",
     "existsHint": "Inicia sesión para inscribirte con tu cuenta.",
     "login": "Iniciar sesión",

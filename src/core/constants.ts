@@ -88,6 +88,10 @@ export const AUTH_TOKEN_KEY = 'auth_token';
  * the document; nothing else hard-codes these paths.
  */
 export const LEGAL_DOCUMENTS = {
+  /** Terms of service; the API records its acceptance with this path. */
+  termsOfService: '/assets/legal/terminos-y-condiciones.pdf',
+  /** Data policy; the API records its acceptance with this path. */
+  privacyPolicy: '/assets/legal/politica-privacidad.pdf',
   /** Placeholder until legal ships the final document (ADR-056). */
   classRecoveryTerms: '/assets/legal/terminos-recuperacion-clases.pdf',
 } as const;

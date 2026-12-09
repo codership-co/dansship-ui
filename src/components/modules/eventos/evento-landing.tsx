@@ -448,7 +448,7 @@ export function EventoLanding({
           title={t('eventos:simpleRegistration.title')}
           description={t('eventos:simpleRegistration.description')}
           submitLabel={t('eventos:simpleRegistration.continue')}
-          termsLabel={t('eventos:simpleRegistration.terms')}
+          termsI18nKey='eventos:simpleRegistration.terms'
           placeholders
           onSubmit={registerSimply}
           existsNotice={

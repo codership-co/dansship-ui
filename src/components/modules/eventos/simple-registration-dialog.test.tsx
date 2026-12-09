@@ -3,6 +3,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { SimpleRegistrationDialog, type SimpleRegistrationOutcome } from './simple-registration-dialog';
 
+import { LEGAL_DOCUMENTS } from '@core/constants';
 import '@core/i18n';
 
 function renderDialog(onSubmit: () => Promise<SimpleRegistrationOutcome>) {
@@ -13,7 +14,7 @@ function renderDialog(onSubmit: () => Promise<SimpleRegistrationOutcome>) {
       title='Inscríbete al evento'
       description='Solo necesitamos tres datos.'
       submitLabel='Continuar al pago'
-      termsLabel='Acepto los términos.'
+      termsI18nKey='eventos:simpleRegistration.terms'
       existsNotice={<p>Ya tienes una cuenta</p>}
       onSubmit={onSubmit}
     />,
@@ -27,7 +28,7 @@ function fillIn() {
 }
 
 function acceptTerms() {
-  fireEvent.click(screen.getByLabelText('Acepto los términos.'));
+  fireEvent.click(screen.getByLabelText(/Acepto los Términos y Condiciones/));
 }
 
 describe('SimpleRegistrationDialog', () => {
@@ -43,6 +44,18 @@ describe('SimpleRegistrationDialog', () => {
   });
 
   afterEach(cleanup);
+
+  it('links the terms and the data policy to their documents', () => {
+    renderDialog(vi.fn());
+
+    const terms = screen.getByRole('link', { name: 'Términos y Condiciones' });
+    const privacy = screen.getByRole('link', { name: 'Política de tratamiento de datos' });
+
+    expect(terms).toHaveAttribute('href', LEGAL_DOCUMENTS.termsOfService);
+    expect(terms).toHaveAttribute('target', '_blank');
+    expect(privacy).toHaveAttribute('href', LEGAL_DOCUMENTS.privacyPolicy);
+    expect(privacy).toHaveAttribute('target', '_blank');
+  });
 
   it('keeps the action disabled until the three fields and the terms are given', async () => {
     renderDialog(vi.fn());
