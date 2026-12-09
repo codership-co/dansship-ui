@@ -140,7 +140,7 @@
     "createPersonTitle": "Crear cuenta con registro simple",
     "createPersonHelp": "Se crea una cuenta liviana sin contraseña con estos tres datos. La persona entra con «Olvidé mi contraseña».",
     "createPersonSubmit": "Crear y seleccionar",
-    "createPersonTerms": "La persona acepta los términos y la política de tratamiento de datos.",
+    "createPersonTerms": "La persona acepta los <LinkTerms>términos</LinkTerms> y la <LinkPrivacy>política de tratamiento de datos</LinkPrivacy>.",
     "createPersonExisting": "Esa persona ya tenía una cuenta: la seleccionamos.",
     "createPersonFailed": "No se pudo crear la cuenta.",
     "noOptions": {
@@ -236,7 +236,7 @@
     "new": "Persona nueva",
     "search": "Acompañante",
     "simpleHelp": "Se crea una cuenta simple con estos datos; no necesita plan.",
-    "terms": "La persona acepta los términos y la política de tratamiento de datos."
+    "terms": "La persona acepta los <LinkTerms>términos</LinkTerms> y la <LinkPrivacy>política de tratamiento de datos</LinkPrivacy>."
   },
   "contacts": {
     "title": "Contactos",

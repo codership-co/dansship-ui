@@ -23,7 +23,8 @@ interface SimpleRegistrationDialogProps {
   title: string;
   description: string;
   submitLabel: string;
-  termsLabel: string;
+  /** Locale key of the terms copy, with `<LinkTerms>` and `<LinkPrivacy>`. */
+  termsI18nKey: string;
   onSubmit: (person: SimplePersonInput) => Promise<SimpleRegistrationOutcome>;
   existsNotice?: ReactNode;
   placeholders?: boolean;
@@ -35,7 +36,7 @@ export function SimpleRegistrationDialog({
   title,
   description,
   submitLabel,
-  termsLabel,
+  termsI18nKey,
   onSubmit,
   existsNotice,
   placeholders,
@@ -90,7 +91,7 @@ export function SimpleRegistrationDialog({
           <SimplePersonFields
             control={control}
             idPrefix='simple-registration'
-            termsLabel={termsLabel}
+            termsI18nKey={termsI18nKey}
             placeholders={placeholders}
           />
           {exists ? existsNotice : null}

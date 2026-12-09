@@ -96,7 +96,7 @@ export function CompanionChooser({ onChange, excludeUserId }: CompanionChooserPr
       ) : (
         <div className='grid gap-3'>
           <p className='text-sm text-muted-foreground'>{t('companion.simpleHelp')}</p>
-          <SimplePersonFields control={control} idPrefix='companion' termsLabel={t('companion.terms')} />
+          <SimplePersonFields control={control} idPrefix='companion' termsI18nKey='assisted:companion.terms' />
         </div>
       )}
     </div>
