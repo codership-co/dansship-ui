@@ -151,6 +151,7 @@ export const PageURLS = {
     payrollAssignments: '/admin/payroll?tab=assignments',
     scheduleBuilder: '/admin/schedule-builder',
     reports: '/admin/reports',
+    reportsTab: (tab: string) => `/admin/reports?tab=${encodeURIComponent(tab)}`,
     bookings: '/admin/bookings',
     assisted: '/admin/assisted',
     assistedFor: (userId: string | number, tab?: string) => `/admin/assisted?user=${userId}${tab ? `&tab=${tab}` : ''}`,

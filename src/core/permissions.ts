@@ -54,6 +54,8 @@ export enum PERMISSION {
   // INSTRUCTOR
   INSTRUCTOR_LIST = 'list:instructor',
   INSTRUCTOR_INVITE = 'invite:instructor',
+  /** Instructor daily WhatsApp confirmation exceptions (Vista 360). */
+  INSTRUCTOR_MANAGE = 'manage:instructor',
 
   // INSTRUCTOR PAYMENT DOCUMENTS
   OWN_PAYMENT_DOCUMENT_MANAGE = 'manage:own_payment_document',
@@ -229,6 +231,10 @@ export const AdminPermissions = {
   eventReports: [PERMISSION.EVENT_REPORT_READ],
   financialReports: [PERMISSION.FINANCIAL_REPORT_READ],
   notifications: [PERMISSION.NOTIFICATION_MANAGE],
+  /** General rule of the instructor daily WhatsApp confirmation (Reportes › Notificaciones). */
+  instructorConfirmationSettings: [PERMISSION.NOTIFICATION_MANAGE],
+  /** Per-instructor exceptions in the Vista 360. */
+  instructorConfirmationRules: [PERMISSION.INSTRUCTOR_MANAGE],
   studioRental: [PERMISSION.STUDIO_RENTAL_MANAGE],
   campaigns: [PERMISSION.CAMPAIGN_MANAGE],
   eventos: [PERMISSION.EVENT_MANAGE],
