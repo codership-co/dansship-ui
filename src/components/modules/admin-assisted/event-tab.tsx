@@ -269,7 +269,7 @@ function CreatePersonAction({ onCreated }: { onCreated: (person: PersonSearchRes
         title={t('event.createPersonTitle')}
         description={t('event.createPersonHelp')}
         submitLabel={t('event.createPersonSubmit')}
-        termsLabel={t('event.createPersonTerms')}
+        termsI18nKey='assisted:event.createPersonTerms'
         onSubmit={register}
       />
     </>

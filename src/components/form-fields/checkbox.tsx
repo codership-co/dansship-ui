@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { LuCircleAlert } from 'react-icons/lu';
 
 import { Label, Checkbox as ShadcnCheckbox } from '@components/ui';
@@ -5,7 +7,8 @@ import { Label, Checkbox as ShadcnCheckbox } from '@components/ui';
 interface CheckboxProps {
   id: string;
   name: string;
-  label: string;
+  /** Plain text, or text with inline links (e.g. legal documents). */
+  label: ReactNode;
   checked: boolean;
   onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
   error?: string;
