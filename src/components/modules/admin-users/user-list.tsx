@@ -6,14 +6,21 @@ import { LuChevronLeft, LuChevronRight, LuSearch } from 'react-icons/lu';
 import { Link } from 'react-router';
 
 import { SpinnerLoader } from '@components/loaders';
-import { Checkbox, Input, Label } from '@components/ui';
+import { Badge, Checkbox, Input, Label } from '@components/ui';
 import { useOrPermissions } from '@contexts';
-import { DansshipAPI } from '@core/api';
+import { DansshipAPI, type UsersSearchParams } from '@core/api';
 import { PageURLS } from '@core/constants';
 import { AdminPermissions } from '@core/permissions';
 import { useCallablePromise } from '@hooks';
 
 const PAGE_SIZE = 20;
+
+const ACCOUNT_KINDS = [
+  { id: 'all', label: 'admin:users.accountKind.all' },
+  { id: 'light', label: 'admin:users.accountKind.light' },
+] as const;
+
+type AccountKind = (typeof ACCOUNT_KINDS)[number]['id'];
 
 type UserSearchForm = {
   search: string;
@@ -22,6 +29,7 @@ type UserSearchForm = {
 export function UserList() {
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [isInstructorOnly, setIsInstructorOnly] = useState(false);
+  const [accountKind, setAccountKind] = useState<AccountKind>('all');
   const [offset, setOffset] = useState(0);
   const { t } = useTranslation();
   const canRegister = useOrPermissions(AdminPermissions.userRegistration);
@@ -34,23 +42,22 @@ export function UserList() {
     response: usersResponse,
     isLoading,
     call: fetchUsers,
-  } = useCallablePromise((params: { search?: string; is_instructor?: boolean; limit: number; offset: number }) =>
-    DansshipAPI.usersAdmin.search(params),
-  );
+  } = useCallablePromise((params: UsersSearchParams) => DansshipAPI.usersAdmin.search(params));
 
   useEffect(() => {
     setOffset(0);
-  }, [debouncedSearch, isInstructorOnly]);
+  }, [accountKind, debouncedSearch, isInstructorOnly]);
 
   useEffect(() => {
     const shouldSearch = debouncedSearch.length > 2;
     void fetchUsers({
       search: shouldSearch ? debouncedSearch : undefined,
       is_instructor: isInstructorOnly ? true : undefined,
+      is_light_account: accountKind === 'light' ? true : undefined,
       limit: PAGE_SIZE,
       offset,
     });
-  }, [debouncedSearch, fetchUsers, isInstructorOnly, offset]);
+  }, [accountKind, debouncedSearch, fetchUsers, isInstructorOnly, offset]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -87,6 +94,26 @@ export function UserList() {
             <Checkbox checked={isInstructorOnly} onCheckedChange={checked => setIsInstructorOnly(checked === true)} />
             {t('admin:users.instructorFilter')}
           </label>
+
+          <div
+            role='group'
+            aria-label={t('admin:users.accountKind.label')}
+            className='flex flex-wrap items-center gap-2 sm:col-span-2'
+          >
+            <span className='text-sm text-muted-foreground'>{t('admin:users.accountKind.label')}</span>
+            {ACCOUNT_KINDS.map(kind => (
+              <Button
+                key={kind.id}
+                size='small'
+                color='primary'
+                variant={accountKind === kind.id ? 'solid' : 'outlined'}
+                aria-pressed={accountKind === kind.id}
+                onClick={() => setAccountKind(kind.id)}
+              >
+                {t(kind.label)}
+              </Button>
+            ))}
+          </div>
         </div>
 
         <div className='flex flex-wrap items-center gap-3'>
@@ -129,13 +156,16 @@ export function UserList() {
               },
               {
                 header: t('admin:users.columns.profileCompleted'),
-                render: row => (
-                  <label>
-                    {row.onboarding_completed
-                      ? t('common:yes', { defaultValue: 'Sí' })
-                      : t('common:no', { defaultValue: 'No' })}
-                  </label>
-                ),
+                render: row =>
+                  row.is_light_account ? (
+                    <Badge variant='outline'>{t('admin:users.lightAccount')}</Badge>
+                  ) : (
+                    <label>
+                      {row.onboarding_completed
+                        ? t('common:yes', { defaultValue: 'Sí' })
+                        : t('common:no', { defaultValue: 'No' })}
+                    </label>
+                  ),
               },
               {
                 header: '',

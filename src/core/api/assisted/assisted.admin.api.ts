@@ -25,6 +25,8 @@ import type {
   MergePreview,
   MergeResult,
   PersonSearchResult,
+  IdentityMatchRequest,
+  IdentityMatchResult,
   SimpleAccountResult,
   SimplePersonInput,
 } from './assisted.models';
@@ -37,6 +39,15 @@ export class AssistedAdminAPI {
       path: '/admin/assisted/people/search',
       method: 'GET',
       params: { q },
+    });
+  }
+
+  /** Read-only: which account a new person would be linked to, before saving them. */
+  async matchSimpleAccount(payload: IdentityMatchRequest) {
+    return this.httpClient.callNoError<IdentityMatchResult, IdentityMatchRequest>({
+      path: '/admin/assisted/simple-accounts/match',
+      method: 'POST',
+      data: payload,
     });
   }
 

@@ -14,6 +14,7 @@ import {
   ProfileAbout,
   ProfileEdit,
   FamilyTab,
+  ProfileReminder,
 } from '@components/modules';
 import { FEATURE_FLAG, useAuth, SecurityGuard, useOrPermissions } from '@contexts';
 import { DansshipAPI } from '@core/api';
@@ -50,6 +51,9 @@ function ProfilePage() {
   return (
     <main className='min-h-dvh grid gap-8 md:gap-20 content-start'>
       <ProfileHeader editMode={editMode} onEdit={() => setEditMode(p => !p)} />
+      <Container className='empty:hidden'>
+        <ProfileReminder />
+      </Container>
 
       {editMode ? (
         <Section>

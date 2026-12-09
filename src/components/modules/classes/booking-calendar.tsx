@@ -36,6 +36,9 @@ interface BookingCalendarProps {
   onAttendeeChange?: (attendeeUserId: string) => void;
   /** True while a deep-linked child is not confirmed in the family list yet. */
   attendeePending?: boolean;
+  /** Class to open again once loaded, e.g. after the person completed the profile to book it. */
+  reopenClassId?: string | null;
+  onReopened?: () => void;
 }
 
 export function BookingCalendar({
@@ -51,6 +54,8 @@ export function BookingCalendar({
   attendeeOptions = [],
   onAttendeeChange,
   attendeePending = false,
+  reopenClassId = null,
+  onReopened,
 }: BookingCalendarProps) {
   const { t } = useTranslation();
   const locale = useDateLocale();
@@ -108,6 +113,19 @@ export function BookingCalendar({
     setSelectedClass(cls);
     setIsModalOpen(true);
   }, []);
+
+  useEffect(() => {
+    if (!reopenClassId) return;
+
+    const day = classesByDay.find(entry => entry.classes.some(cls => cls.id === reopenClassId));
+    const cls = classes.find(entry => entry.id === reopenClassId);
+
+    if (!day || !cls) return;
+
+    setActiveDay(day);
+    handleClassClick(cls);
+    onReopened?.();
+  }, [classes, classesByDay, handleClassClick, onReopened, reopenClassId]);
 
   if (isLoading && classes.length === 0) {
     return (

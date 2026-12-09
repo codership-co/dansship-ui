@@ -3,7 +3,7 @@ import { Button } from 'polpo/components';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuClock, LuX } from 'react-icons/lu';
-import { useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 
 import { Container, Section, SectionHeading } from '@components/containers';
 import { BookingCalendar } from '@components/modules/classes/booking-calendar';
@@ -11,7 +11,7 @@ import { ClassesCalendarSkeleton } from '@components/modules/classes/classes-cal
 import { WeekSelector } from '@components/modules/schedules/week-selector';
 import { FEATURE_FLAG, SecurityGuard, useAuth, useStudentSession } from '@contexts';
 import { DansshipAPI, type PublishedClass } from '@core/api';
-import { getMonday } from '@helpers';
+import { getMonday, readProfileResume } from '@helpers';
 import { RESUME_REVALIDATE, useDateLocale, usePromise } from '@hooks';
 
 function ClassesPage() {
@@ -20,15 +20,19 @@ function ClassesPage() {
   const { isAuthenticated, ready, user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const { subscriptions, bookings, isTrialEligible, reFetch: reFetchSession } = useStudentSession();
+  const location = useLocation();
+  const navigate = useNavigate();
+  // Back from completing the profile to book a class: reopen it (ADR-062, addendum 2026-12-09).
+  const [resumeClass, setResumeClass] = useState(() => readProfileResume(location.state, 'class'));
   const currentWeek = getMonday(new Date());
-  const [week, setWeek] = useState(() => currentWeek);
+  const [week, setWeek] = useState(() => resumeClass?.week ?? currentWeek);
   const [nearestWeek, setNearestWeek] = useState<string | null>(null);
   const [initialClasses, setInitialClasses] = useState<Array<PublishedClass> | null>(null);
   const [initialFocusDay, setInitialFocusDay] = useState<string | null>(null);
   const [showJumpedBanner, setShowJumpedBanner] = useState(false);
   const [weekReady, setWeekReady] = useState(false);
   const hasAppliedUpcoming = useRef(false);
-  const hasUserChangedWeek = useRef(false);
+  const hasUserChangedWeek = useRef(Boolean(resumeClass));
   const familyEnabled = Boolean(user?.managedUsersEnabled) && !user?.isManaged;
   const { response: familyResponse, error: familyError } = usePromise(
     () => DansshipAPI.family.listMine(),
@@ -188,6 +192,11 @@ function ClassesPage() {
             }}
             onBookingChange={async () => {
               await Promise.all([reFetchSession(), reFetch()]);
+            }}
+            reopenClassId={resumeClass?.classId ?? null}
+            onReopened={() => {
+              setResumeClass(null);
+              navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
             }}
           />
         )}

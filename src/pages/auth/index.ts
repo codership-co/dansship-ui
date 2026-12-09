@@ -6,3 +6,5 @@ export * from './verify-email.page';
 export * from './reset-password.page';
 export * from './forgot-password.page';
 export * from './change-password.page';
+export * from './create-password.page';
+export * from './check-email.page';

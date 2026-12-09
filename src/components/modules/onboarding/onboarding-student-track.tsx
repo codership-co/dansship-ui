@@ -1,3 +1,4 @@
+import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IoHeartCircleOutline, IoListCircleOutline } from 'react-icons/io5';
 import { PiUserCircle } from 'react-icons/pi';
@@ -9,7 +10,12 @@ import { ProfileDataKey } from '@core/api';
 import { toCalendarDay } from '@helpers';
 import { useStudentOnboarding } from '@hooks';
 
-export const OnboardingStudentTrack = () => {
+interface OnboardingStudentTrackProps {
+  /** Shown above the steps, e.g. why the profile is asked now. */
+  notice?: ReactNode;
+}
+
+export const OnboardingStudentTrack = ({ notice }: OnboardingStudentTrackProps) => {
   const { t } = useTranslation();
   const {
     currentStep,
@@ -29,6 +35,7 @@ export const OnboardingStudentTrack = () => {
   return (
     <>
       <SectionHeading title={t('auth:onboarding.title')} subtitle={t('auth:onboarding.subtitle')} />
+      {notice && <div className='mb-6'>{notice}</div>}
       <FormStepperLayout
         currentStep={currentStep.step}
         noAvailableStepMessage={t('auth:onboarding.noStepAvailable')}

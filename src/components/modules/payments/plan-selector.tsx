@@ -9,11 +9,13 @@ import { useAuth } from '@contexts';
 import { type PublicPlan } from '@core/api';
 import { PageURLS } from '@core/constants';
 import {
+  readProfileResume,
   clearPendingPlanCheckoutIntent,
   cn,
   consumePendingPlanCheckoutIntent,
   setPendingPlanCheckoutIntent,
 } from '@helpers';
+import { useProfileGate } from '@hooks';
 
 interface PlanSelectorProps {
   plans: Array<PublicPlan>;
@@ -78,6 +80,17 @@ export function PlanSelector({ plans, isLoading = false }: PlanSelectorProps) {
 
   const [selectedPlan, setSelectedPlan] = useState<PublicPlan | null>(null);
   const [isOpen, setOpen] = useState(false);
+  const { ensureProfile } = useProfileGate();
+
+  // Buying a plan needs the completed profile; the person comes back to this plan (ADR-062).
+  const openCheckout = (plan: PublicPlan) => {
+    if (!ensureProfile({ reason: 'plan', target: plan.name, resume: { kind: 'plan', planId: plan.id } })) {
+      return;
+    }
+
+    setOpen(true);
+    setSelectedPlan(plan);
+  };
 
   const handleSelectPlan = (plan: PublicPlan) => {
     if (!isAuthenticated) {
@@ -87,8 +100,7 @@ export function PlanSelector({ plans, isLoading = false }: PlanSelectorProps) {
       return;
     }
 
-    setOpen(true);
-    setSelectedPlan(plan);
+    openCheckout(plan);
   };
 
   useEffect(() => {
@@ -96,10 +108,15 @@ export function PlanSelector({ plans, isLoading = false }: PlanSelectorProps) {
       return;
     }
 
-    const pendingPlanId = consumePendingPlanCheckoutIntent();
+    const resumedPlanId = readProfileResume(location.state, 'plan')?.planId;
+    const pendingPlanId = resumedPlanId ?? consumePendingPlanCheckoutIntent();
 
     if (!pendingPlanId) {
       return;
+    }
+
+    if (resumedPlanId) {
+      navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
     }
 
     const pendingPlan = plans.find(plan => plan.id === pendingPlanId);
@@ -108,8 +125,9 @@ export function PlanSelector({ plans, isLoading = false }: PlanSelectorProps) {
       return;
     }
 
-    setOpen(true);
-    setSelectedPlan(pendingPlan);
+    openCheckout(pendingPlan);
+    // Runs once plans load; openCheckout reads the latest profile state on that render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, plans]);
 
   if (isLoading) {

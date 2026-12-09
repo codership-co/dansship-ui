@@ -6,6 +6,7 @@ import {
 } from 'polpo-http-client';
 
 import { DansshipAPIError, DansshipTransportError, isTimeoutFailure, toDansshipTransportError } from './dansship.error';
+import { notifyIfProfileRequired } from './profile-required';
 import { refreshSession } from './session-coordinator';
 
 import { AUTH_SESSION_KEY } from '@core/constants';
@@ -201,6 +202,10 @@ export class DansshipHttpClient extends HttpClient<DansshipAPIError> {
       }
     }
 
+    if (!result.ok) {
+      notifyIfProfileRequired(result.error);
+    }
+
     return result;
   }
 
@@ -317,6 +322,7 @@ export class DansshipHttpClient extends HttpClient<DansshipAPIError> {
     try {
       return await this.attempt(config, run, true);
     } catch (error) {
+      notifyIfProfileRequired(error);
       const transport = toDansshipTransportError(error, requestMethod(config), requestPath(config));
 
       if (!transport) {

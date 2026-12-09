@@ -17,12 +17,13 @@ import { DEFAULT_ROOM_IMAGE, PageURLS } from '@core/constants';
 import {
   formatTimeDifference,
   getClassBookingEligibility,
+  getMonday,
   hasPaidPlanCoveringClass,
   isOwnInstructedClass,
   isPastBookingDeadline,
   toColombiaDateKey,
 } from '@helpers';
-import { useDateLocale, useMyBookings } from '@hooks';
+import { useDateLocale, useMyBookings, useProfileGate } from '@hooks';
 
 type BookingConfirmAction = 'cancel';
 
@@ -89,6 +90,7 @@ export function BookingModal({
   const { isAuthenticated, user } = useAuth();
   const locale = useDateLocale();
   const { bookClass, cancelClass, isBookingClass, isCancelingClass } = useMyBookings();
+  const { ensureProfile } = useProfileGate();
   const [confirmAction, setConfirmAction] = useState<BookingConfirmAction | null>(null);
   const [companionFieldError, setCompanionFieldError] = useState<string | null>(null);
   const [companionSource, setCompanionSource] = useState<'email' | 'family'>('email');
@@ -259,6 +261,20 @@ export function BookingModal({
 
   const handleBook = async () => {
     if (attendeePending) {
+      return;
+    }
+
+    const isProfileReady = ensureProfile({
+      reason: 'book',
+      target: selectedClass.class_definition?.name || t('bookings:classDefault'),
+      resume: {
+        kind: 'class',
+        classId: selectedClass.id,
+        week: getMonday(parseISO(toColombiaDateKey(selectedClass.start_time))),
+      },
+    });
+
+    if (!isProfileReady) {
       return;
     }
 

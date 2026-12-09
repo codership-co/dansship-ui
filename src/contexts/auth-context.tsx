@@ -12,6 +12,8 @@ import {
   DANSSHIP_ERROR_CODE,
   DansshipAPI,
   DansshipAPIError,
+  onProfileRequired,
+  type CreatePasswordPayload,
   type ForgotPasswordPayload,
   type LoginPayload,
   type RegisterPayload,
@@ -29,10 +31,13 @@ import { AUTH_SESSION_KEY, PageURLS } from '@core/constants';
 import { type PERMISSION } from '@core/permissions';
 import { addSentryBreadcrumb, clearSentryUser, setSentryUser } from '@core/sentry';
 import {
+  buildProfileGateState,
   consumePendingGiftClaimToken,
   getPendingPlanCheckoutIntent,
   getPendingEventoCheckoutIntent,
+  isProfilePending,
   isValidReturnPath,
+  mustCompleteOnboarding,
   resolveBrowserPreferredLanguage,
   resolvePostLoginPath,
 } from '@helpers';
@@ -61,6 +66,8 @@ interface CommonAuthContextState {
   googleLogin: (credential: string) => Promise<void>;
   linkGoogle: (credential: string) => Promise<void>;
   setPassword: (data: SetPasswordPayload) => Promise<boolean>;
+  /** Claims a light account from the emailed link; `false` carries the error code. */
+  createPassword: (data: CreatePasswordPayload) => Promise<{ ok: true } | { ok: false; errorCode?: string }>;
   signUp: (data: RegisterPayload) => Promise<void>;
   updateProfile: (data: UpdateProfilePayload) => Promise<void>;
   uploadProfilePhoto: (file: File) => Promise<User | undefined>;
@@ -261,6 +268,29 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     { priority: 'session' },
   );
 
+  /*
+   * The server refused an action because the profile is pending: send the person to complete it
+   * and back to where they were (ADR-062, addendum 2026-12-09).
+   */
+  const locationRef = useRef(location);
+  locationRef.current = location;
+
+  useEffect(
+    () =>
+      onProfileRequired(() => {
+        const current = locationRef.current;
+
+        if (!userRef.current || current.pathname === PageURLS.auth.onboarding) {
+          return;
+        }
+
+        navigate(PageURLS.auth.onboarding, {
+          state: buildProfileGateState({ reason: 'action', returnTo: `${current.pathname}${current.search}` }),
+        });
+      }),
+    [navigate],
+  );
+
   const fromPath = useMemo(() => {
     const locationState = location.state as { from?: Location } | null;
 
@@ -308,9 +338,38 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
     setPendingPostLoginPath(redirectPath);
     const profile = await getProfile();
-    setUser(profile ?? data);
-    setSentryUser(profile ?? data);
+    const sessionUser = profile ?? data;
+    setUser(sessionUser);
+    setSentryUser(sessionUser);
+
+    /*
+     * Every sign-in while the profile is pending asks for it, with «Completar después»
+     * (ADR-062, addendum 2026-12-09).
+     */
+    if (isProfilePending(sessionUser) && !mustCompleteOnboarding(sessionUser)) {
+      navigate(PageURLS.auth.onboarding, {
+        replace: true,
+        state: buildProfileGateState({ reason: 'signin', returnTo: redirectPath }),
+      });
+
+      return;
+    }
+
     navigate(redirectPath, { replace: true });
+  }
+
+  async function createPassword(payload: CreatePasswordPayload) {
+    try {
+      const data = await DansshipAPI.auth.createPassword(payload);
+      toast.success(t('auth:createPassword.success'));
+      await completeAuthenticatedSession(data);
+
+      return { ok: true } as const;
+    } catch (error) {
+      const errorCode = error instanceof DansshipAPIError ? error.body.error_code : undefined;
+
+      return { ok: false, errorCode } as const;
+    }
   }
 
   async function login(payload: LoginPayload) {
@@ -421,6 +480,13 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         return false;
       }
 
+      // A light account creates its password from the emailed link (ADR-062, addendum 2026-12-09).
+      if (error instanceof DansshipAPIError && error.body.error_code === DANSSHIP_ERROR_CODE.ACCOUNT_CLAIM_REQUIRED) {
+        toast.info(t('auth:setPassword.claimRequired'));
+
+        return false;
+      }
+
       toast.error(t('auth:setPassword.failed'));
 
       return false;
@@ -431,9 +497,17 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     const preferred_language = resolveBrowserPreferredLanguage(payload.preferred_language);
 
     try {
-      await DansshipAPI.auth.register({ ...payload, preferred_language });
+      const response = await DansshipAPI.auth.register({ ...payload, preferred_language });
       clearSessionArtifacts();
       setUser(null);
+
+      // The email was of a light account: a "create your password" link was sent instead.
+      if (response?.claim_link_sent) {
+        navigate(PageURLS.auth.checkEmail, { state: { email: payload.email } });
+
+        return;
+      }
+
       navigate(PageURLS.auth.verifyEmail, {
         state: {
           email: payload.email,
@@ -608,6 +682,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         googleLogin,
         linkGoogle,
         setPassword,
+        createPassword,
         getProfile,
         startSession,
         signUp,
@@ -618,7 +693,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         resetPassword,
         verifyEmail,
         resendVerification,
-        requireOnboarding: (user?.requiresOnboarding && !user?.onboardingCompleted) ?? false,
+        requireOnboarding: user ? isProfilePending(user) : false,
         mustChangePassword: user?.mustChangePassword ?? false,
       }}
     >
@@ -741,7 +816,8 @@ export function SecurityGuard(
   }: SecurityGuardOptions = {},
 ): React.ComponentType {
   function Guard() {
-    const { isAuthenticated, requireOnboarding, mustChangePassword, ready, sessionStatus, getProfile } = useAuth();
+    const { isAuthenticated, user, mustChangePassword, ready, sessionStatus, getProfile } = useAuth();
+    const forceOnboarding = Boolean(user && isProfilePending(user) && mustCompleteOnboarding(user));
     const location = useLocation();
     const validPermissions = usePermissions({ orPermissions, andPermissions });
     const validFeatureFlags = useEnabledFeatureFlag(featureFlags);
@@ -783,9 +859,13 @@ export function SecurityGuard(
         return <Component />;
       }
 
+      /*
+       * Only an onboarding that cannot wait (instructor activation) takes over every page;
+       * a pending student profile is asked on sign-in and before actions that need it.
+       */
       if (
         isAuthenticated &&
-        requireOnboarding &&
+        forceOnboarding &&
         !isChangePassword &&
         pathname !== PageURLS.auth.onboarding &&
         pathname !== PageURLS.auth.verifyInstructor
@@ -813,7 +893,7 @@ export function SecurityGuard(
       mustChangePassword,
       ready,
       sessionStatus,
-      requireOnboarding,
+      forceOnboarding,
       validFeatureFlags,
       validPermissions,
     ]);
