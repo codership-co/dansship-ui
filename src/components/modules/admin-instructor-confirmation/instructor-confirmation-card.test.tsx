@@ -50,7 +50,13 @@ describe('InstructorConfirmationCard', () => {
   beforeEach(() => {
     vi.spyOn(DansshipAPI.instructorConfirmationAdmin, 'getSettings').mockResolvedValue({
       ok: true,
-      data: { morning_lead_minutes: 600, afternoon_lead_minutes: 240, min_students: 1, updated_at: null },
+      data: {
+        morning_lead_minutes: 600,
+        afternoon_lead_minutes: 240,
+        min_students: 1,
+        wait_until_minutes: 120,
+        updated_at: null,
+      },
     } as never);
   });
 

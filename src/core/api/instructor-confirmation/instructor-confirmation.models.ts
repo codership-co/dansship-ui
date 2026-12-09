@@ -11,6 +11,8 @@ export interface InstructorConfirmationSettings {
   morning_lead_minutes: number;
   afternoon_lead_minutes: number;
   min_students: number;
+  /** Minutes before a class the instructor is asked to wait or cancel it (smaller than both leads). */
+  wait_until_minutes: number;
   updated_at: string | null;
 }
 
