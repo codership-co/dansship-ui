@@ -18,6 +18,7 @@ export function validateTickets(
   tickets: Array<TicketDraft>,
   perAdultMax: number | null,
   t: (key: string, options?: Record<string, unknown>) => string,
+  options?: { sharedInbox?: boolean },
 ): Record<number, string> {
   const errors: Record<number, string> = {};
   const emails = new Map<string, number>();
@@ -52,6 +53,12 @@ export function validateTickets(
 
     const email = ticket.email.trim().toLowerCase();
 
+    if (!email) {
+      if (!options?.sharedInbox) errors[index] = t('eventos:participation.form.emailInvalid');
+
+      return;
+    }
+
     if (!email.includes('@')) {
       errors[index] = t('eventos:participation.form.emailInvalid');
     } else if (emails.has(email)) {
@@ -68,7 +75,7 @@ export function validateTickets(
   return errors;
 }
 
-export function ticketPayload(tickets: Array<TicketDraft>): Array<TicketInputPayload> {
+export function ticketPayload(tickets: Array<TicketDraft>, sharedInbox = false): Array<TicketInputPayload> {
   return tickets.map(ticket =>
     ticket.is_minor
       ? {
@@ -77,6 +84,18 @@ export function ticketPayload(tickets: Array<TicketDraft>): Array<TicketInputPay
           attach_to_index: ticket.attach_to_index,
           family_minor_user_id: ticket.family_minor_user_id,
         }
-      : { full_name: ticket.full_name.trim(), is_minor: false, email: ticket.email.trim() },
+      : {
+          full_name: ticket.full_name.trim(),
+          is_minor: false,
+          ...(sharedInbox ? {} : { email: ticket.email.trim() }),
+        },
   );
+}
+
+/** The one inbox that receives every entry link, or an error when it is not an email. */
+export function sharedInboxError(
+  email: string,
+  t: (key: string, options?: Record<string, unknown>) => string,
+): string | null {
+  return email.trim().includes('@') ? null : t('eventos:participation.form.emailInvalid');
 }

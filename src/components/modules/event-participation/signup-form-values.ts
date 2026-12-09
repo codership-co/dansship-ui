@@ -49,6 +49,9 @@ export interface SignupFormValues {
   acts: Array<ActDraft>;
   members: Array<MemberDraft>;
   tickets: Array<TicketDraft>;
+  /** Send every entry link to one inbox. Adult tickets then ask only for a name. */
+  share_passes: boolean;
+  pass_delivery_email: string;
   partner_email: string;
   package_id: string;
   people_count: string;
@@ -147,6 +150,8 @@ export function initialSignupValues(
     answers,
     acts,
     tickets: [emptyTicket()],
+    share_passes: false,
+    pass_delivery_email: '',
     partner_email: '',
     package_id: '',
     people_count: '',
@@ -358,7 +363,8 @@ export function toSignupApplication(
     answers: base.answers,
     ...(base.acts ? { acts: base.acts } : {}),
     members: base.members,
-    tickets: option === 'multi_ticket' ? ticketPayload(values.tickets) : [],
+    tickets: option === 'multi_ticket' ? ticketPayload(values.tickets, values.share_passes) : [],
+    pass_delivery_email: option === 'multi_ticket' && values.share_passes ? values.pass_delivery_email.trim() : null,
     partner_email: option === 'pair' ? values.partner_email.trim() : null,
     package_id: values.package_id || null,
     people_count: option === 'group_booking' && values.people_count ? Number(values.people_count) : null,

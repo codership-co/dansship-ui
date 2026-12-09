@@ -19,7 +19,7 @@ import {
 } from './signup-form-values';
 import { SIGNUP_OPTION_RENDERERS, optionLabel } from './signup-option-renderers';
 import { choiceRowClass, EVENT_CARD, EVENT_FIELDS } from './signup-styles';
-import { validateTickets } from './tickets';
+import { sharedInboxError, validateTickets } from './tickets';
 
 import { SectionHeading } from '@components/containers';
 import {
@@ -180,10 +180,17 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
     }
 
     const errors = validateSignup(values, visibleFields, t, chosen, actFields, form.takes_donations);
+    const shared = values.registration_option === 'multi_ticket' && values.share_passes;
     const foundTickets =
       values.registration_option === 'multi_ticket'
-        ? validateTickets(values.tickets, form.minors.per_adult_max, t)
+        ? validateTickets(values.tickets, form.minors.per_adult_max, t, { sharedInbox: values.share_passes })
         : {};
+
+    if (shared) {
+      const inbox = sharedInboxError(values.pass_delivery_email, t);
+
+      if (inbox) errors.pass_delivery_email = inbox;
+    }
 
     if (packages.length > 0 && !values.package_id) {
       errors.package_id = t('validation:required');

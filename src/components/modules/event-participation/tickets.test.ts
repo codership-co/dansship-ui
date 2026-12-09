@@ -23,6 +23,28 @@ describe('validateTickets', () => {
     expect(validateTickets([adult('a@x.com'), minor(0)], 3, t)).toEqual({});
   });
 
+  it('lets adult tickets omit their email when every link goes to one inbox', () => {
+    const named = { ...emptyTicket(), full_name: 'Laura', email: '' };
+
+    expect(validateTickets([named], 3, t, { sharedInbox: true })).toEqual({});
+    expect(validateTickets([named], 3, t)).toEqual({ 0: 'eventos:participation.form.emailInvalid' });
+    expect(
+      validateTickets(
+        [
+          { ...named, email: 'casa@x.com' },
+          { ...named, full_name: 'Andrés', email: 'Casa@x.com' },
+        ],
+        3,
+        t,
+        { sharedInbox: true },
+      ),
+    ).toEqual({ 1: 'eventos:tickets.emailTaken' });
+    expect(ticketPayload([named, { ...emptyTicket(), full_name: 'Andrés' }], true)).toEqual([
+      { full_name: 'Laura', is_minor: false },
+      { full_name: 'Andrés', is_minor: false },
+    ]);
+  });
+
   it('sends adults with email and minors attached to an adult', () => {
     expect(
       ticketPayload([

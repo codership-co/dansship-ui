@@ -17,6 +17,7 @@ import {
   optionLabel,
   toSignupApplication,
   validateSignup,
+  sharedInboxError,
   validateTickets,
   type SignupFormValues,
 } from '@components/modules/event-participation';
@@ -186,6 +187,7 @@ function TypeEnrollment({ type, eventId, eventName, person, hasTerms, onEnrolled
       answers: application.answers,
       members: application.members,
       tickets: application.tickets,
+      pass_delivery_email: application.pass_delivery_email,
       partner_email: application.partner_email,
       package_id: application.package_id,
       people_count: application.people_count,
@@ -201,7 +203,9 @@ function TypeEnrollment({ type, eventId, eventName, person, hasTerms, onEnrolled
     values.registration_option,
     values.package_id,
     values.people_count,
-    values.tickets?.length,
+    values.share_passes,
+    values.pass_delivery_email,
+    values.tickets?.map(ticket => `${ticket.email}|${ticket.is_minor}`).join(','),
     values.members?.length,
     values.partner_email,
   ]);
@@ -222,8 +226,17 @@ function TypeEnrollment({ type, eventId, eventName, person, hasTerms, onEnrolled
     setTicketErrors({});
     const current = getValues();
     const errors = validateSignup(current, visibleFields, t, chosen, [], takesDonations(type.contribution_model));
+    const shared = current.registration_option === 'multi_ticket' && current.share_passes;
     const tickets =
-      current.registration_option === 'multi_ticket' ? validateTickets(current.tickets, minors.per_adult_max, t) : {};
+      current.registration_option === 'multi_ticket'
+        ? validateTickets(current.tickets, minors.per_adult_max, t, { sharedInbox: current.share_passes })
+        : {};
+
+    if (shared) {
+      const inbox = sharedInboxError(current.pass_delivery_email, t);
+
+      if (inbox) errors.pass_delivery_email = inbox;
+    }
 
     Object.entries(errors).forEach(([path, message]) =>
       setError(path as Parameters<typeof setError>[0], { type: 'validate', message }),

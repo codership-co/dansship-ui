@@ -201,7 +201,9 @@ function SignupCheckoutContent({
         </div>
         <div className='flex items-start gap-2.5 text-muted-foreground'>
           <LuInfo className='mt-0.5 size-4 shrink-0' aria-hidden />
-          <p className='m-0 text-[12.5px] leading-relaxed font-medium'>{t('eventos:tickets.priceNotice')}</p>
+          <p className='m-0 text-[12.5px] leading-relaxed font-medium'>
+            {t(application?.pass_delivery_email ? 'eventos:tickets.priceNoticeShared' : 'eventos:tickets.priceNotice')}
+          </p>
         </div>
       </div>
       <div className={footerClassName}>
