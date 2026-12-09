@@ -1,6 +1,8 @@
 import { format } from 'date-fns';
-import { useMemo, useState } from 'react';
+import { Button } from 'polpo/components';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 import { Link } from 'react-router';
 
 import { PURCHASE_TYPE_OPTIONS, STATUS_OPTIONS } from './payment-filter-options';
@@ -36,12 +38,19 @@ import {
 } from '@helpers';
 import { useDateLocale, usePromise } from '@hooks';
 
+const PAGE_SIZE = 20;
+
 /** Read-only payments of one person. */
 export function AdminPaymentList({ userId }: { userId: string }) {
   const { t } = useTranslation();
   const locale = useDateLocale();
   const [statusFilter, setStatusFilter] = useState<'all' | PaymentStatus>('all');
   const [typeFilter, setTypeFilter] = useState<'all' | PurchaseType>('all');
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setPage(1);
+  }, [statusFilter, typeFilter, userId]);
 
   const filters = useMemo(
     () => ({
@@ -53,12 +62,14 @@ export function AdminPaymentList({ userId }: { userId: string }) {
   );
 
   const { response: payments, isLoading } = usePromise(
-    () => DansshipAPI.paymentsAdmin.getAdminPayments(filters),
+    () => DansshipAPI.paymentsAdmin.getAdminPayments(filters, page, PAGE_SIZE),
     true,
-    [filters],
+    [filters, page],
   );
   const items = payments?.data?.items ?? [];
   const total = payments?.data?.total ?? 0;
+  const canGoPrev = page > 1;
+  const canGoNext = page * PAGE_SIZE < total;
 
   // Only block the whole card on the first load, so the filter select stays mounted while refetching.
   if (isLoading && !payments) {
@@ -190,6 +201,29 @@ export function AdminPaymentList({ userId }: { userId: string }) {
                 )}
               </TableBody>
             </Table>
+          </div>
+
+          <div className='flex flex-wrap items-center justify-end gap-2'>
+            <Button
+              color='primary'
+              size='small'
+              variant='flat'
+              disabled={!canGoPrev || isLoading}
+              onClick={() => setPage(current => Math.max(1, current - 1))}
+            >
+              <LuChevronLeft className='h-4 w-4' />
+              {t('admin:users.pagination.prev')}
+            </Button>
+            <Button
+              color='primary'
+              size='small'
+              variant='flat'
+              disabled={!canGoNext || isLoading}
+              onClick={() => setPage(current => current + 1)}
+            >
+              {t('admin:users.pagination.next')}
+              <LuChevronRight className='h-4 w-4' />
+            </Button>
           </div>
         </CardContent>
       </Card>

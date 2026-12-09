@@ -29,6 +29,7 @@ export * from './use-window-terms';
 export * from './use-event-type-labels';
 export * from './use-event-terms';
 export * from './use-participant-types';
+export * from './use-schedule-progress';
 export * from './use-signup-quote';
 export * from './use-event-enrollment';
 export * from './use-signup-payment';

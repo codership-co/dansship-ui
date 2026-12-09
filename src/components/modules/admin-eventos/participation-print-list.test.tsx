@@ -147,6 +147,8 @@ describe('printed list', () => {
 
 describe('Inscritos print button', () => {
   const people: ParticipationPeople = {
+    has_schedule: true,
+    event_day: '2030-12-12',
     filters: [
       { kind: 'all', participant_type_id: null, participant_type_name: null, count: 2 },
       { kind: 'tickets', participant_type_id: 'guests', participant_type_name: 'Invitados', count: 2 },

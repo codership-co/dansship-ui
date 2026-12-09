@@ -22,6 +22,8 @@ vi.mock('@contexts', async importOriginal => ({
 const ok = <T,>(data: T) => ({ ok: true, data, status: 200, error: null }) as never;
 
 const people: ParticipationPeople = {
+  has_schedule: true,
+  event_day: '2030-12-12',
   filters: [
     { kind: 'all', participant_type_id: null, participant_type_name: null, count: 3 },
     { kind: 'holders', participant_type_id: 'type-1', participant_type_name: 'Artistas', count: 1 },
@@ -346,6 +348,9 @@ describe('participant-type admin', () => {
 
     expect(await screen.findByText('Número 1 · Raíces')).toBeVisible();
     expect(screen.getByText('Número 2 · Vuelo')).toBeVisible();
+    // The admin's title, not the artist's «Tus números».
+    expect(screen.getByRole('heading', { name: 'Números · 2' })).toBeVisible();
+    expect(screen.queryByText(/Tus números/)).not.toBeInTheDocument();
     const save = screen.getByRole('button', { name: 'Guardar revisión' });
     expect(save).toBeDisabled();
 
@@ -390,6 +395,17 @@ describe('participant-type admin', () => {
     inRouter(<EventWorkspace event={configuredEvent} />, '/admin/eventos/event-1?tab=people');
 
     expect(screen.getByRole('link', { name: 'Validar entradas' })).toHaveAttribute('href', '/admin/entradas/event-1');
+  });
+
+  it('says a draft has no date instead of loading participation', () => {
+    const summary = vi.spyOn(DansshipAPI.participationAdmin, 'getSummary').mockResolvedValue(ok({} as never));
+    inRouter(<EventWorkspace event={{ ...configuredEvent, starts_at: null }} />, '/admin/eventos/event-1?tab=summary');
+
+    const notes = screen.getAllByText('Este borrador todavía no tiene fecha.');
+    expect(notes).toHaveLength(2);
+    expect(notes[0]).toBeVisible();
+    expect(summary).not.toHaveBeenCalled();
+    expect(DansshipAPI.participationAdmin.listPeople).not.toHaveBeenCalled();
   });
 
   it('"Previsualizar" opens the event as the person sees it, once it has dates', () => {

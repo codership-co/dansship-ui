@@ -1,12 +1,13 @@
 import { format } from 'date-fns';
 import { Button } from 'polpo/components';
 import { useTranslation } from 'react-i18next';
+import { LuListOrdered } from 'react-icons/lu';
 import { useNavigate } from 'react-router';
 
 import { SignupPayActions } from './signup-pay-actions';
 
 import { SignupStatusBadge } from '@components/modules/event-participation';
-import { canOpenEntry, entryHistoryState, type MyParticipationRow } from '@core/api';
+import { canOpenEntry, entryHistoryState, schedulePlaceText, type MyParticipationRow } from '@core/api';
 import { PageURLS } from '@core/constants';
 import { cn } from '@helpers';
 import { useDateLocale } from '@hooks';
@@ -30,6 +31,8 @@ export function ParticipationReservationCard({ row, tone = 'upcoming' }: Partici
   const performed =
     tone === 'history' && !cancelled && !row.issues_entry_qr && row.kind === 'signup' && row.status === 'approved';
   const showEntry = tone === 'upcoming' && !cancelled && canOpenEntry(row);
+  // «Sales en el puesto N»: only while the event's schedule is published (ADR-064 addenda 2026-12-06).
+  const place = tone === 'upcoming' && !cancelled ? schedulePlaceText(row.acts, t) : '';
 
   return (
     <article
@@ -73,6 +76,12 @@ export function ParticipationReservationCard({ row, tone = 'upcoming' }: Partici
         {row.kind === 'signup' && row.holder_name ? (
           <p className='mt-1 text-xs text-muted-foreground'>
             {t('bookings:participation.actName', { name: row.holder_name })}
+          </p>
+        ) : null}
+        {place ? (
+          <p className='mt-1.5 inline-flex w-fit max-w-full items-center gap-1.5 rounded-full bg-primary-100 px-2.5 py-1 text-[12.5px] leading-[1.35] font-semibold text-primary'>
+            <LuListOrdered className='size-3.5 shrink-0' aria-hidden />
+            {place}
           </p>
         ) : null}
         <div className='mt-2 flex min-w-0 flex-wrap items-center justify-between gap-2'>

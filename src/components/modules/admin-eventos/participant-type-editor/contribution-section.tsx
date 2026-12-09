@@ -109,6 +109,7 @@ function DonationTypesEditor({ form }: TypeEditorSectionProps) {
       required
       htmlFor='donation-draft'
       tooltip={t('eventos:participation.editor.donationsHint')}
+      error={form.formState.errors.donation_types?.message ?? form.formState.errors.donation_types?.root?.message}
     >
       <div className='flex flex-wrap gap-2'>
         {donations.length === 0 ? (

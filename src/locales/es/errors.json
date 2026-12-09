@@ -93,7 +93,6 @@
     "EVENT_PACKAGE_INVALID": "Ese paquete no es válido para este tipo.",
     "EVENT_SOLD_OUT": "Ya no quedan cupos.",
     "EVENT_ALREADY_REGISTERED": "Esta persona ya tiene un cupo en el evento.",
-    "EVENT_TYPE_QUOTA_FULL": "Ya no quedan cupos para este tipo de participante.",
     "EVENT_INSTALLMENT_TRANSFER_ONLY": "Las cuotas se pagan por transferencia con comprobante.",
     "EVENT_FULL_ACCOUNT_REQUIRED": "Para inscribirte necesitas una cuenta Dansship completa. Crea tu contraseña o entra con Google.",
     "EVENT_PRIVATE_SELF_SIGNUP": "Este evento es privado: el estudio inscribe a cada persona.",
@@ -128,6 +127,13 @@
     "EVENT_SIGNUP_ACT_NOT_FOUND": "No encontramos ese número. Recarga la página e inténtalo de nuevo.",
     "EVENT_SIGNUP_ACT_NOT_REMOVABLE": "Un número aprobado no se puede quitar. Si necesitas cambiarlo, escríbenos.",
     "EVENT_ACTS_CONFIG_LOCKED": "No se puede apagar «Permite varios números»: hay inscripciones con más de un número.",
+    "EVENT_SCHEDULE_NOT_AVAILABLE": "Este evento no tiene tipos con números, así que no lleva cronograma.",
+    "EVENT_SCHEDULE_ITEM_INVALID": "Revisa las filas: cada fila sin número necesita un título.",
+    "EVENT_SCHEDULE_ACT_INVALID": "Uno de los números ya no está disponible. Recarga la página.",
+    "EVENT_SCHEDULE_ACT_DUPLICATE": "Un número aparece dos veces en el cronograma.",
+    "EVENT_SCHEDULE_ACT_NOT_APPROVED": "Solo puedes agregar números aprobados.",
+    "EVENT_SCHEDULE_PROGRESS_CHANGED": "Alguien más movió el avance. Ya te mostramos en dónde va.",
+    "EVENT_SCHEDULE_PROGRESS_INVALID": "Eso ya no aplica. Ya te mostramos en dónde va la muestra.",
     "EVENT_PERSON_HAS_TICKET": "Esta persona ya tiene entrada de invitada para este evento. Para inscribirla como artista o integrante, primero hay que devolver esa entrada."
   },
   "combo": {

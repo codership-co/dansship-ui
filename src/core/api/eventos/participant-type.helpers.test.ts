@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import esErrors from '../../../locales/es/errors.json';
+import esEventos from '../../../locales/es/eventos.json';
 import { DANSSHIP_ERROR_CATEGORY, DansshipAPIError } from '../dansship.error';
 
 import {
@@ -152,8 +153,16 @@ describe('participant type helpers', () => {
       'EVENT_INSTALLMENT_TRANSFER_ONLY',
       'PARTNER_NOT_FOUND',
       'PAYMENT_IDEMPOTENCY_CONFLICT',
+      'EVENT_SCHEDULE_NOT_AVAILABLE',
+      'EVENT_SCHEDULE_ITEM_INVALID',
+      'EVENT_SCHEDULE_ACT_INVALID',
+      'EVENT_SCHEDULE_ACT_DUPLICATE',
+      'EVENT_SCHEDULE_ACT_NOT_APPROVED',
     ];
-    const copy = esErrors.codes as Record<string, string>;
+    const copy = {
+      ...(esErrors.codes as Record<string, string>),
+      ...(esEventos.participation.apiErrors as Record<string, string>),
+    };
 
     expect(codes.filter(code => !copy[code])).toEqual([]);
   });

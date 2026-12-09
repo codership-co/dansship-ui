@@ -61,6 +61,7 @@ async function fillArtistAnswers() {
   fireEvent.change(screen.getByLabelText('Nombre de la presentación'), { target: { value: 'Raíces' } });
   fireEvent.change(screen.getByLabelText('Música'), { target: { value: 'https://youtu.be/x' } });
   fireEvent.change(screen.getByLabelText('Mensaje antes de la presentación'), { target: { value: 'Hola' } });
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Juguetes para niños' }));
   fireEvent.click(screen.getByRole('checkbox', { name: /términos y condiciones/ }));
 }
 
@@ -228,7 +229,6 @@ describe('ParticipantSignupForm', () => {
     renderForm();
     fireEvent.click(screen.getByRole('radio', { name: 'Sola' }));
     await fillArtistAnswers();
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Juguetes para niños' }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Enviar inscripción' }));
 
@@ -355,6 +355,7 @@ describe('ParticipantSignupForm', () => {
     } as never);
     renderForm({ ...artistForm, fields: [], terms: null, registration_options: [{ kind: 'pair' }] });
     fireEvent.change(screen.getByLabelText('Correo de tu pareja *'), { target: { value: 'nadie@x.com' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Juguetes para niños' }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Enviar inscripción' }));
 
@@ -395,10 +396,55 @@ describe('ParticipantSignupForm', () => {
       ],
     });
 
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Juguetes para niños' }));
     fireEvent.click(screen.getByRole('button', { name: 'Enviar inscripción' }));
 
     // The message lands under the act's field (no toaster is mounted here).
     expect(await screen.findByText('Revisa los datos de la inscripción.')).toBeVisible();
+  });
+
+  it('asks for a donation before sending', async () => {
+    renderForm();
+    fireEvent.click(screen.getByRole('radio', { name: 'Sola' }));
+    await fillArtistAnswers();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Juguetes para niños' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar inscripción' }));
+
+    expect(await screen.findByText('Falta elegir la donación.')).toBeVisible();
+    expect(DansshipAPI.participation.submitSignup).not.toHaveBeenCalled();
+  });
+
+  it('warns that a removed donation is no longer accepted and leaves it unchecked', () => {
+    renderForm(
+      { ...artistForm, donation_types: [{ id: 'don-1', label: 'Juguetes para niños' }] },
+      {
+        ...mySignup,
+        registration_option: 'single',
+        donation_type_ids: ['don-1', 'gone'],
+        removed_donations: ['Útiles escolares'],
+      },
+    );
+
+    expect(screen.getByRole('checkbox', { name: 'Juguetes para niños' })).toBeChecked();
+    expect(screen.queryByRole('checkbox', { name: 'Útiles escolares' })).toBeNull();
+    expect(screen.getByText('Ya no recibimos «Útiles escolares».')).toBeVisible();
+    expect(screen.queryByText(/Elige otra donación/)).toBeNull();
+  });
+
+  it('asks for another donation when every stored one was removed', () => {
+    renderForm(
+      { ...artistForm, donation_types: [{ id: 'don-1', label: 'Juguetes para niños' }] },
+      {
+        ...mySignup,
+        registration_option: 'single',
+        donation_type_ids: ['gone', 'also-gone'],
+        removed_donations: ['Útiles escolares', 'Ropa'],
+      },
+    );
+
+    expect(screen.getByRole('checkbox', { name: 'Juguetes para niños' })).not.toBeChecked();
+    expect(screen.getByText('Ya no recibimos «Útiles escolares» ni «Ropa». Elige otra donación.')).toBeVisible();
   });
 
   it('edits an existing registration', async () => {

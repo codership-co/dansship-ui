@@ -50,6 +50,30 @@ describe('ParticipationReservationCard', () => {
     expect(screen.getByRole('button', { name: 'Ver inscripción' })).toBeVisible();
   });
 
+  it('shows the published position of each act, never before publishing', () => {
+    const acts = [
+      { id: 'a1', number: 1, title: 'Vuelo', status: 'approved' as const, schedule_position: 6 },
+      { id: 'a2', number: 2, title: 'Raíces', status: 'approved' as const, schedule_position: 2 },
+    ];
+    const { rerender } = render(
+      <MemoryRouter>
+        <ParticipationReservationCard row={{ ...row, status: 'approved', acts }} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Sales en el puesto 2 con «Raíces» y en el 6 con «Vuelo»')).toBeVisible();
+
+    rerender(
+      <MemoryRouter>
+        <ParticipationReservationCard
+          row={{ ...row, status: 'approved', acts: acts.map(act => ({ ...act, schedule_position: null })) }}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryByText(/Sales en el puesto/)).toBeNull();
+  });
+
   it('says "Te presentaste" in the history after an approved act', () => {
     render(
       <MemoryRouter>

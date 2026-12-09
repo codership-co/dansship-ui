@@ -4,8 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { EventEnrollmentForm } from './event-enrollment-form';
 
-import { typeAdmin } from '@components/modules/event-participation/participation.fixtures';
-import { DansshipAPI, type ParticipantTermsVersion, type ParticipantTypeAdmin } from '@core/api';
+import { artistTypeAdmin, typeAdmin } from '@components/modules/event-participation/participation.fixtures';
+import {
+  DANSSHIP_ERROR_CATEGORY,
+  DansshipAPI,
+  DansshipAPIError,
+  type ParticipantTermsVersion,
+  type ParticipantTypeAdmin,
+} from '@core/api';
 import '@core/i18n';
 
 const ok = <T,>(data: T) => ({ ok: true, data, status: 200, error: null }) as never;
@@ -113,6 +119,69 @@ describe('EventEnrollmentForm', () => {
       ),
     );
     expect(await screen.findByText(/con pago pendiente hasta el/)).toBeVisible();
+  });
+
+  it('asks for a donation before enrolling an in-kind type', async () => {
+    vi.mocked(DansshipAPI.participationAdmin.quoteEnrollment).mockResolvedValue(
+      ok({ charges_money: false, total: 0, discount_percent: null, deposit: 0, balance: 0, lines: [] }),
+    );
+    renderForm({
+      ...artistTypeAdmin,
+      signup_count: 0,
+      people_count: 0,
+      fields: [],
+      registration_options: [{ kind: 'single', label: 'Sola' }],
+    });
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Inscribir' })).toBeEnabled());
+    fireEvent.click(screen.getByRole('button', { name: 'Inscribir' }));
+
+    expect(await screen.findByText('Falta elegir la donación.')).toBeVisible();
+    expect(DansshipAPI.participationAdmin.enroll).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Juguetes para niños' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Inscribir' }));
+
+    await waitFor(() =>
+      expect(DansshipAPI.participationAdmin.enroll).toHaveBeenCalledWith(
+        'event-1',
+        expect.objectContaining({ donation_type_ids: ['don-1'], payment: null }),
+      ),
+    );
+  });
+
+  it('shows the donation message when the API refuses an enrollment without one', async () => {
+    vi.mocked(DansshipAPI.participationAdmin.quoteEnrollment).mockResolvedValue(
+      ok({ charges_money: false, total: 0, discount_percent: null, deposit: 0, balance: 0, lines: [] }),
+    );
+    vi.mocked(DansshipAPI.participationAdmin.enroll).mockResolvedValue({
+      ok: false,
+      data: null,
+      status: 422,
+      error: new DansshipAPIError(
+        {
+          category: DANSSHIP_ERROR_CATEGORY.VALIDATION_ERROR,
+          error_code: 'EVENT_SIGNUP_FIELD_INVALID',
+          message: 'Choose at least one donation',
+          details: { field_key: 'donations', reason: 'required' },
+        } as never,
+        422,
+      ),
+    } as never);
+    renderForm({
+      ...artistTypeAdmin,
+      signup_count: 0,
+      people_count: 0,
+      fields: [],
+      registration_options: [{ kind: 'single', label: 'Sola' }],
+    });
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Inscribir' })).toBeEnabled());
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Juguetes para niños' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Inscribir' }));
+
+    expect(await screen.findByText('Falta elegir la donación.')).toBeVisible();
+    expect(screen.queryByText('Revisa los datos de la inscripción.')).toBeNull();
   });
 
   it('enrolls a free type with no payment question', async () => {

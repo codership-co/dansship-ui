@@ -1,7 +1,7 @@
 import { type TFunction } from 'i18next';
 import { z } from 'zod';
 
-import { chargesMoney, toNumber, type ParticipantTypeFormValues } from '@core/api';
+import { chargesMoney, takesDonations, toNumber, type ParticipantTypeFormValues } from '@core/api';
 
 /** API limits of the card copy ("Cómo se ve"). */
 export const CARD_COPY_LIMITS = { button_text: 40, title: 80, text: 600, closing_message: 600 } as const;
@@ -35,6 +35,10 @@ export const createParticipantTypeSchema = (t: TFunction) =>
 
     if (values.minors_allowed && !values.minor_max_age) {
       issue(['minor_max_age'], t('eventos:participation.editor.minorMaxAgeRequired'));
+    }
+
+    if (takesDonations(values.contribution_model) && !values.donation_types.some(item => item.label.trim())) {
+      issue(['donation_types'], t('eventos:participation.editor.donationsRequired'));
     }
 
     if (!chargesMoney(values.contribution_model)) {

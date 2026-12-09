@@ -51,7 +51,7 @@ export function answerFileFields(types: Array<ParticipantTypeAdmin>) {
  * Zips the files as they arrive (stored, no compression: audio and images are already compressed), keeping
  * only the zip's chunks in memory instead of every file plus a full copy.
  */
-async function zipFiles(
+export async function zipFiles(
   items: Array<{ download_name: string; view_url: string }>,
   onProgress: (done: number) => void,
 ): Promise<Blob> {

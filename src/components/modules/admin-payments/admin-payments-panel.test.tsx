@@ -41,7 +41,7 @@ const item = {
 };
 
 function mockPage(...items: Array<object>) {
-  return vi.spyOn(DansshipAPI.paymentsAdmin, 'getAdminPaymentsPage').mockImplementation(async (_query, page) =>
+  return vi.spyOn(DansshipAPI.paymentsAdmin, 'getAdminPayments').mockImplementation(async (_query, page) =>
     ok({
       items,
       total: items.length,
@@ -136,7 +136,7 @@ describe('AdminPaymentsPanel', () => {
   });
 
   it('shows an error and no totals when the list fails', async () => {
-    vi.spyOn(DansshipAPI.paymentsAdmin, 'getAdminPaymentsPage').mockResolvedValue({
+    vi.spyOn(DansshipAPI.paymentsAdmin, 'getAdminPayments').mockResolvedValue({
       ok: false,
       data: null,
       status: 500,

@@ -413,6 +413,8 @@ export interface MyActRow {
   number: number;
   title: string | null;
   status: SignupActStatus;
+  /** «Sales en el puesto N»: its position while the event's schedule is published, else null. */
+  schedule_position?: number | null;
 }
 
 export interface MySignup {
@@ -431,6 +433,8 @@ export interface MySignup {
   members: Array<SignupPerson>;
   donation_type_ids: Array<string>;
   donations: Array<string>;
+  /** Donations this signup still stores that the studio no longer accepts. */
+  removed_donations?: Array<string>;
   closes_at: string | null;
   /** Until when the signup can be changed (the type's edit deadline); null = no limit. */
   edits_close_at: string | null;
@@ -589,6 +593,9 @@ export interface ParticipationPeople {
   filters: Array<PeopleFilterChip>;
   columns: Array<PeopleColumn>;
   rows: Array<ParticipationPersonRow>;
+  /** False when the draft still has no start and end. `event_day` is then null and ages are empty. */
+  has_schedule: boolean;
+  event_day: string | null;
 }
 
 export interface ParticipationPeopleQuery {
@@ -600,6 +607,8 @@ export interface ParticipationPeopleQuery {
 }
 
 export interface ParticipationSummary {
+  /** False for a draft that still has no start and end: no Bogotá day, and the entry window does not apply. */
+  has_schedule: boolean;
   capacity: { capacity: number; held: number; free: number };
   registrations: Array<{
     participant_type_id: string;
@@ -641,6 +650,8 @@ export interface ParticipationSummary {
     artists_presented: number;
     members_approved: number;
     members_presented: number;
+    /** False when the draft has no schedule: `entry_closed` is not a closing. */
+    entry_window_applies: boolean;
     /** No-shows are final only once the entry window has closed. */
     entry_closed: boolean;
   } | null;

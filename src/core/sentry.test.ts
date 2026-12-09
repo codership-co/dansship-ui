@@ -8,7 +8,7 @@ import {
   DansshipTransportError,
   logger,
 } from './api/dansship.error';
-import { captureUnexpectedException } from './sentry';
+import { captureUnexpectedException, isExpectedAuthError, isExpectedBookingError } from './sentry';
 
 const sentry = vi.hoisted(() => {
   const scope = {
@@ -143,6 +143,43 @@ describe('logger fingerprints', () => {
       '405',
       DANSSHIP_ERROR_CODE.METHOD_NOT_ALLOWED,
     ]);
+    expect(sentry.captureException).toHaveBeenCalledWith(error);
+  });
+
+  it('still reports a full participant-type quota so the team can open more seats', async () => {
+    const error = new DansshipAPIError(
+      {
+        category: DANSSHIP_ERROR_CATEGORY.VALIDATION_ERROR,
+        error_code: DANSSHIP_ERROR_CODE.EVENT_TYPE_QUOTA_FULL,
+        message: 'This participant type is full',
+        status: 422,
+        timestamp: new Date(0).toISOString(),
+        path: '/events/by-slug/clausura/signups/quote',
+        details: { next_action: '', resend_verification_endpoint: '' },
+        request_id: null,
+        trace_id: null,
+      },
+      422,
+      'This participant type is full',
+    );
+
+    expect(isExpectedBookingError(error)).toBe(false);
+    expect(isExpectedAuthError(error)).toBe(false);
+
+    await logger({
+      apiName: 'DANSSHIP',
+      buildURL: new URL('https://api.dansship.com/events/by-slug/clausura/signups/quote'),
+      request: { method: 'POST' },
+      urlParams: {
+        url: undefined,
+        baseURL: 'https://api.dansship.com',
+        path: '/events/by-slug/clausura/signups/quote',
+        params: undefined,
+      },
+      state: RequestState.REJECTED,
+      response: { status: 422, error },
+    });
+
     expect(sentry.captureException).toHaveBeenCalledWith(error);
   });
 });
