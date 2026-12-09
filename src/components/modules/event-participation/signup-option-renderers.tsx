@@ -73,14 +73,37 @@ function TicketRows({ control, option, minors, familyMinors, remaining, ticketEr
       control={control}
       name='tickets'
       render={({ field }) => (
-        <TicketsFields
-          tickets={field.value}
-          onChange={field.onChange}
-          errors={ticketErrors}
-          minors={minors}
-          familyMinors={familyMinors}
-          maxTickets={option.max_tickets ?? 50}
-          remaining={remaining}
+        <Controller
+          control={control}
+          name='share_passes'
+          render={({ field: shared }) => (
+            <Controller
+              control={control}
+              name='pass_delivery_email'
+              render={({ field: delivery, fieldState }) => (
+                <TicketsFields
+                  tickets={field.value}
+                  onChange={field.onChange}
+                  errors={ticketErrors}
+                  minors={minors}
+                  familyMinors={familyMinors}
+                  maxTickets={option.max_tickets ?? 50}
+                  remaining={remaining}
+                  sharedInbox={shared.value}
+                  deliveryEmail={delivery.value}
+                  deliveryError={fieldState.error?.message}
+                  onDeliveryEmailChange={delivery.onChange}
+                  onSharedInboxChange={value => {
+                    shared.onChange(value);
+
+                    if (value) {
+                      field.onChange(field.value.map(ticket => ({ ...ticket, email: '' })));
+                    }
+                  }}
+                />
+              )}
+            />
+          )}
         />
       )}
     />

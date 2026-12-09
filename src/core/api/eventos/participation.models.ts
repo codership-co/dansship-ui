@@ -679,6 +679,8 @@ export interface TicketInputPayload {
 export interface TicketQuotePayload {
   participant_type_id: string;
   tickets: Array<TicketInputPayload>;
+  /** One inbox for every entry link. Adult ticket emails are then optional. */
+  pass_delivery_email?: string | null;
 }
 
 export interface TicketPurchasePayload extends TicketQuotePayload {
@@ -748,6 +750,8 @@ export interface SignupApplication {
   acts?: Array<SignupActPayload>;
   members: Array<SignupMemberPayload>;
   tickets: Array<TicketInputPayload>;
+  /** One inbox for every entry link. Adult ticket emails are then optional. */
+  pass_delivery_email?: string | null;
   partner_email?: string | null;
   package_id?: string | null;
   people_count?: number | null;
@@ -799,6 +803,7 @@ export interface AdminEnrollmentPayload {
   answers?: Record<string, SignupAnswerValue>;
   members?: Array<SignupMemberPayload>;
   tickets?: Array<TicketInputPayload>;
+  pass_delivery_email?: string | null;
   partner_email?: string | null;
   package_id?: string | null;
   people_count?: number | null;

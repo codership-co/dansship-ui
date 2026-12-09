@@ -17,6 +17,12 @@ interface TicketsFieldsProps {
   familyMinors: Array<FamilyMinorOption>;
   maxTickets: number;
   remaining?: number | null;
+  /** One inbox receives every entry link; adult tickets then ask only for a name. */
+  sharedInbox: boolean;
+  onSharedInboxChange: (shared: boolean) => void;
+  deliveryEmail: string;
+  onDeliveryEmailChange: (email: string) => void;
+  deliveryError?: string;
 }
 
 /** "Tus entradas": quantity and one card per ticket; adults give name and email, minors enter with an adult. */
@@ -28,6 +34,11 @@ export function TicketsFields({
   familyMinors,
   maxTickets,
   remaining,
+  sharedInbox,
+  onSharedInboxChange,
+  deliveryEmail,
+  onDeliveryEmailChange,
+  deliveryError,
 }: TicketsFieldsProps) {
   const { t } = useTranslation();
   const adults = tickets.map((ticket, index) => ({ ticket, index })).filter(item => !item.ticket.is_minor);
@@ -90,6 +101,37 @@ export function TicketsFields({
             <LuPlus className='size-4' aria-hidden />
           </Button>
         </div>
+      </div>
+      <div className='grid gap-2 rounded-2xl border border-border bg-white p-3.5'>
+        <div className='flex items-start gap-2'>
+          <Checkbox
+            id='share-passes'
+            checked={sharedInbox}
+            onCheckedChange={value => onSharedInboxChange(value === true)}
+          />
+          <div className='grid gap-0.5'>
+            <Label htmlFor='share-passes'>{t('eventos:tickets.sharePasses')}</Label>
+            <p className='m-0 text-xs text-muted-foreground'>{t('eventos:tickets.sharePassesHint')}</p>
+          </div>
+        </div>
+        {sharedInbox ? (
+          <div className='grid gap-1.5'>
+            <Label htmlFor='ticket-delivery-email'>{t('eventos:tickets.deliveryEmail')} *</Label>
+            <Input
+              id='ticket-delivery-email'
+              type='email'
+              value={deliveryEmail}
+              maxLength={255}
+              autoComplete='email'
+              onChange={change => onDeliveryEmailChange(change.target.value)}
+            />
+            {deliveryError ? (
+              <p className='m-0 text-sm text-alert-600' role='alert'>
+                {deliveryError}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
       </div>
       {tickets.map((ticket, index) => (
         <article
@@ -179,7 +221,7 @@ export function TicketsFields({
               </p>
             </div>
           ) : (
-            <div className='grid gap-3 sm:grid-cols-2'>
+            <div className={cn('grid gap-3', sharedInbox ? '' : 'sm:grid-cols-2')}>
               <div className='grid gap-1.5'>
                 <Label htmlFor={`ticket-name-${index}`}>{t('eventos:participation.form.fullName')} *</Label>
                 <Input
@@ -190,17 +232,19 @@ export function TicketsFields({
                   onChange={change => update(index, { full_name: change.target.value })}
                 />
               </div>
-              <div className='grid gap-1.5'>
-                <Label htmlFor={`ticket-email-${index}`}>{t('eventos:tickets.email')} *</Label>
-                <Input
-                  id={`ticket-email-${index}`}
-                  type='email'
-                  value={ticket.email}
-                  maxLength={255}
-                  autoComplete='off'
-                  onChange={change => update(index, { email: change.target.value })}
-                />
-              </div>
+              {sharedInbox ? null : (
+                <div className='grid gap-1.5'>
+                  <Label htmlFor={`ticket-email-${index}`}>{t('eventos:tickets.email')} *</Label>
+                  <Input
+                    id={`ticket-email-${index}`}
+                    type='email'
+                    value={ticket.email}
+                    maxLength={255}
+                    autoComplete='off'
+                    onChange={change => update(index, { email: change.target.value })}
+                  />
+                </div>
+              )}
             </div>
           )}
           {errors[index] ? (

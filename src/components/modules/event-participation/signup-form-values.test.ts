@@ -138,7 +138,23 @@ describe('signup form values', () => {
       tickets: [],
     });
     expect(tickets.tickets).toEqual([{ full_name: 'Ana', is_minor: false, email: 'ana@x.com' }]);
+    expect(tickets.pass_delivery_email).toBeNull();
     expect(tickets.partner_email).toBeNull();
+    expect(
+      toSignupApplication(
+        values({
+          registration_option: 'multi_ticket',
+          share_passes: true,
+          pass_delivery_email: ' casa@x.com ',
+          tickets: [{ ...emptyTicket(), full_name: 'Ana', email: 'ana@x.com' }],
+        }),
+        [],
+        extra,
+      ),
+    ).toMatchObject({
+      pass_delivery_email: 'casa@x.com',
+      tickets: [{ full_name: 'Ana', is_minor: false }],
+    });
     expect(booking).toMatchObject({ package_id: 'pkg-1', people_count: 8, terms_version_id: 'terms-1' });
   });
 
