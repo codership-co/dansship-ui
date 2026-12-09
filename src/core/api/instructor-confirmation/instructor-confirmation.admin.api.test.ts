@@ -11,7 +11,12 @@ function apiWithSpy() {
 describe('InstructorConfirmationAdminAPI', () => {
   it('reads and updates the general rule', async () => {
     const { api, callNoError } = apiWithSpy();
-    const payload = { morning_lead_minutes: 600, afternoon_lead_minutes: 240, min_students: 2 };
+    const payload = {
+      morning_lead_minutes: 600,
+      afternoon_lead_minutes: 240,
+      min_students: 2,
+      wait_until_minutes: 120,
+    };
 
     await api.getSettings();
     await api.updateSettings(payload);
