@@ -536,7 +536,13 @@
         "loadFailed": "No se pudieron cargar los roles."
       },
       "giftNote": "Sin crédito del plan. Dada por {{name}}: {{reason}}"
-    }
+    },
+    "accountKind": {
+      "label": "Tipo de cuenta",
+      "all": "Todas",
+      "light": "Cuentas livianas"
+    },
+    "lightAccount": "Cuenta liviana (sin contraseña)"
   },
   "roster": {
     "title": "Lista de clase",

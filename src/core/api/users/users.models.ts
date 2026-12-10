@@ -3,6 +3,8 @@ import type { PromotionPreview } from '../payments/payments.models';
 export interface UsersSearchParams {
   search?: string;
   is_instructor?: boolean;
+  /** Only light accounts (no password yet; ADR-062). */
+  is_light_account?: boolean;
   limit?: number;
   offset?: number;
 }
@@ -98,6 +100,8 @@ export interface UserResponse {
   id: string;
   full_name: string;
   onboarding_completed?: boolean;
+  /** Created by a simple registration and not claimed yet (ADR-062). */
+  is_light_account?: boolean;
   has_instructor_profile?: boolean;
   email: string;
   created_at?: string;

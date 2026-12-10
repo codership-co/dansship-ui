@@ -15,6 +15,7 @@ import {
   UpcomingListSkeleton,
   UpcomingReservationCard,
 } from '@components/modules/my-bookings';
+import { ProfileReminder } from '@components/modules/onboarding';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@components/ui';
 import { FEATURE_FLAG, SecurityGuard, useAuth, useStudentSession } from '@contexts';
 import { DansshipAPI, MyBooking, configuredParticipationRows, type RentalRequest, type RentalSeries } from '@core/api';
@@ -345,6 +346,9 @@ function BookingsPage() {
     <>
       <Section navbarPadding className='overflow-x-hidden pb-10'>
         <SectionHeading title={t('bookings:myBookingsTitle')} subtitle={t('bookings:myBookingsSubtitle')} />
+        <div className='mb-6 empty:hidden'>
+          <ProfileReminder />
+        </div>
         {attendeeOptions.length > 0 ? (
           <BookingAttendeeFilter value={attendeeFilter} options={attendeeOptions} onChange={setAttendeeFilter} />
         ) : null}

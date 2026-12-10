@@ -16,6 +16,32 @@ export interface SimplePersonInput {
   terms_accepted: boolean;
 }
 
+/** Body of the read-only check before a simple registration (ADR-062, addendum 2026-12-09). */
+export interface IdentityMatchRequest {
+  email: string;
+  phone_country_code?: string | null;
+  phone_number?: string | null;
+}
+
+/**
+ * Which account a new person would be linked to. `phone_only` needs the stronger warning
+ * (a phone can be shared); `conflict` means email and phone are of different accounts.
+ */
+export type IdentityMatchKind = 'none' | 'email' | 'email_and_phone' | 'phone_only' | 'conflict';
+
+export interface MatchedAccount {
+  user_id: string;
+  full_name: string;
+  email: string | null;
+  phone_number: string | null;
+  is_light_account: boolean;
+}
+
+export interface IdentityMatchResult {
+  match: IdentityMatchKind;
+  account: MatchedAccount | null;
+}
+
 export interface SimpleAccountResult {
   user_id: string;
   full_name: string;
@@ -97,7 +123,7 @@ export interface AccountContactResult {
   phone_number: string | null;
 }
 
-export type AccountLinkKind = 'email_verification' | 'instructor_invitation';
+export type AccountLinkKind = 'email_verification' | 'instructor_invitation' | 'account_claim';
 
 export interface AccountLinkStatus {
   kind: AccountLinkKind;

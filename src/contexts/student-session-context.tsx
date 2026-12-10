@@ -27,8 +27,9 @@ interface StudentSessionContextValue {
 const StudentSessionContext = createContext<StudentSessionContextValue | null>(null);
 
 export function StudentSessionProvider({ children }: { children: ReactNode }) {
-  const { isAuthenticated, requireOnboarding, ready } = useAuth();
-  const enabled = Boolean(ready && isAuthenticated && !requireOnboarding);
+  const { isAuthenticated, ready } = useAuth();
+  // Reading never needs the profile (ADR-062, addendum 2026-12-09).
+  const enabled = Boolean(ready && isAuthenticated);
 
   const subscriptionsQuery = usePromise(
     () => DansshipAPI.subscriptions.getMySubscriptions(),

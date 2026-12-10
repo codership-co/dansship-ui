@@ -1,20 +1,47 @@
 import { Button } from 'polpo/components';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 
 import { Container, Section, SectionHeading } from '@components/containers';
 import { SpinnerLoader } from '@components/loaders';
-import { OnboardingInstructorTrack, OnboardingStudentTrack } from '@components/modules';
-import { FEATURE_FLAG, OnboardingProvider, SecurityGuard } from '@contexts';
+import { OnboardingInstructorTrack, OnboardingStudentTrack, ProfileGateNotice } from '@components/modules';
+import { FEATURE_FLAG, OnboardingProvider, SecurityGuard, useAuth } from '@contexts';
 import { ProfileTrackKey } from '@core/api';
 import { PageURLS } from '@core/constants';
+import { buildProfileResumeState, mustCompleteOnboarding, readProfileGate } from '@helpers';
 import { useOnboarding } from '@hooks';
 
 function OnboardingPageContent() {
   const { t } = useTranslation();
   const { status, isLoading, currentStep } = useOnboarding();
+  const { user, requireOnboarding } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const showCompletionScreen = status !== null && (!currentStep?.track || !status.required);
+  // A pending profile may wait, except an instructor's track (ADR-062, addendum 2026-12-09).
+  const canPostpone = Boolean(user && !mustCompleteOnboarding(user));
+  const gate = useMemo(
+    () =>
+      canPostpone
+        ? (readProfileGate(location.state) ?? { reason: 'signin' as const, returnTo: PageURLS.classes })
+        : null,
+    [canPostpone, location.state],
+  );
+  const returnsToAction = Boolean(gate && gate.reason !== 'signin');
+
+  // Back to the class or plan once the session knows the profile is complete, so the action is not gated again.
+  useEffect(() => {
+    if (!gate || !returnsToAction || !showCompletionScreen || requireOnboarding) return;
+
+    navigate(gate.returnTo, { replace: true, state: buildProfileResumeState(gate.resume), viewTransition: true });
+  }, [gate, navigate, requireOnboarding, returnsToAction, showCompletionScreen]);
+
+  const completeLater = () => {
+    if (!gate) return;
+
+    navigate(gate.returnTo, { replace: true, viewTransition: true });
+  };
 
   useEffect(() => {
     if (!showCompletionScreen) return;
@@ -23,6 +50,16 @@ function OnboardingPageContent() {
   }, [showCompletionScreen]);
 
   if (isLoading && !status) {
+    return (
+      <Section className='min-h-dvh' navbarPadding>
+        <Container>
+          <SpinnerLoader />
+        </Container>
+      </Section>
+    );
+  }
+
+  if (showCompletionScreen && returnsToAction) {
     return (
       <Section className='min-h-dvh' navbarPadding>
         <Container>
@@ -78,7 +115,20 @@ function OnboardingPageContent() {
 
   return (
     <Section className='min-h-dvh' navbarPadding>
-      {currentStep?.track === ProfileTrackKey.STUDENT && <OnboardingStudentTrack />}
+      {currentStep?.track === ProfileTrackKey.STUDENT && (
+        <OnboardingStudentTrack
+          notice={
+            gate && (
+              <ProfileGateNotice
+                reason={gate.reason}
+                target={gate.target}
+                actionLabel={t('auth:onboarding.gate.later')}
+                onAction={completeLater}
+              />
+            )
+          }
+        />
+      )}
       {currentStep?.track === ProfileTrackKey.INSTRUCTOR && <OnboardingInstructorTrack />}
     </Section>
   );

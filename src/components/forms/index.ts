@@ -8,4 +8,5 @@ export * from './preferences-profile-form';
 export * from './basic-profile-form';
 export * from './signup-form';
 export * from './reset-password-form';
+export * from './create-password-form';
 export * from './verify-email-form';

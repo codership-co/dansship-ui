@@ -28,6 +28,14 @@ interface SimpleRegistrationDialogProps {
   onSubmit: (person: SimplePersonInput) => Promise<SimpleRegistrationOutcome>;
   existsNotice?: ReactNode;
   placeholders?: boolean;
+  /**
+   * Optional check of the typed email and phone before saving (admin: which account the
+   * person would be linked to). `setSubmitBlocked(true)` keeps the submit disabled.
+   */
+  renderIdentityCheck?: (
+    person: { email: string; phoneNumber: string },
+    controls: { focusPhone: () => void; close: () => void; setSubmitBlocked: (blocked: boolean) => void },
+  ) => ReactNode;
 }
 
 export function SimpleRegistrationDialog({
@@ -40,14 +48,18 @@ export function SimpleRegistrationDialog({
   onSubmit,
   existsNotice,
   placeholders,
+  renderIdentityCheck,
 }: SimpleRegistrationDialogProps) {
   const { t } = useTranslation('common');
   const [exists, setExists] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitBlocked, setSubmitBlocked] = useState(false);
   const {
     control,
     handleSubmit,
     reset,
+    watch,
+    setFocus,
     formState: { isValid },
   } = useForm<SimplePersonValues>({
     resolver: zodResolver(simplePersonSchema),
@@ -59,6 +71,7 @@ export function SimpleRegistrationDialog({
     if (!next) {
       reset(SIMPLE_PERSON_DEFAULTS);
       setExists(false);
+      setSubmitBlocked(false);
     }
 
     onOpenChange(next);
@@ -94,6 +107,12 @@ export function SimpleRegistrationDialog({
             termsI18nKey={termsI18nKey}
             placeholders={placeholders}
           />
+          {renderIdentityCheck
+            ? renderIdentityCheck(
+                { email: watch('email') ?? '', phoneNumber: watch('phone_number') ?? '' },
+                { focusPhone: () => setFocus('phone_number'), close: () => close(false), setSubmitBlocked },
+              )
+            : null}
           {exists ? existsNotice : null}
         </form>
         <DialogFooter>
@@ -105,7 +124,7 @@ export function SimpleRegistrationDialog({
             variant='solid'
             type='submit'
             form='simple-registration-form'
-            disabled={!isValid || isSubmitting}
+            disabled={!isValid || isSubmitting || isSubmitBlocked}
             isLoading={isSubmitting}
           >
             {submitLabel}

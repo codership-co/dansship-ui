@@ -5,6 +5,7 @@ import { mapAuthUserToUser } from '@core/api/auth/auth.helpers';
 
 import type {
   AuthUser,
+  CreatePasswordPayload,
   ForgotPasswordPayload,
   GoogleCredentialPayload,
   LoginPayload,
@@ -78,6 +79,18 @@ export class AuthAPI {
     return this.httpClient.call<AuthUser, SetPasswordPayload, User>(
       {
         path: '/auth/password',
+        method: 'POST',
+        data: payload,
+      },
+      mapAuthUserToUser,
+    );
+  }
+
+  /** Claims a light account from its emailed link and starts the session. */
+  async createPassword(payload: CreatePasswordPayload) {
+    return this.httpClient.call<AuthUser, CreatePasswordPayload, User>(
+      {
+        path: '/auth/create-password',
         method: 'POST',
         data: payload,
       },

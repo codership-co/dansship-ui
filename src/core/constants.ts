@@ -122,6 +122,8 @@ export const PageURLS = {
     onboarding: '/auth/onboarding',
     changePassword: '/auth/change-password',
     verifyInstructor: '/auth/verify-instructor',
+    createPassword: '/auth/create-password',
+    checkEmail: '/auth/check-email',
   },
   profile: {
     root: '/profile',

@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BookingModal } from './booking-modal';
@@ -10,6 +10,7 @@ import type { ActiveSubscription, PublishedClass } from '@core/api';
 
 const bookClass = vi.fn();
 const bookingState = { isBookingClass: false };
+const authState = { requireOnboarding: false };
 
 const DAY = 24 * 60 * 60 * 1000;
 const dateKey = (offsetDays: number) => new Date(Date.now() + offsetDays * DAY).toISOString().slice(0, 10);
@@ -32,7 +33,11 @@ const plan = {
 } as unknown as ActiveSubscription;
 
 vi.mock('@contexts', () => ({
-  useAuth: () => ({ isAuthenticated: true, user: { id: 'guardian', email: 'ana@correo.com' } }),
+  useAuth: () => ({
+    isAuthenticated: true,
+    user: { id: 'guardian', email: 'ana@correo.com' },
+    requireOnboarding: authState.requireOnboarding,
+  }),
   useStudentSession: () => ({
     bookings: [],
     subscriptions: [plan],
@@ -142,6 +147,7 @@ describe('BookingModal 2x1 companion', () => {
     );
     bookClass.mockReset();
     bookingState.isBookingClass = false;
+    authState.requireOnboarding = false;
     bookClass.mockResolvedValue({ ok: true });
   });
 
@@ -278,5 +284,34 @@ describe('BookingModal 2x1 companion', () => {
 
     expect(await screen.findByText('Ana')).toBeTruthy();
     expect(screen.queryByText('Ana María López')).toBeNull();
+  });
+
+  it('sends a person with a pending profile to complete it before booking', async () => {
+    authState.requireOnboarding = true;
+    render(
+      <MemoryRouter initialEntries={['/classes']}>
+        <Routes>
+          <Route
+            path='/classes'
+            element={
+              <BookingModal
+                isOpen
+                onClose={vi.fn()}
+                selectedClass={twoForOneClass}
+                attendeeUserId='guardian'
+                attendeeName='Yo'
+                attendeeOptions={family}
+              />
+            }
+          />
+          <Route path='/auth/onboarding' element={<p>Completa tu perfil</p>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(await screen.findByRole('button', { name: /Reservar/ }));
+
+    expect(await screen.findByText('Completa tu perfil')).toBeInTheDocument();
+    expect(bookClass).not.toHaveBeenCalled();
   });
 });

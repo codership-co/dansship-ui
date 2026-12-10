@@ -147,7 +147,16 @@ export interface RegisterPayload {
 export interface RegisterResponse {
   email: string;
   verification_sent: boolean;
+  /** The email was of a light account: nothing was saved and a "create your password" link was sent. */
+  claim_link_sent?: boolean;
   message: string;
+}
+
+/** Body of the "create your password" link of a light account (ADR-062). */
+export interface CreatePasswordPayload {
+  token: string;
+  password: string;
+  confirm_password: string;
 }
 
 export interface VerifyEmailPayload {
