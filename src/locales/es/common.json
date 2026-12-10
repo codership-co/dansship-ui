@@ -83,9 +83,7 @@
     "fullName": "Nombre completo",
     "fullNamePlaceholder": "Tu nombre y apellido",
     "email": "Correo",
-    "emailPlaceholder": "tucorreo@correo.com",
-    "phone": "Celular",
-    "phonePlaceholder": "300 000 0000"
+    "emailPlaceholder": "tucorreo@correo.com"
   },
   "pagination": {
     "label": "Paginación",

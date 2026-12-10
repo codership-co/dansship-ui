@@ -106,6 +106,33 @@ describe('ParticipantTypeEditor reference configurations', () => {
     });
   });
 
+  it('drops the pair, the payment plan and «paga después» from a simple registration type', async () => {
+    const onSave = renderEditor(
+      typeAdmin({
+        requires_account: false,
+        registration_options: [
+          { kind: 'single', label: null },
+          { kind: 'pair', label: null },
+        ],
+        fees: [fees.general],
+        payment_plan: [
+          { sequence: 1, percent: '50', amounts: [], due: { anchor: 'at_signup' } },
+          { sequence: 2, percent: '50', amounts: [], due: { anchor: 'event_day' } },
+        ],
+      }),
+    );
+
+    await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Pareja' })).not.toBeChecked());
+    expect(screen.getByRole('checkbox', { name: 'Pareja' })).toBeDisabled();
+    expect(screen.getByText(/Con registro simple se paga completo al comprar/)).toBeVisible();
+    expect(screen.queryByText('Plazo para «paga después»')).toBeNull();
+    expect(await save(onSave)).toMatchObject({
+      requires_account: false,
+      registration_options: [{ kind: 'single' }],
+      payment_plan: [],
+    });
+  });
+
   it('saves a pair: one priced unit for two people', async () => {
     const onSave = renderEditor(
       typeAdmin({

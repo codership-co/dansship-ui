@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuInfo } from 'react-icons/lu';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { toast } from 'sonner';
 
 import { EventNote } from './event-note';
 import { EventPhaseBadge } from './event-phase-badge';
@@ -12,7 +11,6 @@ import { landingHasInstallmentAmounts, paymentNotice } from './installment-notic
 import { PreviewBanner } from './preview-banner';
 import { sessionSummaryText } from './session-summary';
 import { SignupCheckoutModal } from './signup-checkout-modal';
-import { SimpleRegistrationDialog, type SimpleRegistrationOutcome } from './simple-registration-dialog';
 
 import { SpinnerLoader } from '@components/loaders';
 import { ParticipantTypeCard } from '@components/modules/event-participation';
@@ -20,12 +18,10 @@ import { Badge } from '@components/ui';
 import { useAuth, useOrPermissions } from '@contexts';
 import {
   DansshipAPI,
-  DansshipAPIError,
   isClosedPhase,
   type EventLanding,
   type LandingParticipantType,
   type LandingPriceRow,
-  type SimplePersonInput,
 } from '@core/api';
 import { PageURLS } from '@core/constants';
 import { AdminPermissions } from '@core/permissions';
@@ -208,14 +204,12 @@ export function EventoLanding({
   repayPurchaseId?: string | null;
 }) {
   const { t } = useTranslation();
-  const { isAuthenticated, ready, startSession } = useAuth();
+  const { isAuthenticated, ready } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const canPreview = useOrPermissions(AdminPermissions.eventos);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [simpleOpen, setSimpleOpen] = useState(false);
   const [repayOpen, setRepayOpen] = useState(Boolean(repayPurchaseId));
-  const [pendingTypeId, setPendingTypeId] = useState<string | null>(null);
   const useAdminPreview = preview && canPreview;
   const canFetch = Boolean(accessToken || slug) && (!preview || (ready && canPreview));
 
@@ -243,23 +237,6 @@ export function EventoLanding({
       setCheckoutOpen(true);
     }
   }, [isAuthenticated, landing]);
-
-  // Signed out on a direct link to a "Registro simple" type's form: open the simple registration here.
-  const simpleSignupTypeId = (location.state as { simpleSignupTypeId?: string } | null)?.simpleSignupTypeId;
-
-  useEffect(() => {
-    if (!landing || !simpleSignupTypeId || isAuthenticated) {
-      return;
-    }
-
-    navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
-    const type = landing.participation?.types.find(item => item.id === simpleSignupTypeId);
-
-    if (type && !type.requires_account) {
-      setPendingTypeId(type.id);
-      setSimpleOpen(true);
-    }
-  }, [isAuthenticated, landing, location.pathname, location.search, navigate, simpleSignupTypeId]);
 
   if (preview && ready && !canPreview) {
     return <p className='text-muted-foreground'>{t('eventos:landing.notFound')}</p>;
@@ -308,12 +285,6 @@ export function EventoLanding({
       return;
     }
 
-    if (!isAuthenticated && landing.simple_registration_enabled) {
-      setSimpleOpen(true);
-
-      return;
-    }
-
     if (!isAuthenticated) {
       goToLogin();
 
@@ -323,47 +294,15 @@ export function EventoLanding({
     setCheckoutOpen(true);
   };
 
-  const registerSimply = async (person: SimplePersonInput): Promise<SimpleRegistrationOutcome> => {
-    const { ok, error } = await DansshipAPI.eventos.simpleRegister(landing.slug, person);
-
-    if (ok) {
-      await startSession();
-
-      if (pendingTypeId) {
-        navigate(PageURLS.eventoSignupForm(landing.slug, pendingTypeId), { viewTransition: true });
-      } else {
-        setCheckoutOpen(true);
-      }
-
-      return 'created';
-    }
-
-    const code = error instanceof DansshipAPIError ? error.body.error_code : '';
-
-    if (code === 'SIMPLE_REGISTRATION_ACCOUNT_EXISTS' || code === 'SIMPLE_REGISTRATION_IDENTITY_CONFLICT') {
-      return 'exists';
-    }
-
-    toast.error(t('eventos:simpleRegistration.failed'));
-
-    return 'failed';
-  };
-
   // Events configured by participant types show one card per active type; the label never decides it.
   const participation = landing.participation ?? null;
-  const offersSimpleRegistration =
-    landing.simple_registration_enabled || Boolean(participation?.types.some(type => !type.requires_account));
   const priceRows: Array<LandingPriceRow> = participation ? [] : landing.price_rows;
 
-  /** A type's button: simple registration when it allows it, otherwise the signup page (which asks to sign in). */
+  /**
+   * A type's button: the signup page. Signed out, a type with «Registro simple» is bought there as a guest
+   * (ADR-062, addendum 2026-12-09); any other type asks to sign in.
+   */
   const startType = (type: LandingParticipantType) => {
-    if (!isAuthenticated && !type.requires_account) {
-      setPendingTypeId(type.id);
-      setSimpleOpen(true);
-
-      return;
-    }
-
     navigate(PageURLS.eventoSignupForm(landing.slug, type.id, useAdminPreview), { viewTransition: true });
   };
   const ctaDisabled = landing.sold_out || landing.already_registered;
@@ -441,38 +380,6 @@ export function EventoLanding({
           </Button>
         </div>
       )}
-      {offersSimpleRegistration ? (
-        <SimpleRegistrationDialog
-          open={simpleOpen}
-          onOpenChange={setSimpleOpen}
-          title={t('eventos:simpleRegistration.title')}
-          description={t('eventos:simpleRegistration.description')}
-          submitLabel={t('eventos:simpleRegistration.continue')}
-          termsI18nKey='eventos:simpleRegistration.terms'
-          placeholders
-          onSubmit={registerSimply}
-          existsNotice={
-            <div className='grid gap-2 rounded-md border border-warning-600 bg-warning-50 p-3 text-sm'>
-              <p className='m-0 font-semibold'>{t('eventos:simpleRegistration.exists')}</p>
-              <p className='m-0'>{t('eventos:simpleRegistration.existsHint')}</p>
-              <div className='flex flex-wrap gap-2'>
-                <Button type='button' color='primary' variant='solid' size='small' onClick={() => goToLogin()}>
-                  {t('eventos:simpleRegistration.login')}
-                </Button>
-                <Button
-                  type='button'
-                  color='primary'
-                  variant='text'
-                  size='small'
-                  onClick={() => goToLogin(PageURLS.auth.forgotPassword)}
-                >
-                  {t('eventos:simpleRegistration.forgot')}
-                </Button>
-              </div>
-            </div>
-          }
-        />
-      ) : null}
       {participation ? (
         <SignupCheckoutModal
           landing={landing}

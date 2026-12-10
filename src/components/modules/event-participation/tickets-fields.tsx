@@ -2,7 +2,8 @@ import { Button } from 'polpo/components';
 import { useTranslation } from 'react-i18next';
 import { LuMinus, LuPlus } from 'react-icons/lu';
 
-import { emptyTicket, type TicketDraft } from './tickets';
+import { choiceRowClass } from './signup-styles';
+import { activeInbox, emptyTicket, type TicketDraft } from './tickets';
 
 import { Checkbox, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@components/ui';
 import { cn } from '@helpers';
@@ -16,16 +17,16 @@ interface TicketsFieldsProps {
   minors: ParticipantMinorsRules;
   familyMinors: Array<FamilyMinorOption>;
   maxTickets: number;
-  remaining?: number | null;
-  /** One inbox receives every entry link; adult tickets then ask only for a name. */
-  sharedInbox: boolean;
-  onSharedInboxChange: (shared: boolean) => void;
-  deliveryEmail: string;
-  onDeliveryEmailChange: (email: string) => void;
-  deliveryError?: string;
+  /** The adult entry whose email receives every entry, or null (ADR-064, addendum 2026-12-09). */
+  inboxIndex: number | null;
+  onInboxChange: (index: number | null) => void;
 }
 
-/** "Tus entradas": quantity and one card per ticket; adults give name and email, minors enter with an adult. */
+/**
+ * "Tus entradas": quantity and one card per ticket; adults give name and email, minors enter with an adult.
+ * With two or more adults, each adult card offers «Quiero que a este correo lleguen todas las entradas»:
+ * the others' email becomes optional, and an entry without one arrives at that inbox.
+ */
 export function TicketsFields({
   tickets,
   onChange,
@@ -33,15 +34,13 @@ export function TicketsFields({
   minors,
   familyMinors,
   maxTickets,
-  remaining,
-  sharedInbox,
-  onSharedInboxChange,
-  deliveryEmail,
-  onDeliveryEmailChange,
-  deliveryError,
+  inboxIndex,
+  onInboxChange,
 }: TicketsFieldsProps) {
   const { t } = useTranslation();
   const adults = tickets.map((ticket, index) => ({ ticket, index })).filter(item => !item.ticket.is_minor);
+  const inbox = activeInbox(tickets, inboxIndex);
+  const canChooseInbox = adults.length >= 2;
   const family = familyMinors.filter(
     minor => minor.age === null || minors.max_age === null || minor.age < minors.max_age,
   );
@@ -72,8 +71,10 @@ export function TicketsFields({
       <div className='flex items-center justify-between gap-3'>
         <div className='grid gap-0.5'>
           <p className='m-0 font-semibold'>{t('eventos:tickets.quantity')}</p>
-          {remaining !== null && remaining !== undefined ? (
-            <p className='m-0 text-xs text-muted-foreground'>{t('eventos:tickets.remaining', { count: remaining })}</p>
+          {minors.allowed && minors.max_age ? (
+            <p className='m-0 text-xs text-muted-foreground'>
+              {t('eventos:tickets.minorsFree', { age: minors.max_age })}
+            </p>
           ) : null}
         </div>
         <div className='flex items-center gap-2'>
@@ -101,37 +102,6 @@ export function TicketsFields({
             <LuPlus className='size-4' aria-hidden />
           </Button>
         </div>
-      </div>
-      <div className='grid gap-2 rounded-2xl border border-border bg-white p-3.5'>
-        <div className='flex items-start gap-2'>
-          <Checkbox
-            id='share-passes'
-            checked={sharedInbox}
-            onCheckedChange={value => onSharedInboxChange(value === true)}
-          />
-          <div className='grid gap-0.5'>
-            <Label htmlFor='share-passes'>{t('eventos:tickets.sharePasses')}</Label>
-            <p className='m-0 text-xs text-muted-foreground'>{t('eventos:tickets.sharePassesHint')}</p>
-          </div>
-        </div>
-        {sharedInbox ? (
-          <div className='grid gap-1.5'>
-            <Label htmlFor='ticket-delivery-email'>{t('eventos:tickets.deliveryEmail')} *</Label>
-            <Input
-              id='ticket-delivery-email'
-              type='email'
-              value={deliveryEmail}
-              maxLength={255}
-              autoComplete='email'
-              onChange={change => onDeliveryEmailChange(change.target.value)}
-            />
-            {deliveryError ? (
-              <p className='m-0 text-sm text-alert-600' role='alert'>
-                {deliveryError}
-              </p>
-            ) : null}
-          </div>
-        ) : null}
       </div>
       {tickets.map((ticket, index) => (
         <article
@@ -221,7 +191,7 @@ export function TicketsFields({
               </p>
             </div>
           ) : (
-            <div className={cn('grid gap-3', sharedInbox ? '' : 'sm:grid-cols-2')}>
+            <div className='grid gap-3 sm:grid-cols-2'>
               <div className='grid gap-1.5'>
                 <Label htmlFor={`ticket-name-${index}`}>{t('eventos:participation.form.fullName')} *</Label>
                 <Input
@@ -232,19 +202,37 @@ export function TicketsFields({
                   onChange={change => update(index, { full_name: change.target.value })}
                 />
               </div>
-              {sharedInbox ? null : (
-                <div className='grid gap-1.5'>
-                  <Label htmlFor={`ticket-email-${index}`}>{t('eventos:tickets.email')} *</Label>
-                  <Input
-                    id={`ticket-email-${index}`}
-                    type='email'
-                    value={ticket.email}
-                    maxLength={255}
-                    autoComplete='off'
-                    onChange={change => update(index, { email: change.target.value })}
+              <div className='grid gap-1.5'>
+                <Label htmlFor={`ticket-email-${index}`}>
+                  {inbox !== null && inbox !== index
+                    ? t('eventos:tickets.emailOptional')
+                    : `${t('eventos:tickets.email')} *`}
+                </Label>
+                <Input
+                  id={`ticket-email-${index}`}
+                  type='email'
+                  value={ticket.email}
+                  maxLength={255}
+                  autoComplete='off'
+                  onChange={change => update(index, { email: change.target.value })}
+                />
+              </div>
+              {canChooseInbox ? (
+                <label
+                  htmlFor={`ticket-inbox-${index}`}
+                  className={cn(
+                    'flex cursor-pointer items-start gap-2 rounded-xl border px-3 py-2.5 sm:col-span-2',
+                    choiceRowClass(inbox === index),
+                  )}
+                >
+                  <Checkbox
+                    id={`ticket-inbox-${index}`}
+                    checked={inbox === index}
+                    onCheckedChange={value => onInboxChange(value === true ? index : null)}
                   />
-                </div>
-              )}
+                  <span className='text-sm font-medium'>{t('eventos:tickets.inboxHere')}</span>
+                </label>
+              ) : null}
             </div>
           )}
           {errors[index] ? (

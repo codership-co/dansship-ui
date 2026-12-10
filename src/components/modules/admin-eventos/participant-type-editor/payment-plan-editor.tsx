@@ -10,17 +10,18 @@ import { DUE_ANCHOR_EDITORS, DUE_ANCHOR_KINDS, PAY_LATER_ANCHORS, PRICING_MODEL_
 import { type TypeEditorSectionProps } from './section-props';
 
 import { Badge, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@components/ui';
-
-import type { DueAnchorKind } from '@core/api';
+import { isSimpleRegistration, type DueAnchorKind } from '@core/api';
 
 /** "Forma de pago": single payment or installments (by percent, or by amount per fee), with reminders. */
 export function PaymentPlanEditor({ form }: TypeEditorSectionProps) {
   const { t } = useTranslation();
   const { control, formState } = form;
-  const [mode, unit, pricingModel, fees, reminders] = useWatch({
+  const [mode, unit, pricingModel, fees, reminders, accountMode] = useWatch({
     control,
-    name: ['payment_mode', 'plan_unit', 'pricing_model', 'fees', 'installment_reminder_days'],
+    name: ['payment_mode', 'plan_unit', 'pricing_model', 'fees', 'installment_reminder_days', 'account_mode'],
   });
+  // «Registro simple» is paid at once: no payment plan and no «paga después» (ADR-062, addendum 2026-12-09).
+  const simple = isSimpleRegistration({ account_mode: accountMode });
   const lines = useFieldArray({ control, name: 'payment_plan', keyName: 'rowKey' });
   const [reminderDraft, setReminderDraft] = useState('');
   const allowsAmounts = PRICING_MODEL_EDITORS[pricingModel].allowsAmountPlan;
@@ -48,7 +49,7 @@ export function PaymentPlanEditor({ form }: TypeEditorSectionProps) {
         label={t('eventos:participation.editor.paymentMode')}
         required
         tooltip={t('eventos:participation.editor.paymentModeTooltip')}
-        options={(['single', 'installments'] as const).map(value => ({
+        options={(simple ? (['single'] as const) : (['single', 'installments'] as const)).map(value => ({
           value,
           label: t(`eventos:participation.paymentModes.${value}`),
         }))}
@@ -159,7 +160,7 @@ export function PaymentPlanEditor({ form }: TypeEditorSectionProps) {
         </>
       ) : null}
 
-      <PayLaterDeadlineField form={form} />
+      {simple ? null : <PayLaterDeadlineField form={form} />}
     </div>
   );
 }

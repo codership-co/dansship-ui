@@ -6,7 +6,7 @@ import { SpinnerLoader } from '@components/loaders';
 import { ParticipantSignupForm } from '@components/modules/event-participation';
 import { PreviewBanner } from '@components/modules/eventos';
 import { FEATURE_FLAG, SecurityGuard, useAuth, useOrPermissions } from '@contexts';
-import { DansshipAPI } from '@core/api';
+import { DansshipAPI, type EventLanding } from '@core/api';
 import { PageURLS } from '@core/constants';
 import { AdminPermissions } from '@core/permissions';
 import { usePromise } from '@hooks';
@@ -62,8 +62,46 @@ function EventoInscripcionPage() {
 }
 
 /**
- * Signed out on a direct link to a type's form: the same as the type's button on the event page.
- * A type with "Registro simple" opens the simple registration there; any other type asks to sign in.
+ * Signed out on a «Registro simple» type: the same form as a guest purchase (ADR-062, addendum
+ * 2026-12-09). The form comes from the guest route, without anything of an account.
+ */
+function GuestSignupPage({ slug, typeId, landing }: { slug: string; typeId: string; landing: EventLanding }) {
+  const { t } = useTranslation();
+  const { response, isLoading } = usePromise(
+    () => DansshipAPI.guestCheckout.getForm(slug, typeId),
+    Boolean(slug && typeId),
+    [slug, typeId],
+  );
+  const form = response?.data;
+
+  if (isLoading && !response) {
+    return (
+      <Section navbarPadding>
+        <SpinnerLoader />
+      </Section>
+    );
+  }
+
+  if (!form) {
+    return (
+      <Section navbarPadding>
+        <p className='text-muted-foreground'>{t('eventos:landing.notFound')}</p>
+      </Section>
+    );
+  }
+
+  return (
+    <Section navbarPadding className='pb-10'>
+      <div className='mx-auto grid max-w-2xl gap-5'>
+        <ParticipantSignupForm form={form} landing={landing} guest />
+      </div>
+    </Section>
+  );
+}
+
+/**
+ * Signed out on a direct link to a type's form, or from the type's button on the event page. A type with
+ * «Registro simple» is bought here as a guest; any other type asks to sign in.
  */
 export function SignedOutSignupRedirect() {
   const { slug = '', typeId = '' } = useParams();
@@ -80,8 +118,8 @@ export function SignedOutSignupRedirect() {
 
   const type = response?.ok ? response.data.participation?.types.find(item => item.id === typeId) : undefined;
 
-  if (type && !type.requires_account) {
-    return <Navigate to={PageURLS.eventoLanding(slug)} state={{ simpleSignupTypeId: type.id }} replace />;
+  if (type && !type.requires_account && response?.ok) {
+    return <GuestSignupPage slug={slug} typeId={type.id} landing={response.data} />;
   }
 
   return <Navigate to={PageURLS.auth.login} state={{ from: location }} />;

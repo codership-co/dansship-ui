@@ -121,6 +121,13 @@ describe('EventEnrollmentForm', () => {
     expect(await screen.findByText(/con pago pendiente hasta el/)).toBeVisible();
   });
 
+  it('offers no «paga después» for a simple registration type, which is paid at once', async () => {
+    renderForm(typeAdmin({ requires_account: false }));
+
+    expect(await screen.findByRole('radio', { name: 'Sí, ya pagó' })).toBeVisible();
+    expect(screen.queryByRole('radio', { name: 'No, paga después' })).toBeNull();
+  });
+
   it('asks for a donation before enrolling an in-kind type', async () => {
     vi.mocked(DansshipAPI.participationAdmin.quoteEnrollment).mockResolvedValue(
       ok({ charges_money: false, total: 0, discount_percent: null, deposit: 0, balance: 0, lines: [] }),

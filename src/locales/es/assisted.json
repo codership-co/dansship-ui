@@ -342,9 +342,7 @@
     "MANAGED_ACCOUNT_INACTIVE": "La cuenta del menor está desactivada.",
     "MANAGED_NO_ACTIVE_GUARDIAN": "El menor no tiene un acudiente activo.",
     "MANAGED_AGE_RANGE": "La cuenta del menor está fuera del rango de 3 a 17 años.",
-    "SIMPLE_REGISTRATION_IDENTITY_CONFLICT": "El correo y el celular pertenecen a cuentas distintas.",
     "SIMPLE_REGISTRATION_TERMS_REQUIRED": "Hay que aceptar los términos.",
-    "SIMPLE_REGISTRATION_PHONE_INVALID": "El celular no es válido.",
     "ACCOUNT_DATA_REASON_REQUIRED": "El motivo es obligatorio para cambiar el correo.",
     "ACCOUNT_DATA_NO_CHANGES": "No hay cambios para guardar.",
     "LINK_EMAIL_ALREADY_VERIFIED": "El correo ya está confirmado.",
@@ -369,23 +367,7 @@
       },
       "use": "Usar esa cuenta"
     },
-    "phone": {
-      "title": "Ese celular ya es de otra cuenta, con otro correo.",
-      "help": {
-        "event": "Un celular puede ser compartido (familia, pareja). Confirma con la persona que esta es su cuenta; si no lo es, corrige el celular.",
-        "companion": "Un celular puede ser compartido (familia, pareja). Confirma con la persona que esta es su cuenta; si no lo es, corrige el celular."
-      },
-      "use": "Es la misma persona: usar esa cuenta",
-      "fix": "Corregir el celular"
-    },
-    "conflict": {
-      "title": "El correo y el celular son de cuentas distintas.",
-      "help": {
-        "event": "Revisa los datos con la persona antes de seguir.",
-        "companion": "Revisa los datos con la persona antes de seguir."
-      }
-    },
     "checking": "Revisando si ya tiene una cuenta…",
-    "failed": "No pudimos revisar si ya tiene una cuenta. Revisa el correo y el celular, o inténtalo de nuevo en un momento."
+    "failed": "No pudimos revisar si ya tiene una cuenta. Revisa el correo, o inténtalo de nuevo en un momento."
   }
 }

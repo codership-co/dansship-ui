@@ -38,6 +38,8 @@ export * from './subscriptions/subscriptions.models';
 export * from './eventos/eventos.models';
 export * from './eventos/eventos.helpers';
 export * from './eventos/participation.models';
+export * from './eventos/guest-checkout.models';
+export * from './eventos/guest-pass';
 export * from './eventos/schedule.models';
 export * from './eventos/schedule.helpers';
 export * from './eventos/entry.models';

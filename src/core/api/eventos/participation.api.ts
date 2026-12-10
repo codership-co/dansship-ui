@@ -46,11 +46,40 @@ function toTotals(preview: RawPreview): TicketTotals {
   };
 }
 
-type RawSignupResult = Omit<SignupApplicationResult, 'lines' | 'total' | 'amount_to_charge'> & {
+export type RawSignupResult = Omit<SignupApplicationResult, 'lines' | 'total' | 'amount_to_charge'> & {
   lines: Array<RawLine>;
   total: string | number;
   amount_to_charge: string | number | null;
 };
+
+export type RawSignupQuote = {
+  charges_money: boolean;
+  lines: Array<RawLine>;
+  total: string | number;
+  preview: RawPreview | null;
+};
+
+/** The quote's money fields as numbers (signed-in and guest checkouts). */
+export function toSignupQuote(data: RawSignupQuote): SignupQuote {
+  return {
+    charges_money: data.charges_money,
+    lines: toLines(data.lines),
+    total: toNumber(data.total),
+    totals: data.preview ? toTotals(data.preview) : null,
+  };
+}
+
+/** The signup answer's money fields as numbers (signed-in and guest checkouts). */
+export function toSignupResult<T extends RawSignupResult>(
+  data: T,
+): Omit<T, 'lines' | 'total' | 'amount_to_charge'> & SignupApplicationResult {
+  return {
+    ...data,
+    lines: toLines(data.lines),
+    total: toNumber(data.total),
+    amount_to_charge: data.amount_to_charge === null ? null : toNumber(data.amount_to_charge),
+  };
+}
 
 type RawSignupPayment = Omit<SignupPaymentResult, 'amount_to_charge'> & {
   amount_to_charge: string | number;
@@ -76,27 +105,13 @@ export class ParticipationAPI {
 
   /** One quote for any type: lines, total and (paid types) the payment preview. `preview`: the admin's preview. */
   async quoteSignup(slug: string, payload: SignupApplication, preview = false) {
-    return this.httpClient.callNoError<
-      {
-        charges_money: boolean;
-        lines: Array<RawLine>;
-        total: string | number;
-        preview: RawPreview | null;
-      },
-      SignupApplication,
-      SignupQuote
-    >(
+    return this.httpClient.callNoError<RawSignupQuote, SignupApplication, SignupQuote>(
       {
         path: preview ? `/admin/events/preview/${slug}/signups/quote` : `/events/by-slug/${slug}/signups/quote`,
         method: 'POST',
         data: payload,
       },
-      data => ({
-        charges_money: data.charges_money,
-        lines: toLines(data.lines),
-        total: toNumber(data.total),
-        totals: data.preview ? toTotals(data.preview) : null,
-      }),
+      toSignupQuote,
     );
   }
 
@@ -108,12 +123,7 @@ export class ParticipationAPI {
         method: 'POST',
         data: payload,
       },
-      data => ({
-        ...data,
-        lines: toLines(data.lines),
-        total: toNumber(data.total),
-        amount_to_charge: data.amount_to_charge === null ? null : toNumber(data.amount_to_charge),
-      }),
+      toSignupResult,
     );
   }
 

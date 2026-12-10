@@ -32,7 +32,7 @@ export function CompanionChooser({ onChange, excludeUserId }: CompanionChooserPr
   const [person, setPerson] = useState<PersonSearchResult | null>(null);
   // A found account must be used or the data corrected before a new person is sent (ADR-062).
   const [isNewBlocked, setNewBlocked] = useState(false);
-  const { control, watch, getValues, setFocus } = useForm<SimplePersonValues>({
+  const { control, watch, getValues } = useForm<SimplePersonValues>({
     resolver: zodResolver(simplePersonSchema),
     mode: 'onChange',
     defaultValues: SIMPLE_PERSON_DEFAULTS,
@@ -53,7 +53,6 @@ export function CompanionChooser({ onChange, excludeUserId }: CompanionChooserPr
           ? {
               new_person: {
                 ...parsed.data,
-                phone_country_code: '+57',
                 terms_accepted: true,
               },
             }
@@ -76,7 +75,6 @@ export function CompanionChooser({ onChange, excludeUserId }: CompanionChooserPr
   }, [mode, watch, isNewBlocked]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const emailValue = watch('email') ?? '';
-  const phoneValue = watch('phone_number') ?? '';
 
   return (
     <div className='grid gap-3 rounded-xl border border-border p-3'>
@@ -110,10 +108,8 @@ export function CompanionChooser({ onChange, excludeUserId }: CompanionChooserPr
           <SimplePersonFields control={control} idPrefix='companion' termsI18nKey='assisted:companion.terms' />
           <IdentityCheck
             email={emailValue}
-            phoneNumber={phoneValue}
             subject='companion'
             onBlockedChange={setNewBlocked}
-            onFixPhone={() => setFocus('phone_number')}
             onUseAccount={account => {
               setPerson({ id: account.user_id, full_name: account.full_name, email: account.email });
               setNewBlocked(false);

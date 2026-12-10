@@ -7,30 +7,24 @@ import { TicketsFields } from './tickets-fields';
 
 import '@core/i18n';
 
-function Fields() {
-  const [tickets, setTickets] = useState([
-    { ...emptyTicket(), full_name: 'Laura', email: 'laura@x.com' },
-    { ...emptyTicket(), full_name: 'Andrés', email: 'andres@x.com' },
-  ]);
-  const [shared, setShared] = useState(false);
-  const [delivery, setDelivery] = useState('');
+const MINORS = { allowed: true, max_age: 12, per_adult_max: 3, price: null };
+
+function Fields({ adults = 2 }: { adults?: number }) {
+  const [tickets, setTickets] = useState(
+    Array.from({ length: adults }, (_, index) => ({ ...emptyTicket(), full_name: `Persona ${index + 1}` })),
+  );
+  const [inbox, setInbox] = useState<number | null>(null);
 
   return (
     <TicketsFields
       tickets={tickets}
       onChange={setTickets}
       errors={{}}
-      minors={{ allowed: false, max_age: null, per_adult_max: null, price: null }}
+      minors={MINORS}
       familyMinors={[]}
       maxTickets={10}
-      sharedInbox={shared}
-      deliveryEmail={delivery}
-      onDeliveryEmailChange={setDelivery}
-      onSharedInboxChange={value => {
-        setShared(value);
-
-        if (value) setTickets(current => current.map(ticket => ({ ...ticket, email: '' })));
-      }}
+      inboxIndex={inbox}
+      onInboxChange={setInbox}
     />
   );
 }
@@ -38,16 +32,25 @@ function Fields() {
 describe('TicketsFields', () => {
   afterEach(() => cleanup());
 
-  it('asks for one inbox and hides the other emails when the box is checked', () => {
+  it('offers the inbox in each adult entry and makes the other emails optional', () => {
     render(<Fields />);
 
     expect(screen.getAllByLabelText('Correo de quien asiste *')).toHaveLength(2);
-    expect(screen.queryByLabelText('Correo que recibe las entradas *')).toBeNull();
+    const boxes = screen.getAllByRole('checkbox', { name: 'Quiero que a este correo lleguen todas las entradas' });
 
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Enviar todas las entradas a este correo' }));
+    expect(boxes).toHaveLength(2);
 
-    expect(screen.queryByLabelText('Correo de quien asiste *')).toBeNull();
-    expect(screen.getByLabelText('Correo que recibe las entradas *')).toBeInTheDocument();
-    expect(screen.getByText(/paga la tarifa de público/)).toBeInTheDocument();
+    fireEvent.click(boxes[1]);
+
+    expect(screen.getAllByLabelText('Correo de quien asiste *')).toHaveLength(1);
+    expect(screen.getByLabelText('Correo de quien asiste (opcional)')).toHaveAttribute('id', 'ticket-email-0');
+  });
+
+  it('has no inbox choice with a single adult and no remaining seats copy', () => {
+    render(<Fields adults={1} />);
+
+    expect(screen.queryByRole('checkbox', { name: 'Quiero que a este correo lleguen todas las entradas' })).toBeNull();
+    expect(screen.queryByText(/Quedan/)).toBeNull();
+    expect(screen.getByText('Los menores de 12 años no ocupan cupo.')).toBeInTheDocument();
   });
 });

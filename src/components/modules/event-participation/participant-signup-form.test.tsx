@@ -462,4 +462,89 @@ describe('ParticipantSignupForm', () => {
     expect(screen.getByText('Las inscripciones ya cerraron')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Enviar inscripción' })).toBeNull();
   });
+
+  describe('as a guest (Registro simple, no session)', () => {
+    const guestForm: ParticipantForm = {
+      ...artistForm,
+      fields: [],
+      family_minors: [],
+      terms: null,
+      takes_donations: false,
+      donation_types: [],
+      registration_options: [{ kind: 'single', label: 'Sola' }],
+    };
+
+    const paidLanding = {
+      ...landing,
+      participation: {
+        ...landing.participation,
+        types: [landingType({ fees: [{ label: 'Público general', price: '50000' }] })],
+      },
+    } as EventLanding;
+
+    function renderGuest(eventLanding: EventLanding = paidLanding) {
+      return render(
+        <MemoryRouter>
+          <ParticipantSignupForm form={guestForm} landing={eventLanding} guest />
+        </MemoryRouter>,
+      );
+    }
+
+    it('asks who attends, with the sign-in link for the community price', async () => {
+      vi.spyOn(DansshipAPI.guestCheckout, 'quote');
+      renderGuest();
+
+      expect(screen.getByRole('heading', { name: '¿Quién asiste?' })).toBeVisible();
+      expect(screen.queryByLabelText(/Celular/)).toBeNull();
+      expect(screen.getByRole('link', { name: 'Inicia sesión' })).toBeVisible();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Enviar inscripción' }));
+
+      expect(await screen.findByText('Escribe tu nombre completo.')).toBeVisible();
+      expect(screen.getByText('Escribe un correo válido.')).toBeVisible();
+      expect(DansshipAPI.guestCheckout.quote).not.toHaveBeenCalled();
+    });
+
+    it('quotes through the guest route with the buyer and opens the checkout', async () => {
+      vi.spyOn(DansshipAPI.guestCheckout, 'quote').mockResolvedValue(quoteResult(true));
+      renderGuest();
+
+      fireEvent.change(screen.getByLabelText('Nombre completo *'), { target: { value: 'Sofía Herrera' } });
+      fireEvent.change(screen.getByLabelText('Correo *'), { target: { value: 'sofia@example.com' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Enviar inscripción' }));
+
+      await waitFor(() =>
+        expect(DansshipAPI.guestCheckout.quote).toHaveBeenCalledWith(
+          'clausura-dansship',
+          expect.objectContaining({ buyer: { full_name: 'Sofía Herrera', email: 'sofia@example.com' } }),
+        ),
+      );
+      expect(DansshipAPI.participation.quoteSignup).not.toHaveBeenCalled();
+      expect(await screen.findByText(/Sin iniciar sesión pagas la tarifa Público general/)).toBeVisible();
+    });
+
+    it('asks for Dansship terms in the form when there is nothing to pay', async () => {
+      vi.spyOn(DansshipAPI.guestCheckout, 'quote').mockResolvedValue(quoteResult(false));
+      const submit = vi.spyOn(DansshipAPI.guestCheckout, 'submit');
+
+      renderGuest();
+      fireEvent.change(screen.getByLabelText('Nombre completo *'), { target: { value: 'Sofía Herrera' } });
+      fireEvent.change(screen.getByLabelText('Correo *'), { target: { value: 'sofia@example.com' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Enviar inscripción' }));
+
+      // The fees said there was a price, but the quote found nothing to pay: the terms show here.
+      expect(await screen.findByRole('checkbox', { name: /Acepto los Términos y Condiciones/ })).toBeVisible();
+      expect(submit).not.toHaveBeenCalled();
+    });
+
+    it('shows Dansship terms from the start on a free type and waits for them', () => {
+      renderGuest({
+        ...landing,
+        participation: { ...landing.participation, types: [landingType({ fees: [] })] },
+      } as EventLanding);
+
+      expect(screen.getByRole('checkbox', { name: /Acepto los Términos y Condiciones/ })).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Enviar inscripción' })).toBeDisabled();
+    });
+  });
 });

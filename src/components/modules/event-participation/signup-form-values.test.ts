@@ -144,16 +144,21 @@ describe('signup form values', () => {
       toSignupApplication(
         values({
           registration_option: 'multi_ticket',
-          share_passes: true,
-          pass_delivery_email: ' casa@x.com ',
-          tickets: [{ ...emptyTicket(), full_name: 'Ana', email: 'ana@x.com' }],
+          inbox_index: 0,
+          tickets: [
+            { ...emptyTicket(), full_name: 'Ana', email: ' casa@x.com ' },
+            { ...emptyTicket(), full_name: 'Luis' },
+          ],
         }),
         [],
         extra,
       ),
     ).toMatchObject({
       pass_delivery_email: 'casa@x.com',
-      tickets: [{ full_name: 'Ana', is_minor: false }],
+      tickets: [
+        { full_name: 'Ana', is_minor: false, email: 'casa@x.com' },
+        { full_name: 'Luis', is_minor: false },
+      ],
     });
     expect(booking).toMatchObject({ package_id: 'pkg-1', people_count: 8, terms_version_id: 'terms-1' });
   });

@@ -5,6 +5,7 @@ import esEventos from '../../../locales/es/eventos.json';
 import { DANSSHIP_ERROR_CATEGORY, DansshipAPIError } from '../dansship.error';
 
 import {
+  allowsPayLater,
   displayPrice,
   editorErrorPath,
   participantTypeFormValues,
@@ -23,6 +24,16 @@ function apiError(code: string, details: Record<string, unknown> = {}) {
 }
 
 describe('participant type helpers', () => {
+  it('a simple registration type saves no «paga después» deadline and offers no pay later', () => {
+    const type = typeAdmin({ requires_account: false, pay_later_deadline: { anchor: 'after_signup', days: 3 } });
+
+    expect(
+      toParticipantTypeUpsert(participantTypeFormValues(type), type.available_notices).pay_later_deadline,
+    ).toBeNull();
+    expect(allowsPayLater(type)).toBe(false);
+    expect(allowsPayLater(typeAdmin())).toBe(true);
+  });
+
   it('round-trips a type through the editor values', () => {
     const type: ParticipantTypeAdmin = typeAdmin({
       registration_options: [{ kind: 'pair', label: null }],

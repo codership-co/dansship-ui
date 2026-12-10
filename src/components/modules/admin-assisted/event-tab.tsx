@@ -272,13 +272,11 @@ function CreatePersonAction({ onCreated }: { onCreated: (person: PersonSearchRes
         submitLabel={t('event.createPersonSubmit')}
         termsI18nKey='assisted:event.createPersonTerms'
         onSubmit={register}
-        renderIdentityCheck={({ email, phoneNumber }, { focusPhone, close, setSubmitBlocked }) => (
+        renderIdentityCheck={({ email }, { close, setSubmitBlocked }) => (
           <IdentityCheck
             email={email}
-            phoneNumber={phoneNumber}
             subject='event'
             onBlockedChange={setSubmitBlocked}
-            onFixPhone={focusPhone}
             onUseAccount={account => {
               onCreated({ id: account.user_id, full_name: account.full_name, email: account.email });
               close();

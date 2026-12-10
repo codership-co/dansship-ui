@@ -1,5 +1,5 @@
 import { ActionModal, Button } from 'polpo/components';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuCreditCard, LuInfo, LuList } from 'react-icons/lu';
 import { useNavigate } from 'react-router';
@@ -10,13 +10,16 @@ import { EventTicket } from './evento-checkout-modal';
 
 import { CheckoutPaymentProofForm } from '@components/forms/checkout-payment-proof-form';
 import { FormStepperLayout } from '@components/layouts/form-stepper-layout';
+import { GuestLegalCheck } from '@components/modules/event-participation/guest-buyer-fields';
 import { CollapsibleTotal } from '@components/modules/payments/collapsible-total';
 import { PaymentAcceptance } from '@components/modules/payments/payment-acceptance';
 import {
   DansshipAPI,
   PaymentMethod,
   participationErrorMessage,
+  saveGuestPass,
   type EventLanding,
+  type GuestBuyer,
   type SignupApplication,
   type SignupQuote,
   type TicketLine,
@@ -65,6 +68,11 @@ interface SignupCheckoutModalProps {
   onRefused?: (error: unknown) => void;
   /** The admin's "Previsualizar": PAY is shown as the person sees it, but it never submits nor pays. */
   preview?: boolean;
+  /**
+   * A guest purchase (no session; ADR-062, addendum 2026-12-09): PAY also asks for Dansship's terms, the
+   * submit answers a pass that pays this purchase only, and the result page is the public guest one.
+   */
+  guestBuyer?: GuestBuyer | null;
 }
 
 /** The existing two-step event checkout (REVIEW, PAY) for any paid signup. */
@@ -93,10 +101,15 @@ function SignupCheckoutContent({
   onClose,
   onRefused,
   preview = false,
+  guestBuyer = null,
 }: Omit<SignupCheckoutModalProps, 'isOpen'>) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const repaying = Boolean(repayPurchaseId);
+  const guest = Boolean(guestBuyer);
+  const [legalAccepted, setLegalAccepted] = useState(false);
+  // The pass answered by the guest submit; the proof upload uses it right after.
+  const guestPass = useRef<string | null>(null);
   const [step, setStep] = useState(repaying ? CheckoutStep.PAY : CheckoutStep.REVIEW);
   const [accepted, setAccepted] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(PaymentMethod.TRANSFER);
@@ -129,6 +142,12 @@ function SignupCheckoutContent({
       return null;
     }
 
+    if (guest && !legalAccepted) {
+      toast.error(t('eventos:guest.legalRequired'));
+
+      return null;
+    }
+
     const method = isWalletCovered ? PaymentMethod.WALLET : paymentMethod;
 
     if (repayPurchaseId) {
@@ -144,6 +163,33 @@ function SignupCheckoutContent({
     }
 
     if (!application) return null;
+
+    if (guestBuyer) {
+      const created = await DansshipAPI.guestCheckout.submit(landing.slug, {
+        ...application,
+        buyer: guestBuyer,
+        accepted_legal_terms: true,
+        payment_method_type: method,
+      });
+
+      if (!created.ok || !created.data?.payment_intent_id || !created.data.guest_pass) {
+        toast.error(participationErrorMessage(created.error, t, 'eventos:participation.form.submitFailed'));
+        onRefused?.(created.error);
+
+        return null;
+      }
+
+      guestPass.current = created.data.guest_pass;
+      saveGuestPass(created.data.payment_intent_id, {
+        pass: created.data.guest_pass,
+        expiresAt: created.data.guest_pass_expires_at,
+        email: guestBuyer.email,
+        tickets: application.registration_option === 'multi_ticket',
+        inbox: application.pass_delivery_email ?? null,
+      });
+
+      return created.data.payment_intent_id;
+    }
 
     const { ok, data, error } = await DansshipAPI.participation.submitSignup(landing.slug, {
       ...application,
@@ -202,7 +248,15 @@ function SignupCheckoutContent({
         <div className='flex items-start gap-2.5 text-muted-foreground'>
           <LuInfo className='mt-0.5 size-4 shrink-0' aria-hidden />
           <p className='m-0 text-[12.5px] leading-relaxed font-medium'>
-            {t(application?.pass_delivery_email ? 'eventos:tickets.priceNoticeShared' : 'eventos:tickets.priceNotice')}
+            {t(
+              guest
+                ? application?.registration_option === 'multi_ticket'
+                  ? 'eventos:guest.priceNoticeTickets'
+                  : 'eventos:guest.priceNotice'
+                : application?.pass_delivery_email
+                  ? 'eventos:tickets.priceNoticeShared'
+                  : 'eventos:tickets.priceNotice',
+            )}
           </p>
         </div>
       </div>
@@ -233,7 +287,7 @@ function SignupCheckoutContent({
         amountToCharge={totals.amount_to_charge}
         walletAmountApplied={totals.wallet_amount_applied}
         confirmLabel={t('eventos:checkout.confirmPay')}
-        canConfirm={accepted && !preview}
+        canConfirm={accepted && (!guest || legalAccepted) && !preview}
         bodyClassName={cn('flex-1', PANE_BODY)}
         footerClassName={PANE_FOOTER}
         topSlot={
@@ -261,13 +315,27 @@ function SignupCheckoutContent({
             />
           </div>
         }
-        acceptance={<PaymentAcceptance accepted={accepted} onAcceptedChange={setAccepted} />}
+        acceptance={
+          <div className='grid gap-2'>
+            <PaymentAcceptance accepted={accepted} onAcceptedChange={setAccepted} />
+            {guest ? <GuestLegalCheck accepted={legalAccepted} onAcceptedChange={setLegalAccepted} /> : null}
+          </div>
+        }
+        uploadProofForIntent={
+          guest
+            ? (intentId, file) => DansshipAPI.guestCheckout.uploadProof(intentId, guestPass.current ?? '', file)
+            : undefined
+        }
         onClose={onClose}
         onBack={repaying ? undefined : () => setStep(CheckoutStep.REVIEW)}
         onCreateIntent={createIntent}
         onSubmit={intentId => {
           onClose();
-          navigate(`${PageURLS.paymentsResult}?intentId=${intentId}&checkout=1`);
+          navigate(
+            guest
+              ? `${PageURLS.guestPaymentResult}?intentId=${intentId}`
+              : `${PageURLS.paymentsResult}?intentId=${intentId}&checkout=1`,
+          );
         }}
         paymentQrUrl={landing.payment_qr_url}
       />

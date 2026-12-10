@@ -8,7 +8,6 @@ import { LEGAL_DOCUMENTS } from '@core/constants';
 export const simplePersonSchema = z.object({
   full_name: z.string().trim().min(1),
   email: z.string().trim().email(),
-  phone_number: z.string().trim().min(7),
   terms_accepted: z.literal(true),
 });
 
@@ -17,7 +16,6 @@ export type SimplePersonValues = z.infer<typeof simplePersonSchema>;
 export const SIMPLE_PERSON_DEFAULTS: SimplePersonValues = {
   full_name: '',
   email: '',
-  phone_number: '',
   terms_accepted: false as unknown as true,
 };
 
@@ -33,7 +31,10 @@ interface SimplePersonFieldsProps {
   placeholders?: boolean;
 }
 
-/** Name, email and phone plus the terms checkbox: the data every simple registration asks for. */
+/**
+ * Name and email plus the terms checkbox: the data every simple registration asks for. No phone since
+ * the guest checkout (ADR-062, addendum 2026-12-09): an account is found by email only.
+ */
 export function SimplePersonFields({ control, idPrefix, termsI18nKey, placeholders = false }: SimplePersonFieldsProps) {
   const { t } = useTranslation('common');
 
@@ -55,15 +56,6 @@ export function SimplePersonFields({ control, idPrefix, termsI18nKey, placeholde
         label={t('simplePerson.email')}
         placeholder={placeholders ? t('simplePerson.emailPlaceholder') : undefined}
         autoComplete='email'
-      />
-      <TextField
-        control={control}
-        name='phone_number'
-        id={`${idPrefix}-phone`}
-        type='tel'
-        label={t('simplePerson.phone')}
-        placeholder={placeholders ? t('simplePerson.phonePlaceholder') : undefined}
-        autoComplete='tel'
       />
       <Controller
         control={control}

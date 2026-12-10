@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { emptyTicket, ticketPayload, validateTickets } from './tickets';
+import { activeInbox, emptyTicket, inboxEmail, ticketPayload, validateTickets } from './tickets';
 
 const t = (key: string) => key;
 
@@ -23,26 +23,35 @@ describe('validateTickets', () => {
     expect(validateTickets([adult('a@x.com'), minor(0)], 3, t)).toEqual({});
   });
 
-  it('lets adult tickets omit their email when every link goes to one inbox', () => {
-    const named = { ...emptyTicket(), full_name: 'Laura', email: '' };
+  it('lets the other adults omit their email when one entry receives them all', () => {
+    const inbox = { ...emptyTicket(), full_name: 'Laura', email: 'casa@x.com' };
+    const named = { ...emptyTicket(), full_name: 'Andrés', email: '' };
 
-    expect(validateTickets([named], 3, t, { sharedInbox: true })).toEqual({});
-    expect(validateTickets([named], 3, t)).toEqual({ 0: 'eventos:participation.form.emailInvalid' });
-    expect(
-      validateTickets(
-        [
-          { ...named, email: 'casa@x.com' },
-          { ...named, full_name: 'Andrés', email: 'Casa@x.com' },
-        ],
-        3,
-        t,
-        { sharedInbox: true },
-      ),
-    ).toEqual({ 1: 'eventos:tickets.emailTaken' });
-    expect(ticketPayload([named, { ...emptyTicket(), full_name: 'Andrés' }], true)).toEqual([
-      { full_name: 'Laura', is_minor: false },
+    expect(validateTickets([inbox, named], 3, t, { inboxIndex: 0 })).toEqual({});
+    expect(validateTickets([inbox, named], 3, t)).toEqual({ 1: 'eventos:participation.form.emailInvalid' });
+    // The inbox entry itself needs its email.
+    expect(validateTickets([{ ...inbox, email: '' }, named], 3, t, { inboxIndex: 0 })).toEqual({
+      0: 'eventos:participation.form.emailInvalid',
+    });
+    expect(validateTickets([inbox, { ...named, email: 'Casa@x.com' }], 3, t, { inboxIndex: 0 })).toEqual({
+      1: 'eventos:tickets.emailTaken',
+    });
+    // An entry with its own email keeps it: its link goes there.
+    expect(ticketPayload([inbox, named])).toEqual([
+      { full_name: 'Laura', is_minor: false, email: 'casa@x.com' },
       { full_name: 'Andrés', is_minor: false },
     ]);
+  });
+
+  it('only counts the inbox with two or more adults', () => {
+    const adult = { ...emptyTicket(), full_name: 'Laura', email: 'casa@x.com' };
+    const minor = { ...emptyTicket(), full_name: 'Tomás', is_minor: true, attach_to_index: 0 };
+
+    expect(activeInbox([adult, { ...adult, email: '' }], 0)).toBe(0);
+    expect(inboxEmail([adult, { ...adult, email: '' }], 0)).toBe('casa@x.com');
+    expect(activeInbox([adult, minor], 0)).toBeNull();
+    expect(activeInbox([adult, adult], 5)).toBeNull();
+    expect(inboxEmail([adult, adult], null)).toBeNull();
   });
 
   it('sends adults with email and minors attached to an adult', () => {
