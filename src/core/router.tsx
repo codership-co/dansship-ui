@@ -73,6 +73,7 @@ import {
   SecureEventosPage,
   SecureEventoLandingPage,
   SecureEventoInscripcionPage,
+  SecureEventoPagoInvitadoPage,
   SecureManagedEventsPage,
   SecureManagedEventDetailPage,
   SecureVerifyEmailPage,
@@ -131,6 +132,7 @@ const routes: Array<RouteObject> = [
           { path: 'eventos/managed', Component: SecureManagedEventsPage },
           { path: 'eventos/managed/:eventId', Component: SecureManagedEventDetailPage },
           { path: 'eventos/acceso/:token', Component: SecureEventoLandingPage },
+          { path: 'eventos/pago-invitado', Component: SecureEventoPagoInvitadoPage },
           { path: 'eventos/:slug', Component: SecureEventoLandingPage },
           { path: 'eventos/:slug/inscripcion/:typeId', Component: SecureEventoInscripcionPage },
           {

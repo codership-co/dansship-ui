@@ -5,3 +5,4 @@ export * from './preview-banner';
 export * from './event-phase-badge';
 export * from './eventos-section';
 export * from './event-note';
+export * from './guest-payment-result';

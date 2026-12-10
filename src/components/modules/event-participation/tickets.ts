@@ -13,13 +13,31 @@ export function emptyTicket(): TicketDraft {
   return { full_name: '', email: '', is_minor: false, attach_to_index: null, family_minor_user_id: null };
 }
 
+/**
+ * The adult entry whose email receives every entry (ADR-064, addendum 2026-12-09), or null. It only
+ * counts with two or more adults: a single adult already gets her own entry.
+ */
+export function activeInbox(tickets: Array<TicketDraft>, inboxIndex: number | null): number | null {
+  if (inboxIndex === null || tickets[inboxIndex]?.is_minor !== false) return null;
+
+  return tickets.filter(ticket => !ticket.is_minor).length >= 2 ? inboxIndex : null;
+}
+
+/** The shared inbox's email, or null when every entry goes to its own email. */
+export function inboxEmail(tickets: Array<TicketDraft>, inboxIndex: number | null): string | null {
+  const index = activeInbox(tickets, inboxIndex);
+
+  return index === null ? null : tickets[index].email.trim();
+}
+
 /** Client checks before asking the server; the server stays the source of truth. Returns errors by ticket. */
 export function validateTickets(
   tickets: Array<TicketDraft>,
   perAdultMax: number | null,
   t: (key: string, options?: Record<string, unknown>) => string,
-  options?: { sharedInbox?: boolean },
+  options?: { inboxIndex?: number | null },
 ): Record<number, string> {
+  const inbox = activeInbox(tickets, options?.inboxIndex ?? null);
   const errors: Record<number, string> = {};
   const emails = new Map<string, number>();
   const minorsByAdult = new Map<number, number>();
@@ -54,7 +72,8 @@ export function validateTickets(
     const email = ticket.email.trim().toLowerCase();
 
     if (!email) {
-      if (!options?.sharedInbox) errors[index] = t('eventos:participation.form.emailInvalid');
+      // With a shared inbox, the other entries may go without an email (their link arrives there).
+      if (inbox === null || inbox === index) errors[index] = t('eventos:participation.form.emailInvalid');
 
       return;
     }
@@ -75,7 +94,8 @@ export function validateTickets(
   return errors;
 }
 
-export function ticketPayload(tickets: Array<TicketDraft>, sharedInbox = false): Array<TicketInputPayload> {
+/** An adult entry carries its email when it has one: its link goes there, even with a shared inbox. */
+export function ticketPayload(tickets: Array<TicketDraft>): Array<TicketInputPayload> {
   return tickets.map(ticket =>
     ticket.is_minor
       ? {
@@ -87,15 +107,7 @@ export function ticketPayload(tickets: Array<TicketDraft>, sharedInbox = false):
       : {
           full_name: ticket.full_name.trim(),
           is_minor: false,
-          ...(sharedInbox ? {} : { email: ticket.email.trim() }),
+          ...(ticket.email.trim() ? { email: ticket.email.trim() } : {}),
         },
   );
-}
-
-/** The one inbox that receives every entry link, or an error when it is not an email. */
-export function sharedInboxError(
-  email: string,
-  t: (key: string, options?: Record<string, unknown>) => string,
-): string | null {
-  return email.trim().includes('@') ? null : t('eventos:participation.form.emailInvalid');
 }

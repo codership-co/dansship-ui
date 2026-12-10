@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SignedOutSignupRedirect } from './evento-inscripcion.page';
 
-import { landingType } from '@components/modules/event-participation/participation.fixtures';
+import { artistForm, landingType } from '@components/modules/event-participation/participation.fixtures';
 import { DansshipAPI, type EventLanding, type LandingParticipantType } from '@core/api';
 import { PageURLS } from '@core/constants';
 import '@core/i18n';
@@ -53,21 +53,49 @@ function renderDirectLink(typeId: string) {
 describe('SignedOutSignupRedirect', () => {
   beforeEach(() => {
     vi.spyOn(DansshipAPI.eventos, 'getBySlug');
+    vi.spyOn(DansshipAPI.guestCheckout, 'getForm');
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
   });
 
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
-  it('sends a simple registration type to the event page to open the registration there', async () => {
+  it('sells a simple registration type here as a guest purchase, without signing in', async () => {
     vi.mocked(DansshipAPI.eventos.getBySlug).mockResolvedValue(
       landingWith([landingType({ id: 'guests', requires_account: false })]),
     );
+    vi.mocked(DansshipAPI.guestCheckout.getForm).mockResolvedValue({
+      ok: true,
+      data: {
+        ...artistForm,
+        participant_type_id: 'guests',
+        participant_type_name: 'Invitados',
+        fields: [],
+        registration_options: [{ kind: 'single' }],
+        family_minors: [],
+        my_signup_id: null,
+        terms: null,
+      },
+      status: 200,
+      error: null,
+    } as never);
 
     renderDirectLink('guests');
 
-    expect(await screen.findByText('landing:{"simpleSignupTypeId":"guests"}')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '¿Quién asiste?' })).toBeInTheDocument();
+    expect(DansshipAPI.guestCheckout.getForm).toHaveBeenCalledWith('clausura', 'guests');
+    expect(screen.getByRole('link', { name: 'Inicia sesión' })).toHaveAttribute('href', PageURLS.auth.login);
+    expect(screen.queryByText(/login:/)).toBeNull();
   });
 
   it('asks to sign in for a type that needs a full account, coming back to the form', async () => {

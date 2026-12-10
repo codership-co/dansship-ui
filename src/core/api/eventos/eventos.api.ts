@@ -25,7 +25,6 @@ import type {
   MyEventRegistrationScope,
   EventAdmin,
 } from './eventos.models';
-import type { SimplePersonInput } from '../assisted/assisted.models';
 import type { OffsetPage, OffsetPageParams } from '../common/common.models';
 
 export class EventosAPI {
@@ -45,14 +44,6 @@ export class EventosAPI {
     return this.httpClient.callNoError<EventLanding>({
       path: `/events/by-slug/${slug}`,
       method: 'GET',
-    });
-  }
-
-  async simpleRegister(slug: string, payload: SimplePersonInput) {
-    return this.httpClient.callNoError<{ user_id: string }, SimplePersonInput>({
-      path: `/events/by-slug/${slug}/simple-registration`,
-      method: 'POST',
-      data: payload,
     });
   }
 

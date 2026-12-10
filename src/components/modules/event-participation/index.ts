@@ -3,6 +3,8 @@ export * from './participant-signup-form';
 export * from './signup-option-renderers';
 export * from './tickets';
 export * from './tickets-fields';
+export * from './guest-buyer';
+export * from './guest-buyer-fields';
 export * from './group-members-fields';
 export * from './my-signup-summary';
 export * from './signup-form-values';

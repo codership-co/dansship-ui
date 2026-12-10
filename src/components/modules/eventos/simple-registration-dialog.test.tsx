@@ -14,7 +14,7 @@ function renderDialog(onSubmit: () => Promise<SimpleRegistrationOutcome>) {
       title='Inscríbete al evento'
       description='Solo necesitamos tres datos.'
       submitLabel='Continuar al pago'
-      termsI18nKey='eventos:simpleRegistration.terms'
+      termsI18nKey='assisted:event.createPersonTerms'
       existsNotice={<p>Ya tienes una cuenta</p>}
       onSubmit={onSubmit}
     />,
@@ -24,11 +24,10 @@ function renderDialog(onSubmit: () => Promise<SimpleRegistrationOutcome>) {
 function fillIn() {
   fireEvent.change(screen.getByLabelText('Nombre completo'), { target: { value: 'Sofía Herrera' } });
   fireEvent.change(screen.getByLabelText('Correo'), { target: { value: 'sofia@example.com' } });
-  fireEvent.change(screen.getByLabelText('Celular'), { target: { value: '3015558899' } });
 }
 
 function acceptTerms() {
-  fireEvent.click(screen.getByLabelText(/Acepto los Términos y Condiciones/));
+  fireEvent.click(screen.getByLabelText(/La persona acepta los términos/));
 }
 
 describe('SimpleRegistrationDialog', () => {
@@ -48,8 +47,8 @@ describe('SimpleRegistrationDialog', () => {
   it('links the terms and the data policy to their documents', () => {
     renderDialog(vi.fn());
 
-    const terms = screen.getByRole('link', { name: 'Términos y Condiciones' });
-    const privacy = screen.getByRole('link', { name: 'Política de tratamiento de datos' });
+    const terms = screen.getByRole('link', { name: 'términos' });
+    const privacy = screen.getByRole('link', { name: 'política de tratamiento de datos' });
 
     expect(terms).toHaveAttribute('href', LEGAL_DOCUMENTS.termsOfService);
     expect(terms).toHaveAttribute('target', '_blank');
@@ -57,11 +56,12 @@ describe('SimpleRegistrationDialog', () => {
     expect(privacy).toHaveAttribute('target', '_blank');
   });
 
-  it('keeps the action disabled until the three fields and the terms are given', async () => {
+  it('keeps the action disabled until name, email and the terms are given (no phone)', async () => {
     renderDialog(vi.fn());
     const submit = screen.getByRole('button', { name: 'Continuar al pago' });
 
     expect(submit).toBeDisabled();
+    expect(screen.queryByLabelText('Celular')).toBeNull();
     fillIn();
     await waitFor(() => expect(screen.getByLabelText('Correo')).toHaveValue('sofia@example.com'));
     expect(submit).toBeDisabled();
@@ -69,7 +69,7 @@ describe('SimpleRegistrationDialog', () => {
     await waitFor(() => expect(submit).toBeEnabled());
   });
 
-  it('sends the person with the Colombian country code', async () => {
+  it('sends the name, email and terms only', async () => {
     const onSubmit = vi.fn().mockResolvedValue('created');
 
     renderDialog(onSubmit);
@@ -82,8 +82,6 @@ describe('SimpleRegistrationDialog', () => {
       expect(onSubmit).toHaveBeenCalledWith({
         full_name: 'Sofía Herrera',
         email: 'sofia@example.com',
-        phone_number: '3015558899',
-        phone_country_code: '+57',
         terms_accepted: true,
       }),
     );

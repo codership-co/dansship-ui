@@ -22,6 +22,7 @@ export * from './studio-rental-requests.page';
 export * from './studio-rental-result.page';
 export * from './eventos.page';
 export * from './evento-landing.page';
+export * from './evento-pago-invitado.page';
 export * from './eventos-managed.page';
 export * from './profile';
 export * from './payments-result.page';

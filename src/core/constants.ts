@@ -205,6 +205,8 @@ export const PageURLS = {
   studioRentalResult: '/studio-rental/result',
   eventos: '/eventos',
   eventoLanding: (slug: string) => `/eventos/${slug}`,
+  /** A guest purchase's result (no session; ADR-062, addendum 2026-12-09). */
+  guestPaymentResult: '/eventos/pago-invitado',
   eventoRepay: (slug: string, purchaseId: string) => `/eventos/${slug}?repagar=${encodeURIComponent(purchaseId)}`,
   eventoAccess: (token: string) => `/eventos/acceso/${token}`,
   /** The admin's "Previsualizar": the landing (a draft too) as the person sees it, nothing is saved or paid. */

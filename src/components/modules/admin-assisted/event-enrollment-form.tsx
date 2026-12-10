@@ -17,7 +17,6 @@ import {
   optionLabel,
   toSignupApplication,
   validateSignup,
-  sharedInboxError,
   validateTickets,
   type SignupFormValues,
 } from '@components/modules/event-participation';
@@ -25,6 +24,7 @@ import { Checkbox, Label, Select, SelectContent, SelectItem, SelectTrigger, Sele
 import {
   DansshipAPI,
   PaymentMethod,
+  allowsPayLater,
   isFieldVisible,
   takesDonations,
   participationErrorDetails,
@@ -203,8 +203,7 @@ function TypeEnrollment({ type, eventId, eventName, person, hasTerms, onEnrolled
     values.registration_option,
     values.package_id,
     values.people_count,
-    values.share_passes,
-    values.pass_delivery_email,
+    values.inbox_index,
     values.tickets?.map(ticket => `${ticket.email}|${ticket.is_minor}`).join(','),
     values.members?.length,
     values.partner_email,
@@ -226,17 +225,10 @@ function TypeEnrollment({ type, eventId, eventName, person, hasTerms, onEnrolled
     setTicketErrors({});
     const current = getValues();
     const errors = validateSignup(current, visibleFields, t, chosen, [], takesDonations(type.contribution_model));
-    const shared = current.registration_option === 'multi_ticket' && current.share_passes;
     const tickets =
       current.registration_option === 'multi_ticket'
-        ? validateTickets(current.tickets, minors.per_adult_max, t, { sharedInbox: current.share_passes })
+        ? validateTickets(current.tickets, minors.per_adult_max, t, { inboxIndex: current.inbox_index })
         : {};
-
-    if (shared) {
-      const inbox = sharedInboxError(current.pass_delivery_email, t);
-
-      if (inbox) errors.pass_delivery_email = inbox;
-    }
 
     Object.entries(errors).forEach(([path, message]) =>
       setError(path as Parameters<typeof setError>[0], { type: 'validate', message }),
@@ -409,7 +401,8 @@ function TypeEnrollment({ type, eventId, eventName, person, hasTerms, onEnrolled
         <div className='grid gap-2'>
           <p className='m-0 text-sm font-semibold'>{t('assisted:event.enroll.alreadyPaid')} *</p>
           <div className='flex flex-wrap gap-2' role='radiogroup' aria-label={t('assisted:event.enroll.alreadyPaid')}>
-            {(['paid', 'pay_later'] as const).map(choice => (
+            {/* «Registro simple» is paid at once: no «paga después» (ADR-062, addendum 2026-12-09). */}
+            {(allowsPayLater(type) ? (['paid', 'pay_later'] as const) : (['paid'] as const)).map(choice => (
               <Button
                 key={choice}
                 type='button'

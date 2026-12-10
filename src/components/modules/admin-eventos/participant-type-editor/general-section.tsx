@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -8,7 +9,12 @@ import { REGISTRATION_OPTION_EDITORS, REGISTRATION_OPTION_KINDS, type OptionSett
 import { type TypeEditorSectionProps } from './section-props';
 
 import { Card, CardContent, CardHeader, CardTitle, Checkbox, Input, Label, Switch } from '@components/ui';
-import { chargesMoney, type RegistrationOption, type RegistrationOptionKind } from '@core/api';
+import {
+  chargesMoney,
+  SIMPLE_REGISTRATION_BLOCKED_OPTIONS,
+  type RegistrationOption,
+  type RegistrationOptionKind,
+} from '@core/api';
 
 interface OptionSettingInputProps {
   index: number;
@@ -54,7 +60,23 @@ function OptionSettingInput({ index, setting, option, onChange }: OptionSettingI
 export function GeneralSection({ form, type, isPrivate }: TypeEditorSectionProps) {
   const { t } = useTranslation();
   const { control, register, formState } = form;
-  const [options, contribution] = useWatch({ control, name: ['registration_options', 'contribution_model'] });
+  const [options, contribution, accountMode] = useWatch({
+    control,
+    name: ['registration_options', 'contribution_model', 'account_mode'],
+  });
+  const simple = accountMode === 'simple';
+
+  // «Registro simple» is paid at once: no pair and no payment plan (the API refuses them too).
+  useEffect(() => {
+    if (!simple) return;
+
+    const current = form.getValues('registration_options');
+    const kept = current.filter(item => !SIMPLE_REGISTRATION_BLOCKED_OPTIONS.includes(item.kind));
+
+    if (kept.length !== current.length) form.setValue('registration_options', kept, { shouldDirty: true });
+
+    if (form.getValues('payment_mode') !== 'single') form.setValue('payment_mode', 'single', { shouldDirty: true });
+  }, [simple, form]);
   const paid = chargesMoney(contribution);
   const inUse = new Set(
     type.signup_count > 0 || type.people_count > 0 ? type.registration_options.map(item => item.kind) : [],
@@ -122,6 +144,7 @@ export function GeneralSection({ form, type, isPrivate }: TypeEditorSectionProps
                   const index = options.findIndex(item => item.kind === kind);
                   const option = index >= 0 ? options[index] : null;
                   const locked = inUse.has(kind);
+                  const blocked = simple && SIMPLE_REGISTRATION_BLOCKED_OPTIONS.includes(kind);
 
                   return (
                     <div key={kind} className='grid gap-3'>
@@ -129,7 +152,7 @@ export function GeneralSection({ form, type, isPrivate }: TypeEditorSectionProps
                         <Checkbox
                           id={`option-${kind}`}
                           checked={Boolean(option)}
-                          disabled={locked && Boolean(option)}
+                          disabled={(locked && Boolean(option)) || blocked}
                           onCheckedChange={value => toggle(kind, value === true)}
                         />
                         <Label htmlFor={`option-${kind}`} className='font-normal'>
@@ -195,6 +218,11 @@ export function GeneralSection({ form, type, isPrivate }: TypeEditorSectionProps
               { value: 'simple', label: t('eventos:participation.editor.accountSimple') },
             ]}
           />
+          {simple ? (
+            <small className='text-xs text-muted-foreground md:col-span-2 md:row-start-2'>
+              {t('eventos:participation.editor.accountSimpleHint')}
+            </small>
+          ) : null}
 
           <Controller
             control={control}

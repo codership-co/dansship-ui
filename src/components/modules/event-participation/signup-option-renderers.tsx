@@ -16,7 +16,6 @@ export interface SignupOptionRendererProps {
   option: RegistrationOption;
   minors: ParticipantMinorsRules;
   familyMinors: Array<FamilyMinorOption>;
-  remaining?: number | null;
   /** Errors of the ticket rows, by index (client checks and `details.index(es)` from the API). */
   ticketErrors: Record<number, string>;
 }
@@ -67,7 +66,7 @@ function GroupFields({ control, option, minors, familyMinors }: SignupOptionRend
   );
 }
 
-function TicketRows({ control, option, minors, familyMinors, remaining, ticketErrors }: SignupOptionRendererProps) {
+function TicketRows({ control, option, minors, familyMinors, ticketErrors }: SignupOptionRendererProps) {
   return (
     <Controller
       control={control}
@@ -75,33 +74,17 @@ function TicketRows({ control, option, minors, familyMinors, remaining, ticketEr
       render={({ field }) => (
         <Controller
           control={control}
-          name='share_passes'
-          render={({ field: shared }) => (
-            <Controller
-              control={control}
-              name='pass_delivery_email'
-              render={({ field: delivery, fieldState }) => (
-                <TicketsFields
-                  tickets={field.value}
-                  onChange={field.onChange}
-                  errors={ticketErrors}
-                  minors={minors}
-                  familyMinors={familyMinors}
-                  maxTickets={option.max_tickets ?? 50}
-                  remaining={remaining}
-                  sharedInbox={shared.value}
-                  deliveryEmail={delivery.value}
-                  deliveryError={fieldState.error?.message}
-                  onDeliveryEmailChange={delivery.onChange}
-                  onSharedInboxChange={value => {
-                    shared.onChange(value);
-
-                    if (value) {
-                      field.onChange(field.value.map(ticket => ({ ...ticket, email: '' })));
-                    }
-                  }}
-                />
-              )}
+          name='inbox_index'
+          render={({ field: inbox }) => (
+            <TicketsFields
+              tickets={field.value}
+              onChange={field.onChange}
+              errors={ticketErrors}
+              minors={minors}
+              familyMinors={familyMinors}
+              maxTickets={option.max_tickets ?? 50}
+              inboxIndex={inbox.value}
+              onInboxChange={inbox.onChange}
             />
           )}
         />

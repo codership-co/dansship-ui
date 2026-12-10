@@ -6,6 +6,15 @@ import { LuInfo } from 'react-icons/lu';
 import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 
+import {
+  asksGuestBuyer,
+  EMPTY_GUEST_BUYER,
+  guestBuyerErrors,
+  guestBuyerOf,
+  isFreeForGuests,
+  type GuestBuyerDraft,
+} from './guest-buyer';
+import { GuestBuyerFields, GuestLegalCheck, GuestLoginHint } from './guest-buyer-fields';
 import { SignupActsFields } from './signup-acts-fields';
 import {
   actFieldsOf,
@@ -19,7 +28,7 @@ import {
 } from './signup-form-values';
 import { SIGNUP_OPTION_RENDERERS, optionLabel } from './signup-option-renderers';
 import { choiceRowClass, EVENT_CARD, EVENT_FIELDS } from './signup-styles';
-import { sharedInboxError, validateTickets } from './tickets';
+import { validateTickets } from './tickets';
 
 import { SectionHeading } from '@components/containers';
 import {
@@ -41,6 +50,7 @@ import {
   participationErrorDetails,
   participationErrorMessage,
   type EventLanding,
+  type GuestBuyer,
   type LandingParticipantType,
   type MySignup,
   type ParticipantForm,
@@ -58,19 +68,35 @@ interface ParticipantSignupFormProps {
   signup?: MySignup | null;
   /** The admin's "Previsualizar": the whole flow runs, but nothing is submitted and no payment is taken. */
   preview?: boolean;
+  /**
+   * Signed out on a «Registro simple» type: a guest purchase (ADR-062, addendum 2026-12-09). She types who
+   * buys, every entry pays the public price, and Dansship's terms are accepted before saving.
+   */
+  guest?: boolean;
 }
 
-type PendingCheckout = { application: SignupApplication; quote: SignupQuote };
+type PendingCheckout = { application: SignupApplication; quote: SignupQuote; buyer: GuestBuyer | null };
 
 /**
  * The one signup flow of any participant type: "¿Cómo te inscribes?", the chosen option's people
  * (registry by `kind`), the type's form, donations and the event terms. Free types are submitted here;
  * paid types continue in the checkout modal (REVIEW, PAY).
  */
-export function ParticipantSignupForm({ form, landing, signup, preview = false }: ParticipantSignupFormProps) {
+export function ParticipantSignupForm({
+  form,
+  landing,
+  signup,
+  preview = false,
+  guest = false,
+}: ParticipantSignupFormProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
+  const [buyer, setBuyer] = useState<GuestBuyerDraft>(EMPTY_GUEST_BUYER);
+  const [buyerErrors, setBuyerErrors] = useState<Partial<Record<keyof GuestBuyerDraft, string>>>({});
+  const [legalAccepted, setLegalAccepted] = useState(false);
+  // The quote found nothing to pay where the type's fees did not say so: ask for the terms here too.
+  const [legalNeeded, setLegalNeeded] = useState(false);
   const [ticketErrors, setTicketErrors] = useState<Record<number, string>>({});
   const [checkout, setCheckout] = useState<PendingCheckout | null>(null);
   const allowsActs = Boolean(form.allows_multiple_acts);
@@ -111,8 +137,11 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
   const chosen = options.find(option => option.kind === chosenKind) ?? null;
   const OptionFields = chosen ? SIGNUP_OPTION_RENDERERS[chosen.kind] : null;
   const editsLabel = bogotaDeadlineLabel(form.edits_close_at);
+  const asksBuyer = guest && asksGuestBuyer(chosenKind);
+  // A free type has no payment step: a guest accepts Dansship's terms here.
+  const guestLegalHere = guest && (isFreeForGuests(landingType) || legalNeeded);
   const eventUrl = preview ? PageURLS.eventoPreview(form.event_slug) : PageURLS.eventoLanding(form.event_slug);
-  // File questions upload through the person's route; the admin preview has no uploads.
+  // File questions upload through the person's route; the admin preview and a guest (no account yet) have none.
   const fileUploader = useMemo(
     () => ({
       upload: (item: { key: string }, file: File) =>
@@ -180,17 +209,10 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
     }
 
     const errors = validateSignup(values, visibleFields, t, chosen, actFields, form.takes_donations);
-    const shared = values.registration_option === 'multi_ticket' && values.share_passes;
     const foundTickets =
       values.registration_option === 'multi_ticket'
-        ? validateTickets(values.tickets, form.minors.per_adult_max, t, { sharedInbox: values.share_passes })
+        ? validateTickets(values.tickets, form.minors.per_adult_max, t, { inboxIndex: values.inbox_index })
         : {};
-
-    if (shared) {
-      const inbox = sharedInboxError(values.pass_delivery_email, t);
-
-      if (inbox) errors.pass_delivery_email = inbox;
-    }
 
     if (packages.length > 0 && !values.package_id) {
       errors.package_id = t('validation:required');
@@ -204,6 +226,16 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
         }),
       );
       setTicketErrors(foundTickets);
+      toast.error(t('eventos:participation.form.fixErrors'));
+
+      return;
+    }
+
+    const buyerFound = asksBuyer ? guestBuyerErrors(buyer, t) : {};
+
+    setBuyerErrors(buyerFound);
+
+    if (Object.keys(buyerFound).length > 0) {
       toast.error(t('eventos:participation.form.fixErrors'));
 
       return;
@@ -243,8 +275,11 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
         actFields,
         allowsActs,
       });
+      const guestBuyer = guest ? guestBuyerOf(values, buyer) : null;
       // One quote for every type: it says whether the signup charges money.
-      const quote = await DansshipAPI.participation.quoteSignup(form.event_slug, application, preview);
+      const quote = guestBuyer
+        ? await DansshipAPI.guestCheckout.quote(form.event_slug, { ...application, buyer: guestBuyer })
+        : await DansshipAPI.participation.quoteSignup(form.event_slug, application, preview);
 
       if (!quote.ok || !quote.data) {
         markServerError(quote.error);
@@ -253,7 +288,35 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
       }
 
       if (quote.data.charges_money) {
-        setCheckout({ application, quote: quote.data });
+        setCheckout({ application, quote: quote.data, buyer: guestBuyer });
+
+        return;
+      }
+
+      if (guestBuyer) {
+        if (!legalAccepted) {
+          setLegalNeeded(true);
+          toast.error(t('eventos:guest.legalRequired'));
+
+          return;
+        }
+
+        const created = await DansshipAPI.guestCheckout.submit(form.event_slug, {
+          ...application,
+          buyer: guestBuyer,
+          accepted_legal_terms: true,
+        });
+
+        if (!created.ok) {
+          markServerError(created.error);
+
+          return;
+        }
+
+        navigate(PageURLS.guestPaymentResult, {
+          state: { email: guestBuyer.email, free: true },
+          viewTransition: true,
+        });
 
         return;
       }
@@ -386,6 +449,17 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
         />
       ) : null}
 
+      {asksBuyer ? (
+        <GuestBuyerFields
+          buyer={buyer}
+          errors={buyerErrors}
+          onChange={next => {
+            setBuyer(next);
+            setBuyerErrors({});
+          }}
+        />
+      ) : null}
+
       {packages.length > 0 ? (
         <Controller
           control={control}
@@ -431,12 +505,11 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
           option={chosen}
           minors={form.minors}
           familyMinors={form.family_minors}
-          remaining={landing?.participation?.remaining ?? null}
           ticketErrors={ticketErrors}
         />
       ) : null}
 
-      <AnswerFileUploaderProvider value={preview ? null : fileUploader}>
+      <AnswerFileUploaderProvider value={preview || guest ? null : fileUploader}>
         <DynamicFormSections control={control} name='answers' items={visibleFields} />
         {allowsActs ? <SignupActsFields control={control} actFields={actFields} /> : null}
       </AnswerFileUploaderProvider>
@@ -495,6 +568,9 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
         </div>
       ) : null}
 
+      {guestLegalHere ? <GuestLegalCheck accepted={legalAccepted} onAcceptedChange={setLegalAccepted} /> : null}
+      {guest ? <GuestLoginHint /> : null}
+
       <div className='sticky bottom-0 flex flex-wrap justify-end gap-3 border-t border-border bg-background py-3'>
         <Button
           type='button'
@@ -513,7 +589,7 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
           variant='solid'
           color='primary'
           isLoading={submitting}
-          disabled={Boolean(form.terms) && !acceptedTerms}
+          disabled={(Boolean(form.terms) && !acceptedTerms) || (guestLegalHere && !legalAccepted)}
         >
           {editing
             ? t('eventos:participation.form.saveChanges')
@@ -527,6 +603,7 @@ export function ParticipantSignupForm({ form, landing, signup, preview = false }
           isOpen
           application={checkout.application}
           quote={checkout.quote}
+          guestBuyer={checkout.buyer}
           preview={preview}
           onClose={() => setCheckout(null)}
           onRefused={error => {

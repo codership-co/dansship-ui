@@ -20,6 +20,7 @@ import type {
   PayLaterAnchor,
   PricingModelKind,
   RegistrationOption,
+  RegistrationOptionKind,
 } from './participation.models';
 
 /** Inputs keep what the admin typed; numbers become numbers only in `toParticipantTypeUpsert`. */
@@ -175,6 +176,22 @@ function cleanDue(due: DueAnchor): DueAnchor {
   return { anchor: due.anchor };
 }
 
+/**
+ * «Registro simple» sells without a session and is paid at once (ADR-062, addendum 2026-12-09): no pair
+ * option, no payment plan and no «paga después». The API refuses them too; this is the editor's copy of
+ * that one rule.
+ */
+export const SIMPLE_REGISTRATION_BLOCKED_OPTIONS: ReadonlyArray<RegistrationOptionKind> = ['pair'];
+
+export function isSimpleRegistration(values: Pick<ParticipantTypeFormValues, 'account_mode'>): boolean {
+  return values.account_mode === 'simple';
+}
+
+/** «Paga después» needs an account to follow up: a simple registration type is paid at once (API `allows_pay_later`). */
+export function allowsPayLater(type: Pick<ParticipantTypeAdmin, 'requires_account'>): boolean {
+  return type.requires_account;
+}
+
 /** Editor values → `PUT …/participant-types/{id}` body. Money settings are dropped when the type takes none. */
 export function toParticipantTypeUpsert(
   values: ParticipantTypeFormValues,
@@ -182,7 +199,7 @@ export function toParticipantTypeUpsert(
 ): ParticipantTypeUpsert {
   const money = chargesMoney(values.contribution_model);
   const perPerson = values.pricing_model === 'per_person';
-  const installments = money && values.payment_mode === 'installments';
+  const installments = money && values.payment_mode === 'installments' && !isSimpleRegistration(values);
   const byAmount = installments && perPerson && values.plan_unit === 'amount';
   const enabled = availableNotices.filter(kind => values.email_enabled.includes(kind));
   const allEnabled = enabled.length === availableNotices.length;
@@ -232,7 +249,7 @@ export function toParticipantTypeUpsert(
     installment_reminder_days:
       installments && values.installment_reminder_days.length > 0 ? values.installment_reminder_days : null,
     pay_later_deadline:
-      money && values.pay_later_anchor !== 'none'
+      money && values.pay_later_anchor !== 'none' && !isSimpleRegistration(values)
         ? { anchor: values.pay_later_anchor, days: numberOrNull(values.pay_later_days) ?? 0 }
         : null,
     email_settings:

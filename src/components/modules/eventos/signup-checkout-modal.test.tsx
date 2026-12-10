@@ -136,4 +136,37 @@ describe('SignupCheckoutModal', () => {
     expect(await screen.findByText(/No pudimos aprobar tu comprobante anterior/)).toBeVisible();
     expect(screen.getByText('Andrés')).toBeVisible();
   });
+
+  it('asks a guest for Dansship terms and pays with the pass of her purchase', async () => {
+    const submit = vi.spyOn(DansshipAPI.guestCheckout, 'submit').mockResolvedValue({
+      ok: true,
+      status: 201,
+      error: null,
+      data: {
+        signup_id: 'signup-1',
+        status: 'pending_payment',
+        registration_option: 'single',
+        lines: quote.lines,
+        total: 1064000,
+        purchase_id: 'purchase-1',
+        payment_intent_id: 'intent-1',
+        amount_to_charge: 532000,
+        payment_qr_url: null,
+        guest_pass: 'raw-pass',
+        guest_pass_expires_at: '2099-01-01T00:00:00Z',
+      },
+    } as never);
+
+    renderModal({ guestBuyer: { full_name: 'Sofía Herrera', email: 'sofia@example.com' } });
+
+    expect(screen.getByText(/Sin iniciar sesión pagas la tarifa Público general/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente →' }));
+
+    const legal = await screen.findByRole('checkbox', { name: /Acepto los Términos y Condiciones/ });
+
+    expect(legal).not.toBeChecked();
+    expect(screen.getByRole('link', { name: 'Política de tratamiento de datos' })).toBeVisible();
+    expect(submit).not.toHaveBeenCalled();
+    sessionStorage.clear();
+  });
 });

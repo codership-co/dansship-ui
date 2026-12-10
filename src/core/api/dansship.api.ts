@@ -17,6 +17,7 @@ import { ElectronicInvoicesAdminAPI } from './electronic-invoices/electronic-inv
 import { EntryAPI } from './eventos/entry.api';
 import { EventosAdminAPI } from './eventos/eventos.admin.api';
 import { EventosAPI } from './eventos/eventos.api';
+import { GuestCheckoutAPI } from './eventos/guest-checkout.api';
 import { ParticipationAdminAPI } from './eventos/participation.admin.api';
 import { ParticipationAPI } from './eventos/participation.api';
 import { FamilyAPI } from './family/family.api';
@@ -102,6 +103,7 @@ export class DansshipAPI {
   static subscriptionsAdmin = new SubscriptionsAdminAPI(this.httpClient);
   static eventos = new EventosAPI(this.httpClient);
   static eventosAdmin = new EventosAdminAPI(this.httpClient);
+  static guestCheckout = new GuestCheckoutAPI(this.httpClient);
   static participation = new ParticipationAPI(this.httpClient);
   static participationAdmin = new ParticipationAdminAPI(this.httpClient);
   static entry = new EntryAPI(this.httpClient);

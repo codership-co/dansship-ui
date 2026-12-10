@@ -29,12 +29,12 @@ interface SimpleRegistrationDialogProps {
   existsNotice?: ReactNode;
   placeholders?: boolean;
   /**
-   * Optional check of the typed email and phone before saving (admin: which account the
+   * Optional check of the typed email before saving (admin: which account the
    * person would be linked to). `setSubmitBlocked(true)` keeps the submit disabled.
    */
   renderIdentityCheck?: (
-    person: { email: string; phoneNumber: string },
-    controls: { focusPhone: () => void; close: () => void; setSubmitBlocked: (blocked: boolean) => void },
+    person: { email: string },
+    controls: { close: () => void; setSubmitBlocked: (blocked: boolean) => void },
   ) => ReactNode;
 }
 
@@ -59,7 +59,6 @@ export function SimpleRegistrationDialog({
     handleSubmit,
     reset,
     watch,
-    setFocus,
     formState: { isValid },
   } = useForm<SimplePersonValues>({
     resolver: zodResolver(simplePersonSchema),
@@ -81,7 +80,7 @@ export function SimpleRegistrationDialog({
     setIsSubmitting(true);
 
     try {
-      const outcome = await onSubmit({ ...values, phone_country_code: '+57' });
+      const outcome = await onSubmit(values);
 
       setExists(outcome === 'exists');
 
@@ -108,10 +107,7 @@ export function SimpleRegistrationDialog({
             placeholders={placeholders}
           />
           {renderIdentityCheck
-            ? renderIdentityCheck(
-                { email: watch('email') ?? '', phoneNumber: watch('phone_number') ?? '' },
-                { focusPhone: () => setFocus('phone_number'), close: () => close(false), setSubmitBlocked },
-              )
+            ? renderIdentityCheck({ email: watch('email') ?? '' }, { close: () => close(false), setSubmitBlocked })
             : null}
           {exists ? existsNotice : null}
         </form>
