@@ -109,6 +109,8 @@ export interface EventCatalogCard {
   remaining: number;
   capacity: number;
   sold_out: boolean;
+  /** Every active participant type is closed, even when seats remain. */
+  signups_closed?: boolean;
   type?: EventType | null;
   type_label?: string | null;
   phase: EventPhase;
@@ -158,6 +160,8 @@ export interface EventLanding {
   remaining: number;
   capacity: number;
   sold_out: boolean;
+  /** Every active participant type is closed, even when seats remain. */
+  signups_closed?: boolean;
   already_registered: boolean;
   date_label?: string | null;
   schedule_label?: string | null;

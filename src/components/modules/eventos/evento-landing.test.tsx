@@ -217,6 +217,11 @@ describe('EventoLanding', () => {
       data: {
         ...landing,
         type: 'configured',
+        phase: 'published',
+        remaining: 3,
+        capacity: 100,
+        sold_out: false,
+        signups_closed: true,
         participation: {
           remaining: 40,
           capacity: 100,
@@ -244,7 +249,30 @@ describe('EventoLanding', () => {
     renderLanding();
 
     expect(await screen.findByText('La venta cerró el jueves.')).toBeVisible();
+    expect(screen.getAllByText('Cerrado')).toHaveLength(2);
+    expect(screen.queryByText('3 cupos disponibles de 100')).toBeNull();
     expect(screen.getByRole('button', { name: 'Escríbenos' })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Comprar entradas' })).toBeNull();
+  });
+
+  it('keeps the seat count while a participant type is still open', async () => {
+    vi.mocked(DansshipAPI.eventos.getBySlug).mockResolvedValue({
+      ok: true,
+      data: {
+        ...landing,
+        phase: 'published',
+        remaining: 3,
+        capacity: 100,
+        sold_out: false,
+        signups_closed: false,
+      },
+      status: 200,
+      error: null,
+    });
+
+    renderLanding();
+
+    expect(await screen.findByText('3 cupos disponibles de 100')).toBeVisible();
+    expect(screen.queryByText('Cerrado')).toBeNull();
   });
 });

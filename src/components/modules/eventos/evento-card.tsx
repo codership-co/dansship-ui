@@ -38,6 +38,10 @@ export function EventoCard({ card }: EventoCardProps) {
           <p className='m-0 text-sm text-muted-foreground'>{card.date_label}</p>
           {closed ? (
             <EventPhaseBadge phase={card.phase} size='small' />
+          ) : card.signups_closed ? (
+            <Badge variant='outlineNeutral' size='small'>
+              {t('eventos:participation.card.closed')}
+            </Badge>
           ) : (
             <Badge variant={card.sold_out ? 'destructive' : 'outlineActive'} size='small'>
               {card.sold_out ? t('eventos:list.soldOut') : t('eventos:list.available')}
