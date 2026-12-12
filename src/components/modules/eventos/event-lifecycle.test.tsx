@@ -68,6 +68,15 @@ describe('EventosSection', () => {
     expect(screen.getByRole('heading', { name: 'Próximos eventos' })).toBeVisible();
     expect(screen.getAllByText(/Desde/)).toHaveLength(1);
     expect(list).toHaveBeenCalledWith(expect.objectContaining({ section: 'upcoming', offset: 0 }));
+    expect(screen.getByText('Disponible')).toBeVisible();
+  });
+
+  it('says closed, and keeps the price, when no participant type is open', async () => {
+    renderSection('upcoming', [{ ...card, remaining: 3, capacity: 100, signups_closed: true }]);
+
+    expect(await screen.findByText('Cerrado')).toBeVisible();
+    expect(screen.queryByText('Disponible')).toBeNull();
+    expect(screen.getByText(/Desde/)).toBeVisible();
   });
 
   it('hides past events while there are none, and says so when nothing is coming', async () => {

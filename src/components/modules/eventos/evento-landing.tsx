@@ -53,6 +53,8 @@ function LandingHero({ landing, showCapacity }: { landing: EventLanding; showCap
         </div>
         {isClosedPhase(landing.phase) ? (
           <EventPhaseBadge phase={landing.phase} />
+        ) : landing.signups_closed ? (
+          <Badge variant='outlineNeutral'>{t('eventos:participation.card.closed')}</Badge>
         ) : showCapacity ? (
           <Badge variant={landing.sold_out ? 'destructive' : 'outlineActive'}>
             {landing.sold_out
