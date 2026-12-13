@@ -1,10 +1,11 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { toast } from 'sonner';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SecurePaymentDocumentsPage } from './payment-documents.page';
 
-import { DansshipAPI, type PaymentProfile } from '@core/api';
+import { DansshipAPI, DansshipAPIError, type PaymentProfile } from '@core/api';
 import '@core/i18n';
 
 vi.mock('@contexts', async importOriginal => {
@@ -257,6 +258,61 @@ describe('PaymentDocumentsPage bank fields', () => {
     await waitFor(() => expect(upload).toHaveBeenCalledWith(2026, 7, file));
   });
 
+  it.each([
+    [
+      'INSTRUCTOR_PAYMENT_PREVIOUS_CUT_NOT_CONFIRMED',
+      'Primero confirma la cuenta de cobro anterior de este mes. Después puedes generar esta.',
+    ],
+    [
+      'INSTRUCTOR_PAYMENT_MONTH_NOT_CLOSED',
+      'Esta cuenta todavía no está abierta. Mira en la lista desde qué día puedes generarla.',
+    ],
+  ])('explains %s for a cut and refreshes the list', async (errorCode, message) => {
+    const cut = {
+      number: 2,
+      start_date: '2026-12-16',
+      end_date: '2026-12-31',
+      available_from: '2026-12-24',
+      state: 'available',
+      waiting_for: null,
+      waiting_cut: null,
+    };
+    const list = vi.spyOn(DansshipAPI.instructorPayments, 'listPaymentDocuments').mockResolvedValue(
+      ok({
+        profile: profile(),
+        months: [
+          {
+            year: 2026,
+            month: 12,
+            status: 'available',
+            missing_requirements: [],
+            issued_document: null,
+            documents: [],
+            can_generate: true,
+            cuts: [cut],
+          },
+        ],
+      }) as never,
+    );
+    const error = Object.assign(Object.create(DansshipAPIError.prototype) as DansshipAPIError, {
+      body: { error_code: errorCode },
+    });
+
+    vi.spyOn(DansshipAPI.instructorPayments, 'generatePaymentDocument').mockResolvedValue({
+      ok: false,
+      data: null,
+      error,
+    } as never);
+
+    const toastError = vi.spyOn(toast, 'error');
+
+    renderPage();
+    fireEvent.click((await screen.findAllByText('Generar'))[0]);
+
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith(message));
+    expect(list).toHaveBeenCalledTimes(2);
+  });
+
   it('opens the dispute reason in a dialog and sends it after the confirmation', async () => {
     const issued = {
       id: 'doc-1',
@@ -282,6 +338,7 @@ describe('PaymentDocumentsPage bank fields', () => {
             issued_document: issued,
             documents: [issued],
             can_generate: false,
+            cuts: [],
           },
         ],
       }) as never,

@@ -1,9 +1,9 @@
 import { Button } from 'polpo/components';
 import { useTranslation } from 'react-i18next';
 
-import { cn, formatPrice, partialFixedCoverage } from '@helpers';
+import { cn, documentCut, formatPrice, partialFixedCoverage } from '@helpers';
 
-import type { PaymentDocument, PaymentMonthSummary } from '@core/api';
+import type { PaymentDocument, PaymentMonthCut, PaymentMonthSummary } from '@core/api';
 
 type PaymentMonthsListProps = {
   months: Array<PaymentMonthSummary>;
@@ -101,6 +101,85 @@ function DocumentActions({
   );
 }
 
+interface CutRow {
+  number: number;
+  line: string;
+  note: string | null;
+  canGenerate: boolean;
+}
+
+/** One row per cut without a live cuenta: its status, and what is missing to generate it. */
+function useCutRows(month: PaymentMonthSummary, missing: string | null): Array<CutRow> {
+  const { t } = useTranslation();
+  const monthName = (value: number) => t(`profile:paymentDocuments.months.${value}`).toLocaleLowerCase('es-CO');
+  const days = (cut: PaymentMonthCut) =>
+    t('profile:paymentDocuments.cuts.days', {
+      startDay: Number(cut.start_date.slice(8, 10)),
+      endDay: Number(cut.end_date.slice(8, 10)),
+      month: monthName(Number(cut.start_date.slice(5, 7))),
+    });
+
+  const describe = (cut: PaymentMonthCut): Pick<CutRow, 'note' | 'canGenerate'> & { status: string } => {
+    const status = t(`profile:paymentDocuments.cuts.status.${cut.state}`, {
+      date: `${Number(cut.available_from.slice(8, 10))} de ${monthName(Number(cut.available_from.slice(5, 7)))}`,
+    });
+
+    if (cut.state === 'nothing_to_bill') {
+      return { status, note: t('profile:paymentDocuments.cuts.nothingNote'), canGenerate: false };
+    }
+
+    if (cut.state === 'waiting') {
+      const holder = month.cuts.find(other => other.number === cut.waiting_cut);
+
+      return {
+        status,
+        note:
+          holder && cut.waiting_for
+            ? t(`profile:paymentDocuments.cuts.waitingFor.${cut.waiting_for}`, { days: days(holder) })
+            : null,
+        canGenerate: false,
+      };
+    }
+
+    if (cut.state === 'available' && missing) {
+      return {
+        status: t('profile:paymentDocuments.monthStatus.blocked'),
+        note: t('profile:paymentDocuments.cuts.missingNote', { missing }),
+        canGenerate: false,
+      };
+    }
+
+    if (cut.state === 'available') {
+      return {
+        status,
+        note: t('profile:paymentDocuments.cuts.availableNote', { days: days(cut) }),
+        canGenerate: month.can_generate,
+      };
+    }
+
+    return { status, note: null, canGenerate: false };
+  };
+
+  return month.cuts
+    .filter(cut => cut.state !== 'issued')
+    .map(cut => {
+      const { status, note, canGenerate } = describe(cut);
+      const line = t('profile:paymentDocuments.cuts.line', { days: days(cut), status });
+
+      return { number: cut.number, line: line.charAt(0).toLocaleUpperCase('es-CO') + line.slice(1), note, canGenerate };
+    });
+}
+
+function GenerateButton({ isGenerating, onClick }: { isGenerating: boolean; onClick: () => void }) {
+  const { t } = useTranslation();
+
+  return (
+    <Button color='primary' variant='solid' size='small' type='button' disabled={isGenerating} onClick={onClick}>
+      {t('profile:paymentDocuments.generate')}
+    </Button>
+  );
+}
+
 function MonthBlock({
   month,
   isGenerating,
@@ -114,22 +193,26 @@ function MonthBlock({
   const { t } = useTranslation();
   const documents = monthDocuments(month);
   const total = monthTotal(documents);
-  const canGenerate = month.can_generate || month.status === 'available';
+  const hasCuts = month.cuts.length > 0;
+  // With cuts, each cut has its own row and button.
+  const canGenerate = !hasCuts && (month.can_generate || month.status === 'available');
   const generateNote =
     month.can_generate && isCurrentColombiaMonth(month.year, month.month)
       ? t('profile:paymentDocuments.substituteOpenMonth')
       : t('profile:paymentDocuments.closedMonthGenerate');
-  const missingNote =
-    month.status === 'blocked' && month.missing_requirements.length
-      ? month.missing_requirements
-          .map(code =>
-            t(`profile:paymentDocuments.missing.${code}`, {
-              defaultValue: code,
-            }),
-          )
-          .join(', ')
-      : null;
+  const missing = month.missing_requirements.length
+    ? month.missing_requirements
+        .map(code =>
+          t(`profile:paymentDocuments.missing.${code}`, {
+            defaultValue: code,
+          }),
+        )
+        .join(', ')
+    : null;
+  const missingNote = month.status === 'blocked' ? missing : null;
+  const cutRows = useCutRows(month, missing);
   const emptyStatus =
+    !hasCuts &&
     documents.length === 0 &&
     (month.status === 'in_progress' || month.status === 'blocked' || month.status === 'nothing_pending')
       ? t(`profile:paymentDocuments.monthStatus.${month.status}`)
@@ -147,6 +230,17 @@ function MonthBlock({
     });
   const coverageLine = (document: PaymentDocument) => {
     const coverage = partialFixedCoverage(document);
+    const cut = documentCut(document);
+
+    // A mixed cuenta covers the cut, not only the days of its fixed part.
+    if (cut && (!coverage || document.payment_type === 'mixed')) {
+      return t('profile:paymentDocuments.cutLine', {
+        startDay: cut.startDay,
+        endDay: cut.endDay,
+        month: t(`profile:paymentDocuments.months.${cut.month}`).toLocaleLowerCase('es-CO'),
+        year: cut.year,
+      });
+    }
 
     if (!coverage) return null;
 
@@ -180,7 +274,7 @@ function MonthBlock({
         </div>
 
         <div className='mt-4'>
-          {documents.length > 0 || emptyStatus ? (
+          {documents.length > 0 || emptyStatus || cutRows.length > 0 ? (
             <p className='mb-1 text-[10px] font-semibold tracking-wide text-muted-foreground uppercase'>
               {t('profile:paymentDocuments.columns.documents')}
             </p>
@@ -219,6 +313,20 @@ function MonthBlock({
               </div>
             );
           })}
+          {cutRows.map((row, index) => (
+            <div
+              key={row.number}
+              className={cn('py-2', (index > 0 || documents.length > 0) && 'mt-1 border-t border-border pt-3')}
+            >
+              <p className='text-[13px] font-semibold break-words'>{row.line}</p>
+              {row.note ? <p className='mt-0.5 text-xs text-muted-foreground'>{row.note}</p> : null}
+              {row.canGenerate ? (
+                <div className='mt-2'>
+                  <GenerateButton isGenerating={isGenerating} onClick={() => onGenerate(month)} />
+                </div>
+              ) : null}
+            </div>
+          ))}
           {canGenerate ? (
             <div className={cn(documents.length > 0 && 'mt-2 border-t border-dashed border-border pt-3')}>
               <p className='text-[10px] font-semibold tracking-wide text-primary uppercase'>
@@ -226,16 +334,7 @@ function MonthBlock({
               </p>
               <p className='mt-1.5 text-xs text-muted-foreground'>{generateNote}</p>
               <div className='mt-3'>
-                <Button
-                  color='primary'
-                  variant='solid'
-                  size='small'
-                  type='button'
-                  disabled={isGenerating}
-                  onClick={() => onGenerate(month)}
-                >
-                  {t('profile:paymentDocuments.generate')}
-                </Button>
+                <GenerateButton isGenerating={isGenerating} onClick={() => onGenerate(month)} />
               </div>
             </div>
           ) : null}
@@ -291,6 +390,25 @@ function MonthBlock({
               </div>
             );
           })}
+          {cutRows.map((row, index) => (
+            <div
+              key={row.number}
+              className={cn(
+                'grid min-h-[38px] grid-cols-[minmax(0,1fr)_230px] items-center',
+                (index > 0 || documents.length > 0) && 'border-t border-border',
+              )}
+            >
+              <div className='flex min-w-0 flex-col justify-center gap-0.5 px-4 py-2'>
+                <span className='text-[13px] font-semibold break-words'>{row.line}</span>
+                {row.note ? <p className='text-xs text-muted-foreground'>{row.note}</p> : null}
+              </div>
+              {row.canGenerate ? (
+                <div className='flex justify-end px-4 py-2'>
+                  <GenerateButton isGenerating={isGenerating} onClick={() => onGenerate(month)} />
+                </div>
+              ) : null}
+            </div>
+          ))}
           {canGenerate ? (
             <div
               className={cn(
@@ -300,16 +418,7 @@ function MonthBlock({
             >
               <p className='px-4 text-xs text-muted-foreground'>{generateNote}</p>
               <div className='flex justify-end px-4'>
-                <Button
-                  color='primary'
-                  variant='solid'
-                  size='small'
-                  type='button'
-                  disabled={isGenerating}
-                  onClick={() => onGenerate(month)}
-                >
-                  {t('profile:paymentDocuments.generate')}
-                </Button>
+                <GenerateButton isGenerating={isGenerating} onClick={() => onGenerate(month)} />
               </div>
             </div>
           ) : null}

@@ -106,6 +106,10 @@ export interface PaymentDocument {
   user_id: string;
   period_year: number;
   period_month: number;
+  /** 0 is a whole-month cuenta; its covered days are null. */
+  cut_number: number;
+  covered_start: string | null;
+  covered_end: string | null;
   payment_type: PaymentType | string;
   status: PaymentDocumentStatus | string;
   issued_at: string;
@@ -146,6 +150,19 @@ export interface SocialSecurityPeriodStatus {
   proof_month: number;
 }
 
+export type PaymentMonthCutState = 'upcoming' | 'available' | 'waiting' | 'issued' | 'nothing_to_bill';
+
+export interface PaymentMonthCut {
+  number: number;
+  start_date: string;
+  end_date: string;
+  available_from: string;
+  state: PaymentMonthCutState;
+  /** Only for a `waiting` cut: the earlier cut that holds it, and what is pending there. */
+  waiting_for: 'generate' | 'confirm' | 'dispute' | null;
+  waiting_cut: number | null;
+}
+
 export interface PaymentMonthSummary {
   year: number;
   month: number;
@@ -155,6 +172,8 @@ export interface PaymentMonthSummary {
   issued_document: PaymentDocument | null;
   documents: Array<PaymentDocument>;
   can_generate: boolean;
+  /** Empty when the month has one cuenta. */
+  cuts: Array<PaymentMonthCut>;
 }
 
 export interface PaymentDocumentListResponse {
@@ -206,6 +225,9 @@ function normalizeBreakdown(breakdown: PaymentDocumentBreakdown | null | undefin
 function normalizeDocument(document: PaymentDocument): PaymentDocument {
   return {
     ...document,
+    cut_number: document.cut_number ?? 0,
+    covered_start: document.covered_start ?? null,
+    covered_end: document.covered_end ?? null,
     breakdown: normalizeBreakdown(document.breakdown),
     hourly_rate_snapshot: toNullableNumber(document.hourly_rate_snapshot as unknown as string),
     total_hours: toNumber(document.total_hours as unknown as string),
@@ -228,6 +250,7 @@ export function normalizePaymentDocumentList(data: PaymentDocumentListResponse):
       issued_document: month.issued_document ? normalizeDocument(month.issued_document) : null,
       documents: (month.documents ?? []).map(normalizeDocument),
       can_generate: month.can_generate ?? false,
+      cuts: month.cuts ?? [],
     })),
   };
 }
@@ -310,6 +333,9 @@ export interface PayrollDocument {
   payment_type: PaymentType | 'mixed' | string;
   period_year: number;
   period_month: number;
+  cut_number: number;
+  covered_start: string | null;
+  covered_end: string | null;
   status: PaymentDocumentStatus | string;
   total_amount: number;
   service_value: number;
@@ -333,6 +359,9 @@ export function normalizePayrollDocumentsPage(data: PayrollDocumentsPage): Payro
     ...data,
     items: (data.items ?? []).map(item => ({
       ...item,
+      cut_number: item.cut_number ?? 0,
+      covered_start: item.covered_start ?? null,
+      covered_end: item.covered_end ?? null,
       total_amount: toNumber(item.total_amount),
       service_value: toNumber(item.service_value),
       advances_discounted: toNumber(item.advances_discounted),
@@ -348,6 +377,30 @@ export interface PayrollSummary {
   pending_amount: number;
   pending_count: number;
   total_count: number;
+}
+
+export interface MonthCut {
+  number: number;
+  start_date: string;
+  end_date: string;
+  available_from: string;
+}
+
+/** How a month is split in cuentas de cobro. */
+export interface MonthCuts {
+  year: number;
+  month: number;
+  /** Someone already has a cuenta: the days are frozen and only the opening dates move. */
+  has_documents: boolean;
+  cuts: Array<MonthCut>;
+}
+
+export interface MonthCutsListResponse {
+  months: Array<MonthCuts>;
+}
+
+export interface SaveMonthCutsPayload {
+  cuts: Array<Omit<MonthCut, 'number'>>;
 }
 
 export type PayrollAdjustmentType = 'extra' | 'advance';

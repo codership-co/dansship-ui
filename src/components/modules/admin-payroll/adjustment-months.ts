@@ -1,4 +1,4 @@
-import { format, type Locale } from 'date-fns';
+import { format, parseISO, type Locale } from 'date-fns';
 
 import { toColombiaDateKey } from '@helpers';
 
@@ -33,4 +33,19 @@ export function formatMonthLabel(year: number, month: number, locale: Locale) {
   const label = format(new Date(year, month - 1, 1), 'LLLL yyyy', { locale });
 
   return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+/** Month keys (YYYY-MM) from the current Bogotá month to a year ahead. */
+export function buildUpcomingMonthKeys(now: Date = new Date()) {
+  const [year, month] = toColombiaDateKey(now).split('-').map(Number);
+
+  return Array.from({ length: 13 }, (_value, offset) => {
+    const date = new Date(year, month - 1 + offset, 1);
+
+    return toMonthKey(date.getFullYear(), date.getMonth() + 1);
+  });
+}
+
+export function formatLongDay(day: string, locale: Locale) {
+  return format(parseISO(day), 'PPP', { locale });
 }

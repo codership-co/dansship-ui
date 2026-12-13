@@ -4,10 +4,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { UserPaymentDocumentsTab } from './user-payment-documents-tab';
 
-import { DansshipAPI, type PaymentProfile, type SocialSecurityPeriodStatus } from '@core/api';
+import { DansshipAPI, type PaymentDocument, type PaymentProfile, type SocialSecurityPeriodStatus } from '@core/api';
 import '@core/i18n';
 
-function mockProfile(overrides: Partial<PaymentProfile>, periods: Array<SocialSecurityPeriodStatus> = []) {
+function mockProfile(
+  overrides: Partial<PaymentProfile>,
+  periods: Array<SocialSecurityPeriodStatus> = [],
+  documents: Array<PaymentDocument> = [],
+) {
   const profile = {
     user_id: 'user-1',
     payment_type: 'hourly_classes',
@@ -28,7 +32,7 @@ function mockProfile(overrides: Partial<PaymentProfile>, periods: Array<SocialSe
     ok: true,
     data: {
       profile,
-      documents: [],
+      documents,
       payable_document_id: null,
       social_security_periods: periods,
     },
@@ -175,5 +179,75 @@ describe('UserPaymentDocumentsTab social security periods', () => {
     render(<UserPaymentDocumentsTab userId='user-1' canVoid={false} />);
 
     expect(await screen.findByRole('button', { name: /archivo anterior/ })).toBeInTheDocument();
+  });
+});
+
+describe('UserPaymentDocumentsTab cuts of a month', () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  function cuenta(overrides: Partial<PaymentDocument>): PaymentDocument {
+    return {
+      id: 'doc-1',
+      period_year: 2026,
+      period_month: 12,
+      cut_number: 1,
+      covered_start: '2026-12-01',
+      covered_end: '2026-12-15',
+      payment_type: 'hourly_classes',
+      status: 'confirmed',
+      total_amount: 610000,
+      issued_at: '2026-12-16T14:00:00Z',
+      ...overrides,
+    } as PaymentDocument;
+  }
+
+  it('shows the cut in the list and in the pay and void panels', async () => {
+    mockProfile({}, [], [cuenta({})]);
+    render(<UserPaymentDocumentsTab userId='user-1' canVoid canProcess />);
+
+    expect(await screen.findByText('Corte 1 · del 1 al 15')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('Marcar pagada'));
+    expect(screen.getByText(/pago de Diciembre 2026 \(corte 1, del 1 al 15\)/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('Anular'));
+    expect(screen.getByText(/la cuenta de Diciembre 2026 \(corte 1, del 1 al 15\)/)).toBeInTheDocument();
+  });
+
+  it('keeps a whole-month cuenta as before', async () => {
+    mockProfile({}, [], [cuenta({ cut_number: 0, covered_start: null, covered_end: null })]);
+    render(<UserPaymentDocumentsTab userId='user-1' canVoid canProcess />);
+
+    fireEvent.click(await screen.findByText('Marcar pagada'));
+    expect(screen.getByText(/pago de Diciembre 2026 y marca/)).toBeInTheDocument();
+    expect(screen.queryByText(/corte/i)).not.toBeInTheDocument();
+  });
+
+  it('does not repeat the days that the proration line of a fixed amount gives', async () => {
+    const component = {
+      payment_type: 'fixed_amount',
+      covered_start: '2026-12-01',
+      covered_end: '2026-12-15',
+      days_covered: 15,
+      days_in_month: 31,
+    };
+
+    mockProfile(
+      {},
+      [],
+      [
+        cuenta({
+          payment_type: 'fixed_amount',
+          calculation_snapshot: { components: [component] } as PaymentDocument['calculation_snapshot'],
+        }),
+      ],
+    );
+    render(<UserPaymentDocumentsTab userId='user-1' canVoid={false} />);
+
+    expect(await screen.findByText('Corte 1')).toBeInTheDocument();
+    expect(screen.getByText(/del 1 al 15 de diciembre de 2026 \(15 de 31 días\)/)).toBeInTheDocument();
   });
 });

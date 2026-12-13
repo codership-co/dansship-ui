@@ -17,6 +17,9 @@ function payrollDocument(overrides: Partial<PayrollDocument>): PayrollDocument {
     payment_type: 'fixed_amount',
     period_year: 2026,
     period_month: 10,
+    cut_number: 0,
+    covered_start: null,
+    covered_end: null,
     status: 'issued',
     total_amount: 100000,
     service_value: 100000,
@@ -84,6 +87,17 @@ describe('payroll rows', () => {
 
     // One receipt button per layout (table + cards) for the single eligible document.
     expect(screen.getAllByText('Comprobante de pago')).toHaveLength(2);
+  });
+
+  it('tells the cuts of one month apart under the period', () => {
+    renderTable([
+      payrollDocument({ id: 'a', cut_number: 2, covered_start: '2026-12-16', covered_end: '2026-12-31' }),
+      payrollDocument({ id: 'b' }),
+    ]);
+
+    // One per layout, and none for the whole-month cuenta.
+    expect(screen.getAllByText('Corte 2 · del 16 al 31')).toHaveLength(2);
+    expect(screen.getAllByText(/^Corte/)).toHaveLength(2);
   });
 
   it('keeps documents without advances exactly as before (no breakdown line)', () => {

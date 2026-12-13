@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PaymentMonthsList } from './payment-months-list';
@@ -6,7 +6,7 @@ import { PaymentMonthsList } from './payment-months-list';
 import '@core/i18n';
 import { formatPrice } from '@helpers';
 
-import type { PaymentDocument, PaymentMonthSummary } from '@core/api';
+import type { PaymentDocument, PaymentMonthCut, PaymentMonthSummary } from '@core/api';
 
 function document(overrides: Partial<PaymentDocument>): PaymentDocument {
   return {
@@ -29,6 +29,7 @@ function month(documents: Array<PaymentDocument>, overrides: Partial<PaymentMont
     issued_document: documents[0] ?? null,
     documents,
     can_generate: false,
+    cuts: [],
     ...overrides,
   };
 }
@@ -150,6 +151,144 @@ describe('PaymentMonthsList month total', () => {
 
     expect(screen.queryByText('Fijo y por horas')).not.toBeInTheDocument();
     expect(screen.queryByText(/Período cubierto/)).not.toBeInTheDocument();
+  });
+});
+
+describe('PaymentMonthsList cuts of a month', () => {
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  const first: PaymentMonthCut = {
+    number: 1,
+    start_date: '2026-12-01',
+    end_date: '2026-12-15',
+    available_from: '2026-12-16',
+    state: 'available',
+    waiting_for: null,
+    waiting_cut: null,
+  };
+  const second: PaymentMonthCut = {
+    ...first,
+    number: 2,
+    start_date: '2026-12-16',
+    end_date: '2026-12-31',
+    available_from: '2026-12-24',
+    state: 'upcoming',
+  };
+  const firstDocument = document({
+    id: 'cut-1',
+    total_amount: 610000,
+    payment_type: 'hourly_classes',
+    cut_number: 1,
+    covered_start: '2026-12-01',
+    covered_end: '2026-12-15',
+  });
+
+  function renderDecember(
+    cuts: Array<PaymentMonthCut>,
+    documents: Array<PaymentDocument> = [],
+    overrides: Partial<PaymentMonthSummary> = {},
+  ) {
+    render(
+      <PaymentMonthsList
+        months={[month(documents, { month: 12, status: 'available', cuts, ...overrides })]}
+        {...actions}
+      />,
+    );
+  }
+
+  it('offers the open cut and says when the next one opens', () => {
+    renderDecember([first, second], [], { can_generate: true });
+
+    expect(screen.getAllByText('Del 1 al 15 de diciembre · Disponible')).toHaveLength(2);
+    expect(screen.getAllByText('Puedes generar la cuenta de cobro del 1 al 15 de diciembre.')).toHaveLength(2);
+    expect(screen.getAllByText('Del 16 al 31 de diciembre · Se abre el 24 de diciembre')).toHaveLength(2);
+    // One button per layout, and none from the whole-month block.
+    expect(screen.getAllByText('Generar')).toHaveLength(2);
+    expect(screen.queryByText(/ya cerrado/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/mes en curso/i)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByText('Generar')[0]);
+    expect(actions.onGenerate).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['generate', 'Primero genera y confirma la cuenta del 1 al 15 de diciembre.'],
+    ['confirm', 'Primero confirma la cuenta del 1 al 15 de diciembre.'],
+    [
+      'dispute',
+      'Podrás generarla cuando el equipo resuelva tu desacuerdo con la cuenta del 1 al 15 de diciembre y la confirmes.',
+    ],
+  ] as const)('explains a cut that waits to %s the previous one', (waiting, note) => {
+    renderDecember(
+      [
+        { ...first, state: 'issued' },
+        { ...second, state: 'waiting', waiting_for: waiting, waiting_cut: 1 },
+      ],
+      [firstDocument],
+      { status: 'issued' },
+    );
+
+    expect(screen.getAllByText('Del 16 al 31 de diciembre · Pendiente')).toHaveLength(2);
+    expect(screen.getAllByText(note)).toHaveLength(2);
+    expect(screen.queryByText('Generar')).not.toBeInTheDocument();
+    // The issued cut is its document, not another row.
+    expect(screen.queryByText(/^Del 1 al 15/)).not.toBeInTheDocument();
+    expect(screen.getAllByText('Período cubierto: del 1 al 15 de diciembre de 2026.')).toHaveLength(2);
+  });
+
+  it('says what is missing after the first cuenta, when the month status is the one of that cuenta', () => {
+    renderDecember(
+      [
+        { ...first, state: 'issued' },
+        { ...second, state: 'available' },
+      ],
+      [{ ...firstDocument, status: 'confirmed' }],
+      { status: 'confirmed', missing_requirements: ['signature'], can_generate: false },
+    );
+
+    expect(screen.getAllByText('Del 16 al 31 de diciembre · Faltan documentos')).toHaveLength(2);
+    expect(screen.getAllByText('Falta: firma. Completa tus documentos arriba para generar esta cuenta.')).toHaveLength(
+      2,
+    );
+    expect(screen.queryByText('Generar')).not.toBeInTheDocument();
+  });
+
+  it('says a cut has nothing to bill', () => {
+    renderDecember([{ ...first, state: 'nothing_to_bill' }, second], [], { status: 'in_progress' });
+
+    expect(screen.getAllByText('Del 1 al 15 de diciembre · Nada por cobrar')).toHaveLength(2);
+    expect(screen.getAllByText('No tienes clases ni adicionales pendientes en estos días.')).toHaveLength(2);
+    expect(screen.queryByText('Mes en curso')).not.toBeInTheDocument();
+  });
+
+  it('shows the covered days once for a fixed amount', () => {
+    renderDecember(
+      [{ ...first, state: 'issued' }, second],
+      [
+        {
+          ...firstDocument,
+          payment_type: 'fixed_amount',
+          calculation_snapshot: {
+            components: [
+              {
+                payment_type: 'fixed_amount',
+                covered_start: '2026-12-01',
+                covered_end: '2026-12-15',
+                days_covered: 15,
+                days_in_month: 31,
+              },
+            ],
+          },
+        } as PaymentDocument,
+      ],
+      { status: 'issued' },
+    );
+
+    expect(screen.getAllByText(/Período cubierto/)).toHaveLength(2);
+    expect(screen.getAllByText(/\(15 de 31 días\)/)).toHaveLength(2);
   });
 });
 

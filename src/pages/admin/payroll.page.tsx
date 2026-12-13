@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 
 import { AdminPageLayout } from '@components/layouts';
-import { PaymentAssignmentsPanel, PayrollAdjustmentsPanel, PayrollLedger } from '@components/modules';
+import { MonthCutsPanel, PaymentAssignmentsPanel, PayrollAdjustmentsPanel, PayrollLedger } from '@components/modules';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@components/ui';
 import { FEATURE_FLAG, SecurityGuard, useOrPermissions } from '@contexts';
 import { PageURLS } from '@core/constants';
@@ -13,6 +13,7 @@ import { PERMISSION } from '@core/permissions';
 const PAYMENTS_TAB = 'payments';
 const ASSIGNMENTS_TAB = 'assignments';
 const ADJUSTMENTS_TAB = 'adjustments';
+const CUTS_TAB = 'cuts';
 const ACTIVE_TAB = 'data-[state=active]:bg-primary/20 data-[state=active]:text-primary';
 
 function PayrollPage() {
@@ -29,10 +30,9 @@ function PayrollPage() {
   const availableTabs = [
     ...(canReadPayroll ? [PAYMENTS_TAB] : []),
     ...(canManagePayRate ? [ASSIGNMENTS_TAB] : []),
-    ...(canManageAdjustments ? [ADJUSTMENTS_TAB] : []),
+    ...(canManageAdjustments ? [ADJUSTMENTS_TAB, CUTS_TAB] : []),
   ];
-  const tabParam = searchParams.get('tab');
-  const requestedTab = tabParam === ASSIGNMENTS_TAB || tabParam === ADJUSTMENTS_TAB ? tabParam : PAYMENTS_TAB;
+  const requestedTab = searchParams.get('tab') ?? PAYMENTS_TAB;
   const activeTab = availableTabs.includes(requestedTab) ? requestedTab : (availableTabs[0] ?? PAYMENTS_TAB);
 
   return (
@@ -63,6 +63,11 @@ function PayrollPage() {
           {canManageAdjustments ? (
             <TabsTrigger value={ADJUSTMENTS_TAB} className={ACTIVE_TAB}>
               {t('admin:payroll.tabs.adjustments')}
+            </TabsTrigger>
+          ) : null}
+          {canManageAdjustments ? (
+            <TabsTrigger value={CUTS_TAB} className={ACTIVE_TAB}>
+              {t('admin:payroll.tabs.cuts')}
             </TabsTrigger>
           ) : null}
         </TabsList>
@@ -101,6 +106,10 @@ function PayrollPage() {
               />
             ) : null}
           </TabsContent>
+        ) : null}
+
+        {canManageAdjustments ? (
+          <TabsContent value={CUTS_TAB}>{activeTab === CUTS_TAB ? <MonthCutsPanel /> : null}</TabsContent>
         ) : null}
       </Tabs>
     </AdminPageLayout>
