@@ -17,6 +17,9 @@ import {
   type PayrollAdjustment,
   type PayrollAdjustmentQuery,
   type PayrollAdjustmentsPage,
+  type MonthCuts,
+  type MonthCutsListResponse,
+  type SaveMonthCutsPayload,
   type AdjustmentEligibility,
   type AdjustmentEventOption,
   type CreateExtraPayload,
@@ -373,6 +376,26 @@ export class InstructorPaymentsAdminAPI {
       path: `/admin/payroll/documents/${documentId}/receipt/view-url`,
       method: 'GET',
     });
+  }
+
+  async listMonthCuts() {
+    return this.httpClient.callNoError<MonthCutsListResponse>({ path: '/admin/payroll/cuts', method: 'GET' });
+  }
+
+  async getMonthCuts(year: number, month: number) {
+    return this.httpClient.callNoError<MonthCuts>({ path: `/admin/payroll/cuts/${year}/${month}`, method: 'GET' });
+  }
+
+  async saveMonthCuts(year: number, month: number, payload: SaveMonthCutsPayload) {
+    return this.httpClient.callNoError<MonthCuts, SaveMonthCutsPayload>({
+      path: `/admin/payroll/cuts/${year}/${month}`,
+      method: 'PUT',
+      data: payload,
+    });
+  }
+
+  async removeMonthCuts(year: number, month: number) {
+    return this.httpClient.callNoError({ path: `/admin/payroll/cuts/${year}/${month}`, method: 'DELETE' });
   }
 
   async listPayrollAdjustments(query: PayrollAdjustmentQuery, page: number, pageSize: number) {

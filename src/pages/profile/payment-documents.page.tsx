@@ -38,13 +38,19 @@ function openUrl(url: string | undefined) {
   window.open(url, '_blank', 'noopener,noreferrer');
 }
 
-function generationErrorMessage(code: string | undefined, t: (key: string) => string) {
+function generationErrorMessage(code: string | undefined, hasCuts: boolean, t: (key: string) => string) {
   if (code === DANSSHIP_ERROR_CODE.INSTRUCTOR_PAYMENT_NO_NEW_CLASSES) {
     return t('profile:paymentDocuments.noNewClasses');
   }
 
   if (code === DANSSHIP_ERROR_CODE.INSTRUCTOR_PAYMENT_MONTH_NOT_CLOSED) {
-    return t('profile:paymentDocuments.generateMonthNotClosed');
+    return t(
+      hasCuts ? 'profile:paymentDocuments.generateCutNotOpen' : 'profile:paymentDocuments.generateMonthNotClosed',
+    );
+  }
+
+  if (code === DANSSHIP_ERROR_CODE.INSTRUCTOR_PAYMENT_PREVIOUS_CUT_NOT_CONFIRMED) {
+    return t('profile:paymentDocuments.generatePreviousCut');
   }
 
   if (code === DANSSHIP_ERROR_CODE.INSTRUCTOR_PAYMENT_NO_PENDING_EXTRAS) {
@@ -163,14 +169,22 @@ function PaymentDocumentsPage() {
     }
   };
 
+  const handleGenerateFailure = (failure: unknown, month: PaymentMonthSummary) => {
+    const code = failure instanceof DansshipAPIError ? failure.body.error_code : undefined;
+    const hasCuts = month.cuts.length > 0;
+
+    toast.error(generationErrorMessage(code, hasCuts, t));
+
+    // With cuts the row says what is pending, so a rejection means the list is out of date.
+    if (hasCuts) void reFetch();
+  };
+
   const handleGenerate = async (month: PaymentMonthSummary) => {
     try {
       const result = await generateDocument(month.year, month.month);
 
       if (!result.ok) {
-        const code = result.error instanceof DansshipAPIError ? result.error.body.error_code : undefined;
-
-        toast.error(generationErrorMessage(code, t));
+        handleGenerateFailure(result.error, month);
 
         return;
       }
@@ -178,9 +192,7 @@ function PaymentDocumentsPage() {
       toast.success(t('profile:paymentDocuments.generateSuccess'));
       void reFetch();
     } catch (error) {
-      const code = error instanceof DansshipAPIError ? error.body.error_code : undefined;
-
-      toast.error(generationErrorMessage(code, t));
+      handleGenerateFailure(error, month);
     }
   };
 

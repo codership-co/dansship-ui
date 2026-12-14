@@ -8,7 +8,7 @@ import { Link } from 'react-router';
 
 import { Badge, Card, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@components/ui';
 import { PageURLS } from '@core/constants';
-import { formatPrice, toColombiaDateKey } from '@helpers';
+import { documentCut, formatPrice, toColombiaDateKey } from '@helpers';
 import { useDateLocale } from '@hooks';
 
 import type { PayrollDocument } from '@core/api';
@@ -45,6 +45,13 @@ function usePayrollFormatters() {
     paymentType: (type: string) => t(`admin:payroll.paymentTypes.${type}`, { defaultValue: type }),
     status: (status: string) => t(`admin:payroll.status.${status}`, { defaultValue: status }),
   };
+}
+
+function CutLine({ document }: { document: PayrollDocument }) {
+  const { t } = useTranslation();
+  const cut = documentCut(document);
+
+  return cut ? <span className='text-[13px]'>{t('admin:payroll.cuts.label', { ...cut })}</span> : null;
 }
 
 function PersonCell({ document }: { document: PayrollDocument }) {
@@ -178,6 +185,7 @@ export function PayrollTable({ documents, onDownload, onShowBreakdown }: Payroll
               <TableCell>
                 <div className='grid gap-0.5'>
                   <span>{format.period(document.period_year, document.period_month)}</span>
+                  <CutLine document={document} />
                   <span className='text-xs text-muted-foreground'>
                     {t('admin:payroll.issuedOn', {
                       date: format.day(document.issued_at),
@@ -220,6 +228,7 @@ export function PayrollCards({ documents, onDownload, onShowBreakdown }: Payroll
             <div className='grid gap-0.5'>
               <span className='text-muted-foreground'>{t('admin:payroll.table.period')}</span>
               <span>{format.period(document.period_year, document.period_month)}</span>
+              <CutLine document={document} />
               <span className='text-xs text-muted-foreground'>
                 {t('admin:payroll.issuedOn', {
                   date: format.day(document.issued_at),

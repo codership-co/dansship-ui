@@ -106,3 +106,28 @@ export function partialFixedCoverage(document: {
     daysInMonth: Number(fixed.days_in_month),
   };
 }
+
+export interface CutDays {
+  number: number;
+  startDay: number;
+  endDay: number;
+  month: number;
+  year: string;
+}
+
+/** The cut a cuenta de cobro bills, or null when it bills the whole month. */
+export function documentCut(document: {
+  cut_number: number;
+  covered_start: string | null;
+  covered_end: string | null;
+}): CutDays | null {
+  if (!document.cut_number || !document.covered_start || !document.covered_end) return null;
+
+  return {
+    number: document.cut_number,
+    startDay: Number(document.covered_start.slice(8, 10)),
+    endDay: Number(document.covered_end.slice(8, 10)),
+    month: Number(document.covered_start.slice(5, 7)),
+    year: document.covered_start.slice(0, 4),
+  };
+}

@@ -40,7 +40,7 @@
   "paymentDocuments": {
     "nav": "Documentos de pago",
     "title": "Documentos de pago",
-    "subtitle": "Carga tus documentos de pago y genera las cuentas de cobro de cada mes cerrado.",
+    "subtitle": "Carga tus documentos de pago y genera tus cuentas de cobro.",
     "loading": "Cargando documentos de pago...",
     "documentsTitle": "Documentos",
     "cuentasTitle": "Cuentas de cobro",
@@ -66,6 +66,25 @@
       "extras_only": "Solo adicionales"
     },
     "prorationLine": "Período cubierto: del {{startDay}} al {{endDay}} de {{month}} de {{year}} ({{daysCovered}} de {{daysInMonth}} días).",
+    "cutLine": "Período cubierto: del {{startDay}} al {{endDay}} de {{month}} de {{year}}.",
+    "cuts": {
+      "days": "del {{startDay}} al {{endDay}} de {{month}}",
+      "line": "{{days}} · {{status}}",
+      "status": {
+        "available": "Disponible",
+        "waiting": "Pendiente",
+        "nothing_to_bill": "Nada por cobrar",
+        "upcoming": "Se abre el {{date}}"
+      },
+      "availableNote": "Puedes generar la cuenta de cobro {{days}}.",
+      "missingNote": "Falta: {{missing}}. Completa tus documentos arriba para generar esta cuenta.",
+      "nothingNote": "No tienes clases ni adicionales pendientes en estos días.",
+      "waitingFor": {
+        "generate": "Primero genera y confirma la cuenta {{days}}.",
+        "confirm": "Primero confirma la cuenta {{days}}.",
+        "dispute": "Podrás generarla cuando el equipo resuelva tu desacuerdo con la cuenta {{days}} y la confirmes."
+      }
+    },
     "closedMonthGenerate": "Puedes generar la cuenta de cobro de este mes, ya cerrado.",
     "voidedNote": "Anulado: {{reason}}",
     "bankFieldsTitle": "Datos de la cuenta bancaria",
@@ -86,6 +105,8 @@
     "generateSuccess": "Cuenta de cobro generada.",
     "generateFailed": "No se pudo generar la cuenta de cobro. Inténtalo de nuevo o contacta al equipo.",
     "generateMonthNotClosed": "No se pudo generar la cuenta de cobro. Verifica que exista una tarifa horaria y que el mes ya haya cerrado.",
+    "generateCutNotOpen": "Esta cuenta todavía no está abierta. Mira en la lista desde qué día puedes generarla.",
+    "generatePreviousCut": "Primero confirma la cuenta de cobro anterior de este mes. Después puedes generar esta.",
     "substituteOpenMonth": "Puedes generar una cuenta durante el mes en curso por las clases que ya empezaron. Cada cuenta incluye solo las clases que todavía no están en otra cuenta.",
     "noNewClasses": "No hay clases nuevas para incluir. Solo entran las clases que ya empezaron y que no están en otra cuenta de cobro.",
     "noPendingExtras": "Este mes no tiene adicionales pendientes para incluir en la cuenta de cobro.",

@@ -439,6 +439,7 @@
         "pay": "Marcar pagada",
         "payTitle": "Registrar pago",
         "payHint": "Carga el comprobante de pago de {{month}} {{year}} y marca la cuenta como pagada.",
+        "payHintCut": "Carga el comprobante de pago de {{month}} {{year}} (corte {{number}}, del {{startDay}} al {{endDay}}) y marca la cuenta como pagada.",
         "receipt": "Comprobante de pago",
         "receiptHint": "PDF o imagen del comprobante.",
         "paySuccess": "La cuenta de cobro quedó marcada como pagada.",
@@ -449,6 +450,7 @@
         "void": "Anular",
         "voidTitle": "Anular cuenta de cobro",
         "voidHint": "Vas a anular la cuenta de {{month}} {{year}}. El instructor podrá generar una nueva.",
+        "voidHintCut": "Vas a anular la cuenta de {{month}} {{year}} (corte {{number}}, del {{startDay}} al {{endDay}}). El instructor podrá generar una nueva.",
         "voidReason": "Motivo (obligatorio)",
         "voidReasonPlaceholder": "Explica por qué se anula este documento",
         "voidContinue": "Continuar anulación",
@@ -782,7 +784,8 @@
     "tabs": {
       "payments": "Pagos",
       "assignments": "Vinculación de pago",
-      "adjustments": "Adicionales y anticipos"
+      "adjustments": "Adicionales y anticipos",
+      "cuts": "Cortes"
     },
     "assignmentsSubtitle": "Configura el monto de pago para cada colaborador.",
     "filters": {
@@ -966,6 +969,63 @@
       },
       "actionEdit": "Editar",
       "actionDelete": "Eliminar"
+    },
+    "cuts": {
+      "label": "Corte {{number}} · del {{startDay}} al {{endDay}}",
+      "name": "Corte {{number}}",
+      "subtitle": "Divide un mes en cortes para que las cuentas de cobro se puedan generar antes. Un mes sin cortes tiene una sola cuenta, que se abre el primer día del mes siguiente. El sistema no les avisa a las personas cuando configuras o cambias un corte.",
+      "configure": "Configurar un mes",
+      "edit": "Editar",
+      "remove": "Quitar cortes",
+      "emptyTitle": "Ningún mes tiene cortes",
+      "empty": "Todas las personas generan una sola cuenta de cobro por mes, cuando el mes termina.",
+      "loadFailed": "No pudimos cargar los cortes",
+      "retry": "Reintentar",
+      "hasDocuments": "Ya tiene cuentas de cobro: los días no se pueden cambiar.",
+      "noDocuments": "Todavía no tiene cuentas de cobro.",
+      "table": {
+        "cut": "Corte",
+        "days": "Días",
+        "opens": "Se abre",
+        "status": "Estado"
+      },
+      "days": "{{startDay}} al {{endDay}}",
+      "open": "Abierto",
+      "upcoming": "Próximo",
+      "removeConfirm": {
+        "description": "{{month}} vuelve a tener una sola cuenta de cobro por persona, que se abre el {{date}}.",
+        "success": "{{month}} quedó sin cortes.",
+        "failed": "No se pudieron quitar los cortes."
+      },
+      "inUse": "Alguien ya generó su cuenta de cobro de este mes, así que los días quedaron fijos. Solo puedes mover las fechas de apertura.",
+      "dialog": {
+        "newTitle": "Configurar cortes",
+        "editTitle": "Editar cortes de {{month}}",
+        "hint": "Cada persona genera una cuenta de cobro por corte. Los cortes cubren el mes completo.",
+        "frozenHint": "Ya hay cuentas de cobro de este mes, así que los días quedan fijos. Puedes mover la fecha en que se abre cada corte.",
+        "month": "Mes",
+        "monthPlaceholder": "Elige un mes",
+        "monthHasCuts": "{{month}} ya tiene cortes. Edítalo desde la lista.",
+        "monthHasDocuments": "{{month}} ya tiene cuentas de cobro, así que no se puede dividir en cortes.",
+        "monthFailed": "No pudimos revisar ese mes.",
+        "endDay": "Hasta el día",
+        "lastDay": "{{day}} (fin de mes)",
+        "opens": "Se abre el",
+        "add": "Agregar corte",
+        "drop": "Quitar",
+        "dropLabel": "Quitar el corte {{number}}",
+        "earlyClose": "El último corte se abre antes de que termine el mes. Las clases que una persona dé después de generar esa cuenta no entran en ninguna: págalas como adicional.",
+        "cancel": "Cancelar",
+        "save": "Guardar cortes",
+        "saveSuccess": "Cortes de {{month}} guardados.",
+        "saveFailed": "No se pudieron guardar los cortes.",
+        "errors": {
+          "endDay": "Escribe un día entre el {{min}} y el {{max}}.",
+          "opensRequired": "Elige una fecha.",
+          "opensAfterStart": "Debe ser después del {{date}}, el primer día del corte.",
+          "opensAfterPrevious": "Debe ser después de la apertura del corte {{number}}."
+        }
+      }
     }
   }
 }

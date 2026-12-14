@@ -20,7 +20,7 @@ import {
   type PaymentDocumentKind,
 } from '@core/api';
 import { PageURLS } from '@core/constants';
-import { formatPrice, partialFixedCoverage } from '@helpers';
+import { documentCut, formatPrice, partialFixedCoverage } from '@helpers';
 import { useCallablePromise, useDateLocale, usePromise } from '@hooks';
 
 function openUrl(url: string | undefined) {
@@ -152,6 +152,16 @@ export function UserPaymentDocumentsTab({
     }
 
     toast.error(t('admin:users.details.paymentDocuments.payFailed'));
+  };
+
+  const targetHint = (key: 'payHint' | 'voidHint', target: PaymentDocument) => {
+    const cut = documentCut(target);
+
+    return t(`admin:users.details.paymentDocuments.${key}${cut ? 'Cut' : ''}`, {
+      ...cut,
+      month: t(`admin:users.details.paymentDocuments.months.${target.period_month}`),
+      year: target.period_year,
+    });
   };
 
   const payTargetNetsZero = payTarget !== null && payTarget.total_amount === 0;
@@ -287,12 +297,7 @@ export function UserPaymentDocumentsTab({
       {voidTarget ? (
         <div className='grid gap-3 rounded-md border border-alert/30 bg-white/50 p-4'>
           <h3 className='text-sm font-semibold'>{t('admin:users.details.paymentDocuments.voidTitle')}</h3>
-          <p className='text-sm text-muted-foreground'>
-            {t('admin:users.details.paymentDocuments.voidHint', {
-              month: t(`admin:users.details.paymentDocuments.months.${voidTarget.period_month}`),
-              year: voidTarget.period_year,
-            })}
-          </p>
+          <p className='text-sm text-muted-foreground'>{targetHint('voidHint', voidTarget)}</p>
           <div className='grid gap-1.5'>
             <Label htmlFor='void-reason'>{t('admin:users.details.paymentDocuments.voidReason')}</Label>
             <Textarea
@@ -331,12 +336,7 @@ export function UserPaymentDocumentsTab({
       {payTarget ? (
         <div className='grid gap-3 rounded-md border bg-white/50 p-4'>
           <h3 className='text-sm font-semibold'>{t('admin:users.details.paymentDocuments.payTitle')}</h3>
-          <p className='text-sm text-muted-foreground'>
-            {t('admin:users.details.paymentDocuments.payHint', {
-              month: t(`admin:users.details.paymentDocuments.months.${payTarget.period_month}`),
-              year: payTarget.period_year,
-            })}
-          </p>
+          <p className='text-sm text-muted-foreground'>{targetHint('payHint', payTarget)}</p>
           {payTargetNetsZero ? (
             <p className='text-sm text-muted-foreground'>
               {t('admin:users.details.paymentDocuments.receiptNotRequired')}
@@ -398,11 +398,22 @@ export function UserPaymentDocumentsTab({
                 const canVoidThis = canVoid && VOIDABLE_STATUSES.has(document.status);
                 const canPayThis = canProcess && document.status === 'confirmed';
                 const coverage = partialFixedCoverage(document);
+                const cut = documentCut(document);
+                // The proration line below already gives the days when they are the cut's.
+                const repeatsDays =
+                  cut !== null && coverage?.startDay === cut.startDay && coverage.endDay === cut.endDay;
 
                 return (
                   <TableRow key={document.id} className={isPayable ? 'bg-primary/5' : undefined}>
                     <TableCell>
                       {t(`admin:users.details.paymentDocuments.months.${document.period_month}`)} {document.period_year}
+                      {cut ? (
+                        <p className='mt-1 text-xs text-muted-foreground'>
+                          {repeatsDays
+                            ? t('admin:payroll.cuts.name', { number: cut.number })
+                            : t('admin:payroll.cuts.label', { ...cut })}
+                        </p>
+                      ) : null}
                       {document.payment_type === 'mixed' || document.payment_type === 'extras_only' ? (
                         <p className='mt-1 text-xs text-muted-foreground'>
                           {t(`admin:users.details.paymentDocuments.paymentTypes.${document.payment_type}`)}

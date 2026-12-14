@@ -12,6 +12,7 @@ import { SectionEmpty } from '@components/containers';
 import { SpinnerLoader } from '@components/loaders';
 import { ListPagination } from '@components/navigation';
 import { DansshipAPI, type PayrollDocument, type PayrollQuery } from '@core/api';
+import { documentCut } from '@helpers';
 import { useCallablePromise, useDateLocale, usePromise } from '@hooks';
 
 const PAGE_SIZE = 20;
@@ -88,6 +89,13 @@ export function PayrollLedger() {
     }
   };
 
+  const breakdownPeriod = (document: PayrollDocument) => {
+    const month = formatMonthLabel(document.period_year, document.period_month, locale);
+    const cut = documentCut(document);
+
+    return cut ? `${month} · ${t('admin:payroll.cuts.label', { ...cut })}` : month;
+  };
+
   return (
     <div className='@container grid gap-4'>
       <PayrollFilters
@@ -112,7 +120,7 @@ export function PayrollLedger() {
       )}
       <PayrollBreakdownDialog
         document={breakdown}
-        period={breakdown ? formatMonthLabel(breakdown.period_year, breakdown.period_month, locale) : ''}
+        period={breakdown ? breakdownPeriod(breakdown) : ''}
         onClose={() => setBreakdown(null)}
       />
     </div>
