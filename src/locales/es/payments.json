@@ -213,7 +213,7 @@
       "sentEarlier": "ya salió",
       "locked": "El correo ya salió: la fecha y el correo ya no se pueden cambiar.",
       "onApprovalNote": "Si apruebas hoy, el correo sale el día elegido.",
-      "dateHelp": "Sale ese día a las {{hour}}. Hasta el {{date}}.",
+      "dateHelp": "Sale a las {{hour}} de ese día. Hasta el {{date}}.",
       "recipientEmail": "Correo del destinatario",
       "emailHelp": "Solo una cuenta con este correo podrá reclamar el regalo.",
       "saved": "Guardamos el envío del regalo.",

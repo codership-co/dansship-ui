@@ -150,7 +150,8 @@ export function AdminGiftDeliverySection({
           </p>
           {sendState === 'sent' ? (
             <span className='text-xs text-muted-foreground'>{t('payments:admin.gift.locked')}</span>
-          ) : isPendingReview ? (
+          ) : isPendingReview && sendState === 'scheduled' ? (
+            // Only a chosen day can be «el día elegido»; without one it goes out on approval.
             <span className='text-xs text-muted-foreground'>{t('payments:admin.gift.onApprovalNote')}</span>
           ) : null}
         </div>
