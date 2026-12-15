@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 
+import { AdminGiftDeliverySection } from './admin-gift-delivery-section';
 import { AdminPaymentAttempts } from './admin-payment-attempts';
 import { AdminPaymentPricingBreakdown } from './admin-payment-pricing-breakdown';
 import { ClassRecoveryReviewSection, classRecoveryApproveLabelKey } from './class-recovery-review-section';
@@ -242,6 +243,17 @@ export function AdminPaymentReviewModal({
                   </>
                 ) : null}
               </div>
+
+              {detail?.gift ? (
+                <AdminGiftDeliverySection
+                  paymentIntentId={current.id}
+                  gift={detail.gift}
+                  isPendingReview={canReview}
+                  onChanged={gift =>
+                    setDetail(prev => (prev ? { ...prev, gift, gift_recipient_email: gift.recipient_email } : prev))
+                  }
+                />
+              ) : null}
 
               <AdminPaymentPricingBreakdown intent={current} />
 

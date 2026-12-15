@@ -154,8 +154,8 @@ export function CheckoutPurchaseModeForm({
       setValue('gift_recipient_name', '');
       setValue('gift_recipient_email', '');
       setValue('gift_message', '');
-      setValue('gift_is_anonymous', false);
       setValue('gift_sender_display_name', '');
+      setValue('gift_send_date', '');
 
       if (nextMode === 'duo') {
         setValue('discount_code', '');
@@ -239,8 +239,8 @@ export function CheckoutPurchaseModeForm({
                 gift_recipient_name: '',
                 gift_recipient_email: '',
                 gift_message: '',
-                gift_is_anonymous: false,
                 gift_sender_display_name: '',
+                gift_send_date: '',
                 duo_partner_email: formData.duo_partner_email.trim(),
               }
             : {
@@ -250,8 +250,8 @@ export function CheckoutPurchaseModeForm({
                 gift_recipient_name: '',
                 gift_recipient_email: '',
                 gift_message: '',
-                gift_is_anonymous: false,
                 gift_sender_display_name: '',
+                gift_send_date: '',
               };
 
       // A promotion owns the start date and excludes codes: neither is sent, the server ignores them anyway.

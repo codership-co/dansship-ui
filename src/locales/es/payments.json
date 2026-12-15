@@ -201,6 +201,25 @@
       "date": "Fecha",
       "received": "Recibido",
       "payment": "Pago"
+    },
+    "gift": {
+      "title": "Envío del regalo",
+      "change": "Cambiar",
+      "to": "Para",
+      "sendDate": "Fecha de envío",
+      "scheduled": "Programado",
+      "sent": "Enviado",
+      "onApproval": "al aprobarse el pago",
+      "sentEarlier": "ya salió",
+      "locked": "El correo ya salió: la fecha y el correo ya no se pueden cambiar.",
+      "onApprovalNote": "Si apruebas hoy, el correo sale el día elegido.",
+      "dateHelp": "Sale ese día a las {{hour}}. Hasta el {{date}}.",
+      "recipientEmail": "Correo del destinatario",
+      "emailHelp": "Solo una cuenta con este correo podrá reclamar el regalo.",
+      "saved": "Guardamos el envío del regalo.",
+      "saveFailed": "No pudimos guardar el envío del regalo. Intenta de nuevo.",
+      "cancelled": "no se envió: el regalo se reclamó antes",
+      "soon": "en la próxima hora"
     }
   }
 }

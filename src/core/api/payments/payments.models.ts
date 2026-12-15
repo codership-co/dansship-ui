@@ -1,4 +1,5 @@
 import type { BillablePayment, BillingStatus } from '../electronic-invoices/electronic-invoices.models';
+import type { AdminGiftDelivery } from '../gifts/gifts.models';
 
 export enum PaymentMethod {
   TRANSFER = 'transfer',
@@ -43,8 +44,11 @@ export interface CreatePaymentIntentPayload {
   gift_recipient_name?: string;
   gift_recipient_email?: string;
   gift_message?: string;
+  /** @deprecated An empty `gift_sender_display_name` already means anonymous (ADR-074). */
   gift_is_anonymous?: boolean;
   gift_sender_display_name?: string;
+  /** Bogotá day the gift email goes out, `YYYY-MM-DD`; omitted = when the payment is approved. */
+  gift_send_date?: string;
   is_duo?: boolean;
   duo_partner_email?: string;
   is_quarterly?: boolean;
@@ -149,6 +153,8 @@ export interface PaymentIntentDetail extends PaymentIntent {
   attempts?: Array<PaymentAttempt>;
   /** Only for approved payments, and with `manage:electronic_invoice`. */
   billing?: BillablePayment | null;
+  /** Gift payments only: when the gift email goes out and to whom (ADR-074). */
+  gift?: AdminGiftDelivery | null;
 }
 
 export interface PresignedUrlResponse {

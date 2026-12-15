@@ -32,7 +32,8 @@ import { type PERMISSION } from '@core/permissions';
 import { addSentryBreadcrumb, clearSentryUser, setSentryUser } from '@core/sentry';
 import {
   buildProfileGateState,
-  consumePendingGiftClaimToken,
+  consumePendingGiftClaim,
+  giftClaimSearch,
   getPendingPlanCheckoutIntent,
   getPendingEventoCheckoutIntent,
   isProfilePending,
@@ -328,10 +329,11 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       if (isValidReturnPath(fromPath)) {
         redirectPath = fromPath;
       } else {
-        const giftToken = consumePendingGiftClaimToken();
+        // Back to the gift being opened; the person claims it there (no auto-claim, ADR-074).
+        const giftKey = consumePendingGiftClaim();
 
-        if (giftToken) {
-          redirectPath = `${PageURLS.gifts.claim}?token=${encodeURIComponent(giftToken)}`;
+        if (giftKey) {
+          redirectPath = `${PageURLS.gifts.claim}${giftClaimSearch(giftKey)}`;
         }
       }
     }

@@ -4,7 +4,7 @@ import { uploadFileWithPresignedRetry } from '../common/put-file-to-presigned-ur
 
 import { normalizeAdminDetail, normalizeAdminPage, normalizeIntent } from './payments.helpers';
 
-import { DansshipAPIError, PaymentProofContentType } from '@core/api';
+import { AdminGiftDelivery, AdminGiftDeliveryPayload, DansshipAPIError, PaymentProofContentType } from '@core/api';
 
 import type {
   AdminPaymentReviewPayload,
@@ -98,6 +98,15 @@ export class PaymentsAdminAPI {
       },
       normalizeIntent,
     );
+  }
+
+  /** Send date and recipient email of a gift payment, while its email has not gone out. */
+  async updateGiftDelivery(id: string, payload: AdminGiftDeliveryPayload) {
+    return this.httpClient.callNoError<AdminGiftDelivery, AdminGiftDeliveryPayload>({
+      path: `/admin/payments/${id}/gift-delivery`,
+      method: 'PATCH',
+      data: payload,
+    });
   }
 
   async syncBoldPayment(id: string) {

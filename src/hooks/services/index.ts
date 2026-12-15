@@ -33,3 +33,4 @@ export * from './use-schedule-progress';
 export * from './use-signup-quote';
 export * from './use-event-enrollment';
 export * from './use-signup-payment';
+export * from './use-gift-delivery-settings';

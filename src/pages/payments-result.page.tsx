@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 
 import { Section } from '@components/containers';
 import { PaymentStatusBadge, UserPaymentHistory } from '@components/modules';
+import { GiftPaymentResult } from '@components/modules/gifts';
 import { FEATURE_FLAG, SecurityGuard } from '@contexts';
 import {
   DansshipAPI,
@@ -132,6 +133,7 @@ function PaymentsResultPage() {
     <section className='grid gap-20' data-sentry-mask>
       {intent && (
         <Section contentClassName='grid gap-20' navbarPadding>
+          {intent.is_gift ? <GiftPaymentResult paymentIntentId={intent.id} /> : null}
           <section className='rounded-2xl shadow-2xl'>
             <section className='grid gap-8 overflow-hidden rounded-2xl bg-white p-4 sm:p-8 md:grid-cols-[1fr_1fr]'>
               <section className='relative min-h-70 bg-accent px-8 py-16 rounded-lg shadow-lg'>
