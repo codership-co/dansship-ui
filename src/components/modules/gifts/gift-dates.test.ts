@@ -42,3 +42,23 @@ describe('giftSendState', () => {
     expect(giftSendState(gift('pending_claim', false, null), today)).toBe('soon');
   });
 });
+
+describe('copy around the send hour', () => {
+  it('never ends a sentence with «a. m.» plus a second period', async () => {
+    const { default: i18n } = await import('i18next');
+    await import('@core/i18n');
+    const hour = formatSendHour(7, 'es');
+    const moment = formatSendMoment('2026-12-24', 7, 'es');
+    const lines = [
+      i18n.t('gifts:sendDate.help', { hour, date: '14 de enero de 2027' }),
+      i18n.t('gifts:sendDate.dialogBody', { name: 'Ana', hour }),
+      i18n.t('gifts:result.goesOutOn', { name: 'Ana', moment }),
+      i18n.t('payments:admin.gift.dateHelp', { hour, date: '14 de enero de 2027' }),
+    ];
+
+    for (const line of lines) {
+      expect(line).toContain('7:00');
+      expect(line).not.toContain('..');
+    }
+  });
+});
