@@ -40,3 +40,19 @@ describe('PaymentsAdminAPI.getAdminPayments', () => {
     });
   });
 });
+
+describe('PaymentsAdminAPI.updateGiftDelivery', () => {
+  it('sends the new send date and recipient email of the payment gift', async () => {
+    const { api, callNoError } = apiWithSpy();
+
+    await api.updateGiftDelivery('intent-1', { send_date: '2026-12-24', recipient_email: 'para@example.com' });
+
+    expect(callNoError.mock.calls[0][0]).toEqual(
+      expect.objectContaining({
+        path: '/admin/payments/intent-1/gift-delivery',
+        method: 'PATCH',
+        data: { send_date: '2026-12-24', recipient_email: 'para@example.com' },
+      }),
+    );
+  });
+});

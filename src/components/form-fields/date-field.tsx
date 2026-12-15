@@ -23,6 +23,8 @@ interface DateFieldProps<T extends FieldValues = Record<string, unknown>> {
   min?: Date;
   max?: Date;
   helperText?: string;
+  /** Shown next to the label, e.g. an info tip. */
+  labelAddon?: ReactNode;
 }
 
 export function DateField<T extends FieldValues = Record<string, unknown>>({
@@ -42,6 +44,7 @@ export function DateField<T extends FieldValues = Record<string, unknown>>({
   min,
   max,
   helperText,
+  labelAddon,
 }: DateFieldProps<T>) {
   const hasLeftIcon = Boolean(icon);
   const hasRightElement = Boolean(rightElement);
@@ -53,7 +56,14 @@ export function DateField<T extends FieldValues = Record<string, unknown>>({
       name={name}
       render={({ field, fieldState: { error } }) => (
         <div className='grid gap-2'>
-          <Label htmlFor={fieldId}>{label}</Label>
+          {labelAddon ? (
+            <div className='flex items-center gap-1.5'>
+              <Label htmlFor={fieldId}>{label}</Label>
+              {labelAddon}
+            </div>
+          ) : (
+            <Label htmlFor={fieldId}>{label}</Label>
+          )}
           <div className='relative'>
             {hasLeftIcon && <div className='absolute top-0 left-0 h-full pl-3 flex items-center'>{icon}</div>}
             <Popover>

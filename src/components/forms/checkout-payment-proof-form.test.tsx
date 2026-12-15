@@ -4,7 +4,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { CheckoutPaymentProofForm } from './checkout-payment-proof-form';
 import { defaultCheckoutFormValues } from './checkout-review-plan-form';
 
-import { PaymentMethod } from '@core/api';
+import { DansshipAPI, PaymentMethod } from '@core/api';
 import '@core/i18n';
 
 function renderForm(onConfirmWithProof = vi.fn().mockResolvedValue(undefined)) {
@@ -129,5 +129,67 @@ describe('CheckoutPaymentProofForm plan summary', () => {
     renderSummary(null);
 
     expect(screen.queryByText(/Vence el/)).not.toBeInTheDocument();
+  });
+});
+
+describe('CheckoutPaymentProofForm gift summary (ADR-074)', () => {
+  beforeAll(() => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    vi.spyOn(DansshipAPI.gifts, 'getDeliverySettings').mockResolvedValue({
+      ok: true,
+      data: { today: '2026-12-15', max_send_date: '2027-01-14', send_hour: 7 },
+    } as never);
+  });
+
+  afterEach(cleanup);
+
+  function renderGift(overrides: Partial<typeof defaultCheckoutFormValues>) {
+    render(
+      <CheckoutPaymentProofForm
+        plan={{
+          id: 'plan-1',
+          name: 'Mix x16',
+          price: 300000,
+          currency: 'COP',
+          classes_included: 16,
+          validity_days: 30,
+        }}
+        checkoutData={{
+          ...defaultCheckoutFormValues,
+          is_gift: true,
+          purchase_mode: 'gift',
+          gift_recipient_name: 'Ana',
+          gift_recipient_email: 'ana@example.com',
+          ...overrides,
+        }}
+        paymentMethod={PaymentMethod.TRANSFER}
+        finalPrice={300000}
+        amountToCharge={300000}
+        walletAmountApplied={0}
+        onClose={() => undefined}
+        onSubmit={() => undefined}
+      />,
+    );
+  }
+
+  it('says the gift goes out on the chosen day at the send hour', async () => {
+    renderGift({ gift_sender_display_name: 'Juan', gift_send_date: '2026-12-24' });
+
+    expect(screen.getByText('De: Juan')).toBeInTheDocument();
+    expect(await screen.findByText(/Envío del correo: .*24.*7:00/)).toBeInTheDocument();
+  });
+
+  it('treats a blank sender as anonymous and an empty date as today', () => {
+    renderGift({ gift_sender_display_name: '  ', gift_send_date: '' });
+
+    expect(screen.getByText('De: Alguien especial')).toBeInTheDocument();
+    expect(screen.getByText('Envío del correo: hoy, apenas se apruebe tu pago')).toBeInTheDocument();
   });
 });

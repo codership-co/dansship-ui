@@ -1,103 +1,64 @@
 import { Button } from 'polpo/components';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 
 import { SectionHeading } from '@components/containers';
-import { ConfirmDialog } from '@components/modals';
-import { Badge, Tabs, TabsContent, TabsList, TabsTrigger } from '@components/ui';
+import {
+  GiftCardInteractive,
+  GiftClaimSuccess,
+  GiftSendDateDialog,
+  ReceivedGiftCard,
+  ReceivedGiftHero,
+  SentGiftCard,
+  giftAwaitingSend,
+  giftErrorMessage,
+  giftSenderLabel,
+} from '@components/modules/gifts';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@components/ui';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@components/ui/dialog';
 import { FEATURE_FLAG, SecurityGuard } from '@contexts';
-import { DansshipAPI, GiftListItem, GiftOrderStatus } from '@core/api';
+import { DansshipAPI, GiftListItem } from '@core/api';
 import { PageURLS } from '@core/constants';
-import { formatDateTime } from '@helpers';
 import { useCallablePromise, usePromise } from '@hooks';
 
-function statusVariant(status: GiftOrderStatus): 'default' | 'secondary' | 'destructive' | 'outline' {
-  switch (status) {
-    case GiftOrderStatus.CLAIMED:
-      return 'default';
-    case GiftOrderStatus.PENDING_CLAIM:
-      return 'secondary';
-    case GiftOrderStatus.EXPIRED:
-      return 'destructive';
-    default:
-      return 'outline';
-  }
+function GiftSection({
+  title,
+  highlighted = false,
+  children,
+}: {
+  title: string;
+  highlighted?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className='flex flex-col gap-2.5'>
+      <div className='flex items-center gap-2'>
+        {highlighted ? <span className='size-1.5 rounded-full bg-primary' /> : null}
+        <h3 className='m-0 text-[11px] leading-none font-semibold tracking-[0.12em] text-muted-foreground uppercase'>
+          {title}
+        </h3>
+      </div>
+      {children}
+    </section>
+  );
 }
 
-function GiftCard({
-  gift,
-  direction,
-  onClaim,
-  claimingId,
-}: {
-  gift: GiftListItem;
-  direction: 'sent' | 'received';
-  onClaim?: (gift: GiftListItem) => void;
-  claimingId?: string | null;
-}) {
-  const { t, i18n } = useTranslation();
-
+function EmptyNote({ children }: { children: React.ReactNode }) {
   return (
-    <div className='rounded-lg border border-gray-200 p-4'>
-      <div className='flex items-start justify-between gap-3'>
-        <div>
-          <p className='font-semibold text-gray-900'>{gift.plan_name}</p>
-          <p className='text-sm text-gray-500 mt-1'>{formatDateTime(gift.created_at, i18n.language)}</p>
-
-          {direction === 'sent' ? (
-            <p className='text-sm text-gray-500 mt-1'>
-              {t('gifts:recipientLabel')}: {gift.recipient_name} ({gift.recipient_email})
-            </p>
-          ) : (
-            <p className='text-sm text-gray-500 mt-1'>
-              {gift.is_anonymous
-                ? t('gifts:anonymousSender')
-                : t('gifts:fromSender', { name: gift.sender_display_name ?? '' })}
-            </p>
-          )}
-
-          {gift.message ? (
-            <p className='text-sm text-gray-500 mt-1'>
-              {t('gifts:messageLabel')}: {gift.message}
-            </p>
-          ) : null}
-
-          {gift.status === GiftOrderStatus.PENDING_CLAIM && gift.claim_deadline ? (
-            <p className='text-sm text-gray-500 mt-1'>
-              {t('gifts:claimDeadline', {
-                date: formatDateTime(gift.claim_deadline, i18n.language),
-              })}
-            </p>
-          ) : null}
-        </div>
-
-        <Badge variant={statusVariant(gift.status)}>{t(`gifts:status.${gift.status}`)}</Badge>
-      </div>
-
-      {direction === 'received' && gift.can_claim && onClaim ? (
-        <div className='mt-4'>
-          <Button
-            color='primary'
-            variant='outlined'
-            size='small'
-            disabled={claimingId === gift.id}
-            onClick={() => onClaim(gift)}
-          >
-            {claimingId === gift.id ? t('gifts:claimProcessing') : t('gifts:claimCta')}
-          </Button>
-        </div>
-      ) : null}
-    </div>
+    <p className='m-0 rounded-2xl border border-dashed border-primary-200 bg-white/60 px-5 py-8 text-center text-sm text-muted-foreground'>
+      {children}
+    </p>
   );
 }
 
 function GiftsPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const [confirmGift, setConfirmGift] = useState<GiftListItem | null>(null);
-  const [claimingId, setClaimingId] = useState<string | null>(null);
+  const [openedGift, setOpenedGift] = useState<GiftListItem | null>(null);
+  const [cardOpened, setCardOpened] = useState(false);
+  const [claimedPlan, setClaimedPlan] = useState<string | null>(null);
+  const [dateGift, setDateGift] = useState<GiftListItem | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   const {
     response: sentResponse,
@@ -112,7 +73,12 @@ function GiftsPage() {
     reFetch: reloadReceived,
   } = usePromise(() => DansshipAPI.gifts.listReceived());
 
-  const { call: claimById } = useCallablePromise((giftOrderId: string) => DansshipAPI.gifts.claimGiftById(giftOrderId));
+  const { call: claimById, isLoading: isClaiming } = useCallablePromise((giftOrderId: string) =>
+    DansshipAPI.gifts.claimGiftById(giftOrderId),
+  );
+  const { call: changeSendDate, isLoading: isSavingDate } = useCallablePromise(
+    (giftOrderId: string, sendDate: string) => DansshipAPI.gifts.changeSendDate(giftOrderId, sendDate),
+  );
 
   const sent = sentResponse?.data ?? [];
   const received = receivedResponse?.data ?? [];
@@ -123,28 +89,65 @@ function GiftsPage() {
     Boolean(sentResponse && !sentResponse.ok) ||
     Boolean(receivedResponse && !receivedResponse.ok);
 
+  const toSend = sent.filter(giftAwaitingSend);
+  const alreadySent = sent.filter(gift => !toSend.includes(gift));
+  const toClaim = received.filter(gift => gift.can_claim && gift.card_code);
+  const claimed = received.filter(gift => !toClaim.includes(gift));
+
+  const openGift = (gift: GiftListItem) => {
+    setOpenedGift(gift);
+    setCardOpened(false);
+    setClaimedPlan(null);
+  };
+
+  const closeGift = (open: boolean) => {
+    if (open || isClaiming) return;
+
+    setOpenedGift(null);
+
+    if (claimedPlan) void Promise.all([reloadReceived(), reloadSent()]);
+  };
+
   const handleClaim = async () => {
-    if (!confirmGift) return;
+    if (!openedGift) return;
 
-    setClaimingId(confirmGift.id);
-    try {
-      const result = await claimById(confirmGift.id);
+    const { data, ok, error } = await claimById(openedGift.id);
 
-      if (!result.ok) {
-        toast.error(t('gifts:claimFailed'));
+    if (!ok) {
+      toast.error(giftErrorMessage(error, t));
 
-        return;
-      }
-
-      toast.success(t('gifts:claimSuccess'));
-      setConfirmGift(null);
-      await Promise.all([reloadReceived(), reloadSent()]);
-      navigate(PageURLS.profile.subscription, { replace: true });
-    } catch {
-      toast.error(t('gifts:claimFailed'));
-    } finally {
-      setClaimingId(null);
+      return;
     }
+
+    setClaimedPlan(data.plan_name);
+  };
+
+  const handleDownload = async (gift: GiftListItem) => {
+    setDownloadingId(gift.id);
+
+    try {
+      await DansshipAPI.gifts.downloadCardPdf(gift.id);
+    } catch {
+      toast.error(t('gifts:list.downloadFailed'));
+    } finally {
+      setDownloadingId(null);
+    }
+  };
+
+  const handleSaveDate = async (sendDate: string) => {
+    if (!dateGift) return;
+
+    const { data, ok, error } = await changeSendDate(dateGift.id, sendDate);
+
+    if (!ok) {
+      toast.error(giftErrorMessage(error, t, 'gifts:sendDate.saveFailed'));
+
+      return;
+    }
+
+    toast.success(data.email_sent ? t('gifts:sendDate.sentNow') : t('gifts:sendDate.saved'));
+    setDateGift(null);
+    await reloadSent();
   };
 
   return (
@@ -163,55 +166,106 @@ function GiftsPage() {
               <TabsTrigger value='sent'>{t('profile:gifts.sent')}</TabsTrigger>
             </TabsList>
 
-            <TabsContent value='received'>
-              {!received.length ? (
-                <p className='text-gray-500'>{t('profile:gifts.emptyReceived')}</p>
-              ) : (
-                <div className='space-y-4'>
-                  {received.map(gift => (
-                    <GiftCard
-                      key={gift.id}
-                      gift={gift}
-                      direction='received'
-                      claimingId={claimingId}
-                      onClaim={setConfirmGift}
-                    />
+            <TabsContent value='received' className='flex flex-col gap-6'>
+              <GiftSection title={t('gifts:list.toClaim')} highlighted>
+                {toClaim.length ? (
+                  toClaim.map(gift => <ReceivedGiftHero key={gift.id} gift={gift} onOpen={openGift} />)
+                ) : (
+                  <EmptyNote>{t('gifts:list.noneToClaim')}</EmptyNote>
+                )}
+              </GiftSection>
+              {claimed.length ? (
+                <GiftSection title={t('gifts:list.claimed')}>
+                  {claimed.map(gift => (
+                    <ReceivedGiftCard key={gift.id} gift={gift} />
                   ))}
-                </div>
-              )}
+                </GiftSection>
+              ) : null}
+              <p className='m-0 text-[12.5px] text-muted-foreground'>{t('gifts:list.scheduledNote')}</p>
             </TabsContent>
 
-            <TabsContent value='sent'>
+            <TabsContent value='sent' className='flex flex-col gap-6'>
               {!sent.length ? (
                 <p className='text-gray-500'>{t('profile:gifts.emptySent')}</p>
               ) : (
-                <div className='space-y-4'>
-                  {sent.map(gift => (
-                    <GiftCard key={gift.id} gift={gift} direction='sent' />
-                  ))}
-                </div>
+                <>
+                  <GiftSection title={t('gifts:list.toSend')} highlighted>
+                    {toSend.length ? (
+                      toSend.map(gift => (
+                        <SentGiftCard
+                          key={gift.id}
+                          gift={gift}
+                          isDownloading={downloadingId === gift.id}
+                          onDownload={handleDownload}
+                          onChangeDate={setDateGift}
+                        />
+                      ))
+                    ) : (
+                      <EmptyNote>{t('gifts:list.noneToSend')}</EmptyNote>
+                    )}
+                  </GiftSection>
+                  {alreadySent.length ? (
+                    <GiftSection title={t('gifts:list.sentSection')}>
+                      {alreadySent.map(gift => (
+                        <SentGiftCard
+                          key={gift.id}
+                          gift={gift}
+                          isDownloading={downloadingId === gift.id}
+                          onDownload={handleDownload}
+                          onChangeDate={setDateGift}
+                        />
+                      ))}
+                    </GiftSection>
+                  ) : null}
+                </>
               )}
             </TabsContent>
           </Tabs>
         )}
       </div>
 
-      <ConfirmDialog
-        open={Boolean(confirmGift)}
-        onOpenChange={open => {
-          if (!open) setConfirmGift(null);
-        }}
-        onConfirm={handleClaim}
-        title={t('gifts:claimTitle')}
-        description={
-          confirmGift
-            ? `${t('gifts:claimConfirm')}\n${t('gifts:planLabel')}: ${confirmGift.plan_name}`
-            : t('gifts:claimConfirm')
-        }
-        confirmLabel={claimingId ? t('gifts:claimProcessing') : t('gifts:confirmClaim')}
-        cancelLabel={t('gifts:cancel')}
-        isLoading={Boolean(claimingId)}
-      />
+      <Dialog open={Boolean(openedGift)} onOpenChange={closeGift}>
+        <DialogContent className='sm:max-w-110'>
+          <DialogHeader>
+            <DialogTitle>{t('gifts:list.yourGift')}</DialogTitle>
+          </DialogHeader>
+          {openedGift?.card_code ? (
+            <div className='flex flex-col gap-4'>
+              <GiftCardInteractive
+                key={openedGift.id}
+                className='max-w-90'
+                imageUrl={DansshipAPI.gifts.cardImageUrl(openedGift.card_code)}
+                recipientName={openedGift.recipient_name}
+                senderLabel={giftSenderLabel(openedGift, t)}
+                message={openedGift.message}
+                onOpened={() => setCardOpened(true)}
+              />
+              {claimedPlan ? (
+                <GiftClaimSuccess planName={claimedPlan} />
+              ) : cardOpened ? (
+                <Button color='primary' variant='solid' className='w-full' disabled={isClaiming} onClick={handleClaim}>
+                  {isClaiming ? t('gifts:claimProcessing') : t('gifts:claimCta')}
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+        </DialogContent>
+      </Dialog>
+
+      {dateGift ? (
+        <GiftSendDateDialog
+          open
+          onOpenChange={open => {
+            if (!open) setDateGift(null);
+          }}
+          recipientName={dateGift.recipient_name}
+          currentDate={dateGift.scheduled_send_date}
+          maxDate={dateGift.max_send_date}
+          sendHour={dateGift.send_hour}
+          isSaving={isSavingDate}
+          onSave={handleSaveDate}
+        />
+      ) : null}
     </div>
   );
 }

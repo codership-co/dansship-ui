@@ -23,6 +23,7 @@ export * from './home';
 export * from './onboarding';
 export * from './payments';
 export * from './my-bookings';
+export * from './gifts';
 export * from './studio-rental';
 export * from './eventos';
 export * from './dynamic-form';

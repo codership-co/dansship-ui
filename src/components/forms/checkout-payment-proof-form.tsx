@@ -7,6 +7,7 @@ import { MdOutlinePayments } from 'react-icons/md';
 import { toast } from 'sonner';
 
 import { CheckoutFormValues } from '@components/forms/checkout-review-plan-form';
+import { formatSendMoment } from '@components/modules/gifts';
 import { TransferPaymentInstructions } from '@components/modules/payments/transfer-payment-instructions';
 import { Badge } from '@components/ui';
 import {
@@ -21,7 +22,7 @@ import {
 } from '@core/api';
 import { addSentryBreadcrumb, captureUnexpectedException, withSentrySpan } from '@core/sentry';
 import { cn, formatCalendarDay, formatPrice } from '@helpers';
-import { useCallablePromise } from '@hooks';
+import { useCallablePromise, useGiftDeliverySettings } from '@hooks';
 
 const PDF_CONTENT_TYPE = 'application/pdf';
 
@@ -111,6 +112,9 @@ export function CheckoutPaymentProofForm({
   footerClassName,
 }: CheckoutPaymentProofFormProps) {
   const { t, i18n } = useTranslation();
+  const { sendHour: giftSendHour } = useGiftDeliverySettings(
+    Boolean(checkoutData?.is_gift && checkoutData.gift_send_date),
+  );
   const planExpiryLine = planExpiresOn ? (
     <label className='block'>
       {t('subscriptions:planExpiresOn', { date: formatCalendarDay(planExpiresOn, i18n.language) })}
@@ -265,8 +269,8 @@ export function CheckoutPaymentProofForm({
       gift_recipient_name,
       gift_recipient_email,
       gift_message,
-      gift_is_anonymous,
       gift_sender_display_name,
+      gift_send_date,
       purchase_mode,
       duo_partner_email,
       is_quarterly,
@@ -300,8 +304,9 @@ export function CheckoutPaymentProofForm({
         payload.gift_recipient_name = gift_recipient_name.trim();
         payload.gift_recipient_email = gift_recipient_email.trim();
         payload.gift_message = gift_message.trim() ? gift_message.trim() : undefined;
-        payload.gift_is_anonymous = gift_is_anonymous;
-        payload.gift_sender_display_name = gift_is_anonymous ? undefined : gift_sender_display_name.trim() || undefined;
+        // An empty «De» is an anonymous gift (ADR-074).
+        payload.gift_sender_display_name = gift_sender_display_name.trim() || undefined;
+        payload.gift_send_date = gift_send_date || undefined;
       } else if (start_date && !promotionStartFixed) {
         payload.start_date = start_date.toISOString();
       }
@@ -605,18 +610,23 @@ export function CheckoutPaymentProofForm({
                       {t('gifts:recipientLabel')}: {checkoutData.gift_recipient_name} (
                       {checkoutData.gift_recipient_email})
                     </label>
-                    {checkoutData.gift_is_anonymous ? (
-                      <label className='block'>{t('gifts:anonymousSender')}</label>
-                    ) : checkoutData.gift_sender_display_name ? (
-                      <label className='block'>
-                        {t('gifts:fromSender', { name: checkoutData.gift_sender_display_name })}
-                      </label>
-                    ) : null}
+                    <label className='block'>
+                      {checkoutData.gift_sender_display_name.trim()
+                        ? t('gifts:fromSender', { name: checkoutData.gift_sender_display_name.trim() })
+                        : t('gifts:anonymousSender')}
+                    </label>
                     {checkoutData.gift_message ? (
                       <label className='block'>
                         {t('gifts:messageLabel')}: {checkoutData.gift_message}
                       </label>
                     ) : null}
+                    <label className='block'>
+                      {t('gifts:sendDate.summary', {
+                        when: checkoutData.gift_send_date
+                          ? formatSendMoment(checkoutData.gift_send_date, giftSendHour, i18n.language)
+                          : t('gifts:sendDate.summaryNow'),
+                      })}
+                    </label>
                     <label className='block text-gray-600'>{t('gifts:startDateGiftNote')}</label>
                     {planExpiryLine}
                   </div>

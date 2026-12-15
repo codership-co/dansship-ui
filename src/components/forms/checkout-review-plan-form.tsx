@@ -27,8 +27,9 @@ export const createCheckoutReviewSchema = (t: TFunction) =>
       gift_recipient_name: z.string(),
       gift_recipient_email: z.string(),
       gift_message: z.string(),
-      gift_is_anonymous: z.boolean(),
       gift_sender_display_name: z.string(),
+      /** Bogotá day the gift email goes out (`YYYY-MM-DD`); empty = when the payment is approved. */
+      gift_send_date: z.string(),
       duo_partner_email: z.string(),
       is_quarterly: z.boolean(),
     })
@@ -147,8 +148,8 @@ export const defaultCheckoutFormValues: CheckoutFormValues = {
   gift_recipient_name: '',
   gift_recipient_email: '',
   gift_message: '',
-  gift_is_anonymous: false,
   gift_sender_display_name: '',
+  gift_send_date: '',
   duo_partner_email: '',
   is_quarterly: false,
 };
