@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { classAvailability } from './class-availability';
+import { classAvailability, isListedClass } from './class-availability';
 
 import type { AssistedBookingItem } from '@core/api';
 
@@ -74,5 +74,21 @@ describe('classAvailability', () => {
     const cancelled = booking('other', 'cancelled', '2026-11-10T18:30:00Z', '2026-11-10T19:30:00Z');
 
     expect(classAvailability(FUTURE, [cancelled], NOW).kind).toBe('free');
+  });
+});
+
+describe('isListedClass', () => {
+  it('lists every live class', () => {
+    expect(isListedClass({ is_cancelled: false, start_time: FUTURE.start_time }, NOW)).toBe(true);
+    expect(isListedClass({ start_time: HELD.start_time }, NOW)).toBe(true);
+  });
+
+  it('lists a cancelled class once it has started, so attendance can reactivate it', () => {
+    expect(isListedClass({ is_cancelled: true, start_time: HELD.start_time }, NOW)).toBe(true);
+    expect(isListedClass({ is_cancelled: true, start_time: NOW.toISOString() }, NOW)).toBe(true);
+  });
+
+  it('hides a cancelled class that has not started', () => {
+    expect(isListedClass({ is_cancelled: true, start_time: FUTURE.start_time }, NOW)).toBe(false);
   });
 });

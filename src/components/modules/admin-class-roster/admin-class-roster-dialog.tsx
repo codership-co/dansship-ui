@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { EventoRoster } from '../admin-eventos/evento-roster';
 
 import { AdminRosterTable } from './admin-roster-table';
+import { ClassHistorySection } from './class-cancellation';
 import { RefundClassCreditsDialog } from './refund-class-credits-dialog';
 import { RetroactiveAttendanceDialog } from './retroactive-attendance-dialog';
 
@@ -127,6 +128,7 @@ export function AdminClassRosterDialog({ kind, id, open, onOpenChange, title }: 
                   />
                 </section>
               ) : null}
+              <ClassHistorySection history={roster?.history} />
             </div>
           ) : (
             <EventoRoster rows={eventRows} />
@@ -139,8 +141,9 @@ export function AdminClassRosterDialog({ kind, id, open, onOpenChange, title }: 
           open={isRetroactiveOpen}
           onOpenChange={setIsRetroactiveOpen}
           instructorPaymentDocumentIssued={Boolean(roster?.instructor_payment_document_issued)}
+          instructorPaymentDocumentExcludesClass={Boolean(roster?.instructor_payment_document_excludes_class)}
           rosterIsEmpty={enrolled.length === 0}
-          willReopenAutoCancelledClass={Boolean(roster?.will_reopen_auto_cancelled_class)}
+          cancellation={roster?.cancellation}
           onRegistered={() => void reFetchClass()}
         />
       ) : null}

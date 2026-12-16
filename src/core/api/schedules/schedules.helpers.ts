@@ -98,6 +98,7 @@ export function buildAgendaConflicts(events: Array<AgendaEvent>): Array<AgendaCo
 const CANCEL_CLASS_ERROR_CODES = new Set<string>([
   DANSSHIP_ERROR_CODE.SCHEDULE_CANCEL_NOTE_REQUIRED,
   DANSSHIP_ERROR_CODE.SCHEDULE_CLASS_ALREADY_BILLED,
+  DANSSHIP_ERROR_CODE.SCHEDULE_CLASS_CREDITS_MUST_BE_RETURNED,
 ]);
 
 /** i18n key for a failed published-class cancellation. */

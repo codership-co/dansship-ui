@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
+import { CancelledClassWarning, IssuedCuentaWarning } from '../admin-class-roster';
+
 import { apiErrorCode } from './assisted-errors';
 import { CompanionChooser } from './companion-chooser';
 
@@ -21,7 +23,7 @@ import {
 import { useOrPermissions } from '@contexts';
 import { type CompanionInput, DansshipAPI, type PersonSearchResult, type PublishedClass } from '@core/api';
 import { PERMISSION } from '@core/permissions';
-import { useCallablePromise, useDateLocale } from '@hooks';
+import { useCallablePromise, useDateLocale, usePromise } from '@hooks';
 
 interface BookingConfirmDialogProps {
   person: PersonSearchResult;
@@ -46,6 +48,14 @@ export function BookingConfirmDialog({
   const [gift, setGift] = useState(false);
   const [withCompanion, setWithCompanion] = useState(false);
   const [companion, setCompanion] = useState<CompanionInput | null>(null);
+  // Same warnings as the class roster (ADR-024, addendum 2026-12-15): a cancelled class and an issued cuenta.
+  const { response: rosterResponse, error: rosterError } = usePromise(
+    () => DansshipAPI.bookingsAdmin.getAdminClassRoster(scheduledClass.id),
+    isHeld,
+    [scheduledClass.id],
+  );
+  const roster = rosterResponse?.ok ? rosterResponse.data : undefined;
+  const cancellation = roster?.cancellation ?? null;
   const { call: book, isLoading } = useCallablePromise(
     (payload: Parameters<typeof DansshipAPI.assistedAdmin.book>[0]) => DansshipAPI.assistedAdmin.book(payload),
   );
@@ -53,7 +63,10 @@ export function BookingConfirmDialog({
   const start = parseISO(scheduledClass.start_time);
   const isTwoForOne = scheduledClass.two_for_one_eligible === true && !gift;
   const needsCompanion = withCompanion && isTwoForOne;
-  const canSubmit = !isLoading && (!gift || reason.trim().length > 0) && (!needsCompanion || companion !== null);
+  // A held class waits for its warnings before it can be confirmed, as in the roster.
+  const isLoadingWarnings = isHeld && !rosterResponse && !rosterError;
+  const canSubmit =
+    !isLoading && !isLoadingWarnings && (!gift || reason.trim().length > 0) && (!needsCompanion || companion !== null);
 
   const submit = async () => {
     const { ok, data, error } = await book({
@@ -84,7 +97,9 @@ export function BookingConfirmDialog({
         }),
       );
     } else {
-      toast.success(t(isHeld ? 'class.attendanceDone' : 'class.bookingDone'));
+      toast.success(
+        cancellation ? t('admin:roster.successReactivated') : t(isHeld ? 'class.attendanceDone' : 'class.bookingDone'),
+      );
     }
 
     onDone();
@@ -106,6 +121,13 @@ export function BookingConfirmDialog({
           </DialogDescription>
         </DialogHeader>
         <div className='grid gap-3'>
+          {isHeld && cancellation ? <CancelledClassWarning cancellation={cancellation} /> : null}
+          {isHeld && roster?.instructor_payment_document_issued ? (
+            <IssuedCuentaWarning
+              excludesClass={Boolean(roster.instructor_payment_document_excludes_class)}
+              rosterIsEmpty={roster.enrolled.length === 0}
+            />
+          ) : null}
           <p className='m-0 text-sm text-muted-foreground'>
             {gift ? t('class.noCreditUsed') : t('class.planWillBeUsed')}
           </p>

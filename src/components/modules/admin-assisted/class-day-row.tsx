@@ -43,6 +43,11 @@ function StatusBadges({ entry }: { entry: ClassDayEntry }) {
           2x1
         </Badge>
       ) : null}
+      {entry.published?.is_cancelled ? (
+        <Badge variant='outlineWarning' size='small'>
+          {t('class.status.classCancelled')}
+        </Badge>
+      ) : null}
       {isHeld ? (
         <Badge variant='outlineNeutral' size='small'>
           {t('class.held')}

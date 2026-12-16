@@ -216,7 +216,8 @@
       "attended": "Asistió",
       "noShow": "No asistió",
       "overlap": "Ya tiene una clase a esa hora",
-      "cancelled": "Cancelada"
+      "cancelled": "Cancelada",
+      "classCancelled": "Clase cancelada"
     },
     "markAttendance": "Marcar asistencia",
     "markAttendanceTitle": "Marcar asistencia",
@@ -356,7 +357,8 @@
     "BENEFIT_NOT_REVOCABLE": "Este beneficio ya no se puede revocar.",
     "BENEFIT_FREE_CLASS_PLAN_MISSING": "Falta configurar la clase gratis en el sistema.",
     "LINK_NOT_LIGHT_ACCOUNT": "La cuenta ya tiene contraseña.",
-    "LINK_NO_EMAIL": "La cuenta no tiene correo."
+    "LINK_NO_EMAIL": "La cuenta no tiene correo.",
+    "BOOKING_CLASS_CANCELLED": "Esta clase está cancelada y no se puede reabrir para registrar asistencia."
   },
   "match": {
     "email": {

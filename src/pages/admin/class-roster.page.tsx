@@ -5,7 +5,12 @@ import { Link, useParams } from 'react-router';
 
 import { AdminPageLayout } from '@components/layouts';
 import { SpinnerLoader } from '@components/loaders';
-import { AdminRosterTable, RefundClassCreditsDialog, RetroactiveAttendanceDialog } from '@components/modules';
+import {
+  AdminRosterTable,
+  ClassHistorySection,
+  RefundClassCreditsDialog,
+  RetroactiveAttendanceDialog,
+} from '@components/modules';
 import { FEATURE_FLAG, SecurityGuard, useOrPermissions } from '@contexts';
 import { DansshipAPI } from '@core/api';
 import { PageURLS } from '@core/constants';
@@ -90,6 +95,7 @@ function AdminClassRosterPage() {
               />
             </section>
           ) : null}
+          <ClassHistorySection history={roster.history} />
         </div>
       )}
       {classId ? (
@@ -98,8 +104,9 @@ function AdminClassRosterPage() {
           open={isDialogOpen}
           onOpenChange={setIsDialogOpen}
           instructorPaymentDocumentIssued={Boolean(roster?.instructor_payment_document_issued)}
+          instructorPaymentDocumentExcludesClass={Boolean(roster?.instructor_payment_document_excludes_class)}
           rosterIsEmpty={enrolled.length === 0}
-          willReopenAutoCancelledClass={Boolean(roster?.will_reopen_auto_cancelled_class)}
+          cancellation={roster?.cancellation}
           onRegistered={() => void reFetch()}
         />
       ) : null}

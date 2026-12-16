@@ -1,4 +1,4 @@
-import type { AssistedBookingItem } from '@core/api';
+import type { AssistedBookingItem, PublishedClass } from '@core/api';
 
 /** What the admin can do for a person on one class of the day. */
 export type ClassAvailability =
@@ -59,4 +59,13 @@ export function classAvailability(
   );
 
   return { kind: 'free', cancelled };
+}
+
+/**
+ * Whether the day list offers this class. A cancelled class shows only once it has started: the admin may
+ * still register attendance in it, which reactivates it (ADR-024, addendum 2026-12-15). A cancelled class
+ * that has not started takes no booking.
+ */
+export function isListedClass(item: Pick<PublishedClass, 'is_cancelled' | 'start_time'>, now = new Date()): boolean {
+  return !item.is_cancelled || new Date(item.start_time) <= now;
 }

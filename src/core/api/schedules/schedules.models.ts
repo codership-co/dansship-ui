@@ -99,6 +99,8 @@ export interface EditPublishedClassPayload {
 
 export interface CancelPublishedClassPayload {
   cancellation_note?: string | null;
+  /** False only for a class that already started: no class back, no email (ADR-012, 2026-12-16). */
+  return_class_credits?: boolean;
 }
 
 export interface CopyWeekPayload {

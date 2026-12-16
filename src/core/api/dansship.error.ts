@@ -72,6 +72,7 @@ export enum DANSSHIP_ERROR_CODE {
   INVALID_SCHEDULE_STATE = 'INVALID_SCHEDULE_STATE', // BUSINESS_RULE_VIOLATION = Schedule state transition is invalid (e.g., can only edit unpublished schedules) |
   SCHEDULE_CANCEL_NOTE_REQUIRED = 'SCHEDULE_CANCEL_NOTE_REQUIRED', // BUSINESS_RULE_VIOLATION = Cancelling a class that already started requires a cancellation note |
   SCHEDULE_CLASS_ALREADY_BILLED = 'SCHEDULE_CLASS_ALREADY_BILLED', // CONFLICT = Class is in an issued instructor payment document; void it before cancelling |
+  SCHEDULE_CLASS_CREDITS_MUST_BE_RETURNED = 'SCHEDULE_CLASS_CREDITS_MUST_BE_RETURNED', // BUSINESS_RULE_VIOLATION = Only a class that already started can be cancelled without giving the class back |
   AGENDA_INVALID_RANGE = 'AGENDA_INVALID_RANGE', // VALIDATION_ERROR = Invalid date range for agenda query (e.g., start_date > end_date) |
   AGENDA_ROOM_OCCUPANCY_CONFLICT = 'AGENDA_ROOM_OCCUPANCY_CONFLICT', // CONFLICT = Room occupancy rule violation (cross-domain scheduling conflict) |
   INSTRUCTOR_SCHEDULE_CONFLICT = 'INSTRUCTOR_SCHEDULE_CONFLICT', // CONFLICT = Instructor is already in an overlapping class or event session |
@@ -96,7 +97,7 @@ export enum DANSSHIP_ERROR_CODE {
   BOOKING_INSTRUCTOR_OWN_CLASS = 'BOOKING_INSTRUCTOR_OWN_CLASS', // VALIDATION_ERROR = Instructor cannot book the class they are assigned to teach |
   BOOKING_INSTRUCTOR_TEACHING_OVERLAP = 'BOOKING_INSTRUCTOR_TEACHING_OVERLAP', // VALIDATION_ERROR = Instructor cannot book a class that overlaps a teaching assignment |
   BOOKING_ALREADY_BOOKED = 'BOOKING_ALREADY_BOOKED', // VALIDATION_ERROR = The user already has a booking for this class |
-  BOOKING_CLASS_CANCELLED = 'BOOKING_CLASS_CANCELLED', // VALIDATION_ERROR = Class is cancelled and cannot be reopened for retroactive attendance |
+  BOOKING_CLASS_CANCELLED = 'BOOKING_CLASS_CANCELLED', // VALIDATION_ERROR = Class is cancelled and cannot take this booking: not started, draft week, or a seat already held |
   BOOKING_NOT_CANCELLABLE = 'BOOKING_NOT_CANCELLABLE', // BUSINESS_RULE_VIOLATION = Booking is not active and cannot be cancelled |
   TWO_FOR_ONE_NOT_ELIGIBLE = 'TWO_FOR_ONE_NOT_ELIGIBLE',
   TWO_FOR_ONE_COMPANION_NOT_FOUND = 'TWO_FOR_ONE_COMPANION_NOT_FOUND',
@@ -461,6 +462,7 @@ const SKIP_API_ERROR_CODES = new Set<DANSSHIP_ERROR_CODE>([
   DANSSHIP_ERROR_CODE.INVALID_SCHEDULE_STATE,
   DANSSHIP_ERROR_CODE.SCHEDULE_CANCEL_NOTE_REQUIRED,
   DANSSHIP_ERROR_CODE.SCHEDULE_CLASS_ALREADY_BILLED,
+  DANSSHIP_ERROR_CODE.SCHEDULE_CLASS_CREDITS_MUST_BE_RETURNED,
   DANSSHIP_ERROR_CODE.STUDIO_RENTAL_LEAD_TIME_REQUIRED,
   DANSSHIP_ERROR_CODE.STUDIO_RENTAL_INVALID_REQUEST,
   DANSSHIP_ERROR_CODE.STUDIO_RENTAL_SLOT_CONFLICT,
