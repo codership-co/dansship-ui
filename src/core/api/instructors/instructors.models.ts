@@ -95,6 +95,8 @@ export interface RosterStudent {
   created_at: string;
   is_instructor_benefit?: boolean;
   is_two_for_one?: boolean;
+  /** Celebrates on the class's Bogotá day (ADR-075). The birth date itself is never sent. */
+  has_birthday_on_class_day?: boolean;
 }
 
 export interface ClassRosterResponse {

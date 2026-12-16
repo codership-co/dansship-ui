@@ -423,3 +423,36 @@ export interface ClassRecoveryReport {
   returned_to_wallet_amount: number | string;
   by_plan: Array<ClassRecoveryReportPlanRow>;
 }
+
+/** Birthdays report (ADR-075). Only day and month: never the year or the age. */
+export type BirthdayPeriod = 'week' | 'next_week' | 'month';
+export type BirthdayGroup = 'community' | 'instructors' | 'all';
+export type BirthdayTag = 'instructor' | 'area_leader' | 'substitute' | 'community' | 'minor';
+
+export interface BirthdayFilters {
+  period: BirthdayPeriod;
+  group: BirthdayGroup;
+  /** 1–12, only for `period: 'month'`. */
+  month?: number;
+}
+
+export interface BirthdayReportItem {
+  user_id: string;
+  full_name: string;
+  birth_day: number;
+  birth_month: number;
+  /** Day inside the period (`yyyy-MM-dd`), for the weekday label. */
+  celebration_date: string;
+  is_today: boolean;
+  tags: Array<BirthdayTag>;
+  /** For a minor: the guardian's contact. */
+  email: string | null;
+  phone: string | null;
+  guardian_name: string | null;
+}
+
+export interface BirthdayReport {
+  period_start: string;
+  period_end: string;
+  items: Array<BirthdayReportItem>;
+}

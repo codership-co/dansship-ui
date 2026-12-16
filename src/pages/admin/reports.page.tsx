@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router';
 
 import { SectionHeading } from '@components/containers';
 import {
+  BirthdayReport,
   ClassFeedbackTable,
   FinancialReports,
   InstructorPerformanceTable,
@@ -36,6 +37,7 @@ function AdminReportsPage() {
         canOperations ? { value: 'operations', label: t('admin:reports.tabs.operations') } : null,
         canFinance ? { value: 'finance', label: t('admin:reports.tabs.finance') } : null,
         canStudents ? { value: 'students', label: t('admin:reports.tabs.students') } : null,
+        canStudents ? { value: 'birthdays', label: t('admin:reports.tabs.birthdays') } : null,
         canInstructors ? { value: 'instructors', label: t('admin:reports.tabs.instructors') } : null,
         canClassFeedback
           ? {
@@ -97,6 +99,11 @@ function AdminReportsPage() {
         {canStudents && (
           <TabsContent value='students' className='outline-none'>
             <StudentReports />
+          </TabsContent>
+        )}
+        {canStudents && (
+          <TabsContent value='birthdays' className='outline-none'>
+            <BirthdayReport />
           </TabsContent>
         )}
         {canInstructors && (

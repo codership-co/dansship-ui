@@ -47,7 +47,8 @@
     "studentAddedSuccess": "Alumno agregado exitosamente",
     "studentAddFailed": "Error al agregar alumno",
     "addFailedTitle": "Error al Agregar",
-    "noLevel": "Sin nivel"
+    "noLevel": "Sin nivel",
+    "birthdayOnClassDay": "Cumple años el día de esta clase"
   },
   "profile": {
     "title": "Perfil de Instructor",

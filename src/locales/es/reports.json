@@ -277,5 +277,52 @@
     },
     "refundedValue": "{{count}} · {{amount}}",
     "note": "Ingreso sacrificado = precio normal menos lo cobrado, solo en compras con el descuento. Incluye regalos; los regalos devueltos a la billetera se muestran aparte."
+  },
+  "birthdays": {
+    "title": "Cumpleaños",
+    "count_one": "{{count}} cumpleaños",
+    "count_other": "{{count}} cumpleaños",
+    "period": "Período",
+    "month": "Mes",
+    "group": "Grupo",
+    "periods": {
+      "week": "Esta semana",
+      "next_week": "Próxima semana",
+      "month": "Mes"
+    },
+    "groups": {
+      "community": "Comunidad Dansship",
+      "instructors": "Instructores",
+      "all": "Todos"
+    },
+    "groupHints": {
+      "community": "Personas que tuvieron, tienen o tendrán un plan en una ventana de 30 días (Comunidad Dansship).",
+      "instructors": "Instructores, líderes de área y sustitutos.",
+      "all": "Todas las cuentas activas con fecha de nacimiento, también menores y personas sin plan."
+    },
+    "tags": {
+      "instructor": "Instructor",
+      "area_leader": "Líder de área",
+      "substitute": "Sustituto",
+      "community": "Comunidad Dansship",
+      "minor": "Menor"
+    },
+    "columns": {
+      "day": "Día",
+      "name": "Nombre",
+      "type": "Tipo",
+      "contact": "Contacto",
+      "actions": "Acciones"
+    },
+    "todayLabel": "Cumple años hoy",
+    "guardian": "Acudiente: {{name}}",
+    "noContact": "Sin contacto",
+    "empty": "No hay cumpleaños en este período.",
+    "viewProfile": "Ver perfil",
+    "exportCsv": "Exportar CSV",
+    "exportCsvFailed": "No pudimos descargar el CSV. Intenta de nuevo.",
+    "loadFailed": "No pudimos cargar los cumpleaños. Intenta de nuevo.",
+    "weeklyEmailTitle": "Correo semanal de cumpleaños",
+    "weeklyEmailDescription": "Una vez por semana el equipo recibe por correo los cumpleaños de los próximos 7 días: instructores, Comunidad Dansship y menores. Si nadie cumple años, no se envía. Se apaga en Configuración de Notificaciones."
   }
 }

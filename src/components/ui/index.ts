@@ -15,3 +15,4 @@ export * from './tabs';
 export * from './switch';
 export * from './calendar';
 export * from './textarea';
+export * from './birthday-cake';
