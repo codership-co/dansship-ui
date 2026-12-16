@@ -6,7 +6,17 @@ import { LuCircleCheck, LuSearch, LuCircleX } from 'react-icons/lu';
 import { Link } from 'react-router';
 
 import { SpinnerLoader, Spinner } from '@components/loaders';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Input, Badge } from '@components/ui';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Input,
+  Badge,
+  BirthdayCake,
+} from '@components/ui';
 import { useOrPermissions } from '@contexts';
 import { DansshipAPI, InstructorUserSearchResult, RosterStudent } from '@core/api';
 import { PageURLS } from '@core/constants';
@@ -41,6 +51,10 @@ function StudentName({ classId, student }: { classId: string; student: RosterStu
     </Badge>
   ) : null;
 
+  const birthday = student.has_birthday_on_class_day ? (
+    <BirthdayCake label={t('instructor:roster.birthdayOnClassDay')} />
+  ) : null;
+
   const nameNode = canViewProfile ? (
     <Link
       to={PageURLS.instructor.studentProfile(classId, student.user_id)}
@@ -56,6 +70,7 @@ function StudentName({ classId, student }: { classId: string; student: RosterStu
   return (
     <span className='inline-flex min-w-0 items-center gap-2'>
       {nameNode}
+      {birthday}
       {tag}
     </span>
   );

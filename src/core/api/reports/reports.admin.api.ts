@@ -7,6 +7,8 @@ import type {
   AcquisitionReport,
   AttendanceReport,
   BenefitCostReport,
+  BirthdayFilters,
+  BirthdayReport,
   CashRevenueReport,
   ClassCancellationReport,
   ClassOccupancyReport,
@@ -228,6 +230,19 @@ export class ReportsAdminAPI {
     await this.downloadCsv('/admin/reports/active-students-list.csv', 'estudiantes-activos.csv');
   }
 
+  async getBirthdays(filters: BirthdayFilters) {
+    return this.httpClient.callNoError<BirthdayReport>({
+      path: '/admin/reports/birthdays',
+      method: 'GET',
+      timeoutMs: REPORT_GET_TIMEOUT_MS,
+      params: this.birthdayParams(filters),
+    });
+  }
+
+  async exportBirthdaysCsv(filters: BirthdayFilters) {
+    await this.downloadCsv('/admin/reports/birthdays.csv', 'cumpleanos.csv', this.birthdayParams(filters));
+  }
+
   async getPromotionCost(startDate?: string, endDate?: string) {
     return this.httpClient.callNoError<PromotionCostReport>({
       path: '/admin/reports/promotion-cost',
@@ -333,6 +348,14 @@ export class ReportsAdminAPI {
 
   private async downloadCsv(path: string, filename: string, params: Record<string, string | undefined> = {}) {
     await downloadCsvFile(path, filename, params);
+  }
+
+  private birthdayParams({ period, group, month }: BirthdayFilters) {
+    return {
+      period,
+      group,
+      month: period === 'month' && month ? String(month) : undefined,
+    };
   }
 
   private dateParams(startDate?: string, endDate?: string): DateRangeParams {
