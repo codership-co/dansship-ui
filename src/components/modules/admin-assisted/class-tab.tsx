@@ -59,7 +59,7 @@ function dayEntries(
   return [...fromClasses, ...orphans].sort((left, right) => left.startTime.localeCompare(right.startTime));
 }
 
-function ClassPanel({ person }: { person: PersonSearchResult }) {
+export function ClassPanel({ person }: { person: PersonSearchResult }) {
   const { t } = useTranslation('assisted');
   const [day, setDay] = useState(todayInBogota);
   const [booking, setBooking] = useState<PublishedClass | null>(null);
@@ -71,10 +71,14 @@ function ClassPanel({ person }: { person: PersonSearchResult }) {
   const [refreshKey, setRefreshKey] = useState(0);
   const refresh = () => setRefreshKey(value => value + 1);
   const { startAt, endAt } = getColombiaWeekRangeUtc(getMonday(new Date(`${day}T12:00:00`)));
+  /*
+   * Refetched after every action too: a booking changes the class's count, and attendance in a
+   * cancelled class reactivates it (ADR-024, addendum 2026-12-15).
+   */
   const { response, isLoading } = usePromise(
     () => DansshipAPI.schedules.getPublishedClassesByRange(startAt, endAt),
     Boolean(day),
-    [startAt, endAt],
+    [startAt, endAt, refreshKey],
   );
   const { response: bookingsResponse } = usePromise(
     () => DansshipAPI.assistedAdmin.listBookingsForDay(person.id, day),
