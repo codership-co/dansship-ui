@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 
 import { formatSendMoment, giftSendState } from './gift-dates';
 
-import { DansshipAPI } from '@core/api';
+import { DansshipAPI, GiftListItem } from '@core/api';
 import { PageURLS } from '@core/constants';
 import { colombiaToday, toCalendarDay } from '@helpers';
 import { usePromise } from '@hooks';
@@ -22,18 +22,32 @@ export function GiftPaymentResult({ paymentIntentId }: { paymentIntentId: string
   const [isDownloading, setIsDownloading] = useState(false);
   const { response } = usePromise(() => DansshipAPI.gifts.listSent(), true, [paymentIntentId]);
   const gift = response?.ok ? response.data.find(item => item.payment_intent_id === paymentIntentId) : undefined;
-  const when = gift
-    ? {
-        sent: t('gifts:result.sent', { name: gift.recipient_name }),
-        cancelled: t('gifts:result.claimed', { name: gift.recipient_name }),
-        scheduled: t('gifts:result.goesOutOn', {
-          name: gift.recipient_name,
-          moment: formatSendMoment(gift.scheduled_send_date ?? '', gift.send_hour, i18n.language),
-        }),
-        onApproval: t('gifts:result.goesOutOnApproval', { name: gift.recipient_name }),
-        soon: t('gifts:result.goesOutSoon', { name: gift.recipient_name }),
-      }[giftSendState(gift, toCalendarDay(colombiaToday()))]
-    : null;
+
+  /*
+   * Only the line for the current state is built: a gift with no chosen day has no
+   * date to format (formatting it threw and broke the whole page).
+   */
+  function sendLine(item: GiftListItem): string {
+    const name = item.recipient_name;
+
+    switch (giftSendState(item, toCalendarDay(colombiaToday()))) {
+      case 'sent':
+        return t('gifts:result.sent', { name });
+      case 'cancelled':
+        return t('gifts:result.claimed', { name });
+      case 'scheduled':
+        return t('gifts:result.goesOutOn', {
+          name,
+          moment: formatSendMoment(item.scheduled_send_date ?? '', item.send_hour, i18n.language),
+        });
+      case 'onApproval':
+        return t('gifts:result.goesOutOnApproval', { name });
+      case 'soon':
+        return t('gifts:result.goesOutSoon', { name });
+    }
+  }
+
+  const when = gift ? sendLine(gift) : null;
   const isReady = Boolean(gift?.can_download_card);
 
   const download = async () => {
