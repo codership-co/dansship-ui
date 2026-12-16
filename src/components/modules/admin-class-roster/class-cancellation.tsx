@@ -144,6 +144,9 @@ export function ClassHistorySection({ history }: { history?: Array<ClassHistoryE
                 <span className='text-muted-foreground'>· {historyActor(t, entry)}</span>
               </span>
               {detail ? <span className='text-muted-foreground'>{detail}</span> : null}
+              {entry.kind === 'cancelled' && entry.credits_withheld ? (
+                <span className='text-muted-foreground'>{t('admin:roster.history.creditsWithheld')}</span>
+              ) : null}
             </li>
           );
         })}

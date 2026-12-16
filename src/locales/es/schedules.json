@@ -55,6 +55,8 @@
   "cancellationNotePlaceholder": "Ej. quórum insuficiente, fuerza mayor…",
   "cancellationNoteHelp": "Esta nota es solo para administración e informes. Los estudiantes no la verán.",
   "cancelPastClassWarning": "Esta clase ya ocurrió. Al cancelarla se anularán las asistencias registradas, se devolverá la clase al plan de cada estudiante inscrito, se les notificará y la clase no contará para el pago del instructor.",
+  "cancelPastClassWithheldWarning": "Esta clase ya ocurrió. Al cancelarla se anularán las asistencias registradas y la clase no contará para el pago del instructor. No se les devolverá la clase a las inscritas ni se les avisará.",
+  "returnClassCredits": "Devolver la clase a las inscritas",
   "cancellationNoteRequiredLabel": "Motivo de la cancelación (obligatorio)",
   "cancellationNoteRequiredPlaceholder": "Ej. el instructor llegó extremadamente tarde",
   "pastClassInfo": "Esta clase ya ocurrió. Solo puedes cancelarla.",

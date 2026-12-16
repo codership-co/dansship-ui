@@ -135,6 +135,8 @@ export interface ClassHistoryEntry {
   attendee_name?: string | null;
   /** Cancellations only. */
   note?: string | null;
+  /** Cancellations only: a past class cancelled without giving the class back (ADR-012, 2026-12-16). */
+  credits_withheld?: boolean;
 }
 
 export interface InstructorStudentProfile {

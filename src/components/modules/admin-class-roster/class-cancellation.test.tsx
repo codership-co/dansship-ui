@@ -107,5 +107,26 @@ describe('ClassHistorySection', () => {
     expect(screen.getAllByText('· Andrea Gómez (admin)')).toHaveLength(2);
     expect(screen.getByText('Nota: «Quorum»')).toBeInTheDocument();
     expect(screen.getByText('Al registrar la asistencia de Laura Beltrán')).toBeInTheDocument();
+    expect(screen.queryByText('Sin devolver la clase a las inscritas')).not.toBeInTheDocument();
+  });
+
+  it('marks a past class cancelled without giving the class back', () => {
+    render(
+      <ClassHistorySection
+        history={[
+          {
+            kind: 'cancelled',
+            occurred_at: CANCELLED_AT,
+            by_system: false,
+            actor_name: 'Andrea Gómez',
+            note: 'Acordaron no tomar la clase',
+            credits_withheld: true,
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText('Nota: «Acordaron no tomar la clase»')).toBeInTheDocument();
+    expect(screen.getByText('Sin devolver la clase a las inscritas')).toBeInTheDocument();
   });
 });

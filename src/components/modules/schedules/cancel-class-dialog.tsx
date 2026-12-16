@@ -1,4 +1,4 @@
-import { Button } from 'polpo/components';
+import { Button, Checkbox } from 'polpo/components';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -6,12 +6,21 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, Label } from '@compon
 
 const CANCELLATION_NOTE_MAX_LENGTH = 2000;
 
+export interface CancelClassChoice {
+  cancellationNote: string | null;
+  /** False only for a class that already happened (ADR-012, addendum 2026-12-16). */
+  returnClassCredits: boolean;
+}
+
 interface CancelClassDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onConfirm: (cancellationNote: string | null) => Promise<void> | void;
+  onConfirm: (choice: CancelClassChoice) => Promise<void> | void;
   isCancelling?: boolean;
-  /** The class already happened: warn about the side effects and require a reason. */
+  /**
+   * The class already happened: warn about the side effects, require a reason
+   * and let the admin choose whether the students get the class back.
+   */
   isPastClass?: boolean;
 }
 
@@ -24,11 +33,16 @@ export function CancelClassDialog({
 }: CancelClassDialogProps) {
   const { t } = useTranslation();
   const [cancellationNote, setCancellationNote] = useState('');
+  const [returnClassCredits, setReturnClassCredits] = useState(true);
   const trimmedNote = cancellationNote.trim();
   const isNoteMissing = isPastClass && trimmedNote === '';
+  const withholdsCredits = isPastClass && !returnClassCredits;
 
   useEffect(() => {
-    if (!open) setCancellationNote('');
+    if (!open) {
+      setCancellationNote('');
+      setReturnClassCredits(true);
+    }
   }, [open]);
 
   return (
@@ -39,7 +53,7 @@ export function CancelClassDialog({
         </DialogHeader>
         {isPastClass ? (
           <p className='rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900'>
-            {t('schedules:cancelPastClassWarning')}
+            {t(withholdsCredits ? 'schedules:cancelPastClassWithheldWarning' : 'schedules:cancelPastClassWarning')}
           </p>
         ) : (
           <p className='text-sm text-muted-foreground'>{t('schedules:cancelClassConfirm')}</p>
@@ -64,6 +78,14 @@ export function CancelClassDialog({
           />
           <p className='text-xs text-gray-500'>{t('schedules:cancellationNoteHelp')}</p>
         </div>
+        {isPastClass && (
+          <Checkbox
+            label={t('schedules:returnClassCredits')}
+            name='return_class_credits'
+            value={returnClassCredits}
+            setValue={() => setReturnClassCredits(current => !current)}
+          />
+        )}
         <div className='flex justify-end gap-2 pt-2'>
           <Button
             color='primary'
@@ -78,7 +100,9 @@ export function CancelClassDialog({
             color='alert'
             variant='solid'
             type='button'
-            onClick={() => void onConfirm(trimmedNote || null)}
+            onClick={() =>
+              void onConfirm({ cancellationNote: trimmedNote || null, returnClassCredits: !withholdsCredits })
+            }
             disabled={isCancelling || isNoteMissing}
           >
             {isCancelling ? t('common:deleting') : t('schedules:cancelClassBtn')}

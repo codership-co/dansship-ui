@@ -61,7 +61,9 @@ describe('ClassSlotModal past-class mode', () => {
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Llegó tarde' } });
     fireEvent.click(screen.getAllByRole('button', { name: 'Cancelar Clase' }).at(-1)!);
 
-    await waitFor(() => expect(onDelete).toHaveBeenCalledWith({ cancellationNote: 'Llegó tarde' }));
+    await waitFor(() =>
+      expect(onDelete).toHaveBeenCalledWith({ cancellationNote: 'Llegó tarde', returnClassCredits: true }),
+    );
     expect(screen.getByRole('textbox')).toHaveValue('Llegó tarde');
   });
 

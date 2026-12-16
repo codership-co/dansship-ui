@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { LuCircleCheck, LuOctagonAlert, LuLoaderCircle } from 'react-icons/lu';
 import { z } from 'zod';
 
-import { CancelClassDialog } from './cancel-class-dialog';
+import { type CancelClassChoice, CancelClassDialog } from './cancel-class-dialog';
 
 import { ConfirmDialog } from '@components/modals';
 import {
@@ -75,7 +75,7 @@ interface ClassSlotModalProps {
   onClose: () => void;
   onSubmit: (data: ClassSlotFormValues) => Promise<void> | void;
   /** Resolve `false` when deletion/cancellation failed to keep the confirmation open. */
-  onDelete?: (options?: { cancellationNote?: string | null }) => Promise<boolean | void> | boolean | void;
+  onDelete?: (options?: Partial<CancelClassChoice>) => Promise<boolean | void> | boolean | void;
   initialData?: ScheduledClass | null;
   // Options
   rooms: Array<Room>;
@@ -267,10 +267,14 @@ export function ClassSlotModal({
   const isReadOnlyCancelled = isPublishedEdit && isCancelled;
   const isPublishedScheduleLocked = isPublishedEdit && Boolean(initialData?.has_active_bookings);
 
-  const handleDelete = async (cancellationNote?: string | null) => {
+  const handleDelete = async (choice?: CancelClassChoice) => {
     if (!onDelete) return;
 
-    const succeeded = await onDelete(isPublishedEdit ? { cancellationNote: cancellationNote ?? null } : undefined);
+    const succeeded = await onDelete(
+      isPublishedEdit
+        ? { cancellationNote: choice?.cancellationNote ?? null, returnClassCredits: choice?.returnClassCredits ?? true }
+        : undefined,
+    );
 
     if (succeeded !== false) setIsDeleteConfirmOpen(false);
   };

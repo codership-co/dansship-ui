@@ -284,12 +284,16 @@ function AdminScheduleBuilderPage() {
   const isEditingPastClass = editingClass !== null && isPublishedEditMode && isClassInPast(editingClass);
 
   /** Resolves false when the cancellation failed, so the modal keeps the admin's note. */
-  const handleDeleteClass = async (options?: { cancellationNote?: string | null }): Promise<boolean> => {
+  const handleDeleteClass = async (options?: {
+    cancellationNote?: string | null;
+    returnClassCredits?: boolean;
+  }): Promise<boolean> => {
     if (!editingClass) return false;
 
     if (isPublishedEditMode) {
       const cancelled = await cancelPublishedClass(selectedWeekId, editingClass.id, {
         cancellation_note: options?.cancellationNote ?? null,
+        return_class_credits: options?.returnClassCredits ?? true,
       });
 
       if (!cancelled) return false;

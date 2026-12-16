@@ -599,7 +599,8 @@
       "unknownPerson": "Un admin",
       "note": "Nota: «{{note}}»",
       "reactivatedBy": "Al registrar la asistencia de {{name}}",
-      "reactivatedByUnknown": "Al registrar una asistencia"
+      "reactivatedByUnknown": "Al registrar una asistencia",
+      "creditsWithheld": "Sin devolver la clase a las inscritas"
     }
   },
   "reports": {
