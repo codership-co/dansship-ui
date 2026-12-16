@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { type ClassDayEntry, ClassDayRow, type ClassDayRowActions } from './class-day-row';
 
@@ -53,8 +53,18 @@ const entry = (availability: ClassDayEntry['availability']): ClassDayEntry => ({
   availability,
 });
 
+// The row compares the class start with the clock: freeze it before the class.
+const NOW = new Date('2026-12-01T12:00:00Z');
+
 describe('ClassDayRow', () => {
-  afterEach(cleanup);
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+  });
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
 
   it('offers the 2x1 companion only when the booking can take one', () => {
     const { rerender } = render(
@@ -114,7 +124,7 @@ describe('ClassDayRow', () => {
 
   it('marks a cancelled class that already started and still offers attendance', () => {
     const handlers = actions();
-    const cancelled = { ...published, is_cancelled: true, start_time: '2026-12-05T16:00:00Z' } as PublishedClass;
+    const cancelled = { ...published, is_cancelled: true, start_time: '2026-11-28T16:00:00Z' } as PublishedClass;
 
     render(
       <ClassDayRow
