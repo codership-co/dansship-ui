@@ -111,4 +111,20 @@ describe('ClassDayRow', () => {
     expect(screen.getByRole('button', { name: 'Reservar' })).toBeDisabled();
     expect(screen.getByText('Ya tiene una clase a esa hora')).toBeTruthy();
   });
+
+  it('marks a cancelled class that already started and still offers attendance', () => {
+    const handlers = actions();
+    const cancelled = { ...published, is_cancelled: true, start_time: '2026-12-05T16:00:00Z' } as PublishedClass;
+
+    render(
+      <ClassDayRow
+        entry={{ ...entry({ kind: 'free' }), published: cancelled, startTime: cancelled.start_time }}
+        actions={handlers}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Registrar asistencia' }));
+
+    expect(screen.getByText('Clase cancelada')).toBeTruthy();
+    expect(handlers.onBook).toHaveBeenCalledWith(cancelled);
+  });
 });

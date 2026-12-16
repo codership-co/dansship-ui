@@ -105,9 +105,36 @@ export interface ClassRosterResponse {
   capacity: number;
   start_time?: string;
   can_register_retroactive_attendance?: boolean;
-  will_reopen_auto_cancelled_class?: boolean;
+  /** Registering attendance will reactivate this cancelled class, whoever cancelled it (ADR-024). */
+  will_reopen_cancelled_class?: boolean;
+  /** Current cancellation of the class; null when it is not cancelled. Admin roster only. */
+  cancellation?: ClassCancellation | null;
+  /** Cancellations and reactivations, oldest first. Admin roster only. */
+  history?: Array<ClassHistoryEntry>;
   instructor_payment_document_issued?: boolean;
+  /** The issued cuenta covers the class's day but not the class: it was cancelled when the cuenta was issued. */
+  instructor_payment_document_excludes_class?: boolean;
   refundable_count?: number;
+}
+
+export interface ClassCancellation {
+  cancelled_at: string;
+  /** No person cancelled it (nightly empty-class job or instructor confirmation rule). */
+  by_system: boolean;
+  cancelled_by_name?: string | null;
+  note?: string | null;
+}
+
+export interface ClassHistoryEntry {
+  kind: 'cancelled' | 'reactivated';
+  occurred_at: string;
+  by_system: boolean;
+  /** Who cancelled it, or who registered the attendance that reactivated it. */
+  actor_name?: string | null;
+  /** Reactivations only: whose attendance reactivated the class. */
+  attendee_name?: string | null;
+  /** Cancellations only. */
+  note?: string | null;
 }
 
 export interface InstructorStudentProfile {

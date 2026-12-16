@@ -96,7 +96,7 @@ export enum DANSSHIP_ERROR_CODE {
   BOOKING_INSTRUCTOR_OWN_CLASS = 'BOOKING_INSTRUCTOR_OWN_CLASS', // VALIDATION_ERROR = Instructor cannot book the class they are assigned to teach |
   BOOKING_INSTRUCTOR_TEACHING_OVERLAP = 'BOOKING_INSTRUCTOR_TEACHING_OVERLAP', // VALIDATION_ERROR = Instructor cannot book a class that overlaps a teaching assignment |
   BOOKING_ALREADY_BOOKED = 'BOOKING_ALREADY_BOOKED', // VALIDATION_ERROR = The user already has a booking for this class |
-  BOOKING_CLASS_CANCELLED = 'BOOKING_CLASS_CANCELLED', // VALIDATION_ERROR = Class is cancelled and cannot be reopened for retroactive attendance |
+  BOOKING_CLASS_CANCELLED = 'BOOKING_CLASS_CANCELLED', // VALIDATION_ERROR = Class is cancelled and cannot take this booking: not started, draft week, or a seat already held |
   BOOKING_NOT_CANCELLABLE = 'BOOKING_NOT_CANCELLABLE', // BUSINESS_RULE_VIOLATION = Booking is not active and cannot be cancelled |
   TWO_FOR_ONE_NOT_ELIGIBLE = 'TWO_FOR_ONE_NOT_ELIGIBLE',
   TWO_FOR_ONE_COMPANION_NOT_FOUND = 'TWO_FOR_ONE_COMPANION_NOT_FOUND',

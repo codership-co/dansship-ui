@@ -1,8 +1,10 @@
 import { Button } from 'polpo/components';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuSearch, LuTriangleAlert } from 'react-icons/lu';
+import { LuSearch } from 'react-icons/lu';
 import { toast } from 'sonner';
+
+import { CancelledClassWarning, IssuedCuentaWarning } from './class-cancellation';
 
 import { SpinnerLoader } from '@components/loaders';
 import {
@@ -15,7 +17,13 @@ import {
   Input,
   Label,
 } from '@components/ui';
-import { type AdminBookClassPayload, DANSSHIP_ERROR_CODE, DansshipAPI, DansshipAPIError } from '@core/api';
+import {
+  type AdminBookClassPayload,
+  type ClassCancellation,
+  DANSSHIP_ERROR_CODE,
+  DansshipAPI,
+  DansshipAPIError,
+} from '@core/api';
 import { useCallablePromise, usePromise } from '@hooks';
 
 interface RetroactiveAttendanceDialogProps {
@@ -23,8 +31,11 @@ interface RetroactiveAttendanceDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   instructorPaymentDocumentIssued: boolean;
+  /** The issued cuenta does not include this class: it was cancelled when the cuenta was issued. */
+  instructorPaymentDocumentExcludesClass?: boolean;
   rosterIsEmpty: boolean;
-  willReopenAutoCancelledClass?: boolean;
+  /** The class is cancelled: registering attendance reactivates it (ADR-024, addendum 2026-12-15). */
+  cancellation?: ClassCancellation | null;
   onRegistered: () => void;
 }
 
@@ -33,8 +44,9 @@ export function RetroactiveAttendanceDialog({
   open,
   onOpenChange,
   instructorPaymentDocumentIssued,
+  instructorPaymentDocumentExcludesClass = false,
   rosterIsEmpty,
-  willReopenAutoCancelledClass = false,
+  cancellation = null,
   onRegistered,
 }: RetroactiveAttendanceDialogProps) {
   const { t } = useTranslation();
@@ -113,7 +125,7 @@ export function RetroactiveAttendanceDialog({
     });
 
     if (ok) {
-      toast.success(t('admin:roster.success'));
+      toast.success(t(cancellation ? 'admin:roster.successReactivated' : 'admin:roster.success'));
       onOpenChange(false);
       onRegistered();
 
@@ -150,7 +162,7 @@ export function RetroactiveAttendanceDialog({
     } else {
       toast.error(t('admin:bookings.errorDescription'));
     }
-  }, [adminBookClassPromise, classId, onOpenChange, onRegistered, selectedUserId, t]);
+  }, [adminBookClassPromise, cancellation, classId, onOpenChange, onRegistered, selectedUserId, t]);
 
   const shouldShowUserEmptyState = !isLoadingUsers && emailQuery.length >= 3 && (!users?.ok || users.data.length === 0);
 
@@ -159,24 +171,12 @@ export function RetroactiveAttendanceDialog({
       <DialogContent className='sm:max-w-lg'>
         <DialogHeader>
           <DialogTitle>{t('admin:roster.dialogTitle')}</DialogTitle>
-          <DialogDescription>
-            {willReopenAutoCancelledClass
-              ? t('admin:roster.dialogDescriptionReopen')
-              : t('admin:roster.dialogDescription')}
-          </DialogDescription>
+          <DialogDescription>{t('admin:roster.dialogDescription')}</DialogDescription>
         </DialogHeader>
 
+        {cancellation ? <CancelledClassWarning cancellation={cancellation} /> : null}
         {instructorPaymentDocumentIssued ? (
-          <div
-            role='alert'
-            className='flex gap-3 rounded-md border border-warning-200 bg-warning-50 px-3 py-3 text-sm text-warning-800'
-          >
-            <LuTriangleAlert className='mt-0.5 h-5 w-5 shrink-0' aria-hidden />
-            <div className='grid gap-1'>
-              <p className='font-semibold'>{t('admin:roster.cuentaWarningTitle')}</p>
-              <p>{rosterIsEmpty ? t('admin:roster.cuentaWarningEmptyRoster') : t('admin:roster.cuentaWarningBody')}</p>
-            </div>
-          </div>
+          <IssuedCuentaWarning excludesClass={instructorPaymentDocumentExcludesClass} rosterIsEmpty={rosterIsEmpty} />
         ) : null}
 
         <div className='space-y-2' ref={userDropdownRef}>

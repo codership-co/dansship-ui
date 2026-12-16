@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { AttendanceDialog } from './attendance-dialog';
 import { BookingConfirmDialog } from './booking-confirm-dialog';
 import { AddCompanionDialog, CancelBookingDialog, ReimburseDialog } from './booking-dialogs';
-import { classAvailability } from './class-availability';
+import { classAvailability, isListedClass } from './class-availability';
 import { ClassDayRow, type ClassDayEntry, type ClassDayRowActions } from './class-day-row';
 import { PersonGate } from './person-gate';
 
@@ -30,15 +30,18 @@ function dayEntries(
   published: Array<PublishedClass>,
   bookings: Array<AssistedBookingItem>,
   day: string,
+  now = new Date(),
 ): Array<ClassDayEntry> {
-  const classes = published.filter(item => !item.is_cancelled && BOGOTA_DAY.format(new Date(item.start_time)) === day);
+  const classes = published.filter(
+    item => isListedClass(item, now) && BOGOTA_DAY.format(new Date(item.start_time)) === day,
+  );
   const known = new Set(classes.map(item => item.id));
   const fromClasses = classes.map(item => ({
     id: item.id,
     name: item.class_definition?.name ?? '',
     startTime: item.start_time,
     published: item,
-    availability: classAvailability(item, bookings),
+    availability: classAvailability(item, bookings, now),
   }));
   const orphans = bookings
     .filter(item => !known.has(item.scheduled_class_id))
@@ -49,6 +52,7 @@ function dayEntries(
       availability: classAvailability(
         { id: item.scheduled_class_id, start_time: item.start_time, end_time: item.end_time ?? item.start_time },
         bookings,
+        now,
       ),
     }));
 
