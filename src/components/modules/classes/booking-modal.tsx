@@ -371,6 +371,14 @@ export function BookingModal({
     !isCancelled &&
     !hasTimeOverlap &&
     !isOwnClass;
+  const showFrozenWarning =
+    subscriptionsReady &&
+    eligibility.status === 'frozen' &&
+    !isBooked &&
+    !isPast &&
+    !isCancelled &&
+    !hasTimeOverlap &&
+    !isOwnClass;
   const showExpiredWarning =
     subscriptionsReady &&
     eligibility.status === 'expired' &&
@@ -516,6 +524,21 @@ export function BookingModal({
                   date: format(parseISO(eligibility.startDate), 'd MMM yyyy', { locale }),
                 })}
               </label>
+            )}
+
+            {showFrozenWarning && eligibility.status === 'frozen' && (
+              <div className='grid gap-2 rounded border border-alert-200 bg-alert-50 p-3 text-alert-800'>
+                <p className='m-0'>
+                  {t('bookings:subscriptionFrozenWarning', {
+                    date: eligibility.returnAt
+                      ? format(parseISO(eligibility.returnAt), 'd MMM yyyy, h:mm a', { locale })
+                      : '—',
+                  })}
+                </p>
+                <Button color='primary' variant='solid' size='small' type='button' onClick={handleBuyPlan}>
+                  {t('bookings:viewMyPlan')}
+                </Button>
+              </div>
             )}
 
             {showExpiredWarning && eligibility.status === 'expired' && (

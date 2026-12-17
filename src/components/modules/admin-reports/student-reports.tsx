@@ -382,7 +382,12 @@ export function StudentReports() {
             </CardHeader>
             <CardContent className='grid grid-cols-2 md:grid-cols-3 gap-2 p-4'>
               <Metric label={t('reports:students.activeSubs')} value={String(usage?.active_subscriptions ?? 0)} />
+              <Metric label={t('reports:students.frozenSubs')} value={String(usage?.frozen_subscriptions ?? 0)} />
               <Metric label={t('reports:students.remaining')} value={String(usage?.total_remaining_classes ?? 0)} />
+              <Metric
+                label={t('reports:students.frozenRemaining')}
+                value={String(usage?.frozen_remaining_classes ?? 0)}
+              />
               <Metric
                 label={t('reports:students.avgRemaining')}
                 value={String(usage?.average_remaining_classes ?? 0)}

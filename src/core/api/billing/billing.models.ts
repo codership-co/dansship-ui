@@ -25,6 +25,9 @@ export interface Plan {
   recommended_order?: number | null;
   /** Price per class to recover a lost credit (ADR-056); null = not recoverable. */
   recovery_price?: number | null;
+  freeze_enabled?: boolean;
+  freeze_days_max?: number;
+  freeze_limit?: number;
   is_system?: boolean;
   created_at: string;
 }

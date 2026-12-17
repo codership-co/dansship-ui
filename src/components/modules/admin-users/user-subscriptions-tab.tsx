@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import { SpinnerLoader } from '@components/loaders';
+import { FreezeSubscriptionDialog } from '@components/modules/payments/freeze-subscription-dialog';
 import {
   Dialog,
   DialogContent,
@@ -22,7 +23,12 @@ import {
   TableRow,
   Textarea,
 } from '@components/ui';
-import { DansshipAPI, type ActiveSubscription, type ExtendSubscriptionPayload } from '@core/api';
+import {
+  DansshipAPI,
+  type ActiveSubscription,
+  type ExtendSubscriptionPayload,
+  type FreezeHistoryItem,
+} from '@core/api';
 import { useCallablePromise, useDateLocale, usePromise } from '@hooks';
 
 const EXTENDABLE_STATUSES = new Set(['active', 'expired']);
@@ -39,6 +45,10 @@ export function UserSubscriptionsTab({ userId }: { userId: string }) {
   );
   const subscriptions = response?.data ?? [];
   const [subscriptionToExtend, setSubscriptionToExtend] = useState<ActiveSubscription | null>(null);
+  const [freezeTarget, setFreezeTarget] = useState<ActiveSubscription | null>(null);
+  const [freezeMode, setFreezeMode] = useState<'freeze' | 'unfreeze'>('freeze');
+  const [detailEvents, setDetailEvents] = useState<Array<FreezeHistoryItem> | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(null);
   const [days, setDays] = useState(DEFAULT_EXTEND_DAYS);
   const [reason, setReason] = useState('');
 
@@ -126,25 +136,105 @@ export function UserSubscriptionsTab({ userId }: { userId: string }) {
                     : '-'}
                 </TableCell>
                 <TableCell>
-                  {canExtend(subscription) ? (
+                  <div className='flex flex-wrap gap-2'>
+                    {subscription.can_freeze ? (
+                      <Button
+                        color='primary'
+                        variant='outlined'
+                        size='small'
+                        type='button'
+                        onClick={() => {
+                          setFreezeMode('freeze');
+                          setFreezeTarget(subscription);
+                        }}
+                      >
+                        {t('subscriptions:freeze.action')}
+                      </Button>
+                    ) : null}
+                    {subscription.can_unfreeze ? (
+                      <Button
+                        color='primary'
+                        variant='outlined'
+                        size='small'
+                        type='button'
+                        onClick={() => {
+                          setFreezeMode('unfreeze');
+                          setFreezeTarget(subscription);
+                        }}
+                      >
+                        {t('subscriptions:freeze.unfreezeAction')}
+                      </Button>
+                    ) : null}
                     <Button
                       color='primary'
-                      variant='outlined'
+                      variant='text'
                       size='small'
                       type='button'
-                      onClick={() => openExtendDialog(subscription)}
+                      onClick={() => {
+                        if (detailId === subscription.id) {
+                          setDetailId(null);
+                          setDetailEvents(null);
+
+                          return;
+                        }
+
+                        setDetailId(subscription.id);
+                        void DansshipAPI.subscriptionsAdmin.getDetail(subscription.id).then(result => {
+                          setDetailEvents(result.data?.freeze_events ?? []);
+                        });
+                      }}
                     >
-                      {t('admin:users.details.extend.action')}
+                      {detailId === subscription.id
+                        ? t('subscriptions:freeze.hideDetail')
+                        : t('subscriptions:freeze.viewDetail')}
                     </Button>
-                  ) : (
-                    '-'
-                  )}
+                    {canExtend(subscription) ? (
+                      <Button
+                        color='primary'
+                        variant='outlined'
+                        size='small'
+                        type='button'
+                        onClick={() => openExtendDialog(subscription)}
+                      >
+                        {t('admin:users.details.extend.action')}
+                      </Button>
+                    ) : null}
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       </div>
+
+      {detailId && detailEvents ? (
+        <div className='mt-4 rounded-md border p-4'>
+          <h3 className='m-0 text-base font-semibold'>{t('subscriptions:freeze.historyTitle')}</h3>
+          {detailEvents.length === 0 ? (
+            <p className='mt-2 text-sm text-muted-foreground'>{t('subscriptions:freeze.historyEmpty')}</p>
+          ) : (
+            <ul className='mt-2 grid gap-2 text-sm'>
+              {detailEvents.map(event => (
+                <li key={`${event.at}-${event.action}`}>
+                  {format(parseISO(event.at), 'MMM d, yyyy h:mm a', { locale })} ·{' '}
+                  {t(`subscriptions:freeze.actor.${event.actor}`)} ·{' '}
+                  {event.action === 'started'
+                    ? t('subscriptions:freeze.historyStarted', { count: event.days })
+                    : t('subscriptions:freeze.historyEnded', { count: event.days })}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : null}
+
+      <FreezeSubscriptionDialog
+        subscription={freezeTarget}
+        mode={freezeMode}
+        audience='admin'
+        onClose={() => setFreezeTarget(null)}
+        onDone={() => void reFetch()}
+      />
 
       <Dialog
         open={subscriptionToExtend !== null}
