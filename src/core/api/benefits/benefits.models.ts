@@ -74,6 +74,9 @@ export interface TwoForOneWeek {
   week_end_date: string;
   status: TwoForOneWeekStatus;
   promo_date: string | null;
+  /** Published or archived with a non-cancelled booking. The first day can still be set. */
+  has_bookings: boolean;
+  /** Booked week that already has a day: the day can no longer change or be cleared. */
   locked: boolean;
 }
 

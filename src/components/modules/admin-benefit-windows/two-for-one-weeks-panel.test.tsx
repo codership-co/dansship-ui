@@ -42,6 +42,17 @@ const openWeek: TwoForOneWeek = {
   week_end_date: '2026-11-08',
   status: 'draft',
   promo_date: null,
+  has_bookings: false,
+  locked: false,
+};
+
+const bookedWeekWithoutDay: TwoForOneWeek = {
+  id: 'week-booked',
+  week_start_date: '2026-11-02',
+  week_end_date: '2026-11-08',
+  status: 'published',
+  promo_date: null,
+  has_bookings: true,
   locked: false,
 };
 
@@ -51,6 +62,7 @@ const lockedWeek: TwoForOneWeek = {
   week_end_date: '2026-11-01',
   status: 'published',
   promo_date: '2026-10-29',
+  has_bookings: true,
   locked: true,
 };
 
@@ -125,10 +137,39 @@ describe('2x1 promotions', () => {
     const openRow = screen.getByText('Borrador').closest('tr') as HTMLElement;
     openSelect(within(openRow).getByRole('combobox'));
     fireEvent.click(await screen.findByRole('option', { name: /3 de nov/i }));
+    expect(await screen.findByText(/Esta semana el 2x1 será el/)).toBeTruthy();
+    expect(screen.queryByText(/no podrás cambiar ni quitar/)).toBeNull();
     fireEvent.click(await screen.findByRole('button', { name: 'Confirmar' }));
 
     await waitFor(() => {
       expect(setWeek).toHaveBeenCalledWith('week-open', { promo_date: '2026-11-03' });
+    });
+  });
+
+  it('lets a booked week without a day get one, with a warning', async () => {
+    vi.spyOn(DansshipAPI.benefitsAdmin, 'listTwoForOneWeeks').mockResolvedValue({
+      ok: true,
+      data: [bookedWeekWithoutDay],
+    } as never);
+    const setWeek = vi.spyOn(DansshipAPI.benefitsAdmin, 'setTwoForOneWeek').mockResolvedValue({
+      ok: true,
+      data: { ...bookedWeekWithoutDay, promo_date: '2026-11-07', locked: true },
+    } as never);
+    render(<TwoForOneWeeksPanel />);
+
+    const row = (await screen.findByText('Publicada')).closest('tr') as HTMLElement;
+    expect(within(row).queryByText('Esta semana ya tiene reservas y no se puede cambiar')).toBeNull();
+    expect(within(row).getByRole('button', { name: 'Quitar' })).toBeDisabled();
+    openSelect(within(row).getByRole('combobox'));
+    fireEvent.click(await screen.findByRole('option', { name: /7 de nov/i }));
+
+    expect(
+      await screen.findByText(/La semana ya tiene reservas: después no podrás cambiar ni quitar el 2x1\./),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
+
+    await waitFor(() => {
+      expect(setWeek).toHaveBeenCalledWith('week-booked', { promo_date: '2026-11-07' });
     });
   });
 
