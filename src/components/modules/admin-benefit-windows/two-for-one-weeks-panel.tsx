@@ -167,9 +167,12 @@ export function TwoForOneWeeksPanel() {
         )}
         description={
           pending?.kind === 'set'
-            ? t('admin:inventory.promotionsPanel.weeks.confirmSetDescription', {
-                date: formatDay(pending.promoDate),
-              })
+            ? t(
+                pending.week.has_bookings
+                  ? 'admin:inventory.promotionsPanel.weeks.confirmSetDescriptionBooked'
+                  : 'admin:inventory.promotionsPanel.weeks.confirmSetDescription',
+                { date: formatDay(pending.promoDate) },
+              )
             : t('admin:inventory.promotionsPanel.weeks.confirmClearDescription')
         }
         confirmLabel={t('admin:inventory.promotionsPanel.weeks.confirm')}

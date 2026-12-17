@@ -31,6 +31,7 @@
         "locked": "Esta semana ya tiene reservas y no se puede cambiar",
         "confirmSetTitle": "Definir el día 2x1",
         "confirmSetDescription": "Esta semana el 2x1 será el {{date}}.",
+        "confirmSetDescriptionBooked": "Esta semana el 2x1 será el {{date}}. La semana ya tiene reservas: después no podrás cambiar ni quitar el 2x1.",
         "confirmClearTitle": "Quitar el día 2x1",
         "confirmClearDescription": "Esta semana no tendrá 2x1.",
         "confirm": "Confirmar",
