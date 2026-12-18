@@ -5,8 +5,12 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import { SpinnerLoader } from '@components/loaders';
-import { FreezeSubscriptionDialog } from '@components/modules/payments/freeze-subscription-dialog';
 import {
+  FreezeSubscriptionDialog,
+  type FreezeDialogMode,
+} from '@components/modules/payments/freeze-subscription-dialog';
+import {
+  Badge,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -29,6 +33,7 @@ import {
   type ExtendSubscriptionPayload,
   type FreezeHistoryItem,
 } from '@core/api';
+import { formatFreezeDay } from '@helpers';
 import { useCallablePromise, useDateLocale, usePromise } from '@hooks';
 
 const EXTENDABLE_STATUSES = new Set(['active', 'expired']);
@@ -36,7 +41,41 @@ const DEFAULT_EXTEND_DAYS = '15';
 
 const canExtend = (subscription: ActiveSubscription) => EXTENDABLE_STATUSES.has(subscription.status);
 
-export function UserSubscriptionsTab({ userId }: { userId: string }) {
+/** One line of the freeze history (subscription_history), with its hour for the audit. */
+function freezeHistoryText(
+  event: FreezeHistoryItem,
+  t: (key: string, options?: Record<string, unknown>) => string,
+  day: (value: string) => string,
+): string {
+  const options = { count: event.days, date: event.start_date ? day(event.start_date) : '—' };
+
+  switch (event.action) {
+    case 'started':
+      return event.automatic
+        ? t('subscriptions:freeze.historyStartedAuto', options)
+        : t('subscriptions:freeze.historyStarted', options);
+    case 'scheduled':
+      return t('subscriptions:freeze.historyScheduled', options);
+    case 'rescheduled':
+      return t('subscriptions:freeze.historyRescheduled', options);
+    case 'schedule_cancelled':
+      return event.automatic
+        ? t('subscriptions:freeze.historyScheduleDropped')
+        : t('subscriptions:freeze.historyScheduleCancelled');
+    default:
+      return t('subscriptions:freeze.historyEnded', options);
+  }
+}
+
+interface UserSubscriptionsTabProps {
+  userId: string;
+  /** The student's name, for the freeze dialog's copy. */
+  personName?: string | null;
+  /** Opens the student's Reservas tab (freeze conflicts). */
+  onGoBookings?: () => void;
+}
+
+export function UserSubscriptionsTab({ userId, personName, onGoBookings }: UserSubscriptionsTabProps) {
   const { t } = useTranslation();
   const locale = useDateLocale();
   const { response, isLoading, reFetch } = usePromise(
@@ -46,7 +85,7 @@ export function UserSubscriptionsTab({ userId }: { userId: string }) {
   const subscriptions = response?.data ?? [];
   const [subscriptionToExtend, setSubscriptionToExtend] = useState<ActiveSubscription | null>(null);
   const [freezeTarget, setFreezeTarget] = useState<ActiveSubscription | null>(null);
-  const [freezeMode, setFreezeMode] = useState<'freeze' | 'unfreeze'>('freeze');
+  const [freezeMode, setFreezeMode] = useState<FreezeDialogMode>('freeze');
   const [detailEvents, setDetailEvents] = useState<Array<FreezeHistoryItem> | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [days, setDays] = useState(DEFAULT_EXTEND_DAYS);
@@ -118,6 +157,7 @@ export function UserSubscriptionsTab({ userId }: { userId: string }) {
               <TableHead>{t('admin:users.details.columns.remaining')}</TableHead>
               <TableHead>{t('admin:users.details.columns.starts')}</TableHead>
               <TableHead>{t('admin:users.details.columns.expires')}</TableHead>
+              <TableHead>{t('subscriptions:freeze.columnTitle')}</TableHead>
               <TableHead>{t('admin:users.details.columns.actions')}</TableHead>
             </TableRow>
           </TableHeader>
@@ -125,7 +165,15 @@ export function UserSubscriptionsTab({ userId }: { userId: string }) {
             {subscriptions.map(subscription => (
               <TableRow key={subscription.id}>
                 <TableCell>{subscription.plan_name_snapshot}</TableCell>
-                <TableCell>{subscription.status}</TableCell>
+                <TableCell>
+                  {subscription.status === 'frozen' ? (
+                    <Badge variant='outlineInfo' size='small'>
+                      {t('subscriptions:freeze.badge')}
+                    </Badge>
+                  ) : (
+                    subscription.status
+                  )}
+                </TableCell>
                 <TableCell>{subscription.remaining_classes ?? t('subscriptions:unlimitedClasses')}</TableCell>
                 <TableCell>
                   {subscription.start_date ? format(parseISO(subscription.start_date), 'MMM d, yyyy', { locale }) : '-'}
@@ -136,8 +184,56 @@ export function UserSubscriptionsTab({ userId }: { userId: string }) {
                     : '-'}
                 </TableCell>
                 <TableCell>
+                  {subscription.status === 'frozen' ? (
+                    <span className='grid'>
+                      {t('subscriptions:freeze.columnFrozen')}
+                      {subscription.frozen_until ? (
+                        <small className='text-muted-foreground'>
+                          {t('subscriptions:freeze.columnFrozenBack', {
+                            date: formatFreezeDay(subscription.frozen_until, locale),
+                          })}
+                        </small>
+                      ) : null}
+                    </span>
+                  ) : subscription.status === 'active' && subscription.scheduled_freeze ? (
+                    <span className='grid'>
+                      {t('subscriptions:freeze.badgeScheduled')}
+                      <small className='text-muted-foreground'>
+                        {t('subscriptions:freeze.columnScheduledRange', {
+                          from: formatFreezeDay(subscription.scheduled_freeze.start_date, locale),
+                          to: formatFreezeDay(subscription.scheduled_freeze.last_day, locale),
+                        })}
+                      </small>
+                    </span>
+                  ) : subscription.status === 'active' ? (
+                    !subscription.freeze_enabled_snapshot || (subscription.freeze_limit_snapshot ?? 0) === 0 ? (
+                      t('subscriptions:freeze.columnNotIncluded')
+                    ) : (subscription.freezes_used ?? 0) >= (subscription.freeze_limit_snapshot ?? 0) ? (
+                      t('subscriptions:freeze.columnUsed')
+                    ) : (
+                      t('subscriptions:freeze.columnAvailable')
+                    )
+                  ) : (
+                    '-'
+                  )}
+                </TableCell>
+                <TableCell>
                   <div className='flex flex-wrap gap-2'>
-                    {subscription.can_freeze ? (
+                    {subscription.status === 'active' && subscription.scheduled_freeze ? (
+                      <Button
+                        color='primary'
+                        variant='outlined'
+                        size='small'
+                        type='button'
+                        onClick={() => {
+                          setFreezeMode('scheduled');
+                          setFreezeTarget(subscription);
+                        }}
+                      >
+                        {t('subscriptions:freeze.viewScheduled')}
+                      </Button>
+                    ) : null}
+                    {subscription.can_freeze && !subscription.scheduled_freeze ? (
                       <Button
                         color='primary'
                         variant='outlined'
@@ -218,9 +314,7 @@ export function UserSubscriptionsTab({ userId }: { userId: string }) {
                 <li key={`${event.at}-${event.action}`}>
                   {format(parseISO(event.at), 'MMM d, yyyy h:mm a', { locale })} ·{' '}
                   {t(`subscriptions:freeze.actor.${event.actor}`)} ·{' '}
-                  {event.action === 'started'
-                    ? t('subscriptions:freeze.historyStarted', { count: event.days })
-                    : t('subscriptions:freeze.historyEnded', { count: event.days })}
+                  {freezeHistoryText(event, t, value => formatFreezeDay(value, locale))}
                 </li>
               ))}
             </ul>
@@ -232,6 +326,8 @@ export function UserSubscriptionsTab({ userId }: { userId: string }) {
         subscription={freezeTarget}
         mode={freezeMode}
         audience='admin'
+        personName={personName}
+        onGoBookings={onGoBookings}
         onClose={() => setFreezeTarget(null)}
         onDone={() => void reFetch()}
       />

@@ -11,6 +11,9 @@ import type { ActiveSubscription, PublishedClass } from '@core/api';
 const bookClass = vi.fn();
 const bookingState = { isBookingClass: false };
 const authState = { requireOnboarding: false };
+// The API's answer for the class (GET /bookings/eligibility).
+const eligibilityState: { status: string; date: string | null } = { status: 'bookable', date: null };
+const getClassEligibility = vi.fn(async () => ({ ok: true, data: { ...eligibilityState } }));
 
 const DAY = 24 * 60 * 60 * 1000;
 const dateKey = (offsetDays: number) => new Date(Date.now() + offsetDays * DAY).toISOString().slice(0, 10);
@@ -87,6 +90,7 @@ vi.mock('@core/api', async importOriginal => {
       bookings: {
         ...actual.DansshipAPI.bookings,
         getMyBookings: vi.fn(async () => ({ ok: true, data: { items: [], total: 0 } })),
+        getClassEligibility: (...args: Array<unknown>) => getClassEligibility(...(args as [])),
       },
     },
   };
@@ -146,6 +150,9 @@ describe('BookingModal 2x1 companion', () => {
       },
     );
     bookClass.mockReset();
+    getClassEligibility.mockClear();
+    eligibilityState.status = 'bookable';
+    eligibilityState.date = null;
     bookingState.isBookingClass = false;
     authState.requireOnboarding = false;
     bookClass.mockResolvedValue({ ok: true });
@@ -313,5 +320,73 @@ describe('BookingModal 2x1 companion', () => {
 
     expect(await screen.findByText('Completa tu perfil')).toBeInTheDocument();
     expect(bookClass).not.toHaveBeenCalled();
+  });
+});
+
+describe('BookingModal plan notice from the API', () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    getClassEligibility.mockClear();
+    authState.requireOnboarding = false;
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    eligibilityState.status = 'bookable';
+    eligibilityState.date = null;
+  });
+
+  it('asks the API for the attendee and hides «Reservar» while the plan is frozen', async () => {
+    eligibilityState.status = 'frozen';
+    eligibilityState.date = '2026-12-22T05:00:00Z';
+    renderModal('minor-1');
+
+    expect(
+      await screen.findByText(
+        'Tu plan está congelado. Vuelves el martes 22 de diciembre; si quieres, puedes volver antes.',
+      ),
+    ).toBeTruthy();
+    expect(getClassEligibility).toHaveBeenCalledWith('class-1', 'minor-1');
+    expect(screen.getByRole('button', { name: 'Ver mi plan' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Reservar/ })).toBeNull();
+  });
+
+  it('says a scheduled freeze covers the class day', async () => {
+    eligibilityState.status = 'freeze_scheduled';
+    eligibilityState.date = '2026-12-22T05:00:00Z';
+    renderModal('guardian');
+
+    expect(
+      await screen.findByText(
+        'Tu plan estará congelado ese día. Si quieres reservar, cambia o cancela el congelamiento.',
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Reservar/ })).toBeNull();
+  });
+
+  it('offers other plans when the plan expires before the class', async () => {
+    eligibilityState.status = 'expires_before';
+    eligibilityState.date = '2026-12-21T04:59:59Z';
+    renderModal('guardian');
+
+    expect(await screen.findByText('Tu plan vence el domingo 20 de diciembre, antes de esta clase.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Ver planes' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Reservar/ })).toBeNull();
+  });
+
+  it('shows no button when the plan does not include the class', async () => {
+    eligibilityState.status = 'not_covered';
+    renderModal('guardian');
+
+    expect(await screen.findByText('Tu plan no incluye este tipo de clase.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Reservar|Ver planes|Comprar/ })).toBeNull();
   });
 });

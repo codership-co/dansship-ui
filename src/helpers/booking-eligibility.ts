@@ -1,6 +1,6 @@
 import { toColombiaDateKey } from './date';
 
-import type { ActiveSubscription } from '@core/api';
+import type { ActiveSubscription, ClassBookingEligibilityResponse } from '@core/api';
 
 /** Minutes after class start during which walk-in booking is still allowed (mirrors API BOOKING_LATE_JOIN_MINUTES). */
 export const LATE_JOIN_MINUTES = 15;
@@ -11,7 +11,40 @@ export type ClassBookingEligibility =
   | { status: 'not_started'; startDate: string }
   | { status: 'expired'; expirationDate: string }
   | { status: 'frozen'; returnAt: string | null }
+  | { status: 'freeze_scheduled'; returnAt: string | null }
+  | { status: 'expires_before'; expirationDate: string }
+  | { status: 'no_classes' }
+  | { status: 'not_covered' }
   | { status: 'no_subscription' };
+
+/**
+ * The booking panel's case from the API's answer for one class (ADR-004
+ * addendum 2026-12-18): the API owns the rule, the panel only shows it.
+ */
+export function eligibilityFromApi(response: ClassBookingEligibilityResponse): ClassBookingEligibility {
+  const date = response.date ?? null;
+
+  switch (response.status) {
+    case 'bookable':
+      return { status: 'ok' };
+    case 'trial':
+      return { status: 'trial' };
+    case 'not_started':
+      return date ? { status: 'not_started', startDate: date } : { status: 'no_subscription' };
+    case 'expires_before':
+      return date ? { status: 'expires_before', expirationDate: date } : { status: 'no_subscription' };
+    case 'no_classes':
+      return { status: 'no_classes' };
+    case 'not_covered':
+      return { status: 'not_covered' };
+    case 'frozen':
+      return { status: 'frozen', returnAt: date };
+    case 'freeze_scheduled':
+      return { status: 'freeze_scheduled', returnAt: date };
+    default:
+      return { status: 'no_subscription' };
+  }
+}
 
 function hasCreditsForClass(subscription: ActiveSubscription, classStart: Date): boolean {
   if (subscription.remaining_classes === null || subscription.remaining_classes > 0) {
@@ -50,7 +83,9 @@ export function isPastBookingDeadline(classStart: Date | string, now: Date = new
 }
 
 /**
- * Mirrors backend booking resolution for the modal gate:
+ * Local fallback for the modal gate when the API's per-class answer is not
+ * available (a visitor without a session, or the request failed).
+ * Mirrors backend booking resolution:
  * trial wins on the first booking; otherwise a paid plan can cover a class
  * when the class falls on/after start_date and on/before expiration_date —
  * even if the booking happens before the plan calendar start.

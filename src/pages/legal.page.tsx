@@ -12,15 +12,19 @@ enum LegalTabs {
   TERMS_AND_CONDITIONS = 'TERMS_AND_CONDITIONS',
   CLASS_TERMS_AND_CONDITION = 'CLASS_TERMS_AND_CONDITION',
   CLASS_RECOVERY_TERMS = 'CLASS_RECOVERY_TERMS',
+  SUBSCRIPTION_FREEZE_TERMS = 'SUBSCRIPTION_FREEZE_TERMS',
 }
+
+/** `/legal?tab=…` values that open a document's tab directly. */
+const TAB_BY_QUERY: Record<string, LegalTabs> = {
+  [LEGAL_TAB_QUERY.classRecoveryTerms]: LegalTabs.CLASS_RECOVERY_TERMS,
+  [LEGAL_TAB_QUERY.subscriptionFreezeTerms]: LegalTabs.SUBSCRIPTION_FREEZE_TERMS,
+};
 
 function LegalPage() {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
-  const initialTab =
-    searchParams.get(LEGAL_TAB_QUERY_PARAM) === LEGAL_TAB_QUERY.classRecoveryTerms
-      ? LegalTabs.CLASS_RECOVERY_TERMS
-      : LegalTabs.PRIVACY_POLICY;
+  const initialTab = TAB_BY_QUERY[searchParams.get(LEGAL_TAB_QUERY_PARAM) ?? ''] ?? LegalTabs.PRIVACY_POLICY;
 
   return (
     <Section navbarPadding className='min-h-dvh'>
@@ -36,6 +40,7 @@ function LegalPage() {
               { id: LegalTabs.TERMS_AND_CONDITIONS, label: t('legal:documents.termsAndConditions.tab') },
               { id: LegalTabs.CLASS_TERMS_AND_CONDITION, label: t('legal:documents.classTermsAndConditions.tab') },
               { id: LegalTabs.CLASS_RECOVERY_TERMS, label: t('legal:documents.classRecoveryTerms.tab') },
+              { id: LegalTabs.SUBSCRIPTION_FREEZE_TERMS, label: t('legal:documents.subscriptionFreezeTerms.tab') },
             ]}
           />
 
@@ -71,6 +76,14 @@ function LegalPage() {
               </section>
 
               <PDFViewer url={LEGAL_DOCUMENTS.classRecoveryTerms} />
+            </Tabs.TabPanel>
+            <Tabs.TabPanel id={LegalTabs.SUBSCRIPTION_FREEZE_TERMS}>
+              <section>
+                <h3 className='text-primary'>{t('legal:documents.subscriptionFreezeTerms.tab')}</h3>
+                <p>{t('legal:documents.subscriptionFreezeTerms.description')}</p>
+              </section>
+
+              <PDFViewer url={LEGAL_DOCUMENTS.subscriptionFreezeTerms} />
             </Tabs.TabPanel>
           </section>
         </Tabs>
