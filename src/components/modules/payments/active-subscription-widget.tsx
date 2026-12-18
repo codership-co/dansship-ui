@@ -130,7 +130,9 @@ export function ActiveSubscriptionWidget() {
                 {(summary?.frozen_count ?? 0) > 0 ? (
                   <span className='mt-1 text-sm text-gray-500'>
                     {t('subscriptions:freeze.frozenSummary', {
-                      classes: summary?.frozen_remaining_classes ?? 0,
+                      classes: t('subscriptions:freeze.frozenClassesCount', {
+                        count: summary?.frozen_remaining_classes ?? 0,
+                      }),
                       count: summary?.frozen_count ?? 0,
                     })}
                   </span>
@@ -217,14 +219,17 @@ export function ActiveSubscriptionWidget() {
                     </Badge>
                   )}
 
-                  {sub.status === 'frozen' ? <Badge variant='outline'>{t('subscriptions:freeze.badge')}</Badge> : null}
-                  <Badge variant={statusBadgeVariant(sub.status)}>
-                    {sub.status === 'pending_payment'
-                      ? t('subscriptions:pendingPayment')
-                      : sub.status === 'expired'
-                        ? t('recovery:subscription.expired')
-                        : sub.status}
-                  </Badge>
+                  {sub.status === 'frozen' ? (
+                    <Badge variant='outline'>{t('subscriptions:freeze.badge')}</Badge>
+                  ) : (
+                    <Badge variant={statusBadgeVariant(sub.status)}>
+                      {sub.status === 'pending_payment'
+                        ? t('subscriptions:pendingPayment')
+                        : sub.status === 'expired'
+                          ? t('recovery:subscription.expired')
+                          : sub.status}
+                    </Badge>
+                  )}
                   {sub.reactivated_at ? (
                     <Badge variant='outlineActive'>{t('recovery:subscription.reactivated')}</Badge>
                   ) : null}
