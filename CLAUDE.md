@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guidance for Claude Code when working in `dansship-ui` (React SPA for Dansship; admin and public screens). Workspace-wide rules (language, working agreement, safety, git, API↔UI flow) live in `../CLAUDE.md` — read it too. These rules were ported from the former `.cursor/rules/*.mdc`.
+Guidance for Claude Code when working in `dansship-ui` (React SPA for Dansship; admin and public screens). Workspace-wide rules (language, working agreement, safety, git, API↔UI flow) live in `../CLAUDE.md` — read it too.
 
 ## Stack
 React 19 + TypeScript SPA on Vite. React Router 7, i18next, Tailwind v4, Radix/shadcn-style UI, `polpo` / `polpo-http-client`, react-hook-form + zod, Sentry. No Redux/Zustand: React Context + service hooks. Hosted on Vercel (SPA).
@@ -8,7 +8,7 @@ React 19 + TypeScript SPA on Vite. React Router 7, i18next, Tailwind v4, Radix/s
 Deeper technical context: `docs/admin-ui-architecture.md`. The backend is a separate repo, cloned next to this one as `../dansship-api` or `../polership-api` depending on the clone; error codes are in its `docs/ERROR_CODES.md`.
 
 ## Tooling
-- Node `>24.14.0`, `pnpm@11.2.2` (use `corepack pnpm` if `pnpm` isn't on PATH). Don't use npm (`package-lock.json` is stale).
+- Node and pnpm versions as pinned in `package.json` (`engines`, `packageManager`); use `corepack pnpm` if `pnpm` isn't on PATH. Don't use npm (`package-lock.json` is stale).
 - Commands: `pnpm dev`, `pnpm build`, `pnpm lint` (`--max-warnings 0`), `pnpm lint:fix`, `pnpm exec tsc --noEmit`, `pnpm test` (vitest, jsdom; setup in `src/test/setup.ts`).
 - After meaningful changes validate in this order: `pnpm build` → `pnpm lint` → `pnpm exec tsc --noEmit` → `pnpm exec vitest run <related test files>` (CI runs lint + tsc; the pre-commit hook runs `lint:fix` + `tsc`).
 - Publishing: Vercel deploys PRs (preview) and `main` (dev); production is the owner-only **Promote to production** workflow (`docs/ci-cd.md`, ADR-065).
