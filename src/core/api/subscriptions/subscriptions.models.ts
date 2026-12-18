@@ -75,6 +75,12 @@ export interface SubscriptionFreezePreview {
   days: number;
   days_max: number;
   freezes_remaining: number;
+  /** Bogotá days (YYYY-MM-DD): first frozen day, last frozen day, return day. */
+  start_date: string;
+  last_day: string | null;
+  return_date: string | null;
+  /** Confirming would schedule it (first day after today) rather than freeze now. */
+  scheduled: boolean;
   starts_at: string;
   return_at: string | null;
   estimated_expiration: string | null;
@@ -105,10 +111,27 @@ export interface SubscriptionRecoveryState {
 
 export interface FreezeHistoryItem {
   at: string;
+  /** started · ended · scheduled · rescheduled · schedule_cancelled */
   action: string;
   automatic: boolean;
   actor: string;
   days: number;
+  /** First day chosen (scheduled, rescheduled), YYYY-MM-DD. */
+  start_date?: string | null;
+}
+
+/** A freeze that starts on a later day (Bogotá dates, YYYY-MM-DD). */
+export interface ScheduledFreeze {
+  start_date: string;
+  last_day: string;
+  return_date: string;
+  days: number;
+}
+
+export interface FreezeRequestPayload {
+  days: number;
+  /** YYYY-MM-DD; omitted or today freezes now, a later day schedules it. */
+  start_date?: string;
 }
 
 export interface SubscriptionDetail extends ActiveSubscription {
@@ -149,6 +172,7 @@ export interface ActiveSubscription {
   freezes_used?: number;
   frozen_started_at?: string | null;
   frozen_until?: string | null;
+  scheduled_freeze?: ScheduledFreeze | null;
   can_freeze?: boolean;
   can_unfreeze?: boolean;
   recovery?: SubscriptionRecoveryState | null;

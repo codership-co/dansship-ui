@@ -6,6 +6,7 @@ import { DansshipAPIError } from '@core/api';
 
 import type {
   ActiveSubscription,
+  FreezeRequestPayload,
   MySubscriptionsResponse,
   PublicPlan,
   PurchaseSubscriptionPayload,
@@ -64,20 +65,46 @@ export class SubscriptionsAPI {
     );
   }
 
-  async previewFreeze(subscriptionId: string, days: number) {
+  /** `reschedule`: preview new dates for the scheduled freeze. */
+  async previewFreeze(subscriptionId: string, payload: FreezeRequestPayload, reschedule = false) {
     return this.httpClient.callNoError<SubscriptionFreezePreview>({
       path: `/subscriptions/${subscriptionId}/freeze-preview`,
       method: 'GET',
-      params: { days },
+      params: { ...payload, ...(reschedule ? { reschedule: true } : {}) },
     });
   }
 
-  async freeze(subscriptionId: string, days: number) {
-    return this.httpClient.callNoError<ActiveSubscription>({
-      path: `/subscriptions/${subscriptionId}/freeze`,
-      method: 'POST',
-      data: { days },
-    });
+  async freeze(subscriptionId: string, payload: FreezeRequestPayload) {
+    return this.httpClient.callNoError<ActiveSubscription, FreezeRequestPayload>(
+      {
+        path: `/subscriptions/${subscriptionId}/freeze`,
+        method: 'POST',
+        data: payload,
+      },
+      normalizeSubscription,
+    );
+  }
+
+  /** New dates for the scheduled freeze; a start of today freezes now. */
+  async rescheduleFreeze(subscriptionId: string, payload: Required<FreezeRequestPayload>) {
+    return this.httpClient.callNoError<ActiveSubscription, Required<FreezeRequestPayload>>(
+      {
+        path: `/subscriptions/${subscriptionId}/scheduled-freeze`,
+        method: 'PUT',
+        data: payload,
+      },
+      normalizeSubscription,
+    );
+  }
+
+  async cancelScheduledFreeze(subscriptionId: string) {
+    return this.httpClient.callNoError<ActiveSubscription>(
+      {
+        path: `/subscriptions/${subscriptionId}/scheduled-freeze`,
+        method: 'DELETE',
+      },
+      normalizeSubscription,
+    );
   }
 
   async previewUnfreeze(subscriptionId: string) {

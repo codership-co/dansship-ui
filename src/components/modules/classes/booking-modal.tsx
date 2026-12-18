@@ -15,6 +15,9 @@ import { useAuth, useStudentSession } from '@contexts';
 import { ActiveSubscription, DANSSHIP_ERROR_CODE, DansshipAPI, MyBooking, PublishedClass } from '@core/api';
 import { DEFAULT_ROOM_IMAGE, PageURLS } from '@core/constants';
 import {
+  ClassBookingEligibility,
+  eligibilityFromApi,
+  formatFreezeLongDay,
   formatTimeDifference,
   getClassBookingEligibility,
   getMonday,
@@ -112,6 +115,39 @@ export function BookingModal({
   const [payerFailed, setPayerFailed] = useState(false);
   const [attendeeBookings, setAttendeeBookings] = useState<Array<MyBooking> | null>(null);
   const [attendeeBookingsFailed, setAttendeeBookingsFailed] = useState(false);
+  // The API's answer for this class and attendee (ADR-004 addendum 2026-12-18); null while loading.
+  const [apiEligibility, setApiEligibility] = useState<ClassBookingEligibility | null>(null);
+  const [apiEligibilityFailed, setApiEligibilityFailed] = useState(false);
+  const selectedClassId = selectedClass?.id ?? null;
+
+  useEffect(() => {
+    setApiEligibility(null);
+    setApiEligibilityFailed(false);
+
+    if (!isOpen || !isAuthenticated || !selectedClassId || attendeePending) {
+      return;
+    }
+
+    let cancelled = false;
+
+    void DansshipAPI.bookings
+      .getClassEligibility(selectedClassId, bookingForOther ? attendeeUserId : null)
+      .then(result => {
+        if (cancelled) return;
+
+        if (!result.ok || !result.data) {
+          setApiEligibilityFailed(true);
+
+          return;
+        }
+
+        setApiEligibility(eligibilityFromApi(result.data));
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [attendeePending, attendeeUserId, bookingForOther, isAuthenticated, isOpen, selectedClassId]);
 
   useEffect(() => {
     if (!isOpen || !bookingForOther || !attendeeUserId) {
@@ -209,9 +245,11 @@ export function BookingModal({
     : isAuthenticated
       ? sessionTrialEligible
       : isTrialEligible;
-  const subscriptionsReady = bookingForOther
+  const localSubscriptionsReady = bookingForOther
     ? payerSubscriptions !== null
     : !isAuthenticated || !isLoadingSubscriptions || resolvedSubscriptions.length > 0;
+  const subscriptionsReady =
+    localSubscriptionsReady && (!isAuthenticated || apiEligibility !== null || apiEligibilityFailed);
 
   useEffect(() => {
     companionForm.reset({ companion_email: '' });
@@ -349,12 +387,34 @@ export function BookingModal({
   };
 
   const paidEligibility = getClassBookingEligibility(resolvedSubscriptions, selectedClass.start_time, false);
-  const eligibility =
+  const localEligibility =
     familyMode && paidEligibility.status !== 'ok' && resolvedTrialEligible
       ? getClassBookingEligibility([], selectedClass.start_time, true)
       : familyMode
         ? paidEligibility
         : getClassBookingEligibility(resolvedSubscriptions, selectedClass.start_time, resolvedTrialEligible);
+  // The API decides for a signed-in person; the local rule only covers visitors and a failed request.
+  const eligibility = apiEligibility ?? localEligibility;
+  const idleForPlan = subscriptionsReady && !isBooked && !isPast && !isCancelled && !hasTimeOverlap && !isOwnClass;
+  const formatPlanDay = (value: string) => formatFreezeLongDay(value, locale);
+  const planNotice: { tone: 'info' | 'warn'; text: string } | null = !idleForPlan
+    ? null
+    : eligibility.status === 'frozen'
+      ? {
+          tone: 'info',
+          text: eligibility.returnAt
+            ? t('bookings:planFrozen', { date: formatPlanDay(eligibility.returnAt) })
+            : t('bookings:planFrozenNoDate'),
+        }
+      : eligibility.status === 'freeze_scheduled'
+        ? { tone: 'info', text: t('bookings:planFreezeScheduled') }
+        : eligibility.status === 'expires_before'
+          ? { tone: 'warn', text: t('bookings:planExpiresBefore', { date: formatPlanDay(eligibility.expirationDate) }) }
+          : eligibility.status === 'no_classes'
+            ? { tone: 'warn', text: t('bookings:planNoClasses') }
+            : eligibility.status === 'not_covered'
+              ? { tone: 'warn', text: t('bookings:planNotCovered') }
+              : null;
   const showSubscriptionWarning =
     subscriptionsReady &&
     eligibility.status === 'no_subscription' &&
@@ -371,14 +431,6 @@ export function BookingModal({
     !isCancelled &&
     !hasTimeOverlap &&
     !isOwnClass;
-  const showFrozenWarning =
-    subscriptionsReady &&
-    eligibility.status === 'frozen' &&
-    !isBooked &&
-    !isPast &&
-    !isCancelled &&
-    !hasTimeOverlap &&
-    !isOwnClass;
   const showExpiredWarning =
     subscriptionsReady &&
     eligibility.status === 'expired' &&
@@ -390,7 +442,9 @@ export function BookingModal({
   const showTrialNote = Boolean(
     subscriptionsReady && eligibility.status === 'trial' && !isBooked && !isPast && !isCancelled && !isOwnClass,
   );
-  const paidPlanCoversClass = hasPaidPlanCoveringClass(resolvedSubscriptions, selectedClass.start_time);
+  const paidPlanCoversClass = apiEligibility
+    ? apiEligibility.status === 'ok'
+    : hasPaidPlanCoveringClass(resolvedSubscriptions, selectedClass.start_time);
   const showThursday2x1Note = Boolean(
     subscriptionsReady &&
     selectedClass.two_for_one_eligible &&
@@ -526,20 +580,18 @@ export function BookingModal({
               </label>
             )}
 
-            {showFrozenWarning && eligibility.status === 'frozen' && (
-              <div className='grid gap-2 rounded border border-alert-200 bg-alert-50 p-3 text-alert-800'>
-                <p className='m-0'>
-                  {t('bookings:subscriptionFrozenWarning', {
-                    date: eligibility.returnAt
-                      ? format(parseISO(eligibility.returnAt), 'd MMM yyyy, h:mm a', { locale })
-                      : '—',
-                  })}
-                </p>
-                <Button color='primary' variant='solid' size='small' type='button' onClick={handleBuyPlan}>
-                  {t('bookings:viewMyPlan')}
-                </Button>
-              </div>
-            )}
+            {planNotice ? (
+              <label
+                className={cn(
+                  'p-3 rounded border',
+                  planNotice.tone === 'info'
+                    ? 'border-info/35 bg-info/5 text-foreground'
+                    : 'bg-warning-50 text-warning-800 border-warning-200',
+                )}
+              >
+                {planNotice.text}
+              </label>
+            ) : null}
 
             {showExpiredWarning && eligibility.status === 'expired' && (
               <label className='bg-alert-50 p-3 rounded text-alert-800 border border-alert-200'>
@@ -701,11 +753,20 @@ export function BookingModal({
                 <label className='bg-gray-50 p-3 rounded text-gray-700 border border-gray-200 text-center'>
                   {t('bookings:ownClassBadge')}
                 </label>
+              ) : eligibility.status === 'frozen' || eligibility.status === 'freeze_scheduled' ? (
+                <Button color='primary' onClick={handleBuyPlan}>
+                  {t('bookings:viewMyPlan')}
+                </Button>
               ) : eligibility.status === 'no_subscription' || eligibility.status === 'expired' ? (
                 <Button color='primary' onClick={handleBuyPlan}>
                   {t('bookings:buyPlan')}
                 </Button>
-              ) : eligibility.status === 'not_started' ? null : hasTimeOverlap ? null : isFull ? (
+              ) : eligibility.status === 'expires_before' || eligibility.status === 'no_classes' ? (
+                <Button color='primary' onClick={handleBuyPlan}>
+                  {t('bookings:viewPlans')}
+                </Button>
+              ) : eligibility.status === 'not_started' ||
+                eligibility.status === 'not_covered' ? null : hasTimeOverlap ? null : isFull ? (
                 <label className='bg-gray-50 p-3 rounded text-gray-700 border border-gray-200 text-center'>
                   {t('bookings:spotsFull')}
                 </label>

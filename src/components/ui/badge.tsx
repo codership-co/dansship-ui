@@ -19,6 +19,7 @@ const badgeVariants = cva(
         outlineWarning: 'border-warning text-warning',
         outlineTertiary: 'border-tertiary text-tertiary',
         outlineNeutral: 'border-gray-400 text-gray-400',
+        outlineInfo: 'border-info text-info',
         ghost: '[a&]:hover:bg-accent [a&]:hover:text-accent-foreground',
         link: 'text-primary underline-offset-4 [a&]:hover:underline',
       },

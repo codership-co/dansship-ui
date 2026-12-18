@@ -209,7 +209,15 @@ function UserDetailsPage() {
 
             {canManageSubscriptions ? (
               <TabsContent value={SUBSCRIPTIONS_TAB}>
-                {activeTab === SUBSCRIPTIONS_TAB && userId ? <UserSubscriptionsTab userId={userId} /> : null}
+                {activeTab === SUBSCRIPTIONS_TAB && userId ? (
+                  <UserSubscriptionsTab
+                    userId={userId}
+                    personName={user?.full_name?.split(' ')[0] ?? null}
+                    onGoBookings={
+                      canManageBookings ? () => setSearchParams({ tab: BOOKINGS_TAB }, { replace: true }) : undefined
+                    }
+                  />
+                ) : null}
               </TabsContent>
             ) : null}
 

@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { FreezeSubscriptionDialog } from './freeze-subscription-dialog';
 
@@ -12,6 +12,9 @@ import {
   type SubscriptionFreezePreview,
 } from '@core/api';
 import '@core/i18n';
+
+// Today: Saturday 12 December 2026, 10:00 a. m. in Bogotá.
+const NOW = new Date('2026-12-12T15:00:00Z');
 
 const subscription: ActiveSubscription = {
   id: 'sub-1',
@@ -34,12 +37,22 @@ const subscription: ActiveSubscription = {
   can_unfreeze: false,
 };
 
+const scheduledSubscription: ActiveSubscription = {
+  ...subscription,
+  can_freeze: false,
+  scheduled_freeze: { start_date: '2026-12-15', last_day: '2026-12-19', return_date: '2026-12-20', days: 5 },
+};
+
 const okPreview: SubscriptionFreezePreview = {
   days: 10,
   days_max: 15,
   freezes_remaining: 1,
-  starts_at: '2026-12-12T15:00:00Z',
-  return_at: '2026-12-22T15:00:00Z',
+  start_date: '2026-12-12',
+  last_day: '2026-12-21',
+  return_date: '2026-12-22',
+  scheduled: false,
+  starts_at: '2026-12-12T05:00:00Z',
+  return_at: '2026-12-22T05:00:00Z',
   estimated_expiration: '2026-12-31T04:59:59Z',
   can_confirm: true,
   block: null,
@@ -54,6 +67,7 @@ const withBooking: SubscriptionFreezePreview = {
     {
       booking_id: 'b-1',
       class_name: 'Pole Flow',
+      // Tuesday 15 December, 6:00 p. m. in Bogotá: three days after the first frozen day.
       starts_at: '2026-12-15T23:00:00Z',
       attendee_name: 'Sofía',
       for_someone_else: true,
@@ -102,8 +116,21 @@ function renderDialog(props: Partial<Parameters<typeof FreezeSubscriptionDialog>
   return { onDone, onClose };
 }
 
+async function acceptTermsAndConfirm(name: string) {
+  const confirm = screen.getByRole('button', { name });
+
+  // The API's expected expiration shows once the preview arrives.
+  await waitFor(() => expect(screen.getByText('30 de diciembre')).toBeInTheDocument());
+  expect(confirm).toBeDisabled();
+  fireEvent.click(screen.getByRole('checkbox'));
+  await waitFor(() => expect(confirm).toBeEnabled());
+  fireEvent.click(confirm);
+}
+
 describe('FreezeSubscriptionDialog', () => {
   beforeAll(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
     vi.stubGlobal(
       'ResizeObserver',
       class {
@@ -114,68 +141,108 @@ describe('FreezeSubscriptionDialog', () => {
     );
   });
 
+  afterAll(() => {
+    vi.useRealTimers();
+  });
+
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
   });
 
-  it('confirms the pause with the chosen days', async () => {
-    vi.spyOn(DansshipAPI.subscriptions, 'previewFreeze').mockResolvedValue(ok(okPreview) as never);
+  it('freezes from today once the terms are accepted', async () => {
+    const preview = vi.spyOn(DansshipAPI.subscriptions, 'previewFreeze').mockResolvedValue(ok(okPreview) as never);
     const freeze = vi
       .spyOn(DansshipAPI.subscriptions, 'freeze')
       .mockResolvedValue(ok({ ...subscription, status: 'frozen' }) as never);
-    const { onDone, onClose } = renderDialog();
+    const { onDone } = renderDialog();
 
-    const confirm = screen.getByRole('button', { name: 'Confirmar congelamiento' });
-
-    await waitFor(() => expect(confirm).toBeEnabled());
-    fireEvent.click(confirm);
+    expect(screen.getByText('Congelar plan · Plan 12 clases')).toBeInTheDocument();
+    await acceptTermsAndConfirm('Congelar plan');
 
     await waitFor(() => expect(onDone).toHaveBeenCalled());
-    expect(freeze).toHaveBeenCalledWith('sub-1', 10);
-    expect(onClose).toHaveBeenCalled();
-    expect(
-      screen.getByText('Al confirmar, usarás tu oportunidad de congelamiento, incluso si decides volver hoy.'),
-    ).toBeInTheDocument();
+    expect(preview).toHaveBeenCalledWith('sub-1', { days: 10, start_date: '2026-12-12' }, false);
+    expect(freeze).toHaveBeenCalledWith('sub-1', { days: 10, start_date: '2026-12-12' });
+    expect(screen.getByText('Tu plan quedó congelado')).toBeInTheDocument();
+    expect(screen.getByText(/Vuelves el martes 22 de diciembre/)).toBeInTheDocument();
+    expect(screen.queryByText(/a\. m\.|p\. m\./)).not.toBeInTheDocument();
   });
 
-  it('lists the bookings inside the pause and keeps confirm disabled', async () => {
-    vi.spyOn(DansshipAPI.subscriptions, 'previewFreeze').mockResolvedValue(ok(withBooking) as never);
+  it('schedules the freeze when the first day is later', async () => {
+    const scheduledPreview = {
+      ...okPreview,
+      start_date: '2026-12-15',
+      last_day: '2026-12-24',
+      return_date: '2026-12-25',
+      scheduled: true,
+    };
+    vi.spyOn(DansshipAPI.subscriptions, 'previewFreeze').mockImplementation(
+      async (_id, payload) => ok(payload.start_date === '2026-12-15' ? scheduledPreview : okPreview) as never,
+    );
+    const freeze = vi.spyOn(DansshipAPI.subscriptions, 'freeze').mockResolvedValue(ok(scheduledSubscription) as never);
+    const { onDone } = renderDialog();
+
+    fireEvent.change(screen.getByLabelText('¿Desde cuándo?'), { target: { value: '2026-12-15' } });
+    expect(await screen.findByText(/Hasta el 14 de diciembre puedes reservar/)).toBeInTheDocument();
+    await acceptTermsAndConfirm('Programar congelamiento');
+
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(freeze).toHaveBeenCalledWith('sub-1', { days: 10, start_date: '2026-12-15' });
+    expect(screen.getByText('Tu congelamiento quedó programado')).toBeInTheDocument();
+  });
+
+  it('lists the bookings in those days and offers fewer days', async () => {
+    const preview = vi.spyOn(DansshipAPI.subscriptions, 'previewFreeze').mockResolvedValue(ok(withBooking) as never);
     renderDialog();
 
-    expect(await screen.findByText('Tienes reservas durante estos días.')).toBeInTheDocument();
-    expect(screen.getByText(/Pole Flow/)).toHaveTextContent('Sofía');
-    expect(screen.getByText(/Pole Flow/)).toHaveTextContent('perderás el crédito');
+    expect(await screen.findByText('Tienes reservas en esos días.')).toBeInTheDocument();
+    expect(screen.getByText('A nombre de Sofía')).toBeInTheDocument();
+    expect(screen.getByText('Si la cancelas ahora, pierdes el crédito de esta clase.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ir a Mis reservas' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Confirmar congelamiento' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Congelar plan' })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ajustar los días' }));
+
+    await waitFor(() =>
+      expect(preview).toHaveBeenLastCalledWith('sub-1', { days: 3, start_date: '2026-12-12' }, false),
+    );
   });
 
-  it('uses the admin endpoints and hides the student shortcut', async () => {
+  it('uses the admin endpoints and copy, and opens the student bookings tab', async () => {
     const studentPreview = vi.spyOn(DansshipAPI.subscriptions, 'previewFreeze');
     const adminPreview = vi
       .spyOn(DansshipAPI.subscriptionsAdmin, 'previewFreeze')
       .mockResolvedValue(ok(withBooking) as never);
-    renderDialog({ audience: 'admin' });
+    const onGoBookings = vi.fn();
+    renderDialog({ audience: 'admin', personName: 'Camila', onGoBookings });
 
-    expect(await screen.findByText('Tienes reservas durante estos días.')).toBeInTheDocument();
-    expect(adminPreview).toHaveBeenCalledWith('sub-1', 10);
+    expect(await screen.findByText('Camila tiene reservas en esos días.')).toBeInTheDocument();
+    expect(screen.getByText(/Camila conoce y acepta los/)).toBeInTheDocument();
+    expect(adminPreview).toHaveBeenCalledWith('sub-1', { days: 10, start_date: '2026-12-12' }, false);
     expect(studentPreview).not.toHaveBeenCalled();
-    expect(screen.queryByRole('button', { name: 'Ir a Mis reservas' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ir a Reservas' }));
+    expect(onGoBookings).toHaveBeenCalled();
   });
 
-  it('shows the real reason when the pause is rejected after the preview', async () => {
-    vi.spyOn(DansshipAPI.subscriptions, 'previewFreeze').mockResolvedValue(ok(okPreview) as never);
-    vi.spyOn(DansshipAPI.subscriptions, 'freeze').mockResolvedValue(
-      failure('SUBSCRIPTION_FREEZE_RECOVERY_PENDING') as never,
+  it('explains a block that leaves nothing to choose', async () => {
+    vi.spyOn(DansshipAPI.subscriptions, 'previewFreeze').mockResolvedValue(
+      ok({ ...okPreview, can_confirm: false, block: 'recovery_pending' }) as never,
     );
+    renderDialog();
+
+    expect(await screen.findByText('Por ahora no puedes congelar este plan')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Congelar plan' })).not.toBeInTheDocument();
+  });
+
+  it('shows the real reason when the freeze is rejected after the preview', async () => {
+    vi.spyOn(DansshipAPI.subscriptions, 'previewFreeze').mockResolvedValue(ok(okPreview) as never);
+    vi.spyOn(DansshipAPI.subscriptions, 'freeze').mockResolvedValue(failure('SUBSCRIPTION_FREEZE_START_DATE') as never);
     const { onDone } = renderDialog();
 
-    const confirm = screen.getByRole('button', { name: 'Confirmar congelamiento' });
+    await acceptTermsAndConfirm('Congelar plan');
 
-    await waitFor(() => expect(confirm).toBeEnabled());
-    fireEvent.click(confirm);
-
-    expect(await screen.findByText(/Tienes una recuperación de clases en revisión/)).toBeInTheDocument();
+    expect(await screen.findByText('Elige un día entre hoy y el último día de tu plan.')).toBeInTheDocument();
     expect(onDone).not.toHaveBeenCalled();
   });
 
@@ -183,20 +250,68 @@ describe('FreezeSubscriptionDialog', () => {
     const preview = vi
       .spyOn(DansshipAPI.subscriptions, 'previewFreeze')
       .mockResolvedValueOnce(ok(okPreview) as never)
-      .mockResolvedValueOnce(ok(withBooking) as never);
+      .mockResolvedValue(ok(withBooking) as never);
     vi.spyOn(DansshipAPI.subscriptions, 'freeze').mockResolvedValue(failure('SUBSCRIPTION_FREEZE_BOOKINGS') as never);
     renderDialog();
 
-    const confirm = screen.getByRole('button', { name: 'Confirmar congelamiento' });
+    await acceptTermsAndConfirm('Congelar plan');
 
-    await waitFor(() => expect(confirm).toBeEnabled());
-    fireEvent.click(confirm);
-
-    expect(await screen.findByText('Tienes reservas durante estos días.')).toBeInTheDocument();
-    expect(preview).toHaveBeenCalledTimes(2);
+    expect(await screen.findByText('Tienes reservas en esos días.')).toBeInTheDocument();
+    expect(preview.mock.calls.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('shows the days added before an early return, and none on the same day', async () => {
+  it('shows a scheduled freeze and saves new dates without asking for the terms again', async () => {
+    const preview = vi.spyOn(DansshipAPI.subscriptions, 'previewFreeze').mockResolvedValue(
+      ok({
+        ...okPreview,
+        days: 5,
+        start_date: '2026-12-15',
+        last_day: '2026-12-19',
+        return_date: '2026-12-20',
+        scheduled: true,
+      }) as never,
+    );
+    const reschedule = vi
+      .spyOn(DansshipAPI.subscriptions, 'rescheduleFreeze')
+      .mockResolvedValue(ok(scheduledSubscription) as never);
+    const { onDone } = renderDialog({ mode: 'scheduled', subscription: scheduledSubscription });
+
+    expect(screen.getByText('Congelamiento programado · Plan 12 clases')).toBeInTheDocument();
+    expect(screen.getByText(/no pierdes tu oportunidad de congelar/)).toBeInTheDocument();
+    await waitFor(() => expect(preview).toHaveBeenCalledWith('sub-1', { days: 5, start_date: '2026-12-15' }, true));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cambiar fechas' }));
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Un día más' }));
+
+    const save = screen.getByRole('button', { name: 'Guardar cambios' });
+
+    await waitFor(() => expect(preview).toHaveBeenLastCalledWith('sub-1', { days: 6, start_date: '2026-12-15' }, true));
+    await waitFor(() => expect(save).toBeEnabled());
+    fireEvent.click(save);
+
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(reschedule).toHaveBeenCalledWith('sub-1', { days: 6, start_date: '2026-12-15' });
+    expect(screen.getByText('Cambiamos tus fechas')).toBeInTheDocument();
+  });
+
+  it('cancels a scheduled freeze after confirming', async () => {
+    vi.spyOn(DansshipAPI.subscriptions, 'previewFreeze').mockResolvedValue(ok(okPreview) as never);
+    const cancel = vi
+      .spyOn(DansshipAPI.subscriptions, 'cancelScheduledFreeze')
+      .mockResolvedValue(ok(subscription) as never);
+    const { onDone } = renderDialog({ mode: 'scheduled', subscription: scheduledSubscription });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar congelamiento' }));
+    expect(screen.getByText('Tu plan sigue activo y tu oportunidad de congelar queda disponible.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar congelamiento' }));
+
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(cancel).toHaveBeenCalledWith('sub-1');
+    expect(screen.getByText('Cancelamos tu congelamiento')).toBeInTheDocument();
+  });
+
+  it('returns early, with no days added on the same day', async () => {
     vi.spyOn(DansshipAPI.subscriptions, 'previewUnfreeze').mockResolvedValue(
       ok({ recognized_days: 0, expiration_date: '2026-12-21T04:59:59Z', freezes_remaining: 0 }) as never,
     );
@@ -205,11 +320,13 @@ describe('FreezeSubscriptionDialog', () => {
       .mockResolvedValue(ok({ ...subscription, status: 'active' }) as never);
     const { onDone } = renderDialog({ mode: 'unfreeze', subscription: { ...subscription, status: 'frozen' } });
 
-    expect(await screen.findByText(/la fecha de vencimiento no cambiará/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Descongelar plan' }));
+    expect(await screen.findByText('Sin cambios: congelaste hoy.')).toBeInTheDocument();
+    expect(screen.getByText('Después no podrás volver a congelar este plan.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Volver ahora' }));
 
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     expect(unfreeze).toHaveBeenCalledWith('sub-1');
+    expect(screen.getByText('¡Tu plan está activo de nuevo!')).toBeInTheDocument();
   });
 
   it('closes quietly when the plan already came back on its own', async () => {
@@ -219,7 +336,7 @@ describe('FreezeSubscriptionDialog', () => {
     vi.spyOn(DansshipAPI.subscriptions, 'unfreeze').mockResolvedValue(failure('SUBSCRIPTION_NOT_FROZEN') as never);
     const { onDone, onClose } = renderDialog({ mode: 'unfreeze', subscription: { ...subscription, status: 'frozen' } });
 
-    const button = await screen.findByRole('button', { name: 'Descongelar plan' });
+    const button = await screen.findByRole('button', { name: 'Volver ahora' });
 
     await waitFor(() => expect(button).toBeEnabled());
     fireEvent.click(button);
