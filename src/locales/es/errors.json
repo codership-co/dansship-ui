@@ -2,6 +2,7 @@
   "codes": {
     "BAD_REQUEST_GENERIC": "No pudimos procesar esta solicitud. Revisa los datos e intenta de nuevo.",
     "BOOKING_SUBSCRIPTION_NOT_ELIGIBLE": "Este usuario no tiene una suscripción activa con clases disponibles.",
+    "BOOKING_SUBSCRIPTION_FROZEN": "Tu plan está congelado. Puedes descongelarlo si quieres volver antes.",
     "BOOKING_SUBSCRIPTION_NOT_STARTED": "Tu plan aún no inicia para la fecha de esta clase.",
     "BOOKING_SUBSCRIPTION_EXPIRED": "Tu plan ya no cubre la fecha de esta clase.",
     "BOOKING_LATE_JOIN_CLOSED": "El plazo para reservar esta clase ya cerró.",

@@ -10,6 +10,7 @@ export type ClassBookingEligibility =
   | { status: 'trial' }
   | { status: 'not_started'; startDate: string }
   | { status: 'expired'; expirationDate: string }
+  | { status: 'frozen'; returnAt: string | null }
   | { status: 'no_subscription' };
 
 function hasCreditsForClass(subscription: ActiveSubscription, classStart: Date): boolean {
@@ -109,6 +110,15 @@ export function getClassBookingEligibility(
 
   if (expired[0]) {
     return { status: 'expired', expirationDate: expired[0].expiration_date };
+  }
+
+  // A paused plan explains the block even when another plan is used up (ADR-004).
+  const frozen = subscriptions
+    .filter(subscription => subscription.status === 'frozen')
+    .sort((a, b) => new Date(a.frozen_until ?? 0).getTime() - new Date(b.frozen_until ?? 0).getTime());
+
+  if (frozen[0]) {
+    return { status: 'frozen', returnAt: frozen[0].frozen_until ?? null };
   }
 
   return { status: 'no_subscription' };

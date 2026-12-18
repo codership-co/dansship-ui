@@ -9,7 +9,9 @@ import type {
   MySubscriptionsResponse,
   PublicPlan,
   PurchaseSubscriptionPayload,
+  SubscriptionFreezePreview,
   SubscriptionSummary,
+  SubscriptionUnfreezePreview,
 } from './subscriptions.models';
 
 export class SubscriptionsAPI {
@@ -60,6 +62,36 @@ export class SubscriptionsAPI {
         },
       }),
     );
+  }
+
+  async previewFreeze(subscriptionId: string, days: number) {
+    return this.httpClient.callNoError<SubscriptionFreezePreview>({
+      path: `/subscriptions/${subscriptionId}/freeze-preview`,
+      method: 'GET',
+      params: { days },
+    });
+  }
+
+  async freeze(subscriptionId: string, days: number) {
+    return this.httpClient.callNoError<ActiveSubscription>({
+      path: `/subscriptions/${subscriptionId}/freeze`,
+      method: 'POST',
+      data: { days },
+    });
+  }
+
+  async previewUnfreeze(subscriptionId: string) {
+    return this.httpClient.callNoError<SubscriptionUnfreezePreview>({
+      path: `/subscriptions/${subscriptionId}/unfreeze-preview`,
+      method: 'GET',
+    });
+  }
+
+  async unfreeze(subscriptionId: string) {
+    return this.httpClient.callNoError<ActiveSubscription>({
+      path: `/subscriptions/${subscriptionId}/unfreeze`,
+      method: 'POST',
+    });
   }
 
   async getSubscriptionSummary() {

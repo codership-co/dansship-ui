@@ -50,7 +50,7 @@ export interface ExtendSubscriptionPayload {
   reason: string;
 }
 
-export type SubscriptionStatus = 'pending_payment' | 'active' | 'expired' | 'canceled' | 'completed';
+export type SubscriptionStatus = 'pending_payment' | 'active' | 'frozen' | 'expired' | 'canceled' | 'completed';
 
 export interface SubscriptionSummary {
   total_remaining_classes: number;
@@ -58,6 +58,35 @@ export interface SubscriptionSummary {
   active_count: number;
   next_expiration: string | null;
   trial_eligible?: boolean;
+  frozen_count?: number;
+  frozen_remaining_classes?: number;
+}
+
+export interface FreezeBookingConflict {
+  booking_id: string;
+  class_name: string;
+  starts_at: string;
+  attendee_name: string;
+  for_someone_else: boolean;
+  loses_credit: boolean;
+}
+
+export interface SubscriptionFreezePreview {
+  days: number;
+  days_max: number;
+  freezes_remaining: number;
+  starts_at: string;
+  return_at: string | null;
+  estimated_expiration: string | null;
+  can_confirm: boolean;
+  block: string | null;
+  bookings: Array<FreezeBookingConflict>;
+}
+
+export interface SubscriptionUnfreezePreview {
+  recognized_days: number;
+  expiration_date: string;
+  freezes_remaining: number;
 }
 
 export interface MySubscriptionsResponse {
@@ -72,6 +101,18 @@ export interface SubscriptionRecoveryState {
   recoverable_classes: number;
   unused_credits: number;
   grace_deadline: string | null;
+}
+
+export interface FreezeHistoryItem {
+  at: string;
+  action: string;
+  automatic: boolean;
+  actor: string;
+  days: number;
+}
+
+export interface SubscriptionDetail extends ActiveSubscription {
+  freeze_events?: Array<FreezeHistoryItem>;
 }
 
 export interface ActiveSubscription {
@@ -102,6 +143,14 @@ export interface ActiveSubscription {
   base_expiration_date?: string | null;
   /** Set when the plan is a "Plan reactivado". */
   reactivated_at?: string | null;
+  freeze_enabled_snapshot?: boolean;
+  freeze_days_max_snapshot?: number;
+  freeze_limit_snapshot?: number;
+  freezes_used?: number;
+  frozen_started_at?: string | null;
+  frozen_until?: string | null;
+  can_freeze?: boolean;
+  can_unfreeze?: boolean;
   recovery?: SubscriptionRecoveryState | null;
   start_date: string;
   expiration_date: string;

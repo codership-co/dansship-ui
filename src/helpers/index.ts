@@ -1,5 +1,6 @@
 export { cn } from 'polpo/helpers';
 export * from './booking-eligibility';
+export * from './subscription-freeze';
 export * from './checkout-intent';
 export * from './profile-gate';
 export * from './gift-claim-intent';

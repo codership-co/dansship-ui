@@ -48,6 +48,9 @@ const planSchema = z.object({
       }),
     )
     .min(1, 'At least one class group allowance is required'),
+  freeze_enabled: z.boolean(),
+  freeze_days_max: z.coerce.number().min(1),
+  freeze_limit: z.coerce.number().min(1),
 });
 
 export type PlanFormValues = z.infer<typeof planSchema>;
@@ -65,6 +68,9 @@ export type PlanModalSubmitData = {
   is_recommended: boolean;
   recommended_order?: number | null;
   recovery_price: number | null;
+  freeze_enabled: boolean;
+  freeze_days_max: number;
+  freeze_limit: number;
   class_group_allowances: Array<{
     class_group_id: string;
     max_classes?: number | null;
@@ -148,9 +154,13 @@ export function PlanModal({
       is_recommended: false,
       recommended_order: '',
       recovery_price: '',
+      freeze_enabled: false,
+      freeze_days_max: 15,
+      freeze_limit: 1,
       class_group_allowances: [],
     },
   });
+  const freezeEnabled = watch('freeze_enabled');
 
   const {
     fields: featureFields,
@@ -185,6 +195,9 @@ export function PlanModal({
           initialData.recommended_order !== null && initialData.recommended_order !== undefined
             ? String(initialData.recommended_order)
             : '',
+        freeze_enabled: initialData.freeze_enabled ?? false,
+        freeze_days_max: initialData.freeze_days_max ?? 15,
+        freeze_limit: initialData.freeze_limit ?? 1,
         recovery_price:
           initialData.recovery_price !== null && initialData.recovery_price !== undefined
             ? String(initialData.recovery_price)
@@ -217,6 +230,9 @@ export function PlanModal({
         is_recommended: false,
         recommended_order: '',
         recovery_price: '',
+        freeze_enabled: false,
+        freeze_days_max: 15,
+        freeze_limit: 1,
         class_group_allowances: [
           {
             class_group_id: classGroups[0]?.id ?? '',
@@ -241,6 +257,9 @@ export function PlanModal({
       is_recommended: values.is_recommended,
       recommended_order: parseRecommendedOrder(values.recommended_order),
       recovery_price: parsePositiveAmount(values.recovery_price),
+      freeze_enabled: values.freeze_enabled,
+      freeze_days_max: values.freeze_days_max,
+      freeze_limit: values.freeze_limit,
       class_group_allowances: values.class_group_allowances.map(item => ({
         class_group_id: item.class_group_id,
         max_classes: parseMaxClasses(item.max_classes),
@@ -503,6 +522,39 @@ export function PlanModal({
               )}
             </div>
           )}
+          <div className='space-y-3 border-t pt-4'>
+            <div className='flex items-center justify-between gap-3'>
+              <Label htmlFor='freeze_enabled'>{t('subscriptions:freeze.allow')}</Label>
+              <Switch
+                id='freeze_enabled'
+                checked={freezeEnabled}
+                onCheckedChange={checked => setValue('freeze_enabled', checked)}
+              />
+            </div>
+            <p className='text-xs text-gray-500'>{t('subscriptions:freeze.allowHint')}</p>
+            <div className='grid grid-cols-2 gap-4'>
+              <div className='space-y-2'>
+                <Label htmlFor='freeze_days_max'>{t('subscriptions:freeze.maxDays')}</Label>
+                <Input
+                  id='freeze_days_max'
+                  type='number'
+                  min={1}
+                  disabled={!freezeEnabled}
+                  {...register('freeze_days_max')}
+                />
+              </div>
+              <div className='space-y-2'>
+                <Label htmlFor='freeze_limit'>{t('subscriptions:freeze.maxCount')}</Label>
+                <Input
+                  id='freeze_limit'
+                  type='number'
+                  min={1}
+                  disabled={!freezeEnabled}
+                  {...register('freeze_limit')}
+                />
+              </div>
+            </div>
+          </div>
 
           <div className='flex justify-end space-x-2 pt-4'>
             <Button color='primary' variant='outlined' type='button' onClick={onClose} disabled={isLoading}>

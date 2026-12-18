@@ -257,6 +257,8 @@ export interface SubscriptionUsageReport {
   average_remaining_classes: number;
   expiration_rate: number;
   renewal_rate: number;
+  frozen_subscriptions?: number;
+  frozen_remaining_classes?: number;
 }
 
 export interface UnderutilizedScheduleItem {
