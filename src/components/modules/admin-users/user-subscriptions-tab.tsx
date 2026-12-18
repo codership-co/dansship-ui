@@ -132,7 +132,21 @@ export function UserSubscriptionsTab({ userId, personName, onGoBookings }: UserS
     }
   };
 
-  if (isLoading) {
+  // The dialog stays mounted across reloads, so its success screen survives the refetch after a save.
+  const freezeDialog = (
+    <FreezeSubscriptionDialog
+      subscription={freezeTarget ? (subscriptions.find(item => item.id === freezeTarget.id) ?? freezeTarget) : null}
+      mode={freezeMode}
+      audience='admin'
+      personName={personName}
+      onGoBookings={onGoBookings}
+      onClose={() => setFreezeTarget(null)}
+      onDone={() => void reFetch()}
+    />
+  );
+
+  // A reload after a change keeps the table on screen; the spinner is only for the first load.
+  if (isLoading && !response) {
     return (
       <div className='grid place-content-center py-12'>
         <SpinnerLoader message={t('admin:users.details.loading')} />
@@ -142,7 +156,10 @@ export function UserSubscriptionsTab({ userId, personName, onGoBookings }: UserS
 
   if (!subscriptions.length) {
     return (
-      <p className='py-8 text-center text-sm text-muted-foreground'>{t('admin:users.details.emptySubscriptions')}</p>
+      <>
+        <p className='py-8 text-center text-sm text-muted-foreground'>{t('admin:users.details.emptySubscriptions')}</p>
+        {freezeDialog}
+      </>
     );
   }
 
@@ -322,15 +339,7 @@ export function UserSubscriptionsTab({ userId, personName, onGoBookings }: UserS
         </div>
       ) : null}
 
-      <FreezeSubscriptionDialog
-        subscription={freezeTarget}
-        mode={freezeMode}
-        audience='admin'
-        personName={personName}
-        onGoBookings={onGoBookings}
-        onClose={() => setFreezeTarget(null)}
-        onDone={() => void reFetch()}
-      />
+      {freezeDialog}
 
       <Dialog
         open={subscriptionToExtend !== null}

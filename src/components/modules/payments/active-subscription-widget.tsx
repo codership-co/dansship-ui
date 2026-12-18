@@ -16,7 +16,7 @@ import { PageURLS } from '@core/constants';
 import {
   colombiaCalendarDaysUntil,
   formatFreezeCardDay,
-  formatFreezeDay,
+  formatFreezeShortDate,
   freezeDaysBetween,
   frozenPlanExpectedExpiration,
   resolvePlanDisplayName,
@@ -94,16 +94,34 @@ export function ActiveSubscriptionWidget() {
     .map(sub => new Date(sub.expiration_date).getTime())
     .sort((a, b) => a - b)[0];
 
-  if (isLoading) {
+  // The dialog stays mounted across reloads, so its success screen survives the refetch after a save.
+  const freezeDialog = (
+    <FreezeSubscriptionDialog
+      subscription={freezeTarget ? (subscriptions.find(sub => sub.id === freezeTarget.id) ?? freezeTarget) : null}
+      mode={freezeMode}
+      audience='student'
+      onClose={() => setFreezeTarget(null)}
+      onDone={() => void reFetchSubscriptions()}
+    />
+  );
+
+  // A reload after a change keeps the cards on screen; the spinner is only for the first load.
+  if (isLoading && subscriptions.length === 0) {
     return (
       <Container>
         <SpinnerLoader />
+        {freezeDialog}
       </Container>
     );
   }
 
   if (currentSubscriptions.length === 0 && recoverableExpired.length === 0) {
-    return <SectionEmpty message={t('subscriptions:noSubscriptions')} label={t('subscriptions:noSubscriptionsDesc')} />;
+    return (
+      <>
+        <SectionEmpty message={t('subscriptions:noSubscriptions')} label={t('subscriptions:noSubscriptionsDesc')} />
+        {freezeDialog}
+      </>
+    );
   }
 
   const sorted = sortSubscriptions([...currentSubscriptions, ...recoverableExpired]);
@@ -345,9 +363,9 @@ export function ActiveSubscriptionWidget() {
                     <p className='m-0 rounded-md border border-info/35 bg-info/5 px-3 py-2 text-sm text-foreground'>
                       <strong>{t('subscriptions:freeze.scheduledLead')}</strong>{' '}
                       {t('subscriptions:freeze.scheduledLine', {
-                        from: formatFreezeDay(sub.scheduled_freeze.start_date, locale),
-                        to: formatFreezeDay(sub.scheduled_freeze.last_day, locale),
-                        back: formatFreezeDay(sub.scheduled_freeze.return_date, locale),
+                        from: formatFreezeShortDate(sub.scheduled_freeze.start_date, locale),
+                        to: formatFreezeShortDate(sub.scheduled_freeze.last_day, locale),
+                        back: formatFreezeShortDate(sub.scheduled_freeze.return_date, locale),
                       })}
                     </p>
                     <Button
@@ -441,13 +459,7 @@ export function ActiveSubscriptionWidget() {
           );
         })}
       </div>
-      <FreezeSubscriptionDialog
-        subscription={freezeTarget}
-        mode={freezeMode}
-        audience='student'
-        onClose={() => setFreezeTarget(null)}
-        onDone={() => void reFetchSubscriptions()}
-      />
+      {freezeDialog}
     </div>
   );
 }

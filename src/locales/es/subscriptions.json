@@ -305,7 +305,8 @@
     "historyRescheduled_one": "Cambió el congelamiento programado (1 día desde el {{date}})",
     "historyRescheduled_other": "Cambió el congelamiento programado ({{count}} días desde el {{date}})",
     "historyEnded_one": "Regresó y se reconoció 1 día",
-    "historyEnded_other": "Regresó y se reconocieron {{count}} días"
+    "historyEnded_other": "Regresó y se reconocieron {{count}} días",
+    "historyEnded_zero": "Regresó el mismo día; no se sumaron días"
   },
   "promotions": {
     "BLACK_FRIDAY_2026": {
