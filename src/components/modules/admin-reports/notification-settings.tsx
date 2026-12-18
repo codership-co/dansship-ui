@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 
 import { SpinnerLoader } from '@components/loaders';
 import { Card, Switch, Label, Input, CardContent, CardHeader, CardTitle, CardDescription } from '@components/ui';
-import { DansshipAPI, type UpdateNotificationConfigPayload } from '@core/api';
+import { DansshipAPI, type NotificationConfig, type UpdateNotificationConfigPayload } from '@core/api';
 import { useCallablePromise, usePromise } from '@hooks';
 
 export function NotificationSettings() {
@@ -17,15 +17,27 @@ export function NotificationSettings() {
     DansshipAPI.notificationsAdmin.updateConfig(type, payload),
   );
 
-  const updateConfig = useCallback(
-    async (type: string, payload: UpdateNotificationConfigPayload) => {
-      const { ok } = await updateConfigPromise(type, payload);
+  // What the API answered to each change, on top of the list loaded at first.
+  const [updatedConfigs, setUpdatedConfigs] = useState<Record<string, NotificationConfig>>({});
+  const items = configs?.data?.map(config => updatedConfigs[config.type] ?? config) ?? [];
 
-      if (ok) {
+  const updateConfig = useCallback(
+    async (config: NotificationConfig, changes: Partial<UpdateNotificationConfigPayload>) => {
+      const { ok, data } = await updateConfigPromise(config.type, {
+        enabled: config.enabled,
+        lead_time_hours: config.lead_time_hours,
+        lead_time_days: config.lead_time_days,
+        ...changes,
+      });
+
+      if (ok && data) {
+        setUpdatedConfigs(current => ({ ...current, [config.type]: data }));
         toast.success(t('notifications:configUpdated'));
       } else {
-        toast.error(t('notifications.configUpdateFailed'));
+        toast.error(t('notifications:configUpdateFailed'));
       }
+
+      return ok;
     },
     [t, updateConfigPromise],
   );
@@ -34,20 +46,17 @@ export function NotificationSettings() {
   const [editingType, setEditingType] = useState<string | null>(null);
   const [leadTime, setLeadTime] = useState<number>(0);
 
-  const handleToggle = async (type: string, nextStatus: boolean) => {
-    await updateConfig(type, { is_enabled: nextStatus, enabled: nextStatus });
+  const startEditing = (config: NotificationConfig) => {
+    setEditingType(config.type);
+    setLeadTime(config.lead_time_hours ?? 0);
   };
 
-  const startEditing = (type: string, currentLead: number | undefined) => {
-    setEditingType(type);
-    setLeadTime(currentLead || 0);
-  };
+  const saveLeadTime = async (config: NotificationConfig) => {
+    const saved = await updateConfig(config, { lead_time_hours: Math.max(0, Math.round(leadTime)) });
 
-  const saveLeadTime = async () => {
-    if (!editingType) return;
-
-    await updateConfig(editingType, { lead_time_minutes: leadTime });
-    setEditingType(null);
+    if (saved) {
+      setEditingType(null);
+    }
   };
 
   if (isLoading) {
@@ -68,9 +77,9 @@ export function NotificationSettings() {
 
       <CardContent className='pt-6'>
         <div className='space-y-6'>
-          {configs?.data?.map(config =>
+          {items.map(config =>
             (() => {
-              const isEnabled = config.is_enabled ?? config.enabled ?? false;
+              const isEnabled = config.enabled;
 
               return (
                 <div
@@ -84,7 +93,7 @@ export function NotificationSettings() {
 
                     <p className='mt-1 text-sm text-gray-500'>{config.description}</p>
 
-                    {config.lead_time_minutes !== undefined && (
+                    {config.uses_lead_time_hours && (
                       <div className='mt-3 flex items-center gap-2'>
                         <span className='text-sm text-gray-600'>{t('notifications:leadTime')}</span>
 
@@ -92,18 +101,21 @@ export function NotificationSettings() {
                           <div className='flex items-center gap-2'>
                             <Input
                               type='number'
+                              min={0}
+                              step={1}
+                              aria-label={t('notifications:leadTime')}
                               className='h-8 w-24'
                               value={leadTime}
                               onChange={e => setLeadTime(Number(e.target.value))}
                             />
 
-                            <span className='text-sm text-gray-500'>{t('common:minutes')}</span>
+                            <span className='text-sm text-gray-500'>{t('notifications:hoursUnit')}</span>
 
                             <Button
                               color='secondary'
                               variant='solid'
                               size='small'
-                              onClick={saveLeadTime}
+                              onClick={() => void saveLeadTime(config)}
                               className='h-8'
                             >
                               {t('common:save')}
@@ -122,14 +134,14 @@ export function NotificationSettings() {
                         ) : (
                           <div className='flex items-center gap-2'>
                             <span className='font-medium text-gray-900'>
-                              {config.lead_time_minutes} {t('common:minutes')}
+                              {t('notifications:leadTimeHours', { count: config.lead_time_hours ?? 0 })}
                             </span>
 
                             <Button
                               color='primary'
                               variant='text'
                               size='small'
-                              onClick={() => startEditing(config.type, config.lead_time_minutes)}
+                              onClick={() => startEditing(config)}
                               className='h-6 px-2 text-purple-600'
                             >
                               {t('common:edit')}
@@ -143,7 +155,7 @@ export function NotificationSettings() {
                   <div className='shrink-0 flex items-center space-x-2'>
                     <Switch
                       checked={isEnabled}
-                      onCheckedChange={checked => handleToggle(config.type, checked)}
+                      onCheckedChange={checked => void updateConfig(config, { enabled: checked })}
                       id={`switch-${config.type}`}
                     />
 

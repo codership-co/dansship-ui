@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BookingModal } from './booking-modal';
@@ -10,7 +10,7 @@ import type { ActiveSubscription, PublishedClass } from '@core/api';
 
 const bookClass = vi.fn();
 const bookingState = { isBookingClass: false };
-const authState = { requireOnboarding: false };
+const authState = { requireOnboarding: false, isAuthenticated: true };
 
 const DAY = 24 * 60 * 60 * 1000;
 const dateKey = (offsetDays: number) => new Date(Date.now() + offsetDays * DAY).toISOString().slice(0, 10);
@@ -34,8 +34,8 @@ const plan = {
 
 vi.mock('@contexts', () => ({
   useAuth: () => ({
-    isAuthenticated: true,
-    user: { id: 'guardian', email: 'ana@correo.com' },
+    isAuthenticated: authState.isAuthenticated,
+    user: authState.isAuthenticated ? { id: 'guardian', email: 'ana@correo.com' } : null,
     requireOnboarding: authState.requireOnboarding,
   }),
   useStudentSession: () => ({
@@ -313,5 +313,171 @@ describe('BookingModal 2x1 companion', () => {
 
     expect(await screen.findByText('Completa tu perfil')).toBeInTheDocument();
     expect(bookClass).not.toHaveBeenCalled();
+  });
+});
+
+describe('BookingModal seat alert', () => {
+  const seatAlerts = {
+    isActive: vi.fn(),
+    activate: vi.fn(),
+    remove: vi.fn(),
+    reload: vi.fn(),
+    isUpdating: false,
+  };
+  const onClassOutdated = vi.fn();
+  const fullClass = {
+    ...twoForOneClass,
+    two_for_one_eligible: false,
+    enrolled_count: 12,
+    seat_alert_available: true,
+  } as PublishedClass;
+
+  function LoginProbe() {
+    const location = useLocation();
+    const from = (location.state as { from?: { pathname: string; search: string } } | null)?.from;
+
+    return <p>{`login ${from?.pathname}${from?.search}`}</p>;
+  }
+
+  const renderSeatAlert = (
+    selectedClass: PublishedClass = fullClass,
+    attendeeUserId = 'guardian',
+    attendeeOptions: Array<{ id: string; label: string; name?: string }> = [],
+  ) =>
+    render(
+      <MemoryRouter initialEntries={['/classes']}>
+        <Routes>
+          <Route
+            path='/classes'
+            element={
+              <BookingModal
+                isOpen
+                onClose={vi.fn()}
+                selectedClass={selectedClass}
+                attendeeUserId={attendeeUserId}
+                attendeeOptions={attendeeOptions}
+                seatAlerts={seatAlerts}
+                onClassOutdated={onClassOutdated}
+              />
+            }
+          />
+          <Route path='/auth/login' element={<LoginProbe />} />
+          <Route path='/auth/onboarding' element={<p>onboarding</p>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+  beforeEach(() => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    Object.values(seatAlerts).forEach(value => typeof value === 'function' && value.mockReset());
+    seatAlerts.isActive.mockReturnValue(false);
+    seatAlerts.activate.mockResolvedValue({ ok: true });
+    seatAlerts.remove.mockResolvedValue(true);
+    onClassOutdated.mockReset();
+    bookClass.mockReset();
+    authState.requireOnboarding = false;
+    authState.isAuthenticated = true;
+  });
+
+  afterEach(() => {
+    authState.isAuthenticated = true;
+    authState.requireOnboarding = false;
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it('activates the alert of a full class', async () => {
+    renderSeatAlert();
+
+    expect(screen.getByText('Te escribimos a tu correo apenas se libere un cupo.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Reservar Clase' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Notificarme' }));
+
+    await waitFor(() => expect(seatAlerts.activate).toHaveBeenCalledWith('class-1', 'guardian'));
+    expect(onClassOutdated).not.toHaveBeenCalled();
+  });
+
+  it('reloads the class when it changed meanwhile', async () => {
+    seatAlerts.activate.mockResolvedValue({ ok: false, isClassOutdated: true });
+    renderSeatAlert();
+    fireEvent.click(screen.getByRole('button', { name: 'Notificarme' }));
+
+    await waitFor(() => expect(onClassOutdated).toHaveBeenCalled());
+  });
+
+  it('shows the active alert and removes it', async () => {
+    seatAlerts.isActive.mockReturnValue(true);
+    renderSeatAlert();
+
+    expect(screen.getByText(/^Aviso activo\. Te escribimos a tu correo cada vez/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Quitar aviso' }));
+
+    await waitFor(() => expect(seatAlerts.remove).toHaveBeenCalledWith('class-1', 'guardian'));
+  });
+
+  it('with a seat open, lets the person book or remove the alert', () => {
+    seatAlerts.isActive.mockReturnValue(true);
+    renderSeatAlert({ ...fullClass, enrolled_count: 11, seat_alert_available: false });
+
+    expect(screen.getByText(/^¡Hay cupo!/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Reservar/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Quitar aviso' })).toBeTruthy();
+  });
+
+  it('names the minor the alert is for', async () => {
+    renderSeatAlert(fullClass, 'minor-1', [
+      { id: 'guardian', label: 'Yo' },
+      { id: 'minor-1', label: 'Sofía Herrera · 9', name: 'Sofía Herrera' },
+    ]);
+
+    expect(
+      await screen.findByText('Te escribimos a tu correo apenas se libere un cupo para Sofía Herrera.'),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Notificarme' }));
+
+    await waitFor(() => expect(seatAlerts.activate).toHaveBeenCalledWith('class-1', 'minor-1'));
+  });
+
+  it('asks to sign in and comes back to the class', async () => {
+    authState.isAuthenticated = false;
+    renderSeatAlert();
+    fireEvent.click(screen.getByRole('button', { name: 'Notificarme' }));
+
+    expect(await screen.findByText(/^login \/classes\?class=class-1&date=\d{4}-\d{2}-\d{2}$/)).toBeTruthy();
+    expect(seatAlerts.activate).not.toHaveBeenCalled();
+  });
+
+  it('asks for the pending profile first', async () => {
+    authState.requireOnboarding = true;
+    renderSeatAlert();
+    fireEvent.click(screen.getByRole('button', { name: 'Notificarme' }));
+
+    expect(await screen.findByText('onboarding')).toBeTruthy();
+    expect(seatAlerts.activate).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['there is no time left', { seat_alert_available: false }],
+    ['the person already booked it', { user_booking_status: 'active' as const }],
+    ['the class is cancelled', { is_cancelled: true }],
+  ])('does not offer it when %s', (_, overrides) => {
+    renderSeatAlert({ ...fullClass, ...overrides });
+
+    expect(screen.queryByRole('button', { name: 'Notificarme' })).toBeNull();
+  });
+
+  it('reloads the class when someone else took the seat', async () => {
+    bookClass.mockResolvedValue({ ok: false, errorCode: 'BOOKING_CLASS_FULL' });
+    renderSeatAlert({ ...fullClass, enrolled_count: 11, seat_alert_available: false });
+    fireEvent.click(screen.getByRole('button', { name: /Reservar/ }));
+
+    await waitFor(() => expect(onClassOutdated).toHaveBeenCalled());
   });
 });

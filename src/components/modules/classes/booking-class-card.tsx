@@ -14,6 +14,8 @@ interface BookingClassCardProps {
   hasOverlap: (bookingClass: PublishedClass) => boolean;
   /** The attendee is chosen in the booking modal, so this card must not block the slot. */
   canBookForOthers?: boolean;
+  /** The person, or someone in their care, has «Notificarme» on for this class. */
+  hasSeatAlert?: boolean;
   onClick: () => void;
 }
 
@@ -21,6 +23,7 @@ export function BookingClassCard({
   bookingClass,
   hasOverlap,
   canBookForOthers = false,
+  hasSeatAlert = false,
   onClick,
 }: BookingClassCardProps) {
   const { t } = useTranslation();
@@ -33,7 +36,12 @@ export function BookingClassCard({
   const isBooked = bookingClass.user_booking_status === 'active';
   const showOwnBooking = isBooked && !canBookForOthers;
   const blockedByOwnOverlap = hasOverlap(bookingClass) && !canBookForOthers;
-  const isBookButtonDisabled = isPast || isCancelled || showOwnBooking || blockedByOwnOverlap || isFull || isOwnClass;
+  const showSeatAlert =
+    isFull && Boolean(bookingClass.seat_alert_available) && !isPast && !isCancelled && !showOwnBooking && !isOwnClass;
+  const isBookButtonDisabled =
+    !showSeatAlert && (isPast || isCancelled || showOwnBooking || blockedByOwnOverlap || isFull || isOwnClass);
+  // With «Notificarme» the class stays muted and only its button keeps the color.
+  const mutedPartClassName = showSeatAlert && 'grayscale opacity-60';
 
   return (
     <section
@@ -51,11 +59,11 @@ export function BookingClassCard({
         'relative select-none rounded-2xl gap-3 px-4 py-4 pt-20 xs:pt-30 sm:pt-40 transition-all cursor-pointer',
         'hover:scale-102 hover:shadow-[0_40px_30px_-30px_#00000055]',
         'group relative grid content-end',
-        isUnavailable && 'grayscale opacity-60',
+        isUnavailable && !showSeatAlert && 'grayscale opacity-60',
       )}
     >
       <section
-        className='absolute -z-10 top-0 left-0 size-full rounded-2xl'
+        className={cn('absolute -z-10 top-0 left-0 size-full rounded-2xl', mutedPartClassName)}
         style={{
           background: `url('${bookingClass.room?.image_url || DEFAULT_ROOM_IMAGE}') center center / cover`,
         }}
@@ -65,6 +73,7 @@ export function BookingClassCard({
         className={cn(
           'absolute block font-bold top-0 right-0 m-4 py-1 px-4 bg-accent-200 text-primary rounded-2xl',
           isUnavailable && 'bg-gray-100 text-gray-400',
+          mutedPartClassName,
         )}
       >
         {isCancelled
@@ -74,12 +83,17 @@ export function BookingClassCard({
             : `${bookingClass.enrolled_count} / ${bookingClass.capacity}`}
       </p>
       {bookingClass.two_for_one_eligible ? (
-        <p className='absolute block font-bold top-0 left-0 m-4 py-1 px-4 bg-primary text-white rounded-2xl'>
+        <p
+          className={cn(
+            'absolute block font-bold top-0 left-0 m-4 py-1 px-4 bg-primary text-white rounded-2xl',
+            mutedPartClassName,
+          )}
+        >
           {t('bookings:twoForOneBadge')}
         </p>
       ) : null}
 
-      <section className='bg-white/50 backdrop-blur-md py-4 px-8 grid gap-4 rounded-xl'>
+      <section className={cn('bg-white/50 backdrop-blur-md py-4 px-8 grid gap-4 rounded-xl', mutedPartClassName)}>
         <h3 className='text-primary text-center sm:text-left'>
           {bookingClass.class_definition?.name || t('bookings:classDefault')}
         </h3>
@@ -121,7 +135,7 @@ export function BookingClassCard({
       <Button
         type='button'
         color='primary'
-        variant='solid'
+        variant={showSeatAlert && hasSeatAlert ? 'flat' : 'solid'}
         disabled={isBookButtonDisabled}
         className={cn('absolute top-full right-8 -translate-y-1/2', isBookButtonDisabled && 'pointer-events-none')}
         tabIndex={-1}
@@ -130,13 +144,17 @@ export function BookingClassCard({
           ? t('bookings:bookingWindowClosed')
           : isCancelled
             ? t('bookings:classCancelledMessage')
-            : isFull
-              ? t('bookings:spotsFull')
-              : showOwnBooking
-                ? `${t('bookings:booked')} ✓`
-                : isOwnClass
-                  ? t('bookings:ownClassBadge')
-                  : t('bookings:bookClass')}
+            : showSeatAlert
+              ? hasSeatAlert
+                ? `${t('bookings:seatAlert.activeBadge')} ✓`
+                : t('bookings:seatAlert.notify')
+              : isFull
+                ? t('bookings:spotsFull')
+                : showOwnBooking
+                  ? `${t('bookings:booked')} ✓`
+                  : isOwnClass
+                    ? t('bookings:ownClassBadge')
+                    : t('bookings:bookClass')}
       </Button>
     </section>
   );

@@ -6,6 +6,7 @@ import { EventoRoster } from '../admin-eventos/evento-roster';
 
 import { AdminRosterTable } from './admin-roster-table';
 import { ClassHistorySection } from './class-cancellation';
+import { ClassWaitingForSeatSection } from './class-waiting-for-seat';
 import { RefundClassCreditsDialog } from './refund-class-credits-dialog';
 import { RetroactiveAttendanceDialog } from './retroactive-attendance-dialog';
 
@@ -129,6 +130,7 @@ export function AdminClassRosterDialog({ kind, id, open, onOpenChange, title }: 
                 </section>
               ) : null}
               <ClassHistorySection history={roster?.history} />
+              <ClassWaitingForSeatSection waiting={roster?.waiting_for_seat} />
             </div>
           ) : (
             <EventoRoster rows={eventRows} />

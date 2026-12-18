@@ -602,6 +602,13 @@
       "reactivatedBy": "Al registrar la asistencia de {{name}}",
       "reactivatedByUnknown": "Al registrar una asistencia",
       "creditsWithheld": "Sin devolver la clase a las inscritas"
+    },
+    "waitingForSeat": {
+      "title": "Esperan cupo ({{count}})",
+      "note_one": "{{count}} persona pidió que le avisemos si se libera un cupo.",
+      "note_other": "{{count}} personas pidieron que les avisemos si se libera un cupo.",
+      "guardian": "Acudiente: {{name}}",
+      "activeSince": "Aviso activo desde"
     }
   },
   "reports": {

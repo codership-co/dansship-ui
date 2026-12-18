@@ -53,3 +53,60 @@ describe('BookingClassCard instructor name', () => {
     expect(screen.queryByText('Ana María López')).toBeNull();
   });
 });
+
+describe('BookingClassCard seat alert', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  const full = { enrolled_count: 12, seat_alert_available: true };
+  const renderFull = (
+    overrides: Partial<PublishedClass> = {},
+    props: Partial<React.ComponentProps<typeof BookingClassCard>> = {},
+  ) =>
+    render(
+      <BookingClassCard
+        bookingClass={{ ...bookingClass('Ana'), ...full, ...overrides } as PublishedClass}
+        hasOverlap={() => false}
+        onClick={vi.fn()}
+        {...props}
+      />,
+    );
+  const button = (name: RegExp | string) => screen.getByRole('button', { name }) as HTMLButtonElement;
+
+  it('offers «Notificarme» on a full class and keeps the «Lleno» badge', () => {
+    renderFull();
+
+    expect(button('Notificarme').disabled).toBe(false);
+    expect(screen.getByText('Lleno')).toBeTruthy();
+  });
+
+  it('shows that the alert is on', () => {
+    renderFull({}, { hasSeatAlert: true });
+
+    expect(button('Aviso activo ✓').disabled).toBe(false);
+  });
+
+  it('can be asked with another class at the same time', () => {
+    renderFull({}, { hasOverlap: () => true });
+
+    expect(button('Notificarme').disabled).toBe(false);
+  });
+
+  it.each([
+    ['there is no time left', { seat_alert_available: false }],
+    ['the person already booked it', { user_booking_status: 'active' as const }],
+    ['the person teaches it', { instructor: { id: 'i', user_id: 'student-1' } as never }],
+    ['the class is cancelled', { is_cancelled: true }],
+  ])('does not offer it when %s', (_, overrides) => {
+    renderFull(overrides as Partial<PublishedClass>);
+
+    expect(screen.queryByText('Notificarme')).toBeNull();
+  });
+
+  it('offers it to a guardian who already booked their own place', () => {
+    renderFull({ user_booking_status: 'active' }, { canBookForOthers: true });
+
+    expect(button('Notificarme').disabled).toBe(false);
+  });
+});

@@ -4,5 +4,8 @@
   "leadTime": "Tiempo de anticipación:",
   "noConfigsFound": "No se encontraron configuraciones de notificaciones.",
   "configUpdated": "Configuración de notificación actualizada",
-  "configUpdateFailed": "Error al actualizar la configuración"
+  "configUpdateFailed": "Error al actualizar la configuración",
+  "leadTimeHours_one": "{{count}} hora",
+  "leadTimeHours_other": "{{count}} horas",
+  "hoursUnit": "horas"
 }
