@@ -16,6 +16,25 @@ import {
 } from '@core/api';
 import { captureUnexpectedException, isTransportFailure, withSentrySpan } from '@core/sentry';
 
+/**
+ * Toast copy for a booking refused because of the state of the student's plan,
+ * or null when the error is about something else.
+ */
+export function subscriptionStateToastKey(errorCode: string | undefined): string | null {
+  switch (errorCode) {
+    case DANSSHIP_ERROR_CODE.BOOKING_SUBSCRIPTION_NOT_STARTED:
+      return 'bookings:subscriptionNotStartedDesc';
+    case DANSSHIP_ERROR_CODE.BOOKING_SUBSCRIPTION_EXPIRED:
+      return 'bookings:subscriptionExpiredDesc';
+    case DANSSHIP_ERROR_CODE.BOOKING_SUBSCRIPTION_FROZEN:
+      return 'errors:codes.BOOKING_SUBSCRIPTION_FROZEN';
+    case DANSSHIP_ERROR_CODE.BOOKING_SUBSCRIPTION_NOT_ELIGIBLE:
+      return 'bookings:subscriptionNotEligibleDesc';
+    default:
+      return null;
+  }
+}
+
 function pageIsComplete(page: MyBookingsPage): boolean {
   return page.offset + page.items.length >= page.total;
 }
@@ -138,6 +157,7 @@ export const useMyBookings = () => {
             toast.error(t('bookings:connectionFailedDesc'));
           } else if (error instanceof DansshipAPIError) {
             const { error_code } = error.body;
+            const planStateToastKey = subscriptionStateToastKey(error_code);
 
             if (
               error_code === DANSSHIP_ERROR_CODE.BOOKING_CLASS_FULL ||
@@ -152,12 +172,8 @@ export const useMyBookings = () => {
               toast.error(t('bookings:instructorTeachingOverlapDesc'));
             } else if (error_code === DANSSHIP_ERROR_CODE.BOOKING_CLASS_GROUP_NOT_COVERED) {
               toast.error(t('bookings:classGroupNotCoveredDesc'));
-            } else if (error_code === DANSSHIP_ERROR_CODE.BOOKING_SUBSCRIPTION_NOT_STARTED) {
-              toast.error(t('bookings:subscriptionNotStartedDesc'));
-            } else if (error_code === DANSSHIP_ERROR_CODE.BOOKING_SUBSCRIPTION_EXPIRED) {
-              toast.error(t('bookings:subscriptionExpiredDesc'));
-            } else if (error_code === DANSSHIP_ERROR_CODE.BOOKING_SUBSCRIPTION_NOT_ELIGIBLE) {
-              toast.error(t('bookings:subscriptionNotEligibleDesc'));
+            } else if (planStateToastKey) {
+              toast.error(t(planStateToastKey));
             } else if (error_code === DANSSHIP_ERROR_CODE.BOOKING_LATE_JOIN_CLOSED) {
               toast.error(t('bookings:lateJoinClosedDesc'));
             } else if (
