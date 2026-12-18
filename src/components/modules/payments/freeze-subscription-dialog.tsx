@@ -325,7 +325,7 @@ export function FreezeSubscriptionDialog({
   const title =
     view === 'unfreeze'
       ? tt('titleUnfreeze')
-      : view === 'scheduled' || view === 'cancel'
+      : view === 'scheduled' || view === 'cancel' || view === 'edit'
         ? tt('titleScheduled', { plan: subscription.plan_name_snapshot })
         : tt('titleFreeze', { plan: subscription.plan_name_snapshot });
   const subtitle =
@@ -369,7 +369,7 @@ export function FreezeSubscriptionDialog({
 
   return (
     <Dialog open={open} onOpenChange={next => !next && !busy && onClose()}>
-      <DialogContent className='max-h-[90vh] overflow-y-auto sm:max-w-lg'>
+      <DialogContent className='max-h-[90vh] overflow-y-auto sm:max-w-xl'>
         {phase !== 'success' ? (
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
@@ -462,7 +462,7 @@ export function FreezeSubscriptionDialog({
                     max={daysMax}
                     value={days}
                     disabled={busy}
-                    className='w-16 text-center'
+                    className='w-16 px-1 text-center'
                     onChange={event => {
                       const value = Number.parseInt(event.target.value, 10);
 
@@ -564,20 +564,23 @@ export function FreezeSubscriptionDialog({
                   className='mt-0.5'
                 />
                 <Label htmlFor='freeze-terms' className='text-sm font-normal leading-snug'>
-                  <Trans
-                    i18nKey={audience === 'admin' ? 'subscriptions:freeze.terms_admin' : 'subscriptions:freeze.terms'}
-                    values={{ name: personName || t('subscriptions:freeze.actor.student') }}
-                    components={{
-                      LinkTerms: (
-                        <a
-                          target='_blank'
-                          rel='noreferrer'
-                          href={PageURLS.legalSubscriptionFreezeTerms}
-                          className='font-semibold text-primary underline-offset-4 hover:underline'
-                        />
-                      ),
-                    }}
-                  />
+                  {/* A plain span: the Label is a flex row and would split the sentence around the link. */}
+                  <span>
+                    <Trans
+                      i18nKey={audience === 'admin' ? 'subscriptions:freeze.terms_admin' : 'subscriptions:freeze.terms'}
+                      values={{ name: personName || t('subscriptions:freeze.actor.student') }}
+                      components={{
+                        LinkTerms: (
+                          <a
+                            target='_blank'
+                            rel='noreferrer'
+                            href={PageURLS.legalSubscriptionFreezeTerms}
+                            className='font-semibold text-primary underline-offset-4 hover:underline'
+                          />
+                        ),
+                      }}
+                    />
+                  </span>
                 </Label>
               </div>
             ) : null}

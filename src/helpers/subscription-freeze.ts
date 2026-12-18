@@ -79,6 +79,11 @@ export function formatFreezeShortDay(day: string, locale: Locale): string {
   return format(asDay(day), 'EEE d MMM', { locale }).replace(/\./g, '');
 }
 
+/** «22 dic». */
+export function formatFreezeShortDate(day: string, locale: Locale): string {
+  return format(asDay(day), 'd MMM', { locale }).replace(/\./g, '');
+}
+
 /** «dic 20, 2026», the plan card's date format. */
 export function formatFreezeCardDay(day: string, locale: Locale): string {
   return format(asDay(day), 'MMM d, yyyy', { locale });
