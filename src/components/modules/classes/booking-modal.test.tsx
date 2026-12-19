@@ -12,8 +12,15 @@ const bookClass = vi.fn();
 const bookingState = { isBookingClass: false };
 const authState = { requireOnboarding: false, isAuthenticated: true };
 // The API's answer for the class (GET /bookings/eligibility).
-const eligibilityState: { status: string; date: string | null } = { status: 'bookable', date: null };
-const getClassEligibility = vi.fn(async () => ({ ok: true, data: { ...eligibilityState } }));
+const eligibilityState: {
+  status: string;
+  date: string | null;
+  takes_seat?: boolean;
+} = { status: 'bookable', date: null };
+const getClassEligibility = vi.fn(async () => ({
+  ok: true,
+  data: { ...eligibilityState },
+}));
 
 const DAY = 24 * 60 * 60 * 1000;
 const dateKey = (offsetDays: number) => new Date(Date.now() + offsetDays * DAY).toISOString().slice(0, 10);
@@ -468,6 +475,16 @@ describe('BookingModal seat alert', () => {
     vi.unstubAllGlobals();
     eligibilityState.status = 'bookable';
     eligibilityState.date = null;
+    delete eligibilityState.takes_seat;
+  });
+
+  it('lets someone whose plan takes no seat book a full class', async () => {
+    eligibilityState.takes_seat = false;
+    renderSeatAlert();
+
+    expect(await screen.findByRole('button', { name: /Reservar/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Notificarme' })).toBeNull();
+    expect(screen.getByText('Lleno')).toBeTruthy();
   });
 
   it('activates the alert of a full class', async () => {

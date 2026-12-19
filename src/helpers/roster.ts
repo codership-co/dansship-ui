@@ -19,6 +19,11 @@ export function splitRosterAttendees(enrolled: Array<RosterStudent>) {
   return { students, instructorAttendees };
 }
 
+/** Students with a booking; the list also shows the cancelled ones, which hold no seat. */
+export function countEnrolled(students: Array<RosterStudent>) {
+  return students.filter(student => student.status !== 'cancelled').length;
+}
+
 export interface EventRosterGroup {
   purchaseId: string;
   members: Array<EventRosterEntry>;

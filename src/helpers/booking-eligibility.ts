@@ -6,7 +6,7 @@ import type { ActiveSubscription, ClassBookingEligibilityResponse } from '@core/
 export const LATE_JOIN_MINUTES = 15;
 
 export type ClassBookingEligibility =
-  | { status: 'ok' }
+  | { status: 'ok'; bookableWhenFull?: boolean }
   | { status: 'trial' }
   | { status: 'not_started'; startDate: string }
   | { status: 'expired'; expirationDate: string }
@@ -26,7 +26,7 @@ export function eligibilityFromApi(response: ClassBookingEligibilityResponse): C
 
   switch (response.status) {
     case 'bookable':
-      return { status: 'ok' };
+      return response.takes_seat === false ? { status: 'ok', bookableWhenFull: true } : { status: 'ok' };
     case 'trial':
       return { status: 'trial' };
     case 'not_started':

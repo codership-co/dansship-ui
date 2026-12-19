@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { groupEventRosterByPurchase } from './roster';
+import { countEnrolled, groupEventRosterByPurchase } from './roster';
 
-import type { EventRosterEntry } from '@core/api';
+import type { EventRosterEntry, RosterStudent } from '@core/api';
 
 function entry(overrides: Partial<EventRosterEntry> & Pick<EventRosterEntry, 'id' | 'purchase_id'>): EventRosterEntry {
   return {
@@ -17,6 +17,20 @@ function entry(overrides: Partial<EventRosterEntry> & Pick<EventRosterEntry, 'id
     ...overrides,
   };
 }
+
+describe('countEnrolled', () => {
+  it('leaves cancelled bookings out', () => {
+    const statuses: Array<RosterStudent['status']> = ['active', 'attended', 'no_show', 'cancelled'];
+    const students = statuses.map(status => ({
+      id: status,
+      user_id: status,
+      status,
+      created_at: '',
+    }));
+
+    expect(countEnrolled(students)).toBe(3);
+  });
+});
 
 describe('groupEventRosterByPurchase', () => {
   it('keeps a single registrant as its own group', () => {
