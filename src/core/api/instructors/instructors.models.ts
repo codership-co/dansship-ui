@@ -115,6 +115,19 @@ export interface ClassRosterResponse {
   /** The issued cuenta covers the class's day but not the class: it was cancelled when the cuenta was issued. */
   instructor_payment_document_excludes_class?: boolean;
   refundable_count?: number;
+  /** People with an active seat alert on the class, oldest first (ADR-077). Admin roster only. */
+  waiting_for_seat?: Array<ClassSeatAlertWaiting>;
+}
+
+export interface ClassSeatAlertWaiting {
+  user_id: string;
+  full_name: string | null;
+  /** The guardian's for a minor. */
+  email: string | null;
+  /** Set only for a minor. */
+  guardian_name: string | null;
+  class_level: RosterStudent['class_level'];
+  activated_at: string;
 }
 
 export interface ClassCancellation {

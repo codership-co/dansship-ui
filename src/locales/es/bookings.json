@@ -208,5 +208,22 @@
     },
     "cancelled": "Evento cancelado",
     "viewEvent": "Ver evento"
+  },
+  "seatAlert": {
+    "notify": "Notificarme",
+    "activeBadge": "Aviso activo",
+    "remove": "Quitar aviso",
+    "help": "Te escribimos a tu correo apenas se libere un cupo.",
+    "helpFor": "Te escribimos a tu correo apenas se libere un cupo para {{name}}.",
+    "active": "Aviso activo. Te escribimos a tu correo cada vez que se libere un cupo. Cuando te llegue, reserva pronto para asegurar tu lugar.",
+    "activeFor": "Aviso activo para {{name}}. Te escribimos a tu correo cada vez que se libere un cupo. Cuando te llegue, reserva pronto para asegurar su lugar.",
+    "seatOpen": "¡Hay cupo! Reserva pronto para asegurar tu lugar. El aviso sigue activo hasta que reserves o lo quites.",
+    "seatOpenFor": "¡Hay cupo! Reserva pronto para asegurar el lugar de {{name}}. El aviso sigue activo hasta que reserves o lo quites.",
+    "activated": "Listo. Te escribimos apenas se libere un cupo.",
+    "removed": "Quitaste el aviso de esta clase.",
+    "classHasSeat": "¡Ya hay cupo en esta clase! Reserva pronto para asegurar tu lugar.",
+    "closed": "Ya no se puede activar el aviso para esta clase.",
+    "activateFailed": "No pudimos activar el aviso. Inténtalo de nuevo.",
+    "removeFailed": "No pudimos quitar el aviso. Inténtalo de nuevo."
   }
 }

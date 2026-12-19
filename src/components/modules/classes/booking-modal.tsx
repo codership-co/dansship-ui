@@ -6,6 +6,8 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
+import { ClassSeatAlertPanel } from './class-seat-alert-panel';
+
 import { Container } from '@components/containers';
 import { EmailField } from '@components/form-fields';
 import { ConfirmDialog } from '@components/modals';
@@ -15,6 +17,7 @@ import { useAuth, useStudentSession } from '@contexts';
 import { ActiveSubscription, DANSSHIP_ERROR_CODE, DansshipAPI, MyBooking, PublishedClass } from '@core/api';
 import { DEFAULT_ROOM_IMAGE, PageURLS } from '@core/constants';
 import {
+  buildClassLinkSearch,
   ClassBookingEligibility,
   eligibilityFromApi,
   formatFreezeLongDay,
@@ -24,13 +27,24 @@ import {
   hasPaidPlanCoveringClass,
   isOwnInstructedClass,
   isPastBookingDeadline,
+  type ProfileGateResume,
   toColombiaDateKey,
 } from '@helpers';
-import { useDateLocale, useMyBookings, useProfileGate } from '@hooks';
+import { type ClassSeatAlerts, useDateLocale, useMyBookings, useProfileGate } from '@hooks';
 
 type BookingConfirmAction = 'cancel';
 
 const UPCOMING_PAGE_SIZE = 100;
+
+/** Cases whose main action is about the plan («Ver mi plan», «Comprar un plan», «Ver planes»). */
+const PLAN_ACTION_STATUSES = new Set<ClassBookingEligibility['status']>([
+  'no_subscription',
+  'expired',
+  'expires_before',
+  'no_classes',
+  'frozen',
+  'freeze_scheduled',
+]);
 
 async function loadUpcomingBookings(attendeeUserId: string) {
   const items: Array<MyBooking> = [];
@@ -70,9 +84,13 @@ interface BookingModalProps {
   onBookingChange?: () => void | Promise<void>;
   attendeeUserId?: string | null;
   attendeeName?: string | null;
-  attendeeOptions?: Array<{ id: string; label: string }>;
+  attendeeOptions?: Array<{ id: string; label: string; name?: string }>;
   onAttendeeChange?: (attendeeUserId: string) => void;
   attendeePending?: boolean;
+  /** «Notificarme» of full classes (ADR-077). */
+  seatAlerts?: ClassSeatAlerts;
+  /** The class changed since it was loaded, e.g. it filled up or a seat opened. */
+  onClassOutdated?: () => void | Promise<void>;
 }
 
 export function BookingModal({
@@ -87,6 +105,8 @@ export function BookingModal({
   attendeeOptions = [],
   onAttendeeChange,
   attendeePending = false,
+  seatAlerts,
+  onClassOutdated,
 }: BookingModalProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -297,6 +317,12 @@ export function BookingModal({
     return classStart < bookedEnd && bookedStart < classEnd;
   });
 
+  const classResume: ProfileGateResume = {
+    kind: 'class',
+    classId: selectedClass.id,
+    week: getMonday(parseISO(toColombiaDateKey(selectedClass.start_time))),
+  };
+
   const handleBook = async () => {
     if (attendeePending) {
       return;
@@ -305,11 +331,7 @@ export function BookingModal({
     const isProfileReady = ensureProfile({
       reason: 'book',
       target: selectedClass.class_definition?.name || t('bookings:classDefault'),
-      resume: {
-        kind: 'class',
-        classId: selectedClass.id,
-        week: getMonday(parseISO(toColombiaDateKey(selectedClass.start_time))),
-      },
+      resume: classResume,
     });
 
     if (!isProfileReady) {
@@ -353,6 +375,12 @@ export function BookingModal({
         setCompanionFieldError(t('bookings:companionNotFound'));
       } else if (result.errorCode === DANSSHIP_ERROR_CODE.TWO_FOR_ONE_SELF_REFERENCE) {
         setCompanionFieldError(t('bookings:companionSelfReference'));
+      } else if (
+        result.errorCode === DANSSHIP_ERROR_CODE.BOOKING_CLASS_FULL ||
+        result.errorCode === DANSSHIP_ERROR_CODE.CLASS_FULL
+      ) {
+        // Someone else took the seat: show the class full, with its seat alert.
+        await onClassOutdated?.();
       }
 
       return;
@@ -372,6 +400,43 @@ export function BookingModal({
       await onBookingChange?.();
       onClose();
     }
+  };
+
+  const seatAlertAttendeeId = attendeeUserId ?? (user?.id ? String(user.id) : null);
+  const hasSeatAlert = Boolean(seatAlertAttendeeId && seatAlerts?.isActive(selectedClass.id, seatAlertAttendeeId));
+  const seatAlertInTime = Boolean(selectedClass.seat_alert_available);
+  const seatAlertAttendeeName = bookingForOther
+    ? (attendeeOptions.find(option => option.id === attendeeUserId)?.name ?? attendeeName)
+    : null;
+
+  const handleActivateSeatAlert = async () => {
+    if (!isAuthenticated) {
+      onClose();
+      navigate(PageURLS.auth.login, {
+        state: { from: { pathname: PageURLS.classes, search: buildClassLinkSearch(selectedClass) } },
+        viewTransition: true,
+      });
+
+      return;
+    }
+
+    if (!ensureProfile({ reason: 'action', resume: classResume })) {
+      return;
+    }
+
+    const result = await seatAlerts?.activate(selectedClass.id, seatAlertAttendeeId);
+
+    if (result?.isClassOutdated) {
+      await onClassOutdated?.();
+    }
+  };
+
+  const handleRemoveSeatAlert = async () => {
+    if (!ensureProfile({ reason: 'action', resume: classResume })) {
+      return;
+    }
+
+    await seatAlerts?.remove(selectedClass.id, seatAlertAttendeeId);
   };
 
   const handleBuyPlan = () => {
@@ -454,6 +519,20 @@ export function BookingModal({
     !isCancelled &&
     !isOwnClass,
   );
+  const isSeatAlertReady =
+    Boolean(seatAlerts) &&
+    !attendeePending &&
+    !familyDetailsFailed &&
+    attendeeBookingsReady &&
+    (subscriptionsReady || hasSeatAlert);
+  // Full: while there is time to tell the person. With a seat: only to remind that the alert is still on.
+  const showSeatAlert =
+    isSeatAlertReady &&
+    !isBooked &&
+    !isPast &&
+    !isCancelled &&
+    !isOwnClass &&
+    (isFull ? seatAlertInTime : hasSeatAlert);
   const showCompanionField = Boolean(showThursday2x1Note && !isFull && !hasTimeOverlap);
   // Family companions: the guardian and their minors, never the attendee (ADR-055, 2026-11-27).
   const familyCompanionOptions = attendeeOptions.filter(option => option.id !== attendeeUserId);
@@ -766,7 +845,8 @@ export function BookingModal({
                   {t('bookings:viewPlans')}
                 </Button>
               ) : eligibility.status === 'not_started' ||
-                eligibility.status === 'not_covered' ? null : hasTimeOverlap ? null : isFull ? (
+                eligibility.status === 'not_covered' ? null : hasTimeOverlap ? null : isFull &&
+                showSeatAlert ? null : isFull ? (
                 <label className='bg-gray-50 p-3 rounded text-gray-700 border border-gray-200 text-center'>
                   {t('bookings:spotsFull')}
                 </label>
@@ -775,6 +855,18 @@ export function BookingModal({
                   {isBookingClass ? t('bookings:booking') : t('bookings:bookClass')}
                 </Button>
               )}
+
+              {showSeatAlert ? (
+                <ClassSeatAlertPanel
+                  isActive={hasSeatAlert}
+                  isFull={isFull}
+                  attendeeName={seatAlertAttendeeName}
+                  isSecondary={PLAN_ACTION_STATUSES.has(eligibility.status)}
+                  isLoading={Boolean(seatAlerts?.isUpdating)}
+                  onActivate={() => void handleActivateSeatAlert()}
+                  onRemove={() => void handleRemoveSeatAlert()}
+                />
+              ) : null}
 
               <Button color='primary' variant='text' onClick={onClose} isLoading={isLoading}>
                 {t('common:close')}

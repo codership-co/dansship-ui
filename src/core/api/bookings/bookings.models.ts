@@ -122,6 +122,15 @@ export interface PublishedClass extends ScheduledClass {
   user_booking_is_cancellable?: boolean | null;
   user_booking_would_restore_credit?: boolean | null;
   two_for_one_eligible?: boolean;
+  /** Full and still in time to ask for the seat email. The same for everyone (ADR-077). */
+  seat_alert_available?: boolean;
+}
+
+/** An active «Notificarme» of the requester or of a minor in their care (ADR-077). */
+export interface ClassSeatAlert {
+  scheduled_class_id: string;
+  attendee_user_id: string;
+  activated_at: string;
 }
 
 export interface MarkAttendancePayload {

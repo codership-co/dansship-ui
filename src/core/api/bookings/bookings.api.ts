@@ -8,6 +8,7 @@ import type {
   Booking,
   BookingCancelPayload,
   ClassBookingEligibilityResponse,
+  ClassSeatAlert,
   GetMyBookingsParams,
   MarkAttendancePayload,
   MyBookingsPage,
@@ -52,6 +53,29 @@ export class BookingsAPI {
       path: `/bookings/${id}/cancel`,
       method: 'PUT',
       data: payload,
+    });
+  }
+
+  async getSeatAlerts() {
+    return this.httpClient.callNoError<Array<ClassSeatAlert>>({
+      path: '/bookings/seat-alerts',
+      method: 'GET',
+    });
+  }
+
+  async activateSeatAlert(classId: string, attendeeUserId?: string) {
+    return this.httpClient.callNoError<ClassSeatAlert>({
+      path: `/bookings/seat-alerts/${classId}`,
+      method: 'PUT',
+      params: attendeeUserId ? { attendee_user_id: attendeeUserId } : undefined,
+    });
+  }
+
+  async removeSeatAlert(classId: string, attendeeUserId?: string) {
+    return this.httpClient.callNoError<void>({
+      path: `/bookings/seat-alerts/${classId}`,
+      method: 'DELETE',
+      params: attendeeUserId ? { attendee_user_id: attendeeUserId } : undefined,
     });
   }
 

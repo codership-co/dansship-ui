@@ -18,7 +18,7 @@ import {
   resolveActiveBookingDay,
   sortClassesByDay,
 } from '@helpers';
-import { useCallablePromise, useDateLocale } from '@hooks';
+import { useCallablePromise, useClassSeatAlerts, useDateLocale } from '@hooks';
 
 interface BookingCalendarProps {
   week: string;
@@ -32,7 +32,7 @@ interface BookingCalendarProps {
   onBookingChange?: () => void | Promise<void>;
   attendeeUserId?: string | null;
   attendeeName?: string | null;
-  attendeeOptions?: Array<{ id: string; label: string }>;
+  attendeeOptions?: Array<{ id: string; label: string; name?: string }>;
   onAttendeeChange?: (attendeeUserId: string) => void;
   /** True while a deep-linked child is not confirmed in the family list yet. */
   attendeePending?: boolean;
@@ -64,24 +64,31 @@ export function BookingCalendar({
   const [classes, setClasses] = useState<Array<PublishedClass>>([]);
   const [activeDay, setActiveDay] = useState<BookingDay>();
   const [classesByDay, setClassesByDay] = useState<Array<BookingDay>>([]);
+  const seatAlerts = useClassSeatAlerts();
+  const { reload: reloadSeatAlerts } = seatAlerts;
 
   const { call, isLoading, error } = useCallablePromise(async (weekMonday: string) => {
     const { startAt, endAt } = getColombiaWeekRangeUtc(weekMonday);
-    const { data: classes } = await DansshipAPI.schedules.getPublishedClassesByRange(startAt, endAt);
+    const { ok, data: classes } = await DansshipAPI.schedules.getPublishedClassesByRange(startAt, endAt);
 
     return {
+      ok,
       classes: classes ?? [],
       classesByDay: sortClassesByDay(classes ?? [], weekMonday),
     };
   });
 
   const refreshClasses = useCallback(
-    async (weekMonday: string) => {
-      const { classes: nextClasses, classesByDay: nextClassesByDay } = await call(weekMonday);
+    async (weekMonday: string, { keepOnFailure = false } = {}) => {
+      const { ok, classes: nextClasses, classesByDay: nextClassesByDay } = await call(weekMonday);
+
+      if (!ok && keepOnFailure) return null;
 
       setClasses(nextClasses);
       setClassesByDay(nextClassesByDay);
       setActiveDay(previousDay => resolveActiveBookingDay(nextClassesByDay, previousDay));
+
+      return nextClasses;
     },
     [call],
   );
@@ -106,8 +113,18 @@ export function BookingCalendar({
 
   const handleBookingChange = useCallback(async () => {
     await refreshClasses(week);
-    await onBookingChange?.();
-  }, [onBookingChange, refreshClasses, week]);
+    // Booking ends the seat alert of that person.
+    await Promise.all([onBookingChange?.(), reloadSeatAlerts()]);
+  }, [onBookingChange, refreshClasses, reloadSeatAlerts, week]);
+
+  /** Reloads the week and the class open in the modal. */
+  const handleClassOutdated = useCallback(async () => {
+    const nextClasses = await refreshClasses(week, { keepOnFailure: true }).catch(() => null);
+
+    if (!nextClasses) return;
+
+    setSelectedClass(current => nextClasses.find(cls => cls.id === current?.id) ?? current);
+  }, [refreshClasses, week]);
 
   const handleClassClick = useCallback((cls: PublishedClass) => {
     setSelectedClass(cls);
@@ -201,6 +218,7 @@ export function BookingCalendar({
                 bookingClass={bookingClass}
                 hasOverlap={bookingClass => hasOverlap(bookingClass, myBookings)}
                 canBookForOthers={attendeeOptions.length > 0}
+                hasSeatAlert={seatAlerts.isActive(bookingClass.id)}
                 onClick={() => handleClassClick(bookingClass)}
               />
             </section>
@@ -220,6 +238,8 @@ export function BookingCalendar({
         attendeeOptions={attendeeOptions}
         onAttendeeChange={onAttendeeChange}
         attendeePending={attendeePending}
+        seatAlerts={seatAlerts}
+        onClassOutdated={handleClassOutdated}
       />
     </section>
   );

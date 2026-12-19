@@ -8,6 +8,7 @@ import { SpinnerLoader } from '@components/loaders';
 import {
   AdminRosterTable,
   ClassHistorySection,
+  ClassWaitingForSeatSection,
   RefundClassCreditsDialog,
   RetroactiveAttendanceDialog,
 } from '@components/modules';
@@ -96,6 +97,7 @@ function AdminClassRosterPage() {
             </section>
           ) : null}
           <ClassHistorySection history={roster.history} />
+          <ClassWaitingForSeatSection waiting={roster.waiting_for_seat} />
         </div>
       )}
       {classId ? (

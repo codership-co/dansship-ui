@@ -1,5 +1,7 @@
+import { parseISO } from 'date-fns';
+
 import { isPastBookingDeadline } from './booking-eligibility';
-import { addDaysToFormat, toColombiaDateKey } from './date';
+import { addDaysToFormat, getMonday, toColombiaDateKey } from './date';
 
 import { MyBooking, PublishedClass, ScheduledClass } from '@core/api';
 
@@ -108,3 +110,40 @@ export const isOwnInstructedClass = (
 
   return String(cls.instructor.user_id) === String(userId);
 };
+
+export interface ClassLink {
+  classId: string;
+  /** Monday of the week of the class. */
+  week: string;
+}
+
+/** Search string of `/classes` that opens a class, as in the seat alert email (ADR-077). */
+export function buildClassLinkSearch(
+  scheduledClass: Pick<ScheduledClass, 'id' | 'start_time'>,
+  attendeeUserId?: string | null,
+) {
+  const params = new URLSearchParams({
+    class: scheduledClass.id,
+    date: toColombiaDateKey(scheduledClass.start_time),
+  });
+
+  if (attendeeUserId) {
+    params.set('for', attendeeUserId);
+  }
+
+  return `?${params.toString()}`;
+}
+
+/** Reads `?class=&date=`; null when the link names no class or its date is not valid. */
+export function readClassLink(params: URLSearchParams): ClassLink | null {
+  const classId = params.get('class');
+  const date = params.get('date');
+
+  if (!classId || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return null;
+  }
+
+  const day = parseISO(date);
+
+  return Number.isNaN(day.getTime()) ? null : { classId, week: getMonday(day) };
+}

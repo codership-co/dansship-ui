@@ -11,7 +11,8 @@ import { ClassesCalendarSkeleton } from '@components/modules/classes/classes-cal
 import { WeekSelector } from '@components/modules/schedules/week-selector';
 import { FEATURE_FLAG, SecurityGuard, useAuth, useStudentSession } from '@contexts';
 import { DansshipAPI, type PublishedClass } from '@core/api';
-import { getMonday, readProfileResume } from '@helpers';
+import { PageURLS } from '@core/constants';
+import { getMonday, readClassLink, readProfileResume } from '@helpers';
 import { RESUME_REVALIDATE, useDateLocale, usePromise } from '@hooks';
 
 function ClassesPage() {
@@ -22,8 +23,13 @@ function ClassesPage() {
   const { subscriptions, bookings, isTrialEligible, reFetch: reFetchSession } = useStudentSession();
   const location = useLocation();
   const navigate = useNavigate();
-  // Back from completing the profile to book a class: reopen it (ADR-062, addendum 2026-12-09).
-  const [resumeClass, setResumeClass] = useState(() => readProfileResume(location.state, 'class'));
+  /*
+   * Back from completing the profile to book a class: reopen it (ADR-062, addendum 2026-12-09).
+   * A link to a class, as in the seat alert email, opens it the same way (ADR-077).
+   */
+  const [resumeClass, setResumeClass] = useState(
+    () => readProfileResume(location.state, 'class') ?? readClassLink(searchParams),
+  );
   const currentWeek = getMonday(new Date());
   const [week, setWeek] = useState(() => resumeClass?.week ?? currentWeek);
   const [nearestWeek, setNearestWeek] = useState<string | null>(null);
@@ -47,6 +53,7 @@ function ClassesPage() {
           { id: String(user.id), label: t('family:myself') },
           ...minors.map(minor => ({
             id: minor.user_id,
+            name: minor.full_name,
             label: `${minor.full_name}${minor.age !== null ? ` · ${minor.age}` : ''}`,
           })),
         ]
@@ -72,6 +79,13 @@ function ClassesPage() {
     [isAuthenticated],
     RESUME_REVALIDATE,
   );
+
+  // The link is personal: it is only useful with a session.
+  useEffect(() => {
+    if (ready && !isAuthenticated && searchParams.has('class')) {
+      navigate(PageURLS.auth.login, { replace: true, state: { from: location } });
+    }
+  }, [isAuthenticated, location, navigate, ready, searchParams]);
 
   useEffect(() => {
     setAttendeeId(requestedAttendeeId);
@@ -196,7 +210,13 @@ function ClassesPage() {
             reopenClassId={resumeClass?.classId ?? null}
             onReopened={() => {
               setResumeClass(null);
-              navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+              const nextParams = new URLSearchParams(searchParams);
+
+              nextParams.delete('class');
+              nextParams.delete('date');
+              const nextSearch = nextParams.toString();
+
+              navigate(`${location.pathname}${nextSearch ? `?${nextSearch}` : ''}`, { replace: true, state: null });
             }}
           />
         )}
