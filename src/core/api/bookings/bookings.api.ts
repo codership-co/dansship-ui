@@ -7,6 +7,7 @@ import type {
   BookClassResponse,
   Booking,
   BookingCancelPayload,
+  ClassBookingEligibilityResponse,
   ClassSeatAlert,
   GetMyBookingsParams,
   MarkAttendancePayload,
@@ -21,6 +22,21 @@ export class BookingsAPI {
       path: '/bookings/me',
       method: 'GET',
       params,
+    });
+  }
+
+  /**
+   * Whether the attendee's plans (a minor's guardian's) can pay for this class,
+   * and why not. The class itself (full, past, cancelled) comes from the class data.
+   */
+  async getClassEligibility(scheduledClassId: string, attendeeUserId?: string | null) {
+    return this.httpClient.callNoError<ClassBookingEligibilityResponse>({
+      path: '/bookings/eligibility',
+      method: 'GET',
+      params: {
+        scheduled_class_id: scheduledClassId,
+        ...(attendeeUserId ? { attendee_user_id: attendeeUserId } : {}),
+      },
     });
   }
 

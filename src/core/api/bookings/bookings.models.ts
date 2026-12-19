@@ -138,3 +138,21 @@ export interface MarkAttendancePayload {
   /** Kept in the booking audit log; admin corrections only. */
   reason?: string;
 }
+
+/** `status` of `GET /bookings/eligibility` (ADR-004 addendum 2026-12-18). */
+export type ClassBookingEligibilityStatus =
+  | 'bookable'
+  | 'trial'
+  | 'no_plan'
+  | 'not_covered'
+  | 'not_started'
+  | 'expires_before'
+  | 'no_classes'
+  | 'frozen'
+  | 'freeze_scheduled';
+
+export interface ClassBookingEligibilityResponse {
+  status: ClassBookingEligibilityStatus;
+  /** The plan's start (not_started), its expiration (expires_before) or the return from a freeze. */
+  date: string | null;
+}

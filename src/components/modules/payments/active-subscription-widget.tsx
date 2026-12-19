@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { LuActivity, LuCalendarDays, LuTicket, LuClock, LuLayers } from 'react-icons/lu';
 import { useNavigate } from 'react-router';
 
-import { FreezeSubscriptionDialog } from './freeze-subscription-dialog';
+import { FreezeSubscriptionDialog, type FreezeDialogMode } from './freeze-subscription-dialog';
 
 import { Container, SectionEmpty } from '@components/containers';
 import { SpinnerLoader } from '@components/loaders';
@@ -13,7 +13,15 @@ import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from
 import { useStudentSession } from '@contexts';
 import { type ActiveSubscription, type SubscriptionStatus } from '@core/api';
 import { PageURLS } from '@core/constants';
-import { colombiaCalendarDaysUntil, resolvePlanDisplayName } from '@helpers';
+import {
+  colombiaCalendarDaysUntil,
+  formatFreezeCardDay,
+  formatFreezeShortDate,
+  freezeDaysBetween,
+  frozenPlanExpectedExpiration,
+  resolvePlanDisplayName,
+  toColombiaDateKey,
+} from '@helpers';
 import { useDateLocale } from '@hooks';
 
 function statusBadgeVariant(status: SubscriptionStatus): 'default' | 'secondary' | 'destructive' | 'outline' {
@@ -70,7 +78,7 @@ export function ActiveSubscriptionWidget() {
   const navigate = useNavigate();
   const { subscriptions, summary, isLoadingSubscriptions: isLoading, reFetchSubscriptions } = useStudentSession();
   const [freezeTarget, setFreezeTarget] = useState<ActiveSubscription | null>(null);
-  const [freezeMode, setFreezeMode] = useState<'freeze' | 'unfreeze'>('freeze');
+  const [freezeMode, setFreezeMode] = useState<FreezeDialogMode>('freeze');
   const currentSubscriptions = subscriptions.filter(
     sub => sub.status === 'active' || sub.status === 'pending_payment' || sub.status === 'frozen',
   );
@@ -86,19 +94,47 @@ export function ActiveSubscriptionWidget() {
     .map(sub => new Date(sub.expiration_date).getTime())
     .sort((a, b) => a - b)[0];
 
-  if (isLoading) {
+  // The dialog stays mounted across reloads, so its success screen survives the refetch after a save.
+  const freezeDialog = (
+    <FreezeSubscriptionDialog
+      subscription={freezeTarget ? (subscriptions.find(sub => sub.id === freezeTarget.id) ?? freezeTarget) : null}
+      mode={freezeMode}
+      audience='student'
+      onClose={() => setFreezeTarget(null)}
+      onDone={() => void reFetchSubscriptions()}
+    />
+  );
+
+  // A reload after a change keeps the cards on screen; the spinner is only for the first load.
+  if (isLoading && subscriptions.length === 0) {
     return (
       <Container>
         <SpinnerLoader />
+        {freezeDialog}
       </Container>
     );
   }
 
   if (currentSubscriptions.length === 0 && recoverableExpired.length === 0) {
-    return <SectionEmpty message={t('subscriptions:noSubscriptions')} label={t('subscriptions:noSubscriptionsDesc')} />;
+    return (
+      <>
+        <SectionEmpty message={t('subscriptions:noSubscriptions')} label={t('subscriptions:noSubscriptionsDesc')} />
+        {freezeDialog}
+      </>
+    );
   }
 
   const sorted = sortSubscriptions([...currentSubscriptions, ...recoverableExpired]);
+  // An active plan that can't be frozen says why, from the limits stored at purchase.
+  const freezeFooter = (sub: ActiveSubscription): string | null => {
+    if (!sub.freeze_enabled_snapshot || (sub.freeze_limit_snapshot ?? 0) === 0 || sub.reactivated_at) {
+      return t('subscriptions:freeze.notIncluded');
+    }
+
+    if ((sub.freezes_used ?? 0) >= (sub.freeze_limit_snapshot ?? 0)) return t('subscriptions:freeze.usedUp');
+
+    return null;
+  };
 
   return (
     <div className='space-y-6'>
@@ -130,7 +166,9 @@ export function ActiveSubscriptionWidget() {
                 {(summary?.frozen_count ?? 0) > 0 ? (
                   <span className='mt-1 text-sm text-gray-500'>
                     {t('subscriptions:freeze.frozenSummary', {
-                      classes: summary?.frozen_remaining_classes ?? 0,
+                      classes: t('subscriptions:freeze.frozenClassesCount', {
+                        count: summary?.frozen_remaining_classes ?? 0,
+                      }),
                       count: summary?.frozen_count ?? 0,
                     })}
                   </span>
@@ -217,16 +255,22 @@ export function ActiveSubscriptionWidget() {
                     </Badge>
                   )}
 
-                  {sub.status === 'frozen' ? <Badge variant='outline'>{t('subscriptions:freeze.badge')}</Badge> : null}
-                  <Badge variant={statusBadgeVariant(sub.status)}>
-                    {sub.status === 'pending_payment'
-                      ? t('subscriptions:pendingPayment')
-                      : sub.status === 'expired'
-                        ? t('recovery:subscription.expired')
-                        : sub.status}
-                  </Badge>
+                  {sub.status === 'frozen' ? (
+                    <Badge variant='outlineInfo'>{t('subscriptions:freeze.badge')}</Badge>
+                  ) : (
+                    <Badge variant={statusBadgeVariant(sub.status)}>
+                      {sub.status === 'pending_payment'
+                        ? t('subscriptions:pendingPayment')
+                        : sub.status === 'expired'
+                          ? t('recovery:subscription.expired')
+                          : sub.status}
+                    </Badge>
+                  )}
                   {sub.reactivated_at ? (
                     <Badge variant='outlineActive'>{t('recovery:subscription.reactivated')}</Badge>
+                  ) : null}
+                  {sub.status === 'active' && sub.scheduled_freeze ? (
+                    <Badge variant='outlineInfo'>{t('subscriptions:freeze.badgeScheduled')}</Badge>
                   ) : null}
                 </div>
 
@@ -264,9 +308,18 @@ export function ActiveSubscriptionWidget() {
                     </span>
 
                     {sub.status === 'frozen' ? (
-                      <span className='text-lg font-bold text-gray-900'>
-                        {sub.frozen_until ? format(parseISO(sub.frozen_until), 'MMM d, yyyy h:mm a', { locale }) : '—'}
-                      </span>
+                      <>
+                        <span className='text-lg font-bold text-gray-900'>
+                          {sub.frozen_until ? formatFreezeCardDay(sub.frozen_until, locale) : '—'}
+                        </span>
+                        {sub.frozen_until ? (
+                          <p className='mt-1 text-sm font-medium text-gray-500'>
+                            {t('subscriptions:freeze.returnsIn', {
+                              count: Math.max(freezeDaysBetween(toColombiaDateKey(new Date()), sub.frozen_until), 1),
+                            })}
+                          </p>
+                        ) : null}
+                      </>
                     ) : isUnlimited ? (
                       <span className='text-lg font-bold text-gray-900'>{t('subscriptions:noExpiration')}</span>
                     ) : (
@@ -283,6 +336,53 @@ export function ActiveSubscriptionWidget() {
                   </div>
                 </div>
 
+                {sub.status === 'frozen' ? (
+                  <div className='grid gap-2 text-sm'>
+                    {sub.frozen_started_at ? (
+                      <div className='flex flex-wrap justify-between gap-2'>
+                        <span className='text-gray-500'>{t('subscriptions:freeze.frozenSince')}</span>
+                        <span className='font-semibold'>{formatFreezeCardDay(sub.frozen_started_at, locale)}</span>
+                      </div>
+                    ) : null}
+                    {frozenPlanExpectedExpiration(sub) ? (
+                      <div className='flex flex-wrap justify-between gap-2'>
+                        <span className='text-gray-500'>{t('subscriptions:freeze.estimatedExpiration')}</span>
+                        <span className='font-semibold'>
+                          {formatFreezeCardDay(frozenPlanExpectedExpiration(sub) ?? '', locale)}
+                        </span>
+                      </div>
+                    ) : null}
+                    <p className='m-0 rounded-md border border-info/35 bg-info/5 px-3 py-2 text-foreground'>
+                      {t('subscriptions:freeze.frozenMessage')}
+                    </p>
+                  </div>
+                ) : null}
+
+                {sub.status === 'active' && sub.scheduled_freeze ? (
+                  <div className='grid gap-2 border-t border-border pt-4'>
+                    <p className='m-0 rounded-md border border-info/35 bg-info/5 px-3 py-2 text-sm text-foreground'>
+                      <strong>{t('subscriptions:freeze.scheduledLead')}</strong>{' '}
+                      {t('subscriptions:freeze.scheduledLine', {
+                        from: formatFreezeShortDate(sub.scheduled_freeze.start_date, locale),
+                        to: formatFreezeShortDate(sub.scheduled_freeze.last_day, locale),
+                        back: formatFreezeShortDate(sub.scheduled_freeze.return_date, locale),
+                      })}
+                    </p>
+                    <Button
+                      color='primary'
+                      variant='outlined'
+                      size='small'
+                      type='button'
+                      onClick={() => {
+                        setFreezeMode('scheduled');
+                        setFreezeTarget(sub);
+                      }}
+                    >
+                      {t('subscriptions:freeze.viewScheduled')}
+                    </Button>
+                  </div>
+                ) : null}
+
                 {(sub.bonus_classes_remaining ?? 0) > 0 && (
                   <div className='rounded-md border border-primary/20 bg-primary/5 px-3 py-2 text-sm'>
                     <p className='font-medium text-primary'>
@@ -297,7 +397,17 @@ export function ActiveSubscriptionWidget() {
                   </div>
                 )}
 
-                {sub.can_freeze || sub.can_unfreeze ? (
+                {sub.status === 'active' &&
+                !sub.scheduled_freeze &&
+                !sub.can_freeze &&
+                !isFutureStart &&
+                remaining > 0 ? (
+                  freezeFooter(sub) ? (
+                    <p className='m-0 border-t border-border pt-4 text-sm text-gray-600'>{freezeFooter(sub)}</p>
+                  ) : null
+                ) : null}
+
+                {(sub.can_freeze && !sub.scheduled_freeze) || sub.can_unfreeze ? (
                   <div className='grid gap-2 border-t border-border pt-4'>
                     {sub.can_freeze ? (
                       <p className='m-0 text-sm text-gray-600'>
@@ -349,13 +459,7 @@ export function ActiveSubscriptionWidget() {
           );
         })}
       </div>
-      <FreezeSubscriptionDialog
-        subscription={freezeTarget}
-        mode={freezeMode}
-        audience='student'
-        onClose={() => setFreezeTarget(null)}
-        onDone={() => void reFetchSubscriptions()}
-      />
+      {freezeDialog}
     </div>
   );
 }

@@ -18,6 +18,10 @@
     "classRecoveryTerms": {
       "tab": "Recuperación de clases",
       "description": "Condiciones para recuperar el crédito de las clases que no pudiste tomar."
+    },
+    "subscriptionFreezeTerms": {
+      "tab": "Congelamiento de planes",
+      "description": "Condiciones para congelar tu plan unos días y volver sin perder tus clases."
     }
   }
 }

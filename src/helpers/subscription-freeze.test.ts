@@ -1,7 +1,17 @@
+import { es } from 'date-fns/locale';
 import { describe, expect, it } from 'vitest';
 
-import { getClassBookingEligibility } from './booking-eligibility';
-import { freezeBlockFromErrorCode, isAlreadyResumed } from './subscription-freeze';
+import { eligibilityFromApi, getClassBookingEligibility } from './booking-eligibility';
+import {
+  formatFreezeDay,
+  formatFreezeLongDay,
+  formatFreezeShortDay,
+  freezeBlockFromErrorCode,
+  freezeDaysBetween,
+  frozenPlanExpectedExpiration,
+  isAlreadyResumed,
+  shiftFreezeDay,
+} from './subscription-freeze';
 
 import type { ActiveSubscription } from '@core/api';
 
@@ -11,6 +21,9 @@ describe('freezeBlockFromErrorCode', () => {
     expect(freezeBlockFromErrorCode('SUBSCRIPTION_FREEZE_NO_CREDITS')).toBe('no_ordinary_credits');
     expect(freezeBlockFromErrorCode('SUBSCRIPTION_FREEZE_OWN_DEADLINE')).toBe('own_deadline_credits');
     expect(freezeBlockFromErrorCode('SUBSCRIPTION_FREEZE_LIMIT_REACHED')).toBe('limit_reached');
+    expect(freezeBlockFromErrorCode('SUBSCRIPTION_FREEZE_START_DATE')).toBe('start_date');
+    expect(freezeBlockFromErrorCode('SUBSCRIPTION_FREEZE_ALREADY_SCHEDULED')).toBe('already_scheduled');
+    expect(freezeBlockFromErrorCode('SUBSCRIPTION_FREEZE_NOT_SCHEDULED')).toBe('not_scheduled');
   });
 
   it('returns null for other errors', () => {
@@ -75,5 +88,59 @@ describe('getClassBookingEligibility with a paused plan', () => {
     const usedUp = plan({ remaining_classes: 0 });
 
     expect(getClassBookingEligibility([usedUp], classStart)).toEqual({ status: 'no_subscription' });
+  });
+});
+
+describe('freeze days (Bogotá, no hours)', () => {
+  it('reads an instant as its Bogotá day', () => {
+    // 04:59 UTC on the 21st is still the 20th in Bogotá.
+    expect(formatFreezeDay('2026-12-21T04:59:59Z', es)).toBe('20 de diciembre');
+    expect(formatFreezeDay('2026-12-20', es)).toBe('20 de diciembre');
+    expect(formatFreezeLongDay('2026-12-22', es)).toBe('martes 22 de diciembre');
+    expect(formatFreezeShortDay('2026-12-22', es)).toBe('mar 22 dic');
+  });
+
+  it('counts and moves whole days', () => {
+    expect(shiftFreezeDay('2026-12-31', 1)).toBe('2027-01-01');
+    expect(shiftFreezeDay('2026-12-15', -1)).toBe('2026-12-14');
+    expect(freezeDaysBetween('2026-12-12T15:00:00Z', '2026-12-22T05:00:00Z')).toBe(10);
+  });
+
+  it('expects a frozen plan to expire later by its frozen days', () => {
+    expect(
+      frozenPlanExpectedExpiration({
+        expiration_date: '2026-12-21T04:59:59Z',
+        frozen_started_at: '2026-12-12T15:00:00Z',
+        frozen_until: '2026-12-22T05:00:00Z',
+      }),
+    ).toBe('2026-12-30');
+    expect(frozenPlanExpectedExpiration({ expiration_date: '2026-12-21T04:59:59Z' })).toBeNull();
+  });
+});
+
+describe('eligibilityFromApi', () => {
+  it('maps every API status to the panel case', () => {
+    expect(eligibilityFromApi({ status: 'bookable', date: null })).toEqual({ status: 'ok' });
+    expect(eligibilityFromApi({ status: 'trial', date: null })).toEqual({ status: 'trial' });
+    expect(eligibilityFromApi({ status: 'no_plan', date: null })).toEqual({ status: 'no_subscription' });
+    expect(eligibilityFromApi({ status: 'not_covered', date: null })).toEqual({ status: 'not_covered' });
+    expect(eligibilityFromApi({ status: 'no_classes', date: null })).toEqual({ status: 'no_classes' });
+    expect(eligibilityFromApi({ status: 'not_started', date: 'd1' })).toEqual({
+      status: 'not_started',
+      startDate: 'd1',
+    });
+    expect(eligibilityFromApi({ status: 'expires_before', date: 'd2' })).toEqual({
+      status: 'expires_before',
+      expirationDate: 'd2',
+    });
+    expect(eligibilityFromApi({ status: 'frozen', date: 'd3' })).toEqual({ status: 'frozen', returnAt: 'd3' });
+    expect(eligibilityFromApi({ status: 'freeze_scheduled', date: 'd4' })).toEqual({
+      status: 'freeze_scheduled',
+      returnAt: 'd4',
+    });
+  });
+
+  it('falls back to «no plan» when a dated case comes without its date', () => {
+    expect(eligibilityFromApi({ status: 'not_started', date: null })).toEqual({ status: 'no_subscription' });
   });
 });
