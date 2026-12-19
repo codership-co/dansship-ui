@@ -94,7 +94,7 @@ export function AdminClassRosterDialog({ kind, id, open, onOpenChange, title }: 
           ) : hasError || (isClass && !roster) ? (
             <p className='py-8 text-center text-sm text-muted-foreground'>{t('admin:roster.notFound')}</p>
           ) : isClass ? (
-            <div className='grid gap-6'>
+            <div className='grid grid-cols-1 gap-6'>
               {canRefundClass || canRegisterRetroactive ? (
                 <div className='flex flex-wrap items-center gap-2'>
                   {canRefundClass ? (
@@ -119,7 +119,7 @@ export function AdminClassRosterDialog({ kind, id, open, onOpenChange, title }: 
                 onAttendanceUpdated={() => void reFetchClass()}
               />
               {instructorAttendees.length > 0 ? (
-                <section className='grid gap-3'>
+                <section className='grid grid-cols-1 gap-3'>
                   <h5 className='text-sm font-semibold'>{t('admin:roster.instructorAttendees')}</h5>
                   <AdminRosterTable
                     attendees={instructorAttendees}

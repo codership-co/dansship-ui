@@ -9,6 +9,7 @@ import { BookingModal } from './booking-modal';
 
 import { Container, SectionEmpty } from '@components/containers';
 import { ClassesCalendarSkeleton } from '@components/modules/classes/classes-calendar-skeleton';
+import { useHoldCampaigns } from '@contexts';
 import { DansshipAPI, ActiveSubscription, MyBooking, PublishedClass } from '@core/api';
 import {
   BookingDay,
@@ -61,6 +62,9 @@ export function BookingCalendar({
   const locale = useDateLocale();
   const [selectedClass, setSelectedClass] = useState<PublishedClass | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // A survey on top of the class panel would close it: it waits until the panel closes.
+  useHoldCampaigns(isModalOpen);
   const [classes, setClasses] = useState<Array<PublishedClass>>([]);
   const [activeDay, setActiveDay] = useState<BookingDay>();
   const [classesByDay, setClassesByDay] = useState<Array<BookingDay>>([]);

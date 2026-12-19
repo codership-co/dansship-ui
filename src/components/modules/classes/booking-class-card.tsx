@@ -32,9 +32,9 @@ export function BookingClassCard({
   const isFull = bookingClass.enrolled_count >= bookingClass.capacity;
   const isPast = isPastBookingDeadline(bookingClass.start_time);
   const isOwnClass = isOwnInstructedClass(bookingClass, user?.id);
-  const isUnavailable = isPast || isFull || isCancelled;
   const isBooked = bookingClass.user_booking_status === 'active';
   const showOwnBooking = isBooked && !canBookForOthers;
+  const isUnavailable = isPast || isCancelled || (isFull && !showOwnBooking);
   const blockedByOwnOverlap = hasOverlap(bookingClass) && !canBookForOthers;
   const showSeatAlert =
     isFull && Boolean(bookingClass.seat_alert_available) && !isPast && !isCancelled && !showOwnBooking && !isOwnClass;
@@ -148,10 +148,10 @@ export function BookingClassCard({
               ? hasSeatAlert
                 ? `${t('bookings:seatAlert.activeBadge')} ✓`
                 : t('bookings:seatAlert.notify')
-              : isFull
-                ? t('bookings:spotsFull')
-                : showOwnBooking
-                  ? `${t('bookings:booked')} ✓`
+              : showOwnBooking
+                ? `${t('bookings:booked')} ✓`
+                : isFull
+                  ? t('bookings:spotsFull')
                   : isOwnClass
                     ? t('bookings:ownClassBadge')
                     : t('bookings:bookClass')}

@@ -30,7 +30,7 @@ export function ClassSeatAlertPanel({
   if (isActive) {
     return (
       <>
-        <p className='m-0 rounded border border-primary/20 bg-primary/5 p-3 text-primary'>
+        <p className='m-0 rounded border border-primary/20 bg-primary/5 p-3 text-sm text-primary'>
           {copy(isFull ? 'active' : 'seatOpen')}
         </p>
         <Button color='primary' variant='outlined' onClick={onRemove} isLoading={isLoading}>

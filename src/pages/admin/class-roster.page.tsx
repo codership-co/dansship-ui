@@ -70,11 +70,11 @@ function AdminClassRosterPage() {
       ) : hasError || !roster ? (
         <p className='py-12 text-center text-sm text-muted-foreground'>{t('admin:roster.notFound')}</p>
       ) : (
-        <div className='grid gap-8'>
+        <div className='grid grid-cols-1 gap-8'>
           {!isPastStartTime ? (
             <p className='text-sm text-muted-foreground'>{t('admin:roster.attendanceNote')}</p>
           ) : null}
-          <section className='grid gap-3'>
+          <section className='grid grid-cols-1 gap-3'>
             <h5 className='text-sm font-semibold'>
               {t('admin:roster.enrolled', { count: students.length, capacity })}
             </h5>
@@ -86,7 +86,7 @@ function AdminClassRosterPage() {
             />
           </section>
           {instructorAttendees.length > 0 ? (
-            <section className='grid gap-3'>
+            <section className='grid grid-cols-1 gap-3'>
               <h5 className='text-sm font-semibold'>{t('admin:roster.instructorAttendees')}</h5>
               <AdminRosterTable
                 attendees={instructorAttendees}
