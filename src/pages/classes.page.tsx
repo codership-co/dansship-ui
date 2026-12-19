@@ -9,7 +9,7 @@ import { Container, Section, SectionHeading } from '@components/containers';
 import { BookingCalendar } from '@components/modules/classes/booking-calendar';
 import { ClassesCalendarSkeleton } from '@components/modules/classes/classes-calendar-skeleton';
 import { WeekSelector } from '@components/modules/schedules/week-selector';
-import { FEATURE_FLAG, SecurityGuard, useAuth, useStudentSession } from '@contexts';
+import { FEATURE_FLAG, SecurityGuard, useAuth, useHoldCampaigns, useStudentSession } from '@contexts';
 import { DansshipAPI, type PublishedClass } from '@core/api';
 import { PageURLS } from '@core/constants';
 import { getMonday, readClassLink, readProfileResume } from '@helpers';
@@ -79,6 +79,9 @@ function ClassesPage() {
     [isAuthenticated],
     RESUME_REVALIDATE,
   );
+
+  // The linked class is about to open: no survey before it.
+  useHoldCampaigns(Boolean(resumeClass));
 
   // The link is personal: it is only useful with a session.
   useEffect(() => {

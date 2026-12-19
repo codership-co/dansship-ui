@@ -9,7 +9,12 @@ import { getMonday } from '@helpers';
 
 const modal = vi.hoisted(() => ({ props: null as Record<string, unknown> | null }));
 
-vi.mock('@contexts', () => ({ useAuth: () => ({ isAuthenticated: true, user: { id: 'me' } }) }));
+const holdCampaigns = vi.hoisted(() => vi.fn());
+
+vi.mock('@contexts', () => ({
+  useAuth: () => ({ isAuthenticated: true, user: { id: 'me' } }),
+  useHoldCampaigns: holdCampaigns,
+}));
 vi.mock('./booking-modal', () => ({
   BookingModal: (props: Record<string, unknown>) => {
     modal.props = props;
@@ -53,6 +58,14 @@ describe('BookingCalendar seat alerts', () => {
 
   it('marks the card of a class with an active alert', async () => {
     expect(await screen.findByRole('button', { name: 'Aviso activo ✓' })).toBeTruthy();
+  });
+
+  it('holds the surveys only while the class panel is open', () => {
+    expect(holdCampaigns).toHaveBeenLastCalledWith(true);
+
+    act(() => (modal.props?.onClose as () => void)());
+
+    expect(holdCampaigns).toHaveBeenLastCalledWith(false);
   });
 
   it('updates the open class when it changed', async () => {

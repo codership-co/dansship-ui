@@ -2,7 +2,7 @@ import { Outlet, useLocation } from 'react-router';
 
 import { CampaignOverlayHost } from '@components/modules/campaigns/campaign-overlay-host';
 import { Footer, Navbar, WhatsAppBubble } from '@components/navigation';
-import { SecurityGuard, StudentSessionProvider } from '@contexts';
+import { CampaignHoldProvider, SecurityGuard, StudentSessionProvider } from '@contexts';
 import { PageURLS } from '@core/constants';
 
 const SecurityOutlet = SecurityGuard(Outlet);
@@ -28,10 +28,12 @@ export const RouterPageLayout = () => {
           />
         )}
         <Navbar />
-        <CampaignOverlayHost />
-        <section className='relative z-10 min-h-[60dvh]'>
-          <SecurityOutlet />
-        </section>
+        <CampaignHoldProvider>
+          <CampaignOverlayHost />
+          <section className='relative z-10 min-h-[60dvh]'>
+            <SecurityOutlet />
+          </section>
+        </CampaignHoldProvider>
         <Footer />
         {shouldShowWhatsAppBubble(pathname) && <WhatsAppBubble />}
       </section>

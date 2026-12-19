@@ -9,7 +9,7 @@ import { CLASS_CSAT_TYPE } from '../../../helpers/class-feedback';
 
 import { CampaignQuestionForm } from './campaign-question-form';
 
-import { useAuth } from '@contexts';
+import { useAreCampaignsOnHold, useAuth } from '@contexts';
 import { DansshipAPI, DansshipAPIError, type CampaignAnswerValue } from '@core/api';
 import { useCallablePromise, usePromise } from '@hooks';
 
@@ -23,6 +23,7 @@ export function CampaignOverlayHost() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { ready, isAuthenticated, user } = useAuth();
+  const isOnHold = useAreCampaignsOnHold();
   const enabled = ready && isAuthenticated && Boolean(user?.onboardingCompleted) && isStudentCampaignRoute(pathname);
   const [dismissedId, setDismissedId] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -48,8 +49,8 @@ export function CampaignOverlayHost() {
   }, [pending?.id]);
 
   useEffect(() => {
-    setIsOpen(Boolean(campaign));
-  }, [campaign]);
+    setIsOpen(Boolean(campaign) && !isOnHold);
+  }, [campaign, isOnHold]);
 
   if (!enabled || !campaign) {
     return null;

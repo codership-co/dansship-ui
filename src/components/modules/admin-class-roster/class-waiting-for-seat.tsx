@@ -18,7 +18,7 @@ export function ClassWaitingForSeatSection({ waiting }: { waiting?: Array<ClassS
   const title = t('admin:roster.waitingForSeat.title', { count: waiting.length });
 
   return (
-    <section className='grid gap-3 border-t border-border pt-6' aria-label={title}>
+    <section className='grid grid-cols-1 gap-3 border-t border-border pt-6' aria-label={title}>
       <div className='grid gap-1'>
         <h5 className='text-sm font-semibold'>{title}</h5>
         <p className='m-0 text-sm text-muted-foreground'>

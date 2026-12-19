@@ -104,6 +104,13 @@ describe('BookingClassCard seat alert', () => {
     expect(screen.queryByText('Notificarme')).toBeNull();
   });
 
+  it('tells the person who took the last seat that it is booked', () => {
+    renderFull({ user_booking_status: 'active' });
+
+    expect(button('Reservado ✓').disabled).toBe(true);
+    expect(screen.getByRole('button', { name: /Pole Flow/ }).className).not.toContain('grayscale');
+  });
+
   it('offers it to a guardian who already booked their own place', () => {
     renderFull({ user_booking_status: 'active' }, { canBookForOthers: true });
 

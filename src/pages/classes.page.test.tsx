@@ -8,12 +8,14 @@ import { DansshipAPI } from '@core/api';
 import '@core/i18n';
 
 const auth = vi.hoisted(() => ({ isAuthenticated: true, ready: true, user: { id: 'me' } as { id: string } | null }));
+const holdCampaigns = vi.hoisted(() => vi.fn());
 const calendar = vi.hoisted(() => ({ props: null as Record<string, unknown> | null }));
 
 vi.mock('@contexts', () => ({
   FEATURE_FLAG: {},
   SecurityGuard: (component: unknown) => component,
   useAuth: () => auth,
+  useHoldCampaigns: holdCampaigns,
   useStudentSession: () => ({ subscriptions: [], bookings: [], isTrialEligible: false, reFetch: vi.fn() }),
 }));
 vi.mock('@components/modules/classes/booking-calendar', () => ({
@@ -67,11 +69,13 @@ describe('ClassesPage class link', () => {
     await screen.findByText('calendar');
 
     expect(calendar.props).toMatchObject({ week: '2026-12-28', initialClasses: null, reopenClassId: 'class-1' });
+    expect(holdCampaigns).toHaveBeenLastCalledWith(true);
 
     act(() => (calendar.props?.onReopened as () => void)());
 
     expect(screen.getByTestId('location').textContent).toBe('/classes?for=minor-1|');
     expect(calendar.props?.reopenClassId).toBeNull();
+    expect(holdCampaigns).toHaveBeenLastCalledWith(false);
   });
 
   it('asks to sign in first and keeps the link to come back', async () => {
