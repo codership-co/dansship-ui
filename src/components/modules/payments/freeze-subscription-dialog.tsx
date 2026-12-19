@@ -632,11 +632,12 @@ export function FreezeSubscriptionDialog({
             <p className='m-0 text-sm text-muted-foreground'>
               {tt('scheduledNote', { date: day(shiftFreezeDay(scheduled.start_date, -1)) })}
             </p>
-            <div className='flex flex-wrap justify-between gap-2'>
-              <Button color='alert' variant='text' type='button' onClick={() => setView('cancel')}>
+            {/* Compact text button so the three actions fit on one row; on narrow screens the pair wraps to the right. */}
+            <div className='flex flex-wrap items-center justify-between gap-2'>
+              <Button className='px-2' color='alert' variant='text' type='button' onClick={() => setView('cancel')}>
                 {tt('cancelScheduled')}
               </Button>
-              <span className='flex flex-wrap gap-2'>
+              <span className='ml-auto flex flex-wrap gap-2'>
                 <Button
                   color='primary'
                   variant='outlined'
