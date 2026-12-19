@@ -30,16 +30,23 @@ export function BookingClassCard({
   const { user } = useAuth();
   const isCancelled = Boolean(bookingClass.is_cancelled);
   const isFull = bookingClass.enrolled_count >= bookingClass.capacity;
+  // The badge still says «Lleno»: only this person's plan needs no student seat.
+  const needsSeat = isFull && !bookingClass.user_can_book_when_full;
   const isPast = isPastBookingDeadline(bookingClass.start_time);
   const isOwnClass = isOwnInstructedClass(bookingClass, user?.id);
   const isBooked = bookingClass.user_booking_status === 'active';
   const showOwnBooking = isBooked && !canBookForOthers;
-  const isUnavailable = isPast || isCancelled || (isFull && !showOwnBooking);
+  const isUnavailable = isPast || isCancelled || (needsSeat && !showOwnBooking);
   const blockedByOwnOverlap = hasOverlap(bookingClass) && !canBookForOthers;
   const showSeatAlert =
-    isFull && Boolean(bookingClass.seat_alert_available) && !isPast && !isCancelled && !showOwnBooking && !isOwnClass;
+    needsSeat &&
+    Boolean(bookingClass.seat_alert_available) &&
+    !isPast &&
+    !isCancelled &&
+    !showOwnBooking &&
+    !isOwnClass;
   const isBookButtonDisabled =
-    !showSeatAlert && (isPast || isCancelled || showOwnBooking || blockedByOwnOverlap || isFull || isOwnClass);
+    !showSeatAlert && (isPast || isCancelled || showOwnBooking || blockedByOwnOverlap || needsSeat || isOwnClass);
   // With «Notificarme» the class stays muted and only its button keeps the color.
   const mutedPartClassName = showSeatAlert && 'grayscale opacity-60';
 
@@ -150,7 +157,7 @@ export function BookingClassCard({
                 : t('bookings:seatAlert.notify')
               : showOwnBooking
                 ? `${t('bookings:booked')} ✓`
-                : isFull
+                : needsSeat
                   ? t('bookings:spotsFull')
                   : isOwnClass
                     ? t('bookings:ownClassBadge')

@@ -111,6 +111,24 @@ describe('BookingClassCard seat alert', () => {
     expect(screen.getByRole('button', { name: /Pole Flow/ }).className).not.toContain('grayscale');
   });
 
+  it('lets someone whose plan takes no seat book it', () => {
+    renderFull({ user_can_book_when_full: true });
+
+    expect(button('Reservar Clase').disabled).toBe(false);
+    expect(screen.queryByText('Notificarme')).toBeNull();
+    expect(screen.getByText('Lleno')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Pole Flow/ }).className).not.toContain('grayscale');
+  });
+
+  it('still blocks the instructor of the class', () => {
+    renderFull({
+      user_can_book_when_full: true,
+      instructor: { id: 'i', user_id: 'student-1' } as never,
+    });
+
+    expect(screen.queryByRole('button', { name: 'Reservar Clase' })).toBeNull();
+  });
+
   it('offers it to a guardian who already booked their own place', () => {
     renderFull({ user_booking_status: 'active' }, { canBookForOthers: true });
 

@@ -16,7 +16,7 @@ import { FEATURE_FLAG, SecurityGuard, useOrPermissions } from '@contexts';
 import { DansshipAPI } from '@core/api';
 import { PageURLS } from '@core/constants';
 import { AdminPermissions } from '@core/permissions';
-import { splitRosterAttendees } from '@helpers';
+import { countEnrolled, splitRosterAttendees } from '@helpers';
 import { usePromise } from '@hooks';
 
 function AdminClassRosterPage() {
@@ -76,7 +76,10 @@ function AdminClassRosterPage() {
           ) : null}
           <section className='grid grid-cols-1 gap-3'>
             <h5 className='text-sm font-semibold'>
-              {t('admin:roster.enrolled', { count: students.length, capacity })}
+              {t('admin:roster.enrolled', {
+                count: countEnrolled(students),
+                capacity,
+              })}
             </h5>
             <AdminRosterTable
               attendees={students}

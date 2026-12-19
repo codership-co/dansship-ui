@@ -124,6 +124,8 @@ export interface PublishedClass extends ScheduledClass {
   two_for_one_eligible?: boolean;
   /** Full and still in time to ask for the seat email. The same for everyone (ADR-077). */
   seat_alert_available?: boolean;
+  /** Full, but the signed-in person can still book it: their plan takes no student seat (ADR-039). */
+  user_can_book_when_full?: boolean;
 }
 
 /** An active «Notificarme» of the requester or of a minor in their care (ADR-077). */
@@ -155,4 +157,6 @@ export interface ClassBookingEligibilityResponse {
   status: ClassBookingEligibilityStatus;
   /** The plan's start (not_started), its expiration (expires_before) or the return from a freeze. */
   date: string | null;
+  /** False when the paying plan books even a full class (instructor benefit, ADR-039). */
+  takes_seat?: boolean;
 }

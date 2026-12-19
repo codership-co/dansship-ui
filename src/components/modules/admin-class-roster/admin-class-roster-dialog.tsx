@@ -15,7 +15,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useOrPermissions } from '@contexts';
 import { DansshipAPI } from '@core/api';
 import { AdminPermissions } from '@core/permissions';
-import { splitRosterAttendees } from '@helpers';
+import { countEnrolled, splitRosterAttendees } from '@helpers';
 import { usePromise } from '@hooks';
 
 interface AdminClassRosterDialogProps {
@@ -82,8 +82,13 @@ export function AdminClassRosterDialog({ kind, id, open, onOpenChange, title }: 
                   : isClass
                     ? !roster
                       ? t('admin:roster.notFound')
-                      : t('admin:roster.enrolled', { count: students.length, capacity })
-                    : t('eventos:admin.rosterEnrolled', { count: eventRows.length })}
+                      : t('admin:roster.enrolled', {
+                          count: countEnrolled(students),
+                          capacity,
+                        })
+                    : t('eventos:admin.rosterEnrolled', {
+                        count: eventRows.length,
+                      })}
             </DialogDescription>
           </DialogHeader>
 

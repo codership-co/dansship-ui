@@ -460,6 +460,8 @@ export function BookingModal({
         : getClassBookingEligibility(resolvedSubscriptions, selectedClass.start_time, resolvedTrialEligible);
   // The API decides for a signed-in person; the local rule only covers visitors and a failed request.
   const eligibility = apiEligibility ?? localEligibility;
+  // Full for students, unless the paying plan takes no seat (instructor benefit).
+  const needsSeat = isFull && !(eligibility.status === 'ok' && eligibility.bookableWhenFull);
   const idleForPlan = subscriptionsReady && !isBooked && !isPast && !isCancelled && !hasTimeOverlap && !isOwnClass;
   const formatPlanDay = (value: string) => formatFreezeLongDay(value, locale);
   const planNotice: { tone: 'info' | 'warn'; text: string } | null = !idleForPlan
@@ -525,14 +527,14 @@ export function BookingModal({
     !familyDetailsFailed &&
     attendeeBookingsReady &&
     (subscriptionsReady || hasSeatAlert);
-  // Full: while there is time to tell the person. With a seat: only to remind that the alert is still on.
+  // Needs a seat: while there is time to tell the person. Can book: only to remind that the alert is still on.
   const showSeatAlert =
     isSeatAlertReady &&
     !isBooked &&
     !isPast &&
     !isCancelled &&
     !isOwnClass &&
-    (isFull ? seatAlertInTime : hasSeatAlert);
+    (needsSeat ? seatAlertInTime : hasSeatAlert);
   const showCompanionField = Boolean(showThursday2x1Note && !isFull && !hasTimeOverlap);
   // Family companions: the guardian and their minors, never the attendee (ADR-055, 2026-11-27).
   const familyCompanionOptions = attendeeOptions.filter(option => option.id !== attendeeUserId);
@@ -845,8 +847,8 @@ export function BookingModal({
                   {t('bookings:viewPlans')}
                 </Button>
               ) : eligibility.status === 'not_started' ||
-                eligibility.status === 'not_covered' ? null : hasTimeOverlap ? null : isFull &&
-                showSeatAlert ? null : isFull ? (
+                eligibility.status === 'not_covered' ? null : hasTimeOverlap ? null : needsSeat &&
+                showSeatAlert ? null : needsSeat ? (
                 <label className='bg-gray-50 p-3 rounded text-gray-700 border border-gray-200 text-center'>
                   {t('bookings:spotsFull')}
                 </label>

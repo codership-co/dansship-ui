@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AdminClassRosterDialog } from './admin-class-roster-dialog';
@@ -41,6 +41,36 @@ const pairRoster = [
     created_at: '2026-09-01T15:00:00.000Z',
   },
 ];
+
+describe('AdminClassRosterDialog class mode', () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it('counts only the bookings that were not cancelled', async () => {
+    const student = (id: string, status: string) => ({
+      id,
+      user_id: id,
+      user_full_name: id,
+      status,
+      created_at: '',
+    });
+
+    vi.spyOn(DansshipAPI.bookingsAdmin, 'getAdminClassRoster').mockResolvedValue({
+      ok: true,
+      data: {
+        class_id: 'class-1',
+        capacity: 1,
+        enrolled: [student('Ana', 'active'), student('Luz', 'cancelled'), student('Eva', 'cancelled')],
+      },
+    } as never);
+    render(<AdminClassRosterDialog kind='class' id='class-1' title='Pole' open onOpenChange={() => undefined} />);
+
+    expect(await screen.findByText('Estudiantes (1/1)')).toBeInTheDocument();
+    expect(screen.getByText('Luz')).toBeInTheDocument();
+  });
+});
 
 describe('AdminClassRosterDialog event mode', () => {
   beforeEach(() => {
