@@ -11,6 +11,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   Input,
@@ -66,9 +67,10 @@ interface FreezeSubscriptionDialogProps {
 function SummaryRow({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className='flex items-baseline gap-2 py-1.5 text-sm'>
-      <span className='text-muted-foreground'>{label}</span>
+      <span className='shrink-0 text-muted-foreground'>{label}</span>
       <span className='min-w-4 flex-1 border-b border-dotted border-gray-300' />
-      <span className='font-semibold text-right'>{value}</span>
+      {/* Dates never split across lines (on a phone «dic» ended up alone). */}
+      <span className='shrink-0 whitespace-nowrap font-semibold text-right'>{value}</span>
     </div>
   );
 }
@@ -371,7 +373,7 @@ export function FreezeSubscriptionDialog({
     <Dialog open={open} onOpenChange={next => !next && !busy && onClose()}>
       <DialogContent className='max-h-[90vh] overflow-y-auto sm:max-w-xl'>
         {phase !== 'success' ? (
-          <DialogHeader>
+          <DialogHeader className='px-8 sm:pr-8 sm:pl-0'>
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription>{subtitle}</DialogDescription>
           </DialogHeader>
@@ -395,14 +397,14 @@ export function FreezeSubscriptionDialog({
               <strong>{view === 'unfreeze' ? tt('errUnfreezeTitle') : tt('errFreezeTitle')}</strong>
               <span>{view === 'unfreeze' ? tt('errUnfreeze') : tt('errFreeze')}</span>
             </div>
-            <div className='flex flex-wrap justify-end gap-2'>
+            <DialogFooter>
               <Button color='primary' variant='outlined' type='button' onClick={onClose}>
                 {tt('close')}
               </Button>
               <Button color='primary' variant='solid' type='button' onClick={retry}>
                 {tt('retry')}
               </Button>
-            </div>
+            </DialogFooter>
           </div>
         ) : blockedView ? (
           <div className='grid gap-4'>
@@ -410,11 +412,11 @@ export function FreezeSubscriptionDialog({
               <strong>{tt('blockedTitle')}</strong>
               <span>{block === 'own_deadline_credits' ? tt('blockedOwnDeadline') : tt('blockedRecovery')}</span>
             </div>
-            <div className='flex justify-end'>
+            <DialogFooter>
               <Button color='primary' variant='solid' type='button' onClick={onClose}>
                 {tt('understood')}
               </Button>
-            </div>
+            </DialogFooter>
           </div>
         ) : formView ? (
           <div className='grid gap-4'>
@@ -585,7 +587,7 @@ export function FreezeSubscriptionDialog({
               </div>
             ) : null}
 
-            <div className='flex flex-wrap justify-end gap-2'>
+            <DialogFooter>
               <Button
                 color='primary'
                 variant='outlined'
@@ -617,7 +619,7 @@ export function FreezeSubscriptionDialog({
                       ? tt('confirmToday')
                       : tt('confirmSchedule')}
               </Button>
-            </div>
+            </DialogFooter>
           </div>
         ) : view === 'scheduled' && scheduled ? (
           <div className='grid gap-4'>
@@ -632,11 +634,12 @@ export function FreezeSubscriptionDialog({
             <p className='m-0 text-sm text-muted-foreground'>
               {tt('scheduledNote', { date: day(shiftFreezeDay(scheduled.start_date, -1)) })}
             </p>
-            <div className='flex flex-wrap justify-between gap-2'>
-              <Button color='alert' variant='text' type='button' onClick={() => setView('cancel')}>
+            {/* One row on desktop (compact text button); stacked full width on a phone, main action on top. */}
+            <div className='flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between'>
+              <Button className='px-2' color='alert' variant='text' type='button' onClick={() => setView('cancel')}>
                 {tt('cancelScheduled')}
               </Button>
-              <span className='flex flex-wrap gap-2'>
+              <span className='flex flex-col-reverse gap-2 sm:flex-row'>
                 <Button
                   color='primary'
                   variant='outlined'
@@ -664,7 +667,7 @@ export function FreezeSubscriptionDialog({
                 {inlineError ?? t(`subscriptions:freeze.block.${rejectedBlock}`)}
               </p>
             ) : null}
-            <div className='flex flex-wrap justify-end gap-2'>
+            <DialogFooter>
               <Button
                 color='primary'
                 variant='outlined'
@@ -684,7 +687,7 @@ export function FreezeSubscriptionDialog({
               >
                 {busy ? tt('cancelling') : tt('cancelScheduled')}
               </Button>
-            </div>
+            </DialogFooter>
           </div>
         ) : view === 'unfreeze' ? (
           <div className='grid gap-4'>
@@ -718,7 +721,7 @@ export function FreezeSubscriptionDialog({
                 {inlineError ?? t(`subscriptions:freeze.block.${rejectedBlock}`)}
               </p>
             ) : null}
-            <div className='flex flex-wrap justify-end gap-2'>
+            <DialogFooter>
               <Button color='primary' variant='outlined' type='button' disabled={busy} onClick={onClose}>
                 {tt('keepFrozen')}
               </Button>
@@ -732,7 +735,7 @@ export function FreezeSubscriptionDialog({
               >
                 {busy ? tt('unfreezing') : tt('backNow')}
               </Button>
-            </div>
+            </DialogFooter>
           </div>
         ) : null}
       </DialogContent>
