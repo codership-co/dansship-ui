@@ -32,10 +32,12 @@ export interface Booking {
   is_instructor_benefit?: boolean;
   is_two_for_one?: boolean;
   /** How the class was paid. */
-  booking_origin?: 'plan' | 'first_free_class' | 'gift' | 'two_for_one' | null;
+  booking_origin?: 'plan' | 'first_free_class' | 'gift' | 'two_for_one' | 'lent_plan' | null;
   /** Only in the admin listing. */
   gift_reason?: string | null;
   gifted_by_name?: string | null;
+  /** Only in the admin listing: whose plan paid a lent class (ADR-078). */
+  lender_name?: string | null;
   attendee_name?: string | null;
   booked_by_user_id?: string | null;
   recovery?: BookingRecovery | null;
@@ -45,6 +47,17 @@ export interface Booking {
 
 export interface MyBooking extends Booking {
   scheduled_class: ScheduledClass;
+}
+
+/** A class of my plan that someone else used (ADR-078). */
+export interface LentClass {
+  booking_id: string;
+  borrower_name: string | null;
+  class_name: string | null;
+  start_time: string;
+  end_time: string;
+  status: BookingStatus;
+  credit_restored: boolean;
 }
 
 export interface GetMyBookingsParams {
@@ -121,6 +134,7 @@ export interface PublishedClass extends ScheduledClass {
   user_booking_id?: string | null;
   user_booking_is_cancellable?: boolean | null;
   user_booking_would_restore_credit?: boolean | null;
+  user_booking_origin?: Booking['booking_origin'];
   two_for_one_eligible?: boolean;
   /** Full and still in time to ask for the seat email. The same for everyone (ADR-077). */
   seat_alert_available?: boolean;

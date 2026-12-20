@@ -20,6 +20,8 @@ export enum PERMISSION {
   ACCOUNT_LINKS_MANAGE = 'manage:account_links',
   USER_ACCOUNTS_MERGE = 'merge:user_accounts',
   CLASS_GIFT = 'gift:class',
+  /** Use a class of one person's plan for another to attend (ADR-078). */
+  CLASS_LEND = 'lend:class',
   SIMPLE_ACCOUNT_REGISTER = 'register:simple_account',
   CONTACT_LEAD_READ = 'read:contact_lead',
   CONTACT_LEAD_MANAGE = 'manage:contact_lead',

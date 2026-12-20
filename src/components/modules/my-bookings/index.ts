@@ -1,6 +1,7 @@
 export * from './booking-attendee-filter';
 export * from './history-booking-card';
 export * from './history-reservation-card';
+export * from './lent-classes-section';
 export * from './my-bookings-skeletons';
 export * from './next-class-hero';
 export * from './next-reservation-hero';

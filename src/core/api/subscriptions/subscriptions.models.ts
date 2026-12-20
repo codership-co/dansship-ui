@@ -68,6 +68,8 @@ export interface FreezeBookingConflict {
   starts_at: string;
   attendee_name: string;
   for_someone_else: boolean;
+  /** A lent class (ADR-078): only the academy can cancel it. */
+  is_lent?: boolean;
   loses_credit: boolean;
 }
 

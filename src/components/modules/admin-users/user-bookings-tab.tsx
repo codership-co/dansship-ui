@@ -29,6 +29,14 @@ function BookingOrigin({ booking }: { booking: MyBooking }) {
       {origin === 'plan' && booking.plan_name ? (
         <span className='text-xs text-muted-foreground'>{booking.plan_name}</span>
       ) : null}
+      {origin === 'lent_plan' && booking.lender_name ? (
+        <span className='text-xs text-muted-foreground'>
+          {t('admin:users.details.lentNote', {
+            name: booking.lender_name,
+            plan: booking.plan_name ?? '-',
+          })}
+        </span>
+      ) : null}
       {origin === 'gift' ? (
         <span className='text-xs text-muted-foreground'>
           {t('admin:users.details.giftNote', {

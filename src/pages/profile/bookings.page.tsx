@@ -11,6 +11,7 @@ import {
   BookingAttendeeFilter,
   HistoryListSkeleton,
   HistoryReservationCard,
+  LentClassesSection,
   NextReservationHero,
   UpcomingListSkeleton,
   UpcomingReservationCard,
@@ -105,6 +106,12 @@ function BookingsPage() {
   );
   const { response: participationHistoryResponse } = usePromise(
     () => DansshipAPI.participation.listMine('history'),
+    true,
+    [],
+    RESUME_REVALIDATE,
+  );
+  const { response: lentClassesResponse } = usePromise(
+    () => DansshipAPI.bookings.getLentClasses(),
     true,
     [],
     RESUME_REVALIDATE,
@@ -390,6 +397,8 @@ function BookingsPage() {
           )}
         </section>
 
+        <LentClassesSection items={lentClassesResponse?.data ?? []} />
+
         <section className='flex flex-col gap-2.5'>
           <div className='flex min-w-0 items-baseline justify-between gap-3'>
             <h2 className='m-0 min-w-0 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase'>
@@ -465,7 +474,11 @@ function BookingsPage() {
               ) : null}
             </>
           ) : bookingToCancel?.would_restore_credit === true ? (
-            `${t('bookings:cancelBookingConfirm')} ${t('bookings:cancelBookingReimbursed')}`
+            `${t('bookings:cancelBookingConfirm')} ${t(
+              bookingToCancel.booking_origin === 'lent_plan'
+                ? 'bookings:cancelBookingLentReturned'
+                : 'bookings:cancelBookingReimbursed',
+            )}`
           ) : (
             t('bookings:cancelBookingConfirm')
           )

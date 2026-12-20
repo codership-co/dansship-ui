@@ -524,6 +524,7 @@ export function FreezeSubscriptionDialog({
                   })}
                 </ul>
                 <span>{tt('conflictHelp')}</span>
+                {conflicts.some(item => item.is_lent) ? <span>{tt('conflictLentHelp')}</span> : null}
                 <div className='flex flex-wrap gap-2'>
                   {canAdjust ? (
                     <Button

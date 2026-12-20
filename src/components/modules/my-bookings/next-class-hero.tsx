@@ -75,7 +75,9 @@ export function NextClassHero({ booking, isCancelDisabled, onCancel }: NextClass
   const className = cls.class_definition?.name ?? t('bookings:classFallback');
   const instructorName = cls.instructor?.public_name;
   const instructorPhoto = cls.instructor?.photo_url || undefined;
-  const planName = booking.plan_name ? resolvePlanDisplayName(booking.plan_name, t) : null;
+  const isLent = booking.booking_origin === 'lent_plan';
+  // The plan of a lent class is someone else's (ADR-078).
+  const planName = booking.plan_name && !isLent ? resolvePlanDisplayName(booking.plan_name, t) : null;
   const showCancel = canCancelBooking(booking);
   const initials = instructorInitials(instructorName);
 
@@ -108,6 +110,7 @@ export function NextClassHero({ booking, isCancelDisabled, onCancel }: NextClass
           </div>
           <div className='flex flex-col gap-0.5'>
             <span className='text-sm leading-[1.3] font-semibold'>{cls.room?.name ?? t('bookings:unknown')}</span>
+            {isLent ? <span className='text-[12.5px] leading-[1.3] opacity-80'>{t('bookings:lent.badge')}</span> : null}
             {planName ? (
               <span className='text-[12.5px] leading-[1.3] opacity-80'>
                 {t('bookings:planLabel', { name: planName })}

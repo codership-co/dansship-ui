@@ -1,12 +1,10 @@
 import { format, parseISO } from 'date-fns';
-import { Button } from 'polpo/components';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
-import { toast } from 'sonner';
 
+import { CreatePersonAction } from './create-person-action';
 import { EventEnrollmentForm } from './event-enrollment-form';
-import { IdentityCheck } from './identity-match-notice';
 import { PersonGate } from './person-gate';
 
 import { CheckoutPaymentProofForm } from '@components/forms/checkout-payment-proof-form';
@@ -15,10 +13,6 @@ import {
   installmentOptionLabel,
   useManualInstallmentPayment,
 } from '@components/modules/admin-eventos/use-manual-installment-payment';
-import {
-  SimpleRegistrationDialog,
-  type SimpleRegistrationOutcome,
-} from '@components/modules/eventos/simple-registration-dialog';
 import { CollapsibleTotal } from '@components/modules/payments/collapsible-total';
 import {
   DatePicker,
@@ -31,13 +25,7 @@ import {
   SelectValue,
 } from '@components/ui';
 import { useOrPermissions } from '@contexts';
-import {
-  DANSSHIP_ERROR_CODE,
-  DansshipAPI,
-  PaymentMethod,
-  type PersonSearchResult,
-  type SimplePersonInput,
-} from '@core/api';
+import { DANSSHIP_ERROR_CODE, DansshipAPI, PaymentMethod, type PersonSearchResult } from '@core/api';
 import { PageURLS } from '@core/constants';
 import { AssistedPermissions, PERMISSION } from '@core/permissions';
 import { formatPrice } from '@helpers';
@@ -229,65 +217,6 @@ function EventForm({ person, initialEventId }: { person: PersonSearchResult; ini
   );
 }
 
-/** Creates the person with a simple registration when they have no account yet, then selects them. */
-function CreatePersonAction({ onCreated }: { onCreated: (person: PersonSearchResult) => void }) {
-  const { t } = useTranslation('assisted');
-  const canRegister = useOrPermissions([PERMISSION.SIMPLE_ACCOUNT_REGISTER]);
-  const [isOpen, setIsOpen] = useState(false);
-
-  if (!canRegister) {
-    return null;
-  }
-
-  const register = async (person: SimplePersonInput): Promise<SimpleRegistrationOutcome> => {
-    const { ok, data } = await DansshipAPI.assistedAdmin.registerSimpleAccount(person);
-
-    if (!ok || !data) {
-      toast.error(t('event.createPersonFailed'));
-
-      return 'failed';
-    }
-
-    if (!data.created) {
-      toast.info(t('event.createPersonExisting'));
-    }
-
-    onCreated({ id: data.user_id, full_name: data.full_name, email: data.email });
-
-    return 'created';
-  };
-
-  return (
-    <>
-      <div>
-        <Button type='button' color='primary' variant='text' size='small' onClick={() => setIsOpen(true)}>
-          {t('event.createPerson')}
-        </Button>
-      </div>
-      <SimpleRegistrationDialog
-        open={isOpen}
-        onOpenChange={setIsOpen}
-        title={t('event.createPersonTitle')}
-        description={t('event.createPersonHelp')}
-        submitLabel={t('event.createPersonSubmit')}
-        termsI18nKey='assisted:event.createPersonTerms'
-        onSubmit={register}
-        renderIdentityCheck={({ email }, { close, setSubmitBlocked }) => (
-          <IdentityCheck
-            email={email}
-            subject='event'
-            onBlockedChange={setSubmitBlocked}
-            onUseAccount={account => {
-              onCreated({ id: account.user_id, full_name: account.full_name, email: account.email });
-              close();
-            }}
-          />
-        )}
-      />
-    </>
-  );
-}
-
 export function EventTab() {
   const { t } = useTranslation('assisted');
   const [params] = useSearchParams();
@@ -305,7 +234,7 @@ export function EventTab() {
           {t('event.backToEvent')}
         </Link>
       ) : null}
-      <PersonGate emptyAction={select => <CreatePersonAction onCreated={select} />}>
+      <PersonGate emptyAction={select => <CreatePersonAction subject='event' onCreated={select} />}>
         {person => <EventForm key={person.id} person={person} initialEventId={fromEventId} />}
       </PersonGate>
     </div>

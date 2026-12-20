@@ -538,7 +538,8 @@
         "revokeFailed": "No se pudo quitar el rol.",
         "loadFailed": "No se pudieron cargar los roles."
       },
-      "giftNote": "Sin crédito del plan. Dada por {{name}}: {{reason}}"
+      "giftNote": "Sin crédito del plan. Dada por {{name}}: {{reason}}",
+      "lentNote": "Del plan de {{name}} ({{plan}})"
     },
     "accountKind": {
       "label": "Tipo de cuenta",
