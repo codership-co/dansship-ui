@@ -13,7 +13,8 @@
   },
   "common": {
     "loading": "Cargando…",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "retry": "Reintentar"
   },
   "picker": {
     "label": "Persona",
@@ -178,6 +179,7 @@
   "class": {
     "date": "Fecha",
     "noClasses": "No hay clases ese día.",
+    "loadFailed": "No pudimos cargar las clases y las reservas de ese día.",
     "held": "Ya ocurrió",
     "book": "Reservar",
     "registerAttendance": "Registrar asistencia",

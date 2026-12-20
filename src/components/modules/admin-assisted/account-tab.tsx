@@ -55,7 +55,10 @@ export function AccountTab() {
         )
       }
     >
-      <TabsList variant='line' className='h-auto w-full flex-wrap justify-start border-b border-border'>
+      <TabsList
+        variant='line'
+        className='group-data-[orientation=horizontal]/tabs:h-auto w-full flex-wrap justify-start border-b border-border'
+      >
         {visible.map(subtab => (
           <TabsTrigger
             key={subtab}

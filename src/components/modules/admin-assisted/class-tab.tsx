@@ -1,4 +1,5 @@
 import { format, parseISO } from 'date-fns';
+import { Button } from 'polpo/components';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -76,19 +77,36 @@ export function ClassPanel({ person }: { person: PersonSearchResult }) {
    * Refetched after every action too: a booking changes the class's count, and attendance in a
    * cancelled class reactivates it (ADR-024, addendum 2026-12-15).
    */
-  const { response, isLoading } = usePromise(
-    () => DansshipAPI.schedules.getPublishedClassesByRange(startAt, endAt),
-    Boolean(day),
-    [startAt, endAt, refreshKey],
-  );
-  const { response: bookingsResponse } = usePromise(
-    () => DansshipAPI.assistedAdmin.listBookingsForDay(person.id, day),
+  const {
+    response,
+    isLoading: isLoadingClasses,
+    error: classesError,
+  } = usePromise(() => DansshipAPI.schedules.getPublishedClassesByRange(startAt, endAt), Boolean(day), [
+    startAt,
+    endAt,
+    refreshKey,
+  ]);
+  // Tagged with its day: the hook keeps the previous day's response until the new one arrives.
+  const {
+    response: dayBookings,
+    isLoading: isLoadingBookings,
+    error: bookingsError,
+  } = usePromise(
+    async () => ({ day, result: await DansshipAPI.assistedAdmin.listBookingsForDay(person.id, day) }),
     Boolean(day),
     [person.id, day, refreshKey],
   );
+  const classes = response?.ok ? response.data : null;
+  const bookingsResult = dayBookings?.day === day ? dayBookings.result : null;
+  const bookings = bookingsResult?.ok ? bookingsResult.data : null;
+  const isLoading = isLoadingClasses || isLoadingBookings;
+  const hasFailed =
+    !isLoading &&
+    Boolean(classesError || bookingsError || (response && !response.ok) || (bookingsResult && !bookingsResult.ok));
+  // Null until both are known: without the bookings, a booked class would look free to register.
   const entries = useMemo(
-    () => dayEntries(response?.ok ? response.data : [], bookingsResponse?.data ?? [], day),
-    [response, bookingsResponse, day],
+    () => (classes && bookings && !hasFailed ? dayEntries(classes, bookings, day) : null),
+    [classes, bookings, hasFailed, day],
   );
 
   const actions: ClassDayRowActions = {
@@ -112,15 +130,30 @@ export function ClassPanel({ person }: { person: PersonSearchResult }) {
           onDateChange={date => date && setDay(format(date, 'yyyy-MM-dd'))}
         />
       </div>
-      {isLoading ? <p className='m-0 text-sm text-muted-foreground'>{t('common.loading')}</p> : null}
-      {!isLoading && entries.length === 0 ? (
+      {hasFailed ? (
+        <div role='alert' className='flex flex-wrap items-center gap-3'>
+          <p className='m-0 text-sm text-muted-foreground'>{t('class.loadFailed')}</p>
+          <Button color='primary' variant='outlined' size='small' type='button' onClick={refresh}>
+            {t('common.retry')}
+          </Button>
+        </div>
+      ) : null}
+      {isLoading || (!entries && !hasFailed) ? (
+        <p className='m-0 text-sm text-muted-foreground'>{t('common.loading')}</p>
+      ) : null}
+      {!isLoading && entries?.length === 0 ? (
         <p className='m-0 text-sm text-muted-foreground'>{t('class.noClasses')}</p>
       ) : null}
-      <ul className='m-0 grid list-none gap-2 p-0'>
-        {entries.map(entry => (
-          <ClassDayRow key={entry.id} entry={entry} actions={actions} />
-        ))}
-      </ul>
+      {entries ? (
+        // While the day reloads the rows stay in place, but nobody acts on data about to change.
+        <fieldset disabled={isLoading} className='m-0 min-w-0 border-0 p-0'>
+          <ul className='m-0 grid list-none gap-2 p-0'>
+            {entries.map(entry => (
+              <ClassDayRow key={entry.id} entry={entry} actions={actions} />
+            ))}
+          </ul>
+        </fieldset>
+      ) : null}
       {acting?.kind === 'cancel' ? (
         <CancelBookingDialog booking={acting.booking} onOpenChange={closeActing} onDone={refresh} />
       ) : null}

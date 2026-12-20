@@ -17,7 +17,7 @@ export function PersonGate({ children, emptyAction }: PersonGateProps) {
   const { person, select } = useSelectedPerson();
 
   return (
-    <div className='grid gap-6'>
+    <div className='grid grid-cols-1 gap-6'>
       <AssistedPanel>
         <PersonPicker person={person} onSelect={select} />
         {person ? null : emptyAction?.(select)}

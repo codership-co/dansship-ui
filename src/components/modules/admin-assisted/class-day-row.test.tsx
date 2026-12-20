@@ -115,6 +115,33 @@ describe('ClassDayRow', () => {
     expect(screen.getByRole('button', { name: 'Reembolsar' })).toBeTruthy();
   });
 
+  it('keeps a held booking marked as reserved and tells its action apart from registering attendance', () => {
+    const handlers = actions();
+    const booked = item({ start_time: '2026-11-28T16:00:00Z' });
+    const held = { ...published, start_time: booked.start_time } as PublishedClass;
+    const heldEntry = (availability: ClassDayEntry['availability']): ClassDayEntry => ({
+      ...entry(availability),
+      published: held,
+      startTime: held.start_time,
+    });
+    const { rerender } = render(
+      <ClassDayRow entry={heldEntry({ kind: 'markAttendance', booking: booked })} actions={handlers} />,
+    );
+    const mark = screen.getByRole('button', { name: 'Marcar asistencia' });
+    const markStyle = [mark.className, mark.getAttribute('style')];
+
+    expect(screen.getByText('Ya reservada')).toBeTruthy();
+    expect(screen.getByText('Ya ocurrió')).toBeTruthy();
+    fireEvent.click(mark);
+    expect(handlers.onMarkAttendance).toHaveBeenCalledWith(booked, false);
+
+    rerender(<ClassDayRow entry={heldEntry({ kind: 'free' })} actions={handlers} />);
+    const register = screen.getByRole('button', { name: 'Registrar asistencia' });
+
+    expect(screen.queryByText('Ya reservada')).toBeNull();
+    expect([register.className, register.getAttribute('style')]).not.toEqual(markStyle);
+  });
+
   it('keeps the booking button disabled while another class overlaps', () => {
     render(<ClassDayRow entry={entry({ kind: 'overlap', booking: item() })} actions={actions()} />);
 
