@@ -186,6 +186,14 @@
     "summary": "{{person}} · {{className}} · {{date}} · {{time}}",
     "planWillBeUsed": "Se usará el plan vigente más específico para esta clase y se descontará un crédito.",
     "noCreditUsed": "No se descuenta ningún crédito.",
+    "useOtherPlan": "Usar el plan de otra persona",
+    "lender": "¿De quién es el plan?",
+    "lentPlanWillBeUsed": "La clase se descuenta del plan de la otra persona, y le avisamos por correo.",
+    "lentPlan_one": "Se usará el plan {{plan}}. Le queda {{count}} clase.",
+    "lentPlan_other": "Se usará el plan {{plan}}. Le quedan {{count}} clases.",
+    "lentPlanUnlimited": "Se usará el plan {{plan}}, sin límite de clases.",
+    "lentOwnPlan": "{{person}} también tiene un plan propio para esta clase. Puedes continuar.",
+    "lentFirstFreeClass": "{{person}} todavía tiene su primera clase gratis. Si usa esta clase, ya no podrá pedirla.",
     "gift": "Regalar la clase (cortesía)",
     "giftReason": "Motivo (obligatorio)",
     "reasonOptional": "Motivo (opcional)",
@@ -198,7 +206,8 @@
       "plan": "Con plan",
       "first_free_class": "Primera clase gratis",
       "gift": "Cortesía",
-      "two_for_one": "2x1"
+      "two_for_one": "2x1",
+      "lent_plan": "Clase prestada"
     },
     "addCompanion": "Agregar acompañante",
     "addCompanionTitle": "Agregar acompañante 2x1",
@@ -226,6 +235,7 @@
     "correctAttendanceReason": "Motivo de la corrección (obligatorio)",
     "attendanceMarked": "Asistencia registrada.",
     "creditWillReturn": "La persona recupera la clase en su plan.",
+    "creditWillReturnToLender": "La clase vuelve al plan de quien la prestó.",
     "creditWillStay": "La clase queda descontada del plan.",
     "reimburse": "Reembolsar",
     "reimburseTitle": "Reembolsar clase",
@@ -334,6 +344,12 @@
     "BOOKING_NOT_CANCELLABLE": "La reserva no se puede cancelar.",
     "GIFT_REASON_REQUIRED": "El motivo es obligatorio para regalar una clase.",
     "GIFT_USER_HAS_PLAN": "Una clase futura solo se regala a quien no tiene un plan vigente.",
+    "LENT_CLASS_REASON_REQUIRED": "El motivo es obligatorio para usar el plan de otra persona.",
+    "LENT_CLASS_SAME_PERSON": "Elige a una persona distinta de quien asiste.",
+    "LENT_CLASS_LENDER_NOT_FOUND": "No encontramos una cuenta activa de esa persona.",
+    "LENT_CLASS_MANAGED_ACCOUNT": "Una cuenta de menor no presta ni recibe clases: usa el plan de su acudiente.",
+    "LENT_CLASS_NO_PLAN": "No tiene un plan que pueda prestar para esta clase. No se prestan Plan Duo, clases gratis ni clases de bono.",
+    "LENT_CLASS_NOT_COMBINABLE": "Una clase prestada no se combina con cortesía ni con 2x1.",
     "GIFT_NO_COMPANION": "Una clase regalada no lleva acompañante.",
     "TWO_FOR_ONE_NOT_ELIGIBLE": "Esta clase no es 2x1.",
     "TWO_FOR_ONE_SELF_REFERENCE": "El acompañante debe ser otra persona.",
@@ -366,7 +382,8 @@
       "title": "Ya existe una cuenta con ese correo.",
       "help": {
         "event": "La inscripción quedará en esa cuenta. Confirma que es la persona antes de seguir.",
-        "companion": "El acompañante quedará en esa cuenta. Confirma que es la persona antes de seguir."
+        "companion": "El acompañante quedará en esa cuenta. Confirma que es la persona antes de seguir.",
+        "class": "La clase quedará en esa cuenta. Confirma que es la persona antes de seguir."
       },
       "use": "Usar esa cuenta"
     },

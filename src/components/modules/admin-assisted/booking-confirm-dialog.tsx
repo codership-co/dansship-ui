@@ -8,6 +8,7 @@ import { CancelledClassWarning, IssuedCuentaWarning } from '../admin-class-roste
 
 import { apiErrorCode } from './assisted-errors';
 import { CompanionChooser } from './companion-chooser';
+import { LentClassFields } from './lent-class-fields';
 
 import {
   Checkbox,
@@ -44,8 +45,12 @@ export function BookingConfirmDialog({
   const { t } = useTranslation('assisted');
   const locale = useDateLocale();
   const canGift = useOrPermissions([PERMISSION.CLASS_GIFT]);
+  const canLend = useOrPermissions([PERMISSION.CLASS_LEND]) && !person.is_managed;
   const [reason, setReason] = useState('');
   const [gift, setGift] = useState(false);
+  const [isLent, setIsLent] = useState(false);
+  const [lender, setLender] = useState<PersonSearchResult | null>(null);
+  const [isLenderReady, setIsLenderReady] = useState(false);
   const [withCompanion, setWithCompanion] = useState(false);
   const [companion, setCompanion] = useState<CompanionInput | null>(null);
   // Same warnings as the class roster (ADR-024, addendum 2026-12-15): a cancelled class and an issued cuenta.
@@ -61,12 +66,17 @@ export function BookingConfirmDialog({
   );
 
   const start = parseISO(scheduledClass.start_time);
-  const isTwoForOne = scheduledClass.two_for_one_eligible === true && !gift;
+  const isTwoForOne = scheduledClass.two_for_one_eligible === true && !gift && !isLent;
+  const needsReason = gift || isLent;
   const needsCompanion = withCompanion && isTwoForOne;
   // A held class waits for its warnings before it can be confirmed, as in the roster.
   const isLoadingWarnings = isHeld && !rosterResponse && !rosterError;
   const canSubmit =
-    !isLoading && !isLoadingWarnings && (!gift || reason.trim().length > 0) && (!needsCompanion || companion !== null);
+    !isLoading &&
+    !isLoadingWarnings &&
+    (!needsReason || reason.trim().length > 0) &&
+    (!isLent || isLenderReady) &&
+    (!needsCompanion || companion !== null);
 
   const submit = async () => {
     const { ok, data, error } = await book({
@@ -76,6 +86,7 @@ export function BookingConfirmDialog({
       as_attended: isHeld,
       gift,
       companion: needsCompanion && companion ? companion : undefined,
+      lender_user_id: isLent ? lender?.id : undefined,
     });
 
     if (!ok || !data) {
@@ -129,7 +140,7 @@ export function BookingConfirmDialog({
             />
           ) : null}
           <p className='m-0 text-sm text-muted-foreground'>
-            {gift ? t('class.noCreditUsed') : t('class.planWillBeUsed')}
+            {t(gift ? 'class.noCreditUsed' : isLent ? 'class.lentPlanWillBeUsed' : 'class.planWillBeUsed')}
           </p>
           {canGift ? (
             <div className='flex items-start gap-2'>
@@ -138,6 +149,7 @@ export function BookingConfirmDialog({
                 checked={gift}
                 onCheckedChange={value => {
                   setGift(value === true);
+                  setIsLent(false);
                   setWithCompanion(false);
                 }}
               />
@@ -146,8 +158,35 @@ export function BookingConfirmDialog({
               </Label>
             </div>
           ) : null}
+          {canLend ? (
+            <div className='flex items-start gap-2'>
+              <Checkbox
+                id='assisted-lent'
+                checked={isLent}
+                onCheckedChange={value => {
+                  setIsLent(value === true);
+                  setLender(null);
+                  setIsLenderReady(false);
+                  setGift(false);
+                  setWithCompanion(false);
+                }}
+              />
+              <Label htmlFor='assisted-lent' className='font-normal'>
+                {t('class.useOtherPlan')}
+              </Label>
+            </div>
+          ) : null}
+          {isLent ? (
+            <LentClassFields
+              person={person}
+              lender={lender}
+              scheduledClassId={scheduledClass.id}
+              onLenderChange={setLender}
+              onReadyChange={setIsLenderReady}
+            />
+          ) : null}
           <div className='grid gap-2'>
-            <Label htmlFor='assisted-reason'>{gift ? t('class.giftReason') : t('class.reasonOptional')}</Label>
+            <Label htmlFor='assisted-reason'>{needsReason ? t('class.giftReason') : t('class.reasonOptional')}</Label>
             <Textarea id='assisted-reason' value={reason} onChange={event => setReason(event.target.value)} />
           </div>
           {isTwoForOne ? (

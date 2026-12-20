@@ -6,7 +6,7 @@ export interface PersonSearchResult {
   is_managed?: boolean;
 }
 
-export type BookingOrigin = 'plan' | 'first_free_class' | 'gift' | 'two_for_one';
+export type BookingOrigin = 'plan' | 'first_free_class' | 'gift' | 'two_for_one' | 'lent_plan';
 
 export interface SimplePersonInput {
   full_name: string;
@@ -56,6 +56,24 @@ export interface AssistedBookingPayload {
   as_attended: boolean;
   gift: boolean;
   companion?: CompanionInput;
+  /** Whose plan pays instead of the person's own (ADR-078). */
+  lender_user_id?: string;
+}
+
+export interface LentClassPreviewParams {
+  attendee_user_id: string;
+  lender_user_id: string;
+  scheduled_class_id: string;
+}
+
+/** Which plan of the lender would pay, and what to know about who attends (ADR-078). */
+export interface LentClassPreview {
+  can_lend: boolean;
+  plan_name: string | null;
+  /** Null with `can_lend`: unlimited plan. */
+  remaining_classes: number | null;
+  attendee_has_own_plan: boolean;
+  attendee_has_first_free_class: boolean;
 }
 
 export interface AssistedBookingResult {

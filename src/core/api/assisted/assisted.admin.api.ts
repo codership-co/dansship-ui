@@ -21,6 +21,8 @@ import type {
   ContactLeadCreatePayload,
   ContactLeadList,
   ContactLeadStatus,
+  LentClassPreview,
+  LentClassPreviewParams,
   MergePayload,
   MergePreview,
   MergeResult,
@@ -81,6 +83,14 @@ export class AssistedAdminAPI {
       path: '/admin/assisted/bookings',
       method: 'POST',
       data: payload,
+    });
+  }
+
+  async previewLentClass(params: LentClassPreviewParams) {
+    return this.httpClient.callNoError<LentClassPreview>({
+      path: '/admin/assisted/bookings/lent-class-preview',
+      method: 'GET',
+      params,
     });
   }
 

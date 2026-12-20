@@ -61,6 +61,15 @@
   "cancelBookingTitle": "¿Cancelar reserva?",
   "cancelBookingConfirm": "Esta acción liberará tu lugar en la clase. ¿Deseas continuar?",
   "cancelBookingReimbursed": "Se devolverá esta clase a tu contador de clases.",
+  "cancelBookingLentReturned": "La clase volverá al plan de quien te la prestó.",
+  "lent": {
+    "badge": "Clase prestada",
+    "section": "Clases de tu plan para otras personas",
+    "usedBy": "Clase usada por {{name}}",
+    "for": "Clase para {{name}}",
+    "someone": "otra persona",
+    "returned": "Volvió a tu plan"
+  },
   "cancelBookingNotReimbursed": "Esta cancelación NO devolverá la clase a tu contador. La ventana de reembolso ya pasó.",
   "cancellationNotAllowed": "Esta reserva no se puede cancelar.",
   "status": {

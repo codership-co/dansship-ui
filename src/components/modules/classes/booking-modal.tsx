@@ -297,6 +297,7 @@ export function BookingModal({
   const wouldRestoreCredit = bookingForOther
     ? attendeeBooking?.would_restore_credit
     : selectedClass.user_booking_would_restore_credit;
+  const isLentBooking = !bookingForOther && selectedClass.user_booking_origin === 'lent_plan';
   const attendeeBookingsReady = !bookingForOther || attendeeBookings !== null;
   const familyDetailsFailed = bookingForOther && (payerFailed || attendeeBookingsFailed);
 
@@ -899,7 +900,9 @@ export function BookingModal({
               <span className='font-bold'>{t('bookings:cancelBookingNotReimbursed')}</span>
             </>
           ) : wouldRestoreCredit === true ? (
-            `${t('bookings:cancelBookingConfirm')} ${t('bookings:cancelBookingReimbursed')}`
+            `${t('bookings:cancelBookingConfirm')} ${t(
+              isLentBooking ? 'bookings:cancelBookingLentReturned' : 'bookings:cancelBookingReimbursed',
+            )}`
           ) : (
             t('bookings:cancelBookingConfirm')
           )

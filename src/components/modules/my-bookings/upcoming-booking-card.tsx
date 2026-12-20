@@ -3,7 +3,7 @@ import { Button } from 'polpo/components';
 import { useTranslation } from 'react-i18next';
 
 import { Badge, ProfilePicture } from '@components/ui';
-import { canCancelBooking, getBookingCountdown, resolvePlanDisplayName } from '@helpers';
+import { canCancelBooking, cn, getBookingCountdown, resolvePlanDisplayName } from '@helpers';
 import { useDateLocale } from '@hooks';
 
 import type { MyBooking } from '@core/api';
@@ -21,7 +21,9 @@ export function UpcomingBookingCard({ booking, isCancelDisabled, onCancel }: Upc
   const start = new Date(cls.start_time);
   const className = cls.class_definition?.name ?? t('bookings:classFallback');
   const instructorName = cls.instructor?.public_name;
-  const planName = booking.plan_name ? resolvePlanDisplayName(booking.plan_name, t) : null;
+  const isLent = booking.booking_origin === 'lent_plan';
+  // The plan of a lent class is someone else's (ADR-078).
+  const planName = booking.plan_name && !isLent ? resolvePlanDisplayName(booking.plan_name, t) : null;
   const duration = cls.class_definition?.duration_minutes;
   const countdown = getBookingCountdown(cls.start_time);
   const showCancel = canCancelBooking(booking);
@@ -62,7 +64,7 @@ export function UpcomingBookingCard({ booking, isCancelDisabled, onCancel }: Upc
           {cls.room?.name ?? t('bookings:unknown')}
         </p>
         <div className='mt-2 flex min-w-0 flex-wrap items-center justify-between gap-2'>
-          <div className='flex min-w-0 items-center gap-2'>
+          <div className={cn('flex min-w-0 items-center gap-2', isLent && 'flex-wrap')}>
             <ProfilePicture
               className='size-8'
               image={cls.instructor?.photo_url || undefined}
@@ -72,6 +74,7 @@ export function UpcomingBookingCard({ booking, isCancelDisabled, onCancel }: Upc
             <p className='min-w-0 truncate text-sm font-medium text-foreground'>
               {instructorName ?? t('bookings:instructorTBA')}
             </p>
+            {isLent ? <Badge variant='outlineNeutral'>{t('bookings:lent.badge')}</Badge> : null}
             {planName ? (
               <span className='max-w-full shrink-0 rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground'>
                 {planName}

@@ -202,6 +202,8 @@
     "conflictTitle": "Tienes reservas en esos días.",
     "conflictTitle_admin": "{{name}} tiene reservas en esos días.",
     "conflictHelp": "Elige otras fechas o menos días, o cancela estas reservas primero.",
+    "conflictLentHelp": "Si una de esas clases la usará otra persona con tu plan, escríbenos y la cancelamos.",
+    "conflictLentHelp_admin": "La clase prestada se cancela desde Atención asistida, con la persona que asiste.",
     "lateWarn": "Si la cancelas ahora, pierdes el crédito de esta clase.",
     "lateWarn_admin": "Si se cancela ahora, {{name}} pierde el crédito de esta clase.",
     "ownBooking": "Tu reserva",

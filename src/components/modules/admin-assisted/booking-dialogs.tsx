@@ -81,7 +81,13 @@ export function CancelBookingDialog({
               <Label htmlFor='cancel-return-credit' className='m-0 grid gap-1 font-normal'>
                 <span className='font-medium'>{t('class.returnCredit')}</span>
                 <span className='text-sm text-muted-foreground'>
-                  {t(returnCredit ? 'class.creditWillReturn' : 'class.creditWillStay')}
+                  {t(
+                    !returnCredit
+                      ? 'class.creditWillStay'
+                      : booking.origin === 'lent_plan'
+                        ? 'class.creditWillReturnToLender'
+                        : 'class.creditWillReturn',
+                  )}
                 </span>
               </Label>
               <Switch id='cancel-return-credit' checked={returnCredit} onCheckedChange={setReturnCredit} />

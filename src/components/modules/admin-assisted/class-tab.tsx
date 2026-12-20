@@ -7,6 +7,7 @@ import { BookingConfirmDialog } from './booking-confirm-dialog';
 import { AddCompanionDialog, CancelBookingDialog, ReimburseDialog } from './booking-dialogs';
 import { classAvailability, isListedClass } from './class-availability';
 import { ClassDayRow, type ClassDayEntry, type ClassDayRowActions } from './class-day-row';
+import { CreatePersonAction } from './create-person-action';
 import { PersonGate } from './person-gate';
 
 import { DatePicker, Label } from '@components/ui';
@@ -151,5 +152,9 @@ export function ClassPanel({ person }: { person: PersonSearchResult }) {
 }
 
 export function ClassTab() {
-  return <PersonGate>{person => <ClassPanel key={person.id} person={person} />}</PersonGate>;
+  return (
+    <PersonGate emptyAction={select => <CreatePersonAction subject='class' onCreated={select} />}>
+      {person => <ClassPanel key={person.id} person={person} />}
+    </PersonGate>
+  );
 }

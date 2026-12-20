@@ -10,6 +10,7 @@ import type {
   ClassBookingEligibilityResponse,
   ClassSeatAlert,
   GetMyBookingsParams,
+  LentClass,
   MarkAttendancePayload,
   MyBookingsPage,
 } from './bookings.models';
@@ -22,6 +23,14 @@ export class BookingsAPI {
       path: '/bookings/me',
       method: 'GET',
       params,
+    });
+  }
+
+  /** Classes of my plans that someone else used (ADR-078), newest first. */
+  async getLentClasses() {
+    return this.httpClient.callNoError<Array<LentClass>>({
+      path: '/bookings/lent',
+      method: 'GET',
     });
   }
 
