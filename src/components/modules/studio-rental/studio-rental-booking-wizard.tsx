@@ -32,6 +32,7 @@ import { SpinnerLoader } from '@components/loaders';
 import { PaymentMethodSelector } from '@components/modules/payments/payment-method-selector';
 import { GridEvent, HourRangeSelection, ScheduleGrid } from '@components/modules/schedules/schedule-grid';
 import { Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@components/ui';
+import { useHoldCampaigns } from '@contexts';
 import {
   AgendaEvent,
   CreateRentalRequestPayload,
@@ -86,6 +87,8 @@ interface StudioRentalBookingWizardProps {
 }
 
 export function StudioRentalBookingWizard({ room, isOpen, onClose }: StudioRentalBookingWizardProps) {
+  useHoldCampaigns(isOpen);
+
   return (
     <ActionModal
       closeOnClickOutside={false}

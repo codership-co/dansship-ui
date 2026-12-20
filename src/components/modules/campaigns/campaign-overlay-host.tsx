@@ -19,11 +19,18 @@ function isStudentCampaignRoute(pathname: string) {
   return STUDENT_CAMPAIGN_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
-export function CampaignOverlayHost() {
+interface CampaignOverlayHostProps {
+  /** Another entry pop-up goes first. */
+  isHeld?: boolean;
+  onOpenChange?: (isOpen: boolean) => void;
+}
+
+export function CampaignOverlayHost({ isHeld = false, onOpenChange }: CampaignOverlayHostProps) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { ready, isAuthenticated, user } = useAuth();
-  const isOnHold = useAreCampaignsOnHold();
+  const isScreenBusy = useAreCampaignsOnHold();
+  const isOnHold = isScreenBusy || isHeld;
   const enabled = ready && isAuthenticated && Boolean(user?.onboardingCompleted) && isStudentCampaignRoute(pathname);
   const [dismissedId, setDismissedId] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -51,6 +58,12 @@ export function CampaignOverlayHost() {
   useEffect(() => {
     setIsOpen(Boolean(campaign) && !isOnHold);
   }, [campaign, isOnHold]);
+
+  const isShown = enabled && Boolean(campaign) && isOpen;
+
+  useEffect(() => {
+    onOpenChange?.(isShown);
+  }, [isShown, onOpenChange]);
 
   if (!enabled || !campaign) {
     return null;

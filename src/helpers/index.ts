@@ -4,6 +4,7 @@ export * from './subscription-freeze';
 export * from './checkout-intent';
 export * from './profile-gate';
 export * from './gift-claim-intent';
+export * from './gift-popup-day';
 export * from './classes';
 export * from './instructor-teaching';
 export * from './date';

@@ -81,6 +81,17 @@
     "body": "Tu plan {{plan}} ya está activo. Ya puedes agendar tus clases.",
     "bookClass": "Agendar clase"
   },
+  "popup": {
+    "title_one": "¡Tienes un regalo por reclamar!",
+    "title_other": "Tienes {{count}} regalos por reclamar",
+    "from": "{{name}} te envió un regalo.",
+    "waiting": "Te esperan en Mis regalos.",
+    "deadline": "Reclámalo antes del {{date}}.",
+    "firstDeadline": "Reclama el primero antes del {{date}}.",
+    "open": "Abrir mi regalo",
+    "openMany": "Ver mis regalos",
+    "later": "Más tarde"
+  },
   "signIn": {
     "title": "Entra para reclamar tu regalo",
     "body": "Inicia sesión o crea tu cuenta con el correo al que te enviaron el regalo. Si no sabes cuál es, pregúntale a quien te lo regaló.",

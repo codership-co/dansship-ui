@@ -9,7 +9,7 @@ import { SectionHeading } from '@components/containers';
 import { SpinnerLoader } from '@components/loaders';
 import { PaymentProofUpload } from '@components/modules/payments/payment-proof-upload';
 import { TransferPaymentInstructions } from '@components/modules/payments/transfer-payment-instructions';
-import { FEATURE_FLAG, SecurityGuard } from '@contexts';
+import { FEATURE_FLAG, SecurityGuard, useHoldCampaigns } from '@contexts';
 import {
   type CancelRequestPayload,
   DansshipAPI,
@@ -134,6 +134,8 @@ function StudioRentalRequestsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [payingIntentId, setPayingIntentId] = useState<string | null>(null);
+  useHoldCampaigns(Boolean(payingIntentId));
+
   const {
     response: requestsResponse,
     isLoading: isLoadingRequests,
