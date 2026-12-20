@@ -13,6 +13,7 @@ import { FormStepperLayout } from '@components/layouts/form-stepper-layout';
 import { GuestLegalCheck } from '@components/modules/event-participation/guest-buyer-fields';
 import { CollapsibleTotal } from '@components/modules/payments/collapsible-total';
 import { PaymentAcceptance } from '@components/modules/payments/payment-acceptance';
+import { useHoldCampaigns } from '@contexts';
 import {
   DansshipAPI,
   PaymentMethod,
@@ -77,6 +78,8 @@ interface SignupCheckoutModalProps {
 
 /** The existing two-step event checkout (REVIEW, PAY) for any paid signup. */
 export function SignupCheckoutModal({ isOpen, onClose, ...props }: SignupCheckoutModalProps) {
+  useHoldCampaigns(isOpen);
+
   return (
     <ActionModal
       closeOnClickOutside={false}

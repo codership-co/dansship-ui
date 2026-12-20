@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CheckoutPaymentProofForm } from '@components/forms/checkout-payment-proof-form';
+import { useHoldCampaigns } from '@contexts';
 import { DansshipAPI, PaymentMethod, type MyEventRegistration } from '@core/api';
 import { cn, formatPrice } from '@helpers';
 
@@ -23,6 +24,7 @@ export function EventInstallmentActions({ registration, tone }: EventInstallment
   const totalOption = options.find(option => option.sequences.length > 1) ?? null;
   const payingOption = options.find(option => paying !== null && sameSequences(option.sequences, paying)) ?? null;
   const onHero = tone === 'hero';
+  useHoldCampaigns(payingOption !== null);
 
   if (installments.length === 0) {
     return null;

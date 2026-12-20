@@ -15,6 +15,7 @@ import {
   PaymentData,
 } from '@components/forms/checkout-review-plan-form';
 import { FormStepperLayout } from '@components/layouts/form-stepper-layout';
+import { useHoldCampaigns } from '@contexts';
 import { PaymentMethod, type PublicPlan } from '@core/api';
 import { PageURLS } from '@core/constants';
 import { addSentryBreadcrumb } from '@core/sentry';
@@ -34,6 +35,8 @@ interface CheckoutModalProps {
 }
 
 export function CheckoutModal({ onClose, plan, isOpen }: CheckoutModalProps) {
+  useHoldCampaigns(isOpen);
+
   return (
     <ActionModal
       closeOnClickOutside={false}

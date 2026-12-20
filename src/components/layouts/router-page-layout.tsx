@@ -1,6 +1,7 @@
 import { Outlet, useLocation } from 'react-router';
 
-import { CampaignOverlayHost } from '@components/modules/campaigns/campaign-overlay-host';
+import { EntryPopups } from './entry-popups';
+
 import { Footer, Navbar, WhatsAppBubble } from '@components/navigation';
 import { CampaignHoldProvider, SecurityGuard, StudentSessionProvider } from '@contexts';
 import { PageURLS } from '@core/constants';
@@ -29,7 +30,7 @@ export const RouterPageLayout = () => {
         )}
         <Navbar />
         <CampaignHoldProvider>
-          <CampaignOverlayHost />
+          <EntryPopups />
           <section className='relative z-10 min-h-[60dvh]'>
             <SecurityOutlet />
           </section>

@@ -13,7 +13,7 @@ import { FormStepperLayout } from '@components/layouts/form-stepper-layout';
 import { CollapsibleTotal } from '@components/modules/payments/collapsible-total';
 import { PaymentAcceptance } from '@components/modules/payments/payment-acceptance';
 import { Badge, Input, Label } from '@components/ui';
-import { useAuth, useOrPermissions } from '@contexts';
+import { useAuth, useHoldCampaigns, useOrPermissions } from '@contexts';
 import {
   DANSSHIP_ERROR_CODE,
   DansshipAPI,
@@ -156,6 +156,8 @@ interface EventoCheckoutModalProps {
 }
 
 export function EventoCheckoutModal({ landing, accessToken, isOpen, onClose }: EventoCheckoutModalProps) {
+  useHoldCampaigns(isOpen);
+
   return (
     <ActionModal
       closeOnClickOutside={false}

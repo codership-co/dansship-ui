@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import { CheckoutPaymentProofForm } from '@components/forms/checkout-payment-proof-form';
+import { useHoldCampaigns } from '@contexts';
 import {
   PaymentMethod,
   nextPayableSequences,
@@ -38,6 +39,8 @@ export function SignupPayActions({ row }: { row: MyParticipationRow }) {
   const { t } = useTranslation();
   const { openPayment, usesInstallments } = useSignupPayment(row);
   const [amount, setAmount] = useState<number | null>(null);
+  useHoldCampaigns(amount !== null);
+
   const label = payActionLabel(row, t);
   const installments = row.installments ?? [];
 

@@ -11,6 +11,7 @@ import { FormStepperLayout } from '@components/layouts/form-stepper-layout';
 import { SpinnerLoader } from '@components/loaders';
 import { CollapsibleTotal } from '@components/modules/payments/collapsible-total';
 import { PaymentAcceptance } from '@components/modules/payments/payment-acceptance';
+import { useHoldCampaigns } from '@contexts';
 import {
   DansshipAPI,
   classRecoveryErrorKey,
@@ -336,6 +337,8 @@ function RecoveryCheckoutContent({
 }
 
 export function RecoveryCheckoutModal({ isOpen, selection, groups, onClose, onSubmitted }: RecoveryCheckoutModalProps) {
+  useHoldCampaigns(isOpen);
+
   // The floating icon collides with the step strip on small screens.
   const showIcon = useMediaQuery('(min-width: 768px)');
 

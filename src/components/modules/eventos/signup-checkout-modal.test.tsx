@@ -10,6 +10,7 @@ import '@core/i18n';
 vi.mock('@contexts', () => ({
   useAuth: () => ({ isAuthenticated: true, ready: true, user: { managedUsersEnabled: false } }),
   useOrPermissions: () => true,
+  useHoldCampaigns: () => undefined,
 }));
 
 const landing = {

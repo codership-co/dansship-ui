@@ -11,7 +11,7 @@ import {
 const CampaignHoldCountContext = createContext(0);
 const SetCampaignHoldCountContext = createContext<Dispatch<SetStateAction<number>> | null>(null);
 
-/** Lets a screen keep the survey overlay waiting while the person is in the middle of something. */
+/** Lets a screen keep the entry pop-ups (unclaimed gift, survey) waiting while the person is in the middle of something. */
 export function CampaignHoldProvider({ children }: { children: ReactNode }) {
   const [holdCount, setHoldCount] = useState(0);
 
@@ -22,7 +22,7 @@ export function CampaignHoldProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** Holds the surveys while `active`; they are released when it turns false or the screen unmounts. */
+/** Holds the entry pop-ups while `active`; they are released when it turns false or the screen unmounts. */
 export function useHoldCampaigns(active: boolean) {
   const setHoldCount = useContext(SetCampaignHoldCountContext);
 
