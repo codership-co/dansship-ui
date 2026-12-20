@@ -47,7 +47,7 @@ export function AssistedPage() {
         )
       }
     >
-      <TabsList className='h-auto max-w-full flex-wrap justify-start gap-1 border border-border bg-white p-1 shadow-sm'>
+      <TabsList className='max-w-full group-data-[orientation=horizontal]/tabs:h-auto flex-wrap justify-start gap-1 border border-border bg-white p-1 shadow-sm'>
         {visible.map(tab => (
           <TabsTrigger
             key={tab}

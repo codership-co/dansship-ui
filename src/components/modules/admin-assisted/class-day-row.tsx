@@ -53,7 +53,7 @@ function StatusBadges({ entry }: { entry: ClassDayEntry }) {
           {t('class.held')}
         </Badge>
       ) : null}
-      {availability.kind === 'reserved' ? (
+      {availability.kind === 'reserved' || availability.kind === 'markAttendance' ? (
         <Badge variant='outlineActive' size='small'>
           {t('class.status.reserved')}
         </Badge>
@@ -140,10 +140,12 @@ function RowActions({ entry, actions }: { entry: ClassDayEntry; actions: ClassDa
       return (
         <>
           {companion(availability.booking)}
+          {/* Green, not the solid primary of «Registrar asistencia»: this person already has a booking. */}
           <Button
-            color='primary'
-            variant='solid'
+            color='active'
+            variant='outlined'
             size='small'
+            className='text-active-700'
             onClick={() => actions.onMarkAttendance(availability.booking, false)}
           >
             {t('class.markAttendance')}

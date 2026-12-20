@@ -6,7 +6,7 @@ import { cn } from '@helpers';
 export function AssistedPanel({ className, ...props }: ComponentProps<'section'>) {
   return (
     <section
-      className={cn('grid gap-4 rounded-xl border border-border bg-white p-6 shadow-sm', className)}
+      className={cn('grid grid-cols-1 gap-4 rounded-xl border border-border bg-white p-6 shadow-sm', className)}
       {...props}
     />
   );

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ClassPanel } from './class-tab';
@@ -60,5 +60,58 @@ describe('ClassPanel', () => {
     await waitFor(() => expect(screen.queryByText('Clase cancelada')).not.toBeInTheDocument());
     expect(classes).toHaveBeenCalledTimes(2);
     expect(screen.getByText(/1\/10/)).toBeInTheDocument();
+  });
+
+  const booking = {
+    id: 'booking-1',
+    scheduled_class_id: 'class-1',
+    class_name: 'Jazz',
+    start_time: '2026-12-10T16:00:00Z',
+    end_time: '2026-12-10T17:00:00Z',
+    origin: 'plan',
+    status: 'active',
+  };
+
+  it('offers nothing on a class until the bookings of the person are known', async () => {
+    let resolveBookings: (value: never) => void = () => undefined;
+
+    vi.spyOn(DansshipAPI.schedules, 'getPublishedClassesByRange').mockResolvedValue(
+      ok([published({ is_cancelled: false })]),
+    );
+    vi.spyOn(DansshipAPI.assistedAdmin, 'listBookingsForDay').mockReturnValue(
+      new Promise(resolve => {
+        resolveBookings = resolve;
+      }),
+    );
+
+    render(<ClassPanel person={person} />);
+    await act(async () => undefined);
+
+    expect(screen.getByText('Cargando…')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Registrar asistencia' })).not.toBeInTheDocument();
+
+    await act(async () => resolveBookings(ok([booking])));
+
+    expect(screen.getByRole('button', { name: 'Marcar asistencia' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Registrar asistencia' })).not.toBeInTheDocument();
+  });
+
+  it('says so when the bookings fail to load, and retries', async () => {
+    vi.spyOn(DansshipAPI.schedules, 'getPublishedClassesByRange').mockResolvedValue(
+      ok([published({ is_cancelled: false })]),
+    );
+    vi.spyOn(DansshipAPI.assistedAdmin, 'listBookingsForDay')
+      .mockResolvedValueOnce({ ok: false, error: new Error('down') } as never)
+      .mockResolvedValue(ok([booking]));
+
+    render(<ClassPanel person={person} />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar');
+    expect(screen.queryByRole('button', { name: 'Registrar asistencia' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+
+    expect(await screen.findByRole('button', { name: 'Marcar asistencia' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

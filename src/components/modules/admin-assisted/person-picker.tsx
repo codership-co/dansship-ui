@@ -65,7 +65,7 @@ export function PersonPicker({ person, onSelect, search, label }: PersonPickerPr
 
   if (person) {
     return (
-      <div className='grid gap-3'>
+      <div className='grid grid-cols-1 gap-3'>
         <p className='text-label font-medium'>{label ?? t('picker.label')}</p>
         <div className='flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gray-100 p-4'>
           <div className='min-w-0'>
