@@ -69,6 +69,9 @@ export enum DANSSHIP_ERROR_CODE {
   SCHEDULE_OVERLAP_CONFLICT = 'SCHEDULE_OVERLAP_CONFLICT', // CONFLICT = Generic schedule overlap (see `details.conflict_type` for specifics) |
   SCHEDULE_INSTRUCTOR_OVERLAP_CONFLICT = 'SCHEDULE_INSTRUCTOR_OVERLAP_CONFLICT', // CONFLICT = Instructor has another class during the same time slot |
   SCHEDULE_ROOM_OVERLAP_CONFLICT = 'SCHEDULE_ROOM_OVERLAP_CONFLICT', // CONFLICT = Room is booked for another class during the same time slot |
+  CLASS_TYPE_NOT_FOUND = 'CLASS_TYPE_NOT_FOUND', // RESOURCE_NOT_FOUND = Class type does not exist |
+  CLASS_TYPE_NAME_TAKEN = 'CLASS_TYPE_NAME_TAKEN', // CONFLICT = Another class type already has this name |
+  CLASS_TYPE_INACTIVE = 'CLASS_TYPE_INACTIVE', // CONFLICT = An inactive class type cannot be given to a class |
   INVALID_SCHEDULE_STATE = 'INVALID_SCHEDULE_STATE', // BUSINESS_RULE_VIOLATION = Schedule state transition is invalid (e.g., can only edit unpublished schedules) |
   SCHEDULE_CANCEL_NOTE_REQUIRED = 'SCHEDULE_CANCEL_NOTE_REQUIRED', // BUSINESS_RULE_VIOLATION = Cancelling a class that already started requires a cancellation note |
   SCHEDULE_CLASS_ALREADY_BILLED = 'SCHEDULE_CLASS_ALREADY_BILLED', // CONFLICT = Class is in an issued instructor payment document; void it before cancelling |

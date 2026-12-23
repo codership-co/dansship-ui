@@ -10,7 +10,7 @@ import { CreateClassDefinitionPayload, DansshipAPI, UpdateClassDefinitionPayload
 export const useClasses = () => {
   const { t } = useTranslation();
 
-  const { response: classes, isLoading } = usePromise(() => DansshipAPI.inventoryAdmin.getClasses());
+  const { response: classes, isLoading, reFetch } = usePromise(() => DansshipAPI.inventoryAdmin.getClasses());
   const { call: createClassPromise, isLoading: isCreatingClass } = useCallablePromise(
     (payload: CreateClassDefinitionPayload) => DansshipAPI.inventoryAdmin.createClass(payload),
   );
@@ -30,11 +30,12 @@ export const useClasses = () => {
 
       if (ok) {
         toast.success(t('inventory:classes.createSuccess'));
+        await reFetch().catch(() => undefined);
       } else {
         toast.error(t('inventory:classes.createFailed'));
       }
     },
-    [t, createClassPromise],
+    [t, createClassPromise, reFetch],
   );
 
   const updateClass = useCallback(
@@ -43,11 +44,12 @@ export const useClasses = () => {
 
       if (ok) {
         toast.success(t('inventory:classes.updateSuccess'));
+        await reFetch().catch(() => undefined);
       } else {
         toast.error(t('inventory:classes.updateFailed'));
       }
     },
-    [t, updateClassPromise],
+    [t, updateClassPromise, reFetch],
   );
 
   const deleteClass = useCallback(
@@ -56,11 +58,12 @@ export const useClasses = () => {
 
       if (ok) {
         toast.success(t('inventory:classes.deactivateSuccess'));
+        await reFetch().catch(() => undefined);
       } else {
         toast.error(t('inventory:classes.deactivateFailed'));
       }
     },
-    [t, deleteClassPromise],
+    [t, deleteClassPromise, reFetch],
   );
 
   const reactivateClass = useCallback(
@@ -69,16 +72,17 @@ export const useClasses = () => {
 
       if (ok) {
         toast.success(t('inventory:classes.reactivateSuccess'));
+        await reFetch().catch(() => undefined);
       } else {
         toast.error(t('inventory:classes.reactivateFailed'));
       }
     },
-    [t, reactivateClassPromise],
+    [t, reactivateClassPromise, reFetch],
   );
 
   return {
     classes: classes?.data ?? [],
-    isLoading,
+    isLoading: isLoading && !classes,
     createClass,
     updateClass,
     deleteClass,

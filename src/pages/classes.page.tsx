@@ -6,14 +6,24 @@ import { LuClock, LuX } from 'react-icons/lu';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 
 import { Container, Section, SectionHeading } from '@components/containers';
-import { BookingCalendar } from '@components/modules/classes/booking-calendar';
-import { ClassesCalendarSkeleton } from '@components/modules/classes/classes-calendar-skeleton';
+import { BookingCalendar, type ClassBookingContextProps } from '@components/modules/classes/booking-calendar';
+import { ClassFinderField } from '@components/modules/classes/class-finder-field';
+import { ClassFinderResults } from '@components/modules/classes/class-finder-results';
+import { ClassesCalendarSkeleton, ClassesCardsSkeleton } from '@components/modules/classes/classes-calendar-skeleton';
 import { WeekSelector } from '@components/modules/schedules/week-selector';
 import { FEATURE_FLAG, SecurityGuard, useAuth, useHoldCampaigns, useStudentSession } from '@contexts';
 import { DansshipAPI, type PublishedClass } from '@core/api';
 import { PageURLS } from '@core/constants';
-import { getMonday, readClassLink, readProfileResume } from '@helpers';
-import { RESUME_REVALIDATE, useDateLocale, usePromise } from '@hooks';
+import {
+  type ClassFinderFilter,
+  getMonday,
+  readClassFinderFilter,
+  readClassLink,
+  readProfileResume,
+  resolveClassFinderSelection,
+  withClassFinderFilter,
+} from '@helpers';
+import { RESUME_REVALIDATE, useClassFinder, useDateLocale, usePromise } from '@hooks';
 
 function ClassesPage() {
   const { t } = useTranslation();
@@ -139,89 +149,124 @@ function ClassesPage() {
     setShowJumpedBanner(data.jumped);
   };
 
+  const finder = useClassFinder();
+  // The class to reopen lives in the calendar, so it goes first.
+  const finderFilter = resumeClass ? null : readClassFinderFilter(searchParams);
+  const finderSelection = resolveClassFinderSelection(finder.groups, finderFilter);
+  const isFinderPending = Boolean(finderFilter) && !finder.isReady;
+  const handleFinderSelect = (filter: ClassFinderFilter | null) =>
+    setSearchParams(withClassFinderFilter(searchParams, filter));
+
+  const bookingContext: ClassBookingContextProps = {
+    myBookings: bookings,
+    subscriptions,
+    isTrialEligible,
+    attendeeUserId: selectedAttendeeId,
+    attendeeName: selectedAttendee?.label ?? null,
+    attendeeOptions,
+    attendeePending,
+    onAttendeeChange: nextId => {
+      setAttendeeId(nextId);
+      const nextParams = new URLSearchParams(searchParams);
+
+      if (user && nextId === String(user.id)) {
+        nextParams.delete('for');
+      } else {
+        nextParams.set('for', nextId);
+      }
+
+      setSearchParams(nextParams, { replace: true });
+    },
+    onBookingChange: async () => {
+      await Promise.all([reFetchSession(), reFetch()]);
+    },
+  };
+
   return (
     <Section className='min-h-dvh' navbarPadding>
       <SectionHeading title={t('classes:title')} subtitle={t('classes:subtitle')} />
 
       <section className='grid gap-8'>
-        <Container>
-          <WeekSelector week={week} setWeek={handleSetWeek} disablePastWeeks>
-            <Button
-              size='small'
-              color='secondary'
-              disabled={!weekReady || !nearestWeek || nearestWeek === week}
-              variant='flat'
-              onClick={() => void goToNextAvailable()}
-            >
-              <span className='hidden sm:inline'>{t('bookings:nextAvailable')}</span>
-              <LuClock className='size-4' />
-            </Button>
-          </WeekSelector>
-        </Container>
-
-        {showJumpedBanner && weekReady && (
-          <Container>
-            <div className='flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-primary'>
-              <p className='m-0 flex-1'>
-                {t('bookings:jumpedWeekBanner', {
-                  week: format(parseISO(week), 'd MMM', { locale }),
-                })}
-              </p>
-              <button
-                type='button'
-                className='shrink-0 rounded p-1 hover:bg-primary/10'
-                aria-label={t('bookings:dismissBanner')}
-                onClick={() => setShowJumpedBanner(false)}
-              >
-                <LuX className='size-4' />
-              </button>
-            </div>
-          </Container>
+        {finder.groups.length > 0 && (
+          <ClassFinderField
+            groups={finder.groups}
+            filter={finderFilter}
+            selection={finderSelection}
+            onSelect={handleFinderSelect}
+          />
         )}
 
-        {!weekReady ? (
+        {isFinderPending ? (
           <div aria-busy='true' aria-label={t('common:loading')}>
-            <ClassesCalendarSkeleton />
+            <ClassesCardsSkeleton />
           </div>
-        ) : (
-          <BookingCalendar
-            week={week}
-            initialClasses={initialClasses}
-            initialFocusDay={initialFocusDay}
-            myBookings={bookings}
-            subscriptions={subscriptions}
-            isTrialEligible={isTrialEligible}
-            attendeeUserId={selectedAttendeeId}
-            attendeeName={selectedAttendee?.label ?? null}
-            attendeeOptions={attendeeOptions}
-            attendeePending={attendeePending}
-            onAttendeeChange={nextId => {
-              setAttendeeId(nextId);
-              const nextParams = new URLSearchParams(searchParams);
-
-              if (user && nextId === String(user.id)) {
-                nextParams.delete('for');
-              } else {
-                nextParams.set('for', nextId);
-              }
-
-              setSearchParams(nextParams, { replace: true });
-            }}
-            onBookingChange={async () => {
-              await Promise.all([reFetchSession(), reFetch()]);
-            }}
-            reopenClassId={resumeClass?.classId ?? null}
-            onReopened={() => {
-              setResumeClass(null);
-              const nextParams = new URLSearchParams(searchParams);
-
-              nextParams.delete('class');
-              nextParams.delete('date');
-              const nextSearch = nextParams.toString();
-
-              navigate(`${location.pathname}${nextSearch ? `?${nextSearch}` : ''}`, { replace: true, state: null });
-            }}
+        ) : finderSelection ? (
+          <ClassFinderResults
+            {...bookingContext}
+            selection={finderSelection}
+            onClear={() => handleFinderSelect(null)}
           />
+        ) : (
+          <>
+            <Container>
+              <WeekSelector week={week} setWeek={handleSetWeek} disablePastWeeks>
+                <Button
+                  size='small'
+                  color='secondary'
+                  disabled={!weekReady || !nearestWeek || nearestWeek === week}
+                  variant='flat'
+                  onClick={() => void goToNextAvailable()}
+                >
+                  <span className='hidden sm:inline'>{t('bookings:nextAvailable')}</span>
+                  <LuClock className='size-4' />
+                </Button>
+              </WeekSelector>
+            </Container>
+
+            {showJumpedBanner && weekReady && (
+              <Container>
+                <div className='flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-primary'>
+                  <p className='m-0 flex-1'>
+                    {t('bookings:jumpedWeekBanner', {
+                      week: format(parseISO(week), 'd MMM', { locale }),
+                    })}
+                  </p>
+                  <button
+                    type='button'
+                    className='shrink-0 rounded p-1 hover:bg-primary/10'
+                    aria-label={t('bookings:dismissBanner')}
+                    onClick={() => setShowJumpedBanner(false)}
+                  >
+                    <LuX className='size-4' />
+                  </button>
+                </div>
+              </Container>
+            )}
+
+            {!weekReady ? (
+              <div aria-busy='true' aria-label={t('common:loading')}>
+                <ClassesCalendarSkeleton />
+              </div>
+            ) : (
+              <BookingCalendar
+                week={week}
+                initialClasses={initialClasses}
+                initialFocusDay={initialFocusDay}
+                {...bookingContext}
+                reopenClassId={resumeClass?.classId ?? null}
+                onReopened={() => {
+                  setResumeClass(null);
+                  const nextParams = withClassFinderFilter(searchParams, null);
+
+                  nextParams.delete('class');
+                  nextParams.delete('date');
+                  const nextSearch = nextParams.toString();
+
+                  navigate(`${location.pathname}${nextSearch ? `?${nextSearch}` : ''}`, { replace: true, state: null });
+                }}
+              />
+            )}
+          </>
         )}
       </section>
     </Section>

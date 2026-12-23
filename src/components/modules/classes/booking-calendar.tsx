@@ -3,33 +3,22 @@ import { toCapitalize } from 'polpo/helpers';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { BookingClassCard } from './booking-class-card';
+import { BookingClassList } from './booking-class-list';
 import { BookingDaySelector } from './booking-day-selector';
 import { BookingModal } from './booking-modal';
+import { useClassPanel } from './use-class-panel';
 
 import { Container, SectionEmpty } from '@components/containers';
 import { ClassesCalendarSkeleton } from '@components/modules/classes/classes-calendar-skeleton';
-import { useHoldCampaigns } from '@contexts';
 import { DansshipAPI, ActiveSubscription, MyBooking, PublishedClass } from '@core/api';
-import {
-  BookingDay,
-  getColombiaWeekRangeUtc,
-  getMonday,
-  hasOverlap,
-  resolveActiveBookingDay,
-  sortClassesByDay,
-} from '@helpers';
-import { useCallablePromise, useClassSeatAlerts, useDateLocale } from '@hooks';
+import { BookingDay, getColombiaWeekRangeUtc, getMonday, resolveActiveBookingDay, sortClassesByDay } from '@helpers';
+import { useCallablePromise, useDateLocale } from '@hooks';
 
-interface BookingCalendarProps {
-  week: string;
+/** Who books and with what: the same for the calendar and the finder results. */
+export interface ClassBookingContextProps {
   isTrialEligible?: boolean;
   subscriptions?: Array<ActiveSubscription>;
   myBookings: Array<MyBooking>;
-  /** When provided, hydrate from these classes and skip the range fetch for this week. */
-  initialClasses?: Array<PublishedClass> | null;
-  /** Backend focus day (YYYY-MM-DD) from upcoming-week; used for first-paint day selection. */
-  initialFocusDay?: string | null;
   onBookingChange?: () => void | Promise<void>;
   attendeeUserId?: string | null;
   attendeeName?: string | null;
@@ -37,6 +26,14 @@ interface BookingCalendarProps {
   onAttendeeChange?: (attendeeUserId: string) => void;
   /** True while a deep-linked child is not confirmed in the family list yet. */
   attendeePending?: boolean;
+}
+
+interface BookingCalendarProps extends ClassBookingContextProps {
+  week: string;
+  /** When provided, hydrate from these classes and skip the range fetch for this week. */
+  initialClasses?: Array<PublishedClass> | null;
+  /** Backend focus day (YYYY-MM-DD) from upcoming-week; used for first-paint day selection. */
+  initialFocusDay?: string | null;
   /** Class to open again once loaded, e.g. after the person completed the profile to book it. */
   reopenClassId?: string | null;
   onReopened?: () => void;
@@ -60,16 +57,9 @@ export function BookingCalendar({
 }: BookingCalendarProps) {
   const { t } = useTranslation();
   const locale = useDateLocale();
-  const [selectedClass, setSelectedClass] = useState<PublishedClass | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  // A survey on top of the class panel would close it: it waits until the panel closes.
-  useHoldCampaigns(isModalOpen);
   const [classes, setClasses] = useState<Array<PublishedClass>>([]);
   const [activeDay, setActiveDay] = useState<BookingDay>();
   const [classesByDay, setClassesByDay] = useState<Array<BookingDay>>([]);
-  const seatAlerts = useClassSeatAlerts();
-  const { reload: reloadSeatAlerts } = seatAlerts;
 
   const { call, isLoading, error } = useCallablePromise(async (weekMonday: string) => {
     const { startAt, endAt } = getColombiaWeekRangeUtc(weekMonday);
@@ -115,25 +105,11 @@ export function BookingCalendar({
     void refreshClasses(week);
   }, [initialClasses, initialFocusDay, refreshClasses, week]);
 
-  const handleBookingChange = useCallback(async () => {
-    await refreshClasses(week);
-    // Booking ends the seat alert of that person.
-    await Promise.all([onBookingChange?.(), reloadSeatAlerts()]);
-  }, [onBookingChange, refreshClasses, reloadSeatAlerts, week]);
-
-  /** Reloads the week and the class open in the modal. */
-  const handleClassOutdated = useCallback(async () => {
-    const nextClasses = await refreshClasses(week, { keepOnFailure: true }).catch(() => null);
-
-    if (!nextClasses) return;
-
-    setSelectedClass(current => nextClasses.find(cls => cls.id === current?.id) ?? current);
-  }, [refreshClasses, week]);
-
-  const handleClassClick = useCallback((cls: PublishedClass) => {
-    setSelectedClass(cls);
-    setIsModalOpen(true);
-  }, []);
+  const reload = useCallback(
+    (options?: { keepOnFailure?: boolean }) => refreshClasses(week, options),
+    [refreshClasses, week],
+  );
+  const { openClass, seatAlerts, panelProps } = useClassPanel({ reload, onBookingChange });
 
   useEffect(() => {
     if (!reopenClassId) return;
@@ -144,9 +120,9 @@ export function BookingCalendar({
     if (!day || !cls) return;
 
     setActiveDay(day);
-    handleClassClick(cls);
+    openClass(cls);
     onReopened?.();
-  }, [classes, classesByDay, handleClassClick, onReopened, reopenClassId]);
+  }, [classes, classesByDay, openClass, onReopened, reopenClassId]);
 
   if (isLoading && classes.length === 0) {
     return (
@@ -210,40 +186,25 @@ export function BookingCalendar({
         </Container>
       )}
 
-      <section className='grid gap-12'>
-        {activeDay?.classes.map((bookingClass, i) => {
-          return (
-            <section
-              key={bookingClass.id}
-              className='booking-card transition-all animate-in fade-in slide-in-from-left duration-300 fill-mode-backwards'
-              style={{ animationDelay: `${100 * (i + 2)}ms` }}
-            >
-              <BookingClassCard
-                bookingClass={bookingClass}
-                hasOverlap={bookingClass => hasOverlap(bookingClass, myBookings)}
-                canBookForOthers={attendeeOptions.length > 0}
-                hasSeatAlert={seatAlerts.isActive(bookingClass.id)}
-                onClick={() => handleClassClick(bookingClass)}
-              />
-            </section>
-          );
-        })}
-      </section>
+      {activeDay && (
+        <BookingClassList
+          classes={activeDay.classes}
+          myBookings={myBookings}
+          canBookForOthers={attendeeOptions.length > 0}
+          hasSeatAlert={seatAlerts.isActive}
+          onSelect={openClass}
+        />
+      )}
 
       <BookingModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        selectedClass={selectedClass}
+        {...panelProps}
         subscriptions={subscriptions}
         isTrialEligible={isTrialEligible}
-        onBookingChange={handleBookingChange}
         attendeeUserId={attendeeUserId}
         attendeeName={attendeeName}
         attendeeOptions={attendeeOptions}
         onAttendeeChange={onAttendeeChange}
         attendeePending={attendeePending}
-        seatAlerts={seatAlerts}
-        onClassOutdated={handleClassOutdated}
       />
     </section>
   );

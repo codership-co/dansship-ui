@@ -51,6 +51,16 @@ export interface ClassGroup {
   updated_at: string;
 }
 
+/** What students search by. It is not the group, which decides what each plan covers (ADR-080). */
+export interface ClassType {
+  id: string;
+  name: string;
+  position: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface ClassDefinition {
   id: string;
   name: string;
@@ -60,6 +70,7 @@ export interface ClassDefinition {
   default_room_type?: string;
   level?: string;
   class_group_id: string;
+  class_type_id?: string | null;
   is_active: boolean;
   created_at: string;
 }

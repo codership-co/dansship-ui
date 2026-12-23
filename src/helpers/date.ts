@@ -168,3 +168,45 @@ export function formatTimeDifference(dateLeft: Date | string, dateRight: Date | 
 
   return `${hours} h`;
 }
+
+const toTwelveHour = (hours: number, minutes: number) => ({
+  time: `${hours % 12 || 12}:${String(minutes).padStart(2, '0')}`,
+  suffix: hours < 12 ? 'a.m.' : 'p.m.',
+});
+
+const colombiaTwelveHour = (value: Date | string) => {
+  const [hours, minutes] = new Intl.DateTimeFormat('en-GB', {
+    timeZone: COLOMBIA_TIMEZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  })
+    .format(typeof value === 'string' ? new Date(value) : value)
+    .split(':')
+    .map(Number);
+
+  return toTwelveHour(hours, minutes);
+};
+
+/** Bogotá time as «6:00 p.m.». */
+export function formatColombiaTime(value: Date | string): string {
+  const { time, suffix } = colombiaTwelveHour(value);
+
+  return `${time} ${suffix}`;
+}
+
+/** Bogotá range as «6:00 – 7:00 p.m.» or «11:30 a.m. – 12:30 p.m.». */
+export function formatColombiaTimeRange(start: Date | string, end: Date | string): string {
+  const from = colombiaTwelveHour(start);
+  const to = colombiaTwelveHour(end);
+
+  return `${from.time}${from.suffix === to.suffix ? '' : ` ${from.suffix}`} – ${to.time} ${to.suffix}`;
+}
+
+/** A wall-clock time from the API («18:30:00») as «6:30 p.m.». */
+export function formatWallTime(value: string): string {
+  const [hours, minutes] = value.split(':').map(Number);
+  const { time, suffix } = toTwelveHour(hours, minutes);
+
+  return `${time} ${suffix}`;
+}

@@ -32,7 +32,12 @@
     "deactivateSuccess": "Clase desactivada exitosamente",
     "deactivateFailed": "Error al desactivar la clase",
     "reactivateSuccess": "Clase reactivada exitosamente",
-    "reactivateFailed": "Error al reactivar la clase"
+    "reactivateFailed": "Error al reactivar la clase",
+    "classType": "Tipo de clase",
+    "selectClassType": "Seleccionar tipo",
+    "noClassType": "Sin tipo",
+    "inactiveClassType": "{{name}} (inactivo)",
+    "classTypeHint": "Con este tipo la encuentran en el buscador. No cambia qué planes la cubren."
   },
   "rooms": {
     "title": "Salas",
@@ -61,5 +66,23 @@
     "deactivateFailed": "Error al desactivar la sala",
     "reactivateSuccess": "Sala reactivada exitosamente",
     "reactivateFailed": "Error al reactivar la sala"
+  },
+  "classTypes": {
+    "title": "Tipos de clase",
+    "description": "Son las opciones del buscador en «Reservar una Clase».",
+    "name": "Nombre del tipo",
+    "new": "Nuevo tipo",
+    "add": "Agregar tipo",
+    "editNamed": "Editar {{name}}",
+    "deactivateNamed": "Desactivar {{name}}",
+    "reactivateNamed": "Reactivar {{name}}",
+    "inactiveNote": "Un tipo inactivo no sale en el buscador. Sus clases siguen en el calendario y lo puedes reactivar.",
+    "created": "Tipo agregado",
+    "renamed": "Tipo actualizado",
+    "deactivated": "Tipo desactivado",
+    "reactivated": "Tipo reactivado",
+    "nameTaken": "Ya hay un tipo con ese nombre. Revisa también los inactivos.",
+    "saveFailed": "No pudimos guardar el cambio. Intenta de nuevo.",
+    "loadFailed": "No pudimos cargar los tipos de clase. Recarga la página."
   }
 }

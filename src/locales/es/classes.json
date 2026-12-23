@@ -1,4 +1,25 @@
 {
   "title": "Reservar una Clase",
-  "subtitle": "Consulta el horario y reserva tu lugar."
+  "subtitle": "Consulta el horario y reserva tu lugar.",
+  "finder": {
+    "title": "¿Qué clase buscas?",
+    "all": "Todas las clases",
+    "allDescription": "Ver el calendario completo",
+    "allOf": "Todas las de {{type}}",
+    "seeAll": "Ver todas",
+    "seeAllOf": "Ver todas las clases de {{type}}",
+    "other": "Otras clases",
+    "next": "Próxima: {{day}}, {{time}}",
+    "today": "hoy",
+    "noDates": "Aún sin fechas publicadas",
+    "count_zero": "Aún no hay fechas publicadas",
+    "count_one": "{{count}} clase publicada",
+    "count_other": "{{count}} clases publicadas",
+    "dayFormat": "EEEE d 'de' MMMM",
+    "todayTitle": "Hoy, {{day}}",
+    "usualDays": "Días habituales",
+    "usualLine": "{{day}}, {{times}}",
+    "usualNote": "Según las últimas semanas. Pueden cambiar: confirma cuando publiquemos el horario.",
+    "seeCalendar": "Ver todo el horario"
+  }
 }

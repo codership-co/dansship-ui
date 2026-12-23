@@ -16,7 +16,7 @@ const OUTDATED_CLASS_ERROR_KEYS: Partial<Record<DANSSHIP_ERROR_CODE, string>> = 
   [DANSSHIP_ERROR_CODE.SCHEDULED_CLASS_NOT_FOUND]: 'bookings:seatAlert.activateFailed',
 };
 
-interface ActivateResult {
+export interface ActivateResult {
   ok: boolean;
   /** The class changed since it was loaded: reload it. */
   isClassOutdated?: boolean;

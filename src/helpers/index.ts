@@ -6,6 +6,7 @@ export * from './profile-gate';
 export * from './gift-claim-intent';
 export * from './gift-popup-day';
 export * from './classes';
+export * from './class-finder';
 export * from './instructor-teaching';
 export * from './date';
 export * from './merch';
