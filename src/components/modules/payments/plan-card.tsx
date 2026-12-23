@@ -38,16 +38,16 @@ export function PlanCard({ plan, onSelectPlan, isFeatured, hoverable, className,
     <section key={plan.id} className='group'>
       <Card
         className={cn(
-          'relative flex h-auto flex-col',
+          'relative flex h-full flex-col',
           isFeatured
-            ? 'bg-gradient-plan-recommended text-primary-foreground shadow-[0_2rem_2rem_-1rem_var(--color-primary)] transition-all w-full lg:w-[calc(100%+48px)] lg:-left-6 md:-translate-y-8 duration-300 lg:h-full border-0'
-            : 'bg-transparent text-secondary-900 border-0 shadow-none transition-all',
+            ? 'bg-gradient-plan-recommended text-primary-foreground shadow-[0_2rem_2rem_-1rem_var(--color-primary)] transition-all duration-300 border-0'
+            : 'bg-white text-secondary-900 border-0 shadow transition-all',
           isFeatured &&
             hoverable &&
-            'group-hover:shadow-[0_3rem_2.5rem_-2rem_var(--color-primary)] md:group-hover:-translate-y-10',
+            'group-hover:shadow-[0_3rem_2.5rem_-2rem_var(--color-primary)] md:group-hover:-translate-y-2',
           !isFeatured &&
             hoverable &&
-            'lg:group-hover:-translate-y-8 lg:group-hover:shadow-[0_2rem_2rem_-1rem_var(--color-secondary-800)] lg:group-hover:bg-gradient-plan-card',
+            'lg:group-hover:-translate-y-2 lg:group-hover:shadow-[0_2rem_2rem_-1rem_var(--color-secondary-800)] lg:group-hover:bg-gradient-plan-card',
           asIndividual && 'shadow-[0_1rem_2rem_-1rem_#00000055] bg-secondary-400/30',
           className,
         )}
