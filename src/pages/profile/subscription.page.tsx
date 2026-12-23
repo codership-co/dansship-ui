@@ -47,7 +47,11 @@ function SubscriptionPage() {
 
       <Section>
         <SectionHeading title={t('subscriptions:store.availablePlans')} />
-        <PlanSelector plans={availablePlans?.data ?? []} isLoading={isLoadingPlans || availablePlans === null} />
+        <PlanSelector
+          filterable
+          plans={availablePlans?.data ?? []}
+          isLoading={isLoadingPlans || availablePlans === null}
+        />
       </Section>
 
       <Section>
