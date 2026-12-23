@@ -40,7 +40,7 @@ function PurpleBone({ className }: { className?: string }) {
 function PlanCardSkeleton({ delayMs, className }: { delayMs: number; className?: string }) {
   return (
     <div
-      className={cn('flex animate-pulse flex-col gap-5 py-6 sm:gap-6', className)}
+      className={cn('flex animate-pulse flex-col gap-5 rounded-xl bg-white py-6 shadow sm:gap-6', className)}
       style={{ animationDelay: `${delayMs}ms` }}
     >
       <div className='grid gap-2.5 px-6'>
@@ -69,7 +69,7 @@ function PlanCardSkeleton({ delayMs, className }: { delayMs: number; className?:
 
 function PlanSelectorSkeleton() {
   return (
-    <div className='mt-16 mx-6 overflow-x-clip rounded-2xl bg-white shadow lg:mx-0 lg:px-8' aria-hidden>
+    <div className='mx-6 mt-16 lg:mx-0' aria-hidden>
       <div className='grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3'>
         <PlanCardSkeleton delayMs={0} />
         <PlanCardSkeleton delayMs={120} />
@@ -173,12 +173,7 @@ export function PlanSelector({ plans, isLoading = false, filterable = false }: P
         </div>
       ) : null}
 
-      <div
-        className={cn(
-          'mt-16 mx-6 overflow-x-clip rounded-2xl bg-white shadow lg:mx-0 lg:px-8',
-          isFilterVisible && 'mt-8 md:mt-14',
-        )}
-      >
+      <div className={cn('mt-16 mx-6 lg:mx-0', isFilterVisible && 'mt-8')}>
         <div
           className={cn(
             'grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3',
