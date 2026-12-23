@@ -2,7 +2,7 @@ import { HttpClient } from 'polpo-http-client';
 
 import { DansshipAPIError } from '@core/api';
 
-import type { UpcomingWeekResponse } from './schedules.models';
+import type { ClassFinderResponse, UpcomingWeekResponse } from './schedules.models';
 import type { PublishedClass } from '../bookings/bookings.models';
 
 export class SchedulesAPI {
@@ -28,6 +28,23 @@ export class SchedulesAPI {
         ...(fromWeek ? { from: fromWeek } : {}),
         ...(attendeeUserId ? { attendee_user_id: attendeeUserId } : {}),
       },
+    });
+  }
+
+  async getClassFinder() {
+    return this.httpClient.callNoError<ClassFinderResponse>({
+      path: '/schedules/class-finder',
+      method: 'GET',
+    });
+  }
+
+  /** Every published date from now on of these catalog classes, without cancelled ones. */
+  async getUpcomingClasses(classDefinitionIds: Array<string>) {
+    const query = new URLSearchParams(classDefinitionIds.map(id => ['class_definition_id', id]));
+
+    return this.httpClient.callNoError<Array<PublishedClass>>({
+      path: `/schedules/upcoming-classes?${query.toString()}`,
+      method: 'GET',
     });
   }
 }

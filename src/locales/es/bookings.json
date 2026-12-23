@@ -234,5 +234,9 @@
     "closed": "Ya no se puede activar el aviso para esta clase.",
     "activateFailed": "No pudimos activar el aviso. Inténtalo de nuevo.",
     "removeFailed": "No pudimos quitar el aviso. Inténtalo de nuevo."
+  },
+  "card": {
+    "time": "Hora:",
+    "room": "Salón:"
   }
 }

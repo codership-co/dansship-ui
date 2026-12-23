@@ -5,6 +5,7 @@ import { DansshipAPIError } from '@core/api';
 import type {
   ClassDefinition,
   ClassGroup,
+  ClassType,
   CreateClassDefinitionPayload,
   CreateRoomPayload,
   GetClassesParams,
@@ -141,6 +142,36 @@ export class InventoryAdminApi {
     return this.httpClient.callNoError<Array<ClassGroup>>({
       path: '/admin/class-groups',
       method: 'GET',
+    });
+  }
+
+  async getClassTypes() {
+    return this.httpClient.callNoError<Array<ClassType>>({
+      path: '/admin/class-types',
+      method: 'GET',
+    });
+  }
+
+  async createClassType(name: string) {
+    return this.httpClient.callNoError<ClassType, { name: string }>({
+      path: '/admin/class-types',
+      method: 'POST',
+      data: { name },
+    });
+  }
+
+  async renameClassType(id: string, name: string) {
+    return this.httpClient.callNoError<ClassType, { name: string }>({
+      path: `/admin/class-types/${id}`,
+      method: 'PATCH',
+      data: { name },
+    });
+  }
+
+  async setClassTypeActive(id: string, isActive: boolean) {
+    return this.httpClient.callNoError<ClassType>({
+      path: `/admin/class-types/${id}/${isActive ? 'reactivate' : 'deactivate'}`,
+      method: 'POST',
     });
   }
 }

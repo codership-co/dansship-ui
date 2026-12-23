@@ -132,3 +132,27 @@ export interface UpcomingWeekResponse<TClass = ScheduledClass> {
   /** Colombia calendar day (YYYY-MM-DD) of the next bookable class. */
   focus_day: string | null;
 }
+
+/** A weekday (ISO: 1 is Monday) and Bogotá time in which a class is usually given (ADR-080). */
+export interface UsualSlot {
+  weekday: number;
+  start_time: string;
+}
+
+export interface ClassFinderClass {
+  id: string;
+  name: string;
+  next_start_time: string | null;
+  usual_slots: Array<UsualSlot>;
+}
+
+/** Classes of one type; null id and name hold the classes without a type. */
+export interface ClassFinderGroup {
+  id: string | null;
+  name: string | null;
+  classes: Array<ClassFinderClass>;
+}
+
+export interface ClassFinderResponse {
+  groups: Array<ClassFinderGroup>;
+}

@@ -75,11 +75,11 @@ function AdminInventoryPage() {
   };
 
   return (
-    <div className='max-w-7xl mx-auto py-8 px-4 pt-20'>
+    <div className='mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] px-4 py-8 pt-20'>
       <SectionHeading title={t('admin:inventory.title')} subtitle={t('admin:inventory.subtitle')} />
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className='w-full'>
-        <TabsList className='mb-4 bg-white border border-gray-200 shadow-sm'>
+        <TabsList className='mb-4 max-w-full justify-start overflow-x-auto overflow-y-hidden bg-white border border-gray-200 shadow-sm'>
           {canManageInventory ? (
             <>
               <TabsTrigger value='rooms'>{t('admin:inventory.tabs.rooms')}</TabsTrigger>

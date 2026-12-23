@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { type TFunction } from 'i18next';
 import { Button } from 'polpo/components';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -18,23 +19,25 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@components/ui';
-import { ClassDefinition, ClassGroup } from '@core/api';
+import { ClassDefinition, ClassGroup, ClassType } from '@core/api';
 
 const CLASS_LEVEL_OPTIONS = ['beginner', 'intermediate', 'advanced'] as const;
 const ROOM_TYPE_OPTIONS = ['pole', 'aerial', 'yoga'] as const;
 const EMPTY_OPTION = '__none__';
 
-const classSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  description: z.string().optional(),
-  duration_minutes: z.coerce.number().min(1, 'Duration must be greater than 0'),
-  max_participants: z.coerce.number().min(1, 'Capacity must be at least 1'),
-  level: z.string().optional(),
-  default_room_type: z.string().optional(),
-  class_group_id: z.guid({ error: 'Class group is required' }),
-});
+const createClassSchema = (t: TFunction) =>
+  z.object({
+    name: z.string().min(1, t('validation:nameRequired')),
+    description: z.string().optional(),
+    duration_minutes: z.coerce.number().min(1, t('validation:durationPositive')),
+    max_participants: z.coerce.number().min(1, t('validation:capacityMinOne')),
+    level: z.string().optional(),
+    default_room_type: z.string().optional(),
+    class_group_id: z.guid({ error: t('validation:required') }),
+    class_type_id: z.guid({ error: t('validation:required') }),
+  });
 
-type ClassFormValues = z.infer<typeof classSchema>;
+type ClassFormValues = z.infer<ReturnType<typeof createClassSchema>>;
 
 interface ClassModalProps {
   isOpen: boolean;
@@ -42,11 +45,25 @@ interface ClassModalProps {
   onSubmit: (data: ClassFormValues) => Promise<void>;
   initialData?: ClassDefinition | null;
   classGroups: Array<ClassGroup>;
+  classTypes: Array<ClassType>;
   isLoading?: boolean;
 }
 
-export function ClassModal({ isOpen, onClose, onSubmit, initialData, classGroups, isLoading }: ClassModalProps) {
+export function ClassModal({
+  isOpen,
+  onClose,
+  onSubmit,
+  initialData,
+  classGroups,
+  classTypes,
+  isLoading,
+}: ClassModalProps) {
   const { t } = useTranslation();
+  const classSchema = useMemo(() => createClassSchema(t), [t]);
+  // An inactive type is only offered to the class that already has it.
+  const typeOptions = classTypes.filter(
+    classType => classType.is_active || classType.id === initialData?.class_type_id,
+  );
   const {
     register,
     handleSubmit,
@@ -66,6 +83,7 @@ export function ClassModal({ isOpen, onClose, onSubmit, initialData, classGroups
       level: '',
       default_room_type: '',
       class_group_id: '',
+      class_type_id: '',
     },
   });
 
@@ -80,6 +98,7 @@ export function ClassModal({ isOpen, onClose, onSubmit, initialData, classGroups
           level: initialData.level || '',
           default_room_type: initialData.default_room_type || '',
           class_group_id: initialData.class_group_id,
+          class_type_id: initialData.class_type_id ?? '',
         });
       } else {
         reset({
@@ -90,6 +109,7 @@ export function ClassModal({ isOpen, onClose, onSubmit, initialData, classGroups
           level: '',
           default_room_type: '',
           class_group_id: classGroups[0]?.id ?? '',
+          class_type_id: '',
         });
       }
     }
@@ -97,7 +117,7 @@ export function ClassModal({ isOpen, onClose, onSubmit, initialData, classGroups
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent>
+      <DialogContent className='max-h-[90dvh] overflow-y-auto'>
         <DialogHeader>
           <DialogTitle>
             {initialData ? t('inventory:classes.editTitle') : t('inventory:classes.createTitle')}
@@ -120,6 +140,29 @@ export function ClassModal({ isOpen, onClose, onSubmit, initialData, classGroups
               {...register('description')}
               placeholder={t('inventory:classes.descriptionPlaceholder')}
             />
+          </div>
+
+          <div className='space-y-2'>
+            <Label htmlFor='class_type_id'>{t('inventory:classes.classType')}</Label>
+            <Select
+              value={watch('class_type_id') || undefined}
+              onValueChange={val => setValue('class_type_id', val, { shouldValidate: true })}
+            >
+              <SelectTrigger id='class_type_id'>
+                <SelectValue placeholder={t('inventory:classes.selectClassType')} />
+              </SelectTrigger>
+              <SelectContent>
+                {typeOptions.map(classType => (
+                  <SelectItem key={classType.id} value={classType.id}>
+                    {classType.is_active
+                      ? classType.name
+                      : t('inventory:classes.inactiveClassType', { name: classType.name })}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className='m-0 text-sm text-gray-500'>{t('inventory:classes.classTypeHint')}</p>
+            {errors.class_type_id && <p className='text-sm text-alert-500'>{errors.class_type_id.message}</p>}
           </div>
 
           <div className='space-y-2'>
