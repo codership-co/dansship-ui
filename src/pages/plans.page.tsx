@@ -21,7 +21,7 @@ function PlansPage() {
           <PromotionBanner promotion={activePromotion} hideCta />
         </div>
       ) : null}
-      <PlanSelector plans={availablePlans?.data ?? []} isLoading={isLoading || availablePlans === null} />
+      <PlanSelector filterable plans={availablePlans?.data ?? []} isLoading={isLoading || availablePlans === null} />
     </Section>
   );
 }

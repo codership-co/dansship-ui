@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router';
 
 import { CheckoutModal } from './checkout-modal';
 import { PlanCard } from './plan-card';
+import { PlanClassCountFilter } from './plan-class-count-filter';
 
 import { useAuth } from '@contexts';
 import { type PublicPlan } from '@core/api';
@@ -13,6 +14,10 @@ import {
   clearPendingPlanCheckoutIntent,
   cn,
   consumePendingPlanCheckoutIntent,
+  defaultPlanClassCount,
+  filterPlansByClassCount,
+  planClassCounts,
+  type PlanClassCount,
   setPendingPlanCheckoutIntent,
 } from '@helpers';
 import { useProfileGate } from '@hooks';
@@ -20,6 +25,8 @@ import { useProfileGate } from '@hooks';
 interface PlanSelectorProps {
   plans: Array<PublicPlan>;
   isLoading?: boolean;
+  /** Shows the «classes a month» filter when the plans have more than one class count. */
+  filterable?: boolean;
 }
 
 function Bone({ className }: { className?: string }) {
@@ -72,7 +79,7 @@ function PlanSelectorSkeleton() {
   );
 }
 
-export function PlanSelector({ plans, isLoading = false }: PlanSelectorProps) {
+export function PlanSelector({ plans, isLoading = false, filterable = false }: PlanSelectorProps) {
   const { t } = useTranslation();
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
@@ -80,7 +87,13 @@ export function PlanSelector({ plans, isLoading = false }: PlanSelectorProps) {
 
   const [selectedPlan, setSelectedPlan] = useState<PublicPlan | null>(null);
   const [isOpen, setOpen] = useState(false);
+  const [pickedClassCount, setPickedClassCount] = useState<PlanClassCount | null>(null);
   const { ensureProfile } = useProfileGate();
+
+  const classCounts = planClassCounts(plans);
+  const isFilterVisible = filterable && classCounts.length > 1;
+  const classCount = isFilterVisible ? (pickedClassCount ?? defaultPlanClassCount(plans)) : 'all';
+  const visiblePlans = filterPlansByClassCount(plans, classCount);
 
   // Buying a plan needs the completed profile; the person comes back to this plan (ADR-062).
   const openCheckout = (plan: PublicPlan) => {
@@ -148,17 +161,41 @@ export function PlanSelector({ plans, isLoading = false }: PlanSelectorProps) {
   }
 
   return (
-    <div className='mt-16 mx-6 overflow-x-clip rounded-2xl bg-white shadow lg:mx-0 lg:px-8'>
-      <div className='grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3'>
-        {plans.map(plan => (
-          <PlanCard
-            key={plan.id}
-            plan={plan}
-            onSelectPlan={() => handleSelectPlan(plan)}
-            isFeatured={plan.is_recommended}
-            hoverable
+    <>
+      {isFilterVisible ? (
+        <div className='mt-8'>
+          <PlanClassCountFilter
+            counts={classCounts}
+            value={classCount}
+            visiblePlans={visiblePlans.length}
+            onChange={setPickedClassCount}
           />
-        ))}
+        </div>
+      ) : null}
+
+      <div
+        className={cn(
+          'mt-16 mx-6 overflow-x-clip rounded-2xl bg-white shadow lg:mx-0 lg:px-8',
+          isFilterVisible && 'mt-8 md:mt-14',
+        )}
+      >
+        <div
+          className={cn(
+            'grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3',
+            isFilterVisible && visiblePlans.length === 2 && 'mx-auto max-w-4xl xl:grid-cols-2',
+            isFilterVisible && visiblePlans.length === 1 && 'mx-auto max-w-md md:grid-cols-1 xl:grid-cols-1',
+          )}
+        >
+          {visiblePlans.map(plan => (
+            <PlanCard
+              key={plan.id}
+              plan={plan}
+              onSelectPlan={() => handleSelectPlan(plan)}
+              isFeatured={plan.is_recommended}
+              hoverable
+            />
+          ))}
+        </div>
       </div>
 
       {selectedPlan && (
@@ -171,6 +208,6 @@ export function PlanSelector({ plans, isLoading = false }: PlanSelectorProps) {
           }}
         />
       )}
-    </div>
+    </>
   );
 }

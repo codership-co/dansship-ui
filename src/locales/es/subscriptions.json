@@ -130,6 +130,17 @@
       "completed": "Agotada"
     }
   },
+  "planFilter": {
+    "title": "¿Cuántas clases quieres al mes?",
+    "all": "Todos",
+    "allLabel": "Todos los planes",
+    "option_one": "{{count}} clase",
+    "option_other": "{{count}} clases al mes",
+    "result_one": "{{count}} plan de {{classes}}",
+    "result_other": "{{count}} planes de {{classes}}",
+    "resultAll_one": "{{count}} plan disponible",
+    "resultAll_other": "{{count}} planes disponibles"
+  },
   "discountBlackFriday": "Descuento Black Friday ({{percentage}} %)",
   "promotionTermsCheckbox": "Acepto los <LinkTerms>términos de esta promoción</LinkTerms>",
   "promotionTermsRequired": "Para continuar, acepta los términos de la promoción.",
