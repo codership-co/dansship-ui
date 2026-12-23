@@ -30,24 +30,24 @@ function ClassesDayTabSkeleton({ delayMs }: { delayMs: number }) {
 function ClassesCardSkeleton({ delayMs, titleClassName }: { delayMs: number; titleClassName: string }) {
   return (
     <section
-      className='relative grid animate-pulse content-end rounded-2xl bg-[hsl(285_26%_82%)] px-3 pt-20 pb-3.5 sm:p-5 sm:pt-36'
+      className='@container relative grid animate-pulse content-end rounded-2xl bg-[hsl(285_26%_82%)] px-3 pt-20 pb-3.5 sm:p-5 sm:pt-36 lg:pt-28'
       style={{ animationDelay: `${delayMs}ms` }}
     >
       <div className='absolute top-0 right-0 m-3 h-7 w-[78px] rounded-2xl bg-white/60 sm:m-4 sm:h-8 sm:w-[88px]' />
-      <section className='grid gap-3 rounded-xl bg-white/50 px-3 pt-3.5 pb-8 backdrop-blur-md sm:px-7 sm:pb-9'>
+      <section className='grid gap-3 rounded-xl bg-white/50 px-3 pt-3.5 pb-8 backdrop-blur-md sm:px-7 sm:pb-9 @3xl:mx-auto @3xl:w-full @3xl:max-w-140 @3xl:px-8 @3xl:pt-5 @3xl:pb-20'>
         <PurpleBone className={cn('mx-auto h-[22px] sm:h-[26px]', titleClassName)} />
-        <section className='grid grid-cols-[62px_minmax(0,1fr)] items-center gap-2.5 sm:grid-cols-[1fr_1.6fr]'>
+        <section className='grid grid-cols-[62px_minmax(0,1fr)] items-center gap-2.5 sm:grid-cols-[1fr_1.6fr] @3xl:grid-cols-[auto_auto] @3xl:justify-center @3xl:gap-10'>
           <section className='grid justify-items-center gap-1.5'>
             <PurpleBone className='size-14 rounded-full border-2 border-primary/25 sm:size-20' />
             <PurpleBone className='h-[13px] w-12 sm:w-24' />
           </section>
           <section className='grid gap-3'>
-            <Bone className='h-4 w-4/5 max-w-52' />
-            <Bone className='h-4 w-3/5 max-w-40' />
+            <Bone className='h-4 w-4/5 max-w-52 @3xl:w-52' />
+            <Bone className='h-4 w-3/5 max-w-40 @3xl:w-40' />
           </section>
         </section>
       </section>
-      <div className='absolute top-full left-1/2 h-11 w-[150px] -translate-x-1/2 -translate-y-1/2 rounded-[10px] bg-primary/20' />
+      <div className='absolute top-full left-1/2 h-11 w-[150px] -translate-x-1/2 -translate-y-1/2 rounded-[10px] bg-primary/20 @3xl:top-auto @3xl:bottom-10 @3xl:translate-y-0' />
     </section>
   );
 }

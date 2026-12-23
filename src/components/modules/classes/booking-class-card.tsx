@@ -63,7 +63,7 @@ export function BookingClassCard({
         }
       }}
       className={cn(
-        '@container relative select-none rounded-2xl gap-3 px-3 pt-20 pb-3.5 sm:p-5 sm:pt-36 transition-all cursor-pointer',
+        '@container relative select-none rounded-2xl gap-3 px-3 pt-20 pb-3.5 sm:p-5 sm:pt-36 lg:pt-28 transition-all cursor-pointer',
         'hover:scale-102 hover:shadow-[0_40px_30px_-30px_#00000055]',
         'group relative grid content-end',
         isUnavailable && !showSeatAlert && 'grayscale opacity-60',
@@ -103,13 +103,15 @@ export function BookingClassCard({
       <section
         className={cn(
           'bg-white/50 backdrop-blur-md px-3 pt-3.5 pb-8 sm:px-7 sm:pb-9 grid gap-3 rounded-xl',
+          // Wide cards: a centered panel with room for the button, so the photo shows on both sides.
+          '@3xl:mx-auto @3xl:w-full @3xl:max-w-140 @3xl:px-8 @3xl:pt-5 @3xl:pb-20',
           mutedPartClassName,
         )}
       >
         <h3 className='m-0 text-primary text-center'>
           {bookingClass.class_definition?.name || t('bookings:classDefault')}
         </h3>
-        <section className='grid grid-cols-[62px_minmax(0,1fr)] sm:grid-cols-[1fr_1.6fr] items-center gap-2.5'>
+        <section className='grid grid-cols-[62px_minmax(0,1fr)] sm:grid-cols-[1fr_1.6fr] items-center gap-2.5 @3xl:grid-cols-[auto_auto] @3xl:justify-center @3xl:gap-10'>
           <section className='grid gap-1.5 justify-items-center text-center'>
             <ProfilePicture
               className='size-14 sm:size-20 border-primary border-2'
@@ -122,7 +124,7 @@ export function BookingClassCard({
             </p>
           </section>
           {/* The size follows the card so that the longest time range stays on one line. */}
-          <section className='grid gap-3 text-[clamp(12.5px,4.1cqi,15px)] sm:text-base'>
+          <section className='grid gap-3 text-[clamp(12.5px,4.1cqi,15px)] sm:text-base @3xl:text-[17px]'>
             <p className='m-0 flex items-center gap-1.5 text-[length:inherit] whitespace-nowrap'>
               <LuClock className='size-4 shrink-0 text-primary' aria-hidden />
               <span>
@@ -153,6 +155,7 @@ export function BookingClassCard({
         disabled={isBookButtonDisabled}
         className={cn(
           'absolute top-full left-1/2 min-h-11 w-max max-w-[calc(100%-24px)] -translate-x-1/2 -translate-y-1/2',
+          '@3xl:top-auto @3xl:bottom-10 @3xl:translate-y-0',
           isBookButtonDisabled && 'pointer-events-none',
         )}
         tabIndex={-1}
