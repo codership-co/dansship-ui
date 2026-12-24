@@ -15,6 +15,7 @@ import {
   DANSSHIP_ERROR_CODE,
   DansshipAPI,
   DansshipAPIError,
+  ensureBoldCheckoutScript,
   openBoldEmbeddedCheckout,
   PaymentMethod,
   PaymentProofContentTypesList,
@@ -150,8 +151,14 @@ export function CheckoutPaymentProofForm({
   const isCardMethod = paymentMethod === PaymentMethod.CARD && !isWalletMethod;
   const requiresProof = paymentMethod === PaymentMethod.TRANSFER && !isWalletMethod;
   const [isCreatingLinked, setIsCreatingLinked] = useState(false);
+  const [isLoadingBold, setIsLoadingBold] = useState(false);
   const isBusy =
-    isCreating || isCreatingBoldCheckout || isUploadingProof || isCreatingLinked || isCreatingLinkedBoldCheckout;
+    isCreating ||
+    isCreatingBoldCheckout ||
+    isUploadingProof ||
+    isCreatingLinked ||
+    isCreatingLinkedBoldCheckout ||
+    isLoadingBold;
   const [selectedProofFile, setSelectedProofFile] = useState<File | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [proofError, setProofError] = useState<string | null>(null);
@@ -165,6 +172,26 @@ export function CheckoutPaymentProofForm({
   const proofContentTypes: Array<string> = allowPdfProof
     ? [...PaymentProofContentTypesList, PDF_CONTENT_TYPE]
     : PaymentProofContentTypesList;
+
+  // Bold must be ready before the payment is stored: otherwise a failed load leaves a payment nobody can complete.
+  const loadBold = async (): Promise<boolean> => {
+    setIsLoadingBold(true);
+
+    try {
+      await ensureBoldCheckoutScript();
+
+      return true;
+    } catch (boldError) {
+      toast.error(t('payments:boldLoadFailed'));
+      captureUnexpectedException(boldError, {
+        tags: { flow: 'checkout.bold.load' },
+      });
+
+      return false;
+    } finally {
+      setIsLoadingBold(false);
+    }
+  };
 
   const onConfirm = async () => {
     if (requiresProof && !selectedProofFile) {
@@ -186,6 +213,10 @@ export function CheckoutPaymentProofForm({
         setIsCreatingLinked(false);
       }
 
+      return;
+    }
+
+    if (isCardMethod && !(await loadBold())) {
       return;
     }
 
@@ -711,7 +742,7 @@ export function CheckoutPaymentProofForm({
         ) : null}
       </section>
 
-      <div className='flex justify-end gap-2 pt-4'>
+      <div className='flex flex-wrap justify-end gap-2 pt-4'>
         <Button type='button' className='flex items-center' color='primary' variant='outlined' onClick={onBack}>
           <LuArrowLeft />
           {t('common:back')}

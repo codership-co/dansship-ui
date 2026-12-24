@@ -114,8 +114,7 @@ export function AdminPaymentReviewModal({
   const approveLabelKey = (isRecovery && classRecoveryApproveLabelKey(recoveryReview)) || 'payments:admin.approve';
 
   const canReview = current.status === PaymentStatus.PENDING_MANUAL_REVIEW;
-  const canSyncBold =
-    canReview && current.gateway_provider === 'bold' && PENDING_STATUSES.has(current.status as PaymentStatus);
+  const canSyncBold = current.gateway_provider === 'bold' && PENDING_STATUSES.has(current.status as PaymentStatus);
   const reviewerLabel = current.reviewer?.human_identifier ?? current.reviewer?.name ?? t('common:noData');
 
   const handleApprove = async () => {
@@ -164,9 +163,14 @@ export function AdminPaymentReviewModal({
     }
   };
 
+  const busy = isReviewing || isSyncingBold;
+  const syncBoldButton = canSyncBold ? (
+    <Button color='primary' variant='outlined' onClick={() => void handleSyncBold()} disabled={busy}>
+      {isSyncingBold ? t('common:saving') : t('payments:admin.syncBold')}
+    </Button>
+  ) : null;
   const purchaseLabel = paymentPurchaseLabel(current);
   const userEmail = current.user?.human_identifier ?? current.user?.name ?? t('common:noData');
-  const busy = isReviewing || isSyncingBold;
 
   return (
     <>
@@ -302,11 +306,7 @@ export function AdminPaymentReviewModal({
                     <Button color='primary' variant='outlined' onClick={() => onOpenChange(false)} disabled={busy}>
                       {t('common:cancel')}
                     </Button>
-                    {canSyncBold ? (
-                      <Button color='primary' variant='outlined' onClick={() => void handleSyncBold()} disabled={busy}>
-                        {isSyncingBold ? t('common:saving') : t('payments:admin.syncBold')}
-                      </Button>
-                    ) : null}
+                    {syncBoldButton}
                     <Button color='alert' variant='solid' onClick={() => setIsRejectConfirmOpen(true)} disabled={busy}>
                       {t('payments:admin.reject')}
                     </Button>
@@ -315,9 +315,12 @@ export function AdminPaymentReviewModal({
                     </Button>
                   </>
                 ) : (
-                  <Button color='primary' variant='solid' onClick={() => onOpenChange(false)}>
-                    {t('common:close')}
-                  </Button>
+                  <>
+                    {syncBoldButton}
+                    <Button color='primary' variant='solid' onClick={() => onOpenChange(false)}>
+                      {t('common:close')}
+                    </Button>
+                  </>
                 )}
               </div>
             </div>

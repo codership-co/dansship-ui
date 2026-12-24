@@ -1,6 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { mapAppliedDiscounts, mapPromotionPreview } from './payments.helpers';
+import {
+  ensureBoldCheckoutScript,
+  mapAppliedDiscounts,
+  mapPromotionPreview,
+  openBoldEmbeddedCheckout,
+} from './payments.helpers';
 
 describe('mapPromotionPreview', () => {
   it('maps the decimals of the preview and keeps the terms and ignored inputs', () => {
@@ -65,5 +70,68 @@ describe('mapAppliedDiscounts', () => {
     expect(promo.labelKey).toBe('k');
     expect(promo.value).toBe(30);
     expect(other.labelKey).toBeNull();
+  });
+});
+
+describe('openBoldEmbeddedCheckout', () => {
+  const config = {
+    order_id: 'intent-1',
+    currency: 'COP',
+    amount: '100000',
+    api_key: 'key',
+    integrity_signature: 'signature',
+    description: 'Plan Mensual',
+    redirection_url: 'https://example.test/result',
+    render_mode: 'embedded' as const,
+  };
+
+  const openWith = async (tax?: string | null) => {
+    const received: Array<Record<string, string>> = [];
+
+    window.BoldCheckout = class {
+      constructor(sdkConfig: Record<string, string>) {
+        received.push(sdkConfig);
+      }
+
+      open = vi.fn();
+    };
+
+    await openBoldEmbeddedCheckout({ ...config, tax });
+
+    return received[0];
+  };
+
+  afterEach(() => {
+    delete window.BoldCheckout;
+  });
+
+  it('sends the tax without changing the amount', async () => {
+    expect(await openWith('vat-19')).toMatchObject({
+      tax: 'vat-19',
+      amount: '100000',
+    });
+  });
+
+  it('leaves the tax out when the sale has none', async () => {
+    expect(await openWith(null)).not.toHaveProperty('tax');
+    expect(await openWith()).not.toHaveProperty('tax');
+  });
+});
+
+describe('ensureBoldCheckoutScript', () => {
+  const script = () => document.querySelector<HTMLScriptElement>('script[src*="boldPaymentButton"]');
+
+  it('loads the script again after a failed try', async () => {
+    const failed = ensureBoldCheckoutScript();
+    const firstScript = script();
+
+    firstScript?.dispatchEvent(new Event('error'));
+    await expect(failed).rejects.toThrow('BOLD_SCRIPT_LOAD_FAILED');
+
+    const retried = ensureBoldCheckoutScript();
+
+    expect(script()).not.toBe(firstScript);
+    script()?.dispatchEvent(new Event('load'));
+    await expect(retried).resolves.toBeUndefined();
   });
 });

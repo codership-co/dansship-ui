@@ -128,6 +128,8 @@ declare global {
 
 const BOLD_SCRIPT_URL = 'https://checkout.bold.co/library/boldPaymentButton.js';
 
+const BOLD_SCRIPT_TIMEOUT_MS = 20_000;
+
 let boldScriptPromise: Promise<void> | null = null;
 
 function parseMaybeJson(input?: string | null): Record<string, unknown> | undefined {
@@ -155,6 +157,10 @@ function toBoldSdkConfig(config: BoldCheckoutConfig): Record<string, string> {
     redirectionUrl: config.redirection_url,
     renderMode: config.render_mode,
   };
+
+  if (config.tax) {
+    payload.tax = config.tax;
+  }
 
   if (config.customer_data) {
     const parsed = parseMaybeJson(config.customer_data);
@@ -197,6 +203,14 @@ export function ensureBoldCheckoutScript(): Promise<void> {
     script.onerror = () => reject(new Error('BOLD_SCRIPT_LOAD_FAILED'));
 
     document.head.appendChild(script);
+    // A script that never answers must not leave the checkout waiting forever.
+    setTimeout(() => reject(new Error('BOLD_SCRIPT_LOAD_FAILED')), BOLD_SCRIPT_TIMEOUT_MS);
+  });
+
+  // A failed load must not block the next try: start over with a new script.
+  boldScriptPromise.catch(() => {
+    boldScriptPromise = null;
+    document.querySelector(`script[src="${BOLD_SCRIPT_URL}"]`)?.remove();
   });
 
   return boldScriptPromise;

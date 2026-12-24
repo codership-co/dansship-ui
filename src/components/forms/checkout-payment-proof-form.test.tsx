@@ -5,7 +5,7 @@ import { CheckoutPaymentProofForm } from './checkout-payment-proof-form';
 import { defaultCheckoutFormValues } from './checkout-review-plan-form';
 
 import { DansshipAPI, PaymentMethod } from '@core/api';
-import '@core/i18n';
+import i18n from '@core/i18n';
 
 function renderForm(onConfirmWithProof = vi.fn().mockResolvedValue(undefined)) {
   render(
@@ -191,5 +191,82 @@ describe('CheckoutPaymentProofForm gift summary (ADR-074)', () => {
 
     expect(screen.getByText('De: Alguien especial')).toBeInTheDocument();
     expect(screen.getByText('Envío del correo: hoy, apenas se apruebe tu pago')).toBeInTheDocument();
+  });
+});
+
+describe('CheckoutPaymentProofForm card payment', () => {
+  beforeAll(() => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+  });
+
+  afterEach(() => {
+    cleanup();
+    delete window.BoldCheckout;
+  });
+
+  function payByCard() {
+    const create = vi.spyOn(DansshipAPI.payments, 'createBoldCheckout').mockResolvedValue({
+      ok: true,
+      data: {
+        intent: { id: 'intent-1' },
+        checkout: { order_id: 'intent-1' },
+      },
+    } as never);
+
+    render(
+      <CheckoutPaymentProofForm
+        plan={{
+          id: 'plan-1',
+          name: 'Mix x16',
+          price: 300000,
+          currency: 'COP',
+          classes_included: 16,
+          validity_days: 30,
+        }}
+        checkoutData={{
+          ...defaultCheckoutFormValues,
+          start_date: new Date(2026, 10, 26),
+        }}
+        paymentMethod={PaymentMethod.CARD}
+        finalPrice={300000}
+        amountToCharge={300000}
+        walletAmountApplied={0}
+        onClose={() => undefined}
+        onSubmit={() => undefined}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('payments:confirmPurchase') }));
+
+    return create;
+  }
+
+  it('creates no payment when Bold does not load', async () => {
+    const create = payByCard();
+    const script = document.querySelector('script[src*="boldPaymentButton"]');
+
+    expect(script).not.toBeNull();
+    script?.dispatchEvent(new Event('error'));
+
+    await waitFor(() => expect(screen.getByRole('button', { name: i18n.t('payments:confirmPurchase') })).toBeEnabled());
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('creates the payment and opens Bold once it is ready', async () => {
+    const open = vi.fn();
+
+    window.BoldCheckout = class {
+      open = open;
+    };
+    const create = payByCard();
+
+    await waitFor(() => expect(open).toHaveBeenCalledTimes(1));
+    expect(create).toHaveBeenCalledTimes(1);
   });
 });

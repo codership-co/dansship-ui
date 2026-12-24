@@ -130,7 +130,7 @@
     }
   },
   "status": {
-    "pending": "Pendiente",
+    "pending": "Pago iniciado",
     "pending_manual_review": "Pendiente de revisión",
     "approved": "Aprobado",
     "rejected": "Rechazado",

@@ -3,6 +3,7 @@ import { PaymentStatus, type PurchaseType } from '@core/api';
 export const STATUS_OPTIONS: Array<{ value: 'all' | PaymentStatus; labelKey: string }> = [
   { value: 'all', labelKey: 'payments:admin.filter.all' },
   { value: PaymentStatus.PENDING_MANUAL_REVIEW, labelKey: 'payments:status.pending_manual_review' },
+  { value: PaymentStatus.PENDING, labelKey: 'payments:status.pending' },
   { value: PaymentStatus.APPROVED, labelKey: 'payments:status.approved' },
   { value: PaymentStatus.REJECTED, labelKey: 'payments:status.rejected' },
   { value: PaymentStatus.CANCELLED, labelKey: 'payments:status.cancelled' },
