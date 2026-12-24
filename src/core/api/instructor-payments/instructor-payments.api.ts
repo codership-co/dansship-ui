@@ -28,6 +28,7 @@ import {
   type AdvancePayload,
   type PayrollQuery,
   type PayrollSummary,
+  type PendingCuentasResponse,
   type CreatePaymentAssignmentPayload,
   type PaymentAssignment,
   type PaymentAssignmentListResponse,
@@ -42,6 +43,7 @@ import {
   normalizePayrollAdjustment,
   normalizePayrollAdjustmentsPage,
   normalizePayrollDocumentsPage,
+  normalizePendingCuentas,
 } from './instructor-payments.models';
 
 import { DansshipAPIError } from '@core/api';
@@ -362,6 +364,13 @@ export class InstructorPaymentsAdminAPI {
       method: 'GET',
       params: this.payrollParams(query),
     });
+  }
+
+  async listPendingCuentas() {
+    return this.httpClient.callNoError<PendingCuentasResponse>(
+      { path: '/admin/payroll/pending-cuentas', method: 'GET' },
+      normalizePendingCuentas,
+    );
   }
 
   async getPayrollDocumentViewUrl(documentId: string) {

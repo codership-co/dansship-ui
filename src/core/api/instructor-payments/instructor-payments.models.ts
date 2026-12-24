@@ -379,6 +379,46 @@ export interface PayrollSummary {
   total_count: number;
 }
 
+export type PendingCuentaReason = 'not_generated' | 'missing_documents' | 'waiting_previous_cut' | 'review_assignment';
+
+/** A cuenta de cobro that is open, has something to bill and nobody generated. */
+export interface PendingCuenta {
+  user_id: string;
+  full_name: string;
+  email: string | null;
+  phone_country_code: string | null;
+  phone_number: string | null;
+  /** A deactivated user is still owed the money, but cannot sign in to generate it. */
+  user_is_active: boolean;
+  payment_type: string;
+  period_year: number;
+  period_month: number;
+  /** 0 is the whole month */
+  cut_number: number;
+  covered_start: string | null;
+  covered_end: string | null;
+  available_from: string;
+  reason: PendingCuentaReason;
+  missing_requirements: Array<string>;
+  waiting_for: 'generate' | 'confirm' | 'dispute' | null;
+  waiting_cut: number | null;
+  /** Null when the team must fix the assignments first. */
+  estimated_amount: number | null;
+}
+
+export interface PendingCuentasResponse {
+  items: Array<PendingCuenta>;
+}
+
+export function normalizePendingCuentas(data: PendingCuentasResponse): PendingCuentasResponse {
+  return {
+    items: (data.items ?? []).map(item => ({
+      ...item,
+      estimated_amount: item.estimated_amount === null ? null : toNumber(item.estimated_amount),
+    })),
+  };
+}
+
 export interface MonthCut {
   number: number;
   start_date: string;
