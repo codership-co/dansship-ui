@@ -205,7 +205,7 @@ export function UserPaymentDocumentsTab({
           : (profile?.account_type ?? '—');
 
   return (
-    <section className='grid gap-6'>
+    <section className='grid grid-cols-1 gap-6'>
       {canManagePayRate ? (
         <div className='grid gap-2 rounded-md border bg-white/50 p-4 text-sm'>
           <p>{t('admin:users.details.paymentDocuments.fixedRatePointer')}</p>
@@ -215,9 +215,9 @@ export function UserPaymentDocumentsTab({
         </div>
       ) : null}
 
-      <div className='grid gap-4 rounded-md border bg-white/50 p-4'>
+      <div className='grid grid-cols-1 gap-4 rounded-md border bg-white/50 p-4'>
         <h3 className='text-sm font-semibold'>{t('admin:users.details.paymentDocuments.filesTitle')}</h3>
-        <div className='flex flex-wrap gap-2'>
+        <div className='flex flex-wrap gap-2 [&_button]:whitespace-normal'>
           <Button
             color='primary'
             variant='outlined'

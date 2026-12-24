@@ -89,9 +89,9 @@ function DetailField({ label, value }: { label: string; value: ReactNode }) {
 
 function DetailSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className='grid gap-4'>
+    <section className='grid grid-cols-1 gap-4'>
       <h5 className='text-sm font-semibold text-foreground'>{title}</h5>
-      <dl className='grid gap-6 rounded-[calc(var(--radius)+4px)] bg-background-paper p-5 sm:grid-cols-2'>
+      <dl className='grid grid-cols-1 gap-6 rounded-[calc(var(--radius)+4px)] bg-background-paper p-5 sm:grid-cols-2'>
         {children}
       </dl>
     </section>
@@ -202,7 +202,7 @@ export function UserDetails({ user, isLoading, hasError }: UserDetailsProps) {
   const certifications = instructor?.certifications ?? [];
 
   return (
-    <div className='grid gap-8'>
+    <div className='grid grid-cols-1 gap-8'>
       <DetailSection title={t('admin:users.details.sections.profile')}>
         <DetailField label={t('admin:users.columns.fullName')} value={displayValue(user.full_name)} />
         <DetailField label={t('admin:users.details.alias')} value={displayValue(user.display_name)} />
@@ -295,11 +295,11 @@ export function UserDetails({ user, isLoading, hasError }: UserDetailsProps) {
       </DetailSection>
 
       {user.has_instructor_profile ? (
-        <section className='grid gap-4'>
+        <section className='grid grid-cols-1 gap-4'>
           <h5 className='text-sm font-semibold text-foreground'>
             {t('admin:users.details.sections.instructorOnboarding')}
           </h5>
-          <dl className='grid gap-6 rounded-[calc(var(--radius)+4px)] bg-background-paper p-5 sm:grid-cols-2'>
+          <dl className='grid grid-cols-1 gap-6 rounded-[calc(var(--radius)+4px)] bg-background-paper p-5 sm:grid-cols-2'>
             <DetailField
               label={t('admin:users.details.instructor.onboardingCompleted')}
               value={
@@ -319,7 +319,7 @@ export function UserDetails({ user, isLoading, hasError }: UserDetailsProps) {
             <DetailField label={t('admin:users.details.instructor.bio')} value={displayValue(instructor?.bio)} />
           </dl>
 
-          <div className='grid gap-2'>
+          <div className='grid grid-cols-1 gap-2'>
             <h6 className='text-xs uppercase tracking-[0.06em] text-muted-foreground'>
               {t('admin:users.details.instructor.availability')}
             </h6>
@@ -358,7 +358,7 @@ export function UserDetails({ user, isLoading, hasError }: UserDetailsProps) {
             />
           ) : null}
 
-          <div className='grid gap-2'>
+          <div className='grid grid-cols-1 gap-2'>
             <h6 className='text-xs uppercase tracking-[0.06em] text-muted-foreground'>
               {t('admin:users.details.instructor.disciplines')}
             </h6>
@@ -386,7 +386,7 @@ export function UserDetails({ user, isLoading, hasError }: UserDetailsProps) {
             )}
           </div>
 
-          <div className='grid gap-2'>
+          <div className='grid grid-cols-1 gap-2'>
             <h6 className='text-xs uppercase tracking-[0.06em] text-muted-foreground'>
               {t('admin:users.details.instructor.certifications')}
             </h6>

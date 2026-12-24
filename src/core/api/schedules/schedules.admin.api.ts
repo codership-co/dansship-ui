@@ -10,8 +10,9 @@ import type {
   CopyWeekResult,
   EditPublishedClassPayload,
   GetAgendaEventsPayload,
+  GetInstructorClassesPayload,
   GetWeeksPayload,
-  InstructorClassesResponse,
+  InstructorClassesPage,
   ScheduledClass,
   ScheduleWeek,
   UpdateClassPayload,
@@ -20,10 +21,11 @@ import type {
 export class SchedulesAdminAPI {
   constructor(private readonly httpClient: HttpClient<DansshipAPIError>) {}
 
-  async getInstructorClasses(userId: string) {
-    return this.httpClient.callNoError<InstructorClassesResponse>({
+  async getInstructorClasses(userId: string, payload: GetInstructorClassesPayload) {
+    return this.httpClient.callNoError<InstructorClassesPage>({
       path: `/admin/schedules/instructors/${userId}/classes`,
       method: 'GET',
+      params: payload,
     });
   }
 

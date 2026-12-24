@@ -16,13 +16,14 @@ const localeMap: Record<string, Locale> = {
 export function useDateLocale(): Locale {
   const { i18n } = useTranslation();
 
-  return localeMap[i18n.language] ?? enUS;
+  return getDateLocale(i18n.language);
 }
 
 /**
  * Non-hook helper for getting locale from a language code.
  * Useful inside utility functions that receive the language code.
+ * Regional codes (`es-CO`) resolve to their base language.
  */
 export function getDateLocale(lang: string): Locale {
-  return localeMap[lang] ?? enUS;
+  return localeMap[lang?.split('-')[0]] ?? enUS;
 }
