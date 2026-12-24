@@ -483,10 +483,30 @@
         },
         "receiptNotRequired": "El neto de esta cuenta es $0: no se requiere comprobante de pago."
       },
-      "assignedClasses": "Clases asignadas (próximas)",
-      "taughtClasses": "Clases dictadas (pasadas)",
-      "emptyAssignedClasses": "No hay clases asignadas próximas.",
-      "emptyTaughtClasses": "No hay clases dictadas registradas.",
+      "instructorClassesTab": {
+        "status": "Estado",
+        "from": "Desde",
+        "to": "Hasta",
+        "pickDate": "Elegir fecha",
+        "clearDates": "Quitar fechas",
+        "empty": "No hay clases con estos filtros.",
+        "loadFailed": "No pudimos cargar las clases.",
+        "retry": "Reintentar",
+        "reason": "Motivo: {{reason}}",
+        "filters": {
+          "all": "Todas",
+          "upcoming": "Próximas",
+          "taught": "Dictadas",
+          "cancelled": "Canceladas",
+          "no_students": "Sin inscritos"
+        },
+        "statuses": {
+          "upcoming": "Próxima",
+          "taught": "Dictada",
+          "cancelled": "Cancelada",
+          "no_students": "Sin inscritos"
+        }
+      },
       "viewRoster": "Ver lista",
       "actionsMenu": "Acciones del usuario",
       "convertToInstructor": "Convertir en Instructor",

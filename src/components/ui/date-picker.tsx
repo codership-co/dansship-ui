@@ -10,6 +10,7 @@ import { Calendar } from './calendar';
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
 
 import { cn } from '@helpers';
+import { useDateLocale } from '@hooks';
 
 /**
  * Controls the calendar system used to anchor the `Date`(s) passed to
@@ -94,6 +95,7 @@ export const DatePicker = (props: DatePickerProps) => {
   } = props;
 
   const [open, setOpen] = useState(false);
+  const locale = useDateLocale();
 
   // Handle range mode
   if (isRangeMode(props)) {
@@ -114,10 +116,10 @@ export const DatePicker = (props: DatePickerProps) => {
       }
 
       if (!dateRange.to) {
-        return format(dateRange.from, dateFormat);
+        return format(dateRange.from, dateFormat, { locale });
       }
 
-      return `${format(dateRange.from, dateFormat)} - ${format(dateRange.to, dateFormat)}`;
+      return `${format(dateRange.from, dateFormat, { locale })} - ${format(dateRange.to, dateFormat, { locale })}`;
     };
 
     return (
@@ -169,7 +171,7 @@ export const DatePicker = (props: DatePickerProps) => {
           disabled={triggerButtonDisabled}
         >
           <CalendarIcon className='mr-2 size-4' />
-          {date ? format(date, dateFormat) : <span>{placeholder}</span>}
+          {date ? format(date, dateFormat, { locale }) : <span>{placeholder}</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent className='w-auto p-0'>

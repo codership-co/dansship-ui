@@ -44,7 +44,7 @@ function AdminClassRosterPage() {
       title={t('admin:roster.title')}
       dataComponent='AdminClassRosterPage'
       actions={
-        <div className='flex flex-wrap items-center gap-2'>
+        <div className='flex flex-wrap items-center justify-end gap-2 [&_button]:whitespace-normal'>
           {canRefundClass ? (
             <Button color='primary' size='small' variant='flat' onClick={() => setIsRefundOpen(true)}>
               {t('admin:roster.refundCredits')}
