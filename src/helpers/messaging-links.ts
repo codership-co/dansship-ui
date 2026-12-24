@@ -12,6 +12,7 @@ export function buildStudioWhatsAppLink(text = STUDIO_WHATSAPP_PREFILL): string 
 export function buildRegisteredPhoneWhatsAppLink(
   countryCode: string | null | undefined,
   phoneNumber: string | null | undefined,
+  text?: string,
 ): string | null {
   if (!countryCode?.trim() || !phoneNumber?.trim()) {
     return null;
@@ -23,7 +24,9 @@ export function buildRegisteredPhoneWhatsAppLink(
     return null;
   }
 
-  return `https://wa.me/${digits}`;
+  const link = `https://wa.me/${digits}`;
+
+  return text ? `${link}?text=${encodeURIComponent(text)}` : link;
 }
 
 export function buildInstagramLink(identifier: string): string {

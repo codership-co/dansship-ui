@@ -24,6 +24,7 @@ vi.mock('@components/modules', () => ({
   PaymentAssignmentsPanel: () => <div>assignments</div>,
   PayrollAdjustmentsPanel: () => <div>adjustments</div>,
   MonthCutsPanel: () => <div>cuts</div>,
+  PendingCuentasPanel: () => <div>pending</div>,
 }));
 
 function renderPage(url = '/admin/payroll') {
@@ -43,6 +44,7 @@ describe('PayrollPage tabs', () => {
 
     expect(screen.getByRole('tab', { name: 'Pagos' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Vinculación de pago' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Sin generar' })).toBeTruthy();
     expect(screen.queryByRole('tab', { name: 'Adicionales y anticipos' })).toBeNull();
     expect(screen.queryByRole('tab', { name: 'Cortes' })).toBeNull();
   });
@@ -60,6 +62,14 @@ describe('PayrollPage tabs', () => {
     renderPage('/admin/payroll?tab=adjustments');
 
     expect(screen.getByText('adjustments')).toBeTruthy();
+    expect(screen.queryByText('ledger')).toBeNull();
+  });
+
+  it('opens the pending tab from the URL', () => {
+    granted = [PERMISSION.PAYROLL_READ];
+    renderPage('/admin/payroll?tab=pending');
+
+    expect(screen.getByText('pending')).toBeTruthy();
     expect(screen.queryByText('ledger')).toBeNull();
   });
 

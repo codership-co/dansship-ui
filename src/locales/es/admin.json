@@ -833,9 +833,80 @@
     "subtitle": "Pagos a instructores y líderes de área: cuánto, cuándo y con qué soportes.",
     "tabs": {
       "payments": "Pagos",
+      "pending": "Sin generar",
       "assignments": "Vinculación de pago",
       "adjustments": "Adicionales y anticipos",
       "cuts": "Cortes"
+    },
+    "pending": {
+      "subtitle": "Personas con algo por cobrar que todavía no generan su cuenta de cobro. Las que ya la generaron y no la han confirmado están en «Pagos».",
+      "emptyTitle": "Todas las cuentas están generadas",
+      "empty": "Nadie tiene cuentas de cobro por generar en los meses y cortes que ya abrieron.",
+      "emptyFiltered": "No hay cuentas por generar con estos filtros.",
+      "loadFailed": "No pudimos cargar las cuentas por generar",
+      "retry": "Reintentar",
+      "openedOn": "Abrió {{date}}",
+      "inactive": {
+        "label": "Usuario desactivado",
+        "detail": "No puede entrar a generarla mientras su usuario esté desactivado."
+      },
+      "filters": {
+        "title": "Filtros",
+        "toggle": "Mostrar u ocultar filtros",
+        "person": "Persona",
+        "personPlaceholder": "Nombre o correo",
+        "month": "Mes",
+        "allMonths": "Todos los meses",
+        "reason": "Motivo",
+        "allReasons": "Todos los motivos",
+        "reset": "Restablecer filtros"
+      },
+      "summary": {
+        "count": "Cuentas por generar",
+        "people_one": "{{count}} persona",
+        "people_other": "{{count}} personas",
+        "amount": "Valor estimado",
+        "amountDetail": "Puede cambiar al generar"
+      },
+      "table": {
+        "person": "Persona",
+        "period": "Periodo",
+        "amount": "Valor estimado",
+        "reason": "Motivo",
+        "contact": "Escribirle"
+      },
+      "reasons": {
+        "not_generated": "No la ha generado",
+        "missing_documents": "Le faltan documentos",
+        "waiting_previous_cut": "Pendiente el corte anterior",
+        "review_assignment": "Revisar vinculación de pago"
+      },
+      "details": {
+        "not_generated": "Ya puede generarla.",
+        "missing_documents": "Falta: {{missing}}.",
+        "review_assignment": "La vinculación de este mes no permite generar la cuenta. Corrígela en «Vinculación de pago».",
+        "waiting": {
+          "generate": "Primero debe generar y confirmar la del corte {{cut}}.",
+          "confirm": "Primero debe confirmar la del corte {{cut}}.",
+          "dispute": "La cuenta del corte {{cut}} está en desacuerdo: el equipo debe anularla."
+        }
+      },
+      "whatsapp": {
+        "button": "WhatsApp",
+        "label": "Escribirle a {{name}} por WhatsApp",
+        "noPhone": "Sin celular registrado"
+      },
+      "message": {
+        "month": "tu cuenta de cobro de {{month}} de {{year}}",
+        "cut": "tu cuenta de cobro de {{month}} de {{year}} (corte {{number}}, del {{startDay}} al {{endDay}})",
+        "not_generated": "Hola, {{name}}. Te escribimos de Dansship. Ya puedes generar {{cuenta}} en tu perfil, en «Documentos de pago».",
+        "missing_documents": "Hola, {{name}}. Te escribimos de Dansship. Para generar {{cuenta}} te falta completar: {{missing}}. Puedes hacerlo en tu perfil, en «Documentos de pago».",
+        "waiting": {
+          "generate": "Hola, {{name}}. Te escribimos de Dansship. Para generar {{cuenta}}, primero genera y confirma la del corte {{cut}} en tu perfil, en «Documentos de pago».",
+          "confirm": "Hola, {{name}}. Te escribimos de Dansship. Para generar {{cuenta}}, primero confirma la del corte {{cut}} en tu perfil, en «Documentos de pago».",
+          "dispute": "Hola, {{name}}. Te escribimos de Dansship. Para generar {{cuenta}}, primero debemos resolver tu desacuerdo con la del corte {{cut}}. Cuéntanos por aquí qué debemos corregir."
+        }
+      }
     },
     "assignmentsSubtitle": "Configura el monto de pago para cada colaborador.",
     "filters": {
