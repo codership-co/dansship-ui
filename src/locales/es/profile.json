@@ -14,6 +14,22 @@
     "password": "Contraseña",
     "google": "Google"
   },
+  "emailPreferences": {
+    "title": "Correos que recibes",
+    "subtitle": "Los correos de tus reservas, tus pagos y el código de la puerta te llegan siempre.",
+    "turnedOn": "Listo, te escribiremos cuando haya horario nuevo.",
+    "turnedOff": "Listo, ya no recibirás este correo.",
+    "saveFailed": "No pudimos guardar el cambio. Intenta de nuevo.",
+    "loadFailed": "No pudimos cargar tus correos.",
+    "retry": "Reintentar",
+    "types": {
+      "schedule_published": {
+        "title": "Horario nuevo",
+        "description": "Te escribimos cuando publicamos el horario de la semana.",
+        "label": "Recibir el correo de horario nuevo"
+      }
+    }
+  },
   "subscription": "Mis Suscripciones",
   "subscriptions": "Mis Suscripciones",
   "bookings": "Mis reservas",

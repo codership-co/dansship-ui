@@ -5,6 +5,7 @@ import { PiCaretLeft } from 'react-icons/pi';
 
 import { Container, SectionHeading } from '@components/containers';
 import { ClassLevelsSection } from '@components/modules/profile/class-levels-section';
+import { EmailPreferencesSection } from '@components/modules/profile/email-preferences-section';
 import { LoginMethodsSection } from '@components/modules/profile/login-methods-section';
 import { ReferralCodeShare } from '@components/modules/profile/referral-code-share';
 import { Badge } from '@components/ui';
@@ -89,6 +90,8 @@ export function ProfileAbout() {
         </div>
 
         <LoginMethodsSection />
+
+        <EmailPreferencesSection />
 
         <Accordion className='gap-4' noSeparators multiple>
           <AccordionItem
