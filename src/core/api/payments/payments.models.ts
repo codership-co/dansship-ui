@@ -67,6 +67,8 @@ export interface BoldCheckoutConfig {
   redirection_url: string;
   render_mode: 'embedded';
   customer_data?: string | null;
+  /** Tax already included in the amount, in Bold's format (e.g. `vat-19`). Null when the sale has none. */
+  tax?: string | null;
 }
 
 export interface BoldCheckoutBootstrapResponse {

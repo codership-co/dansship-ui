@@ -1,11 +1,11 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AdminPaymentsPanel } from './admin-payments-panel';
 
 import { DansshipAPI } from '@core/api';
-import '@core/i18n';
+import i18n from '@core/i18n';
 
 let canInvoice = true;
 
@@ -133,6 +133,33 @@ describe('AdminPaymentsPanel', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Aprobar' }));
 
     await waitFor(() => expect(review).toHaveBeenCalledWith('pay-1', expect.objectContaining({ action: 'approve' })));
+  });
+
+  it('lets a started card payment be checked with Bold but not approved by hand', async () => {
+    const started = {
+      ...item,
+      status: 'pending',
+      payment_method_type: 'card',
+      gateway_provider: 'bold',
+      billing: null,
+    };
+
+    mockPage(started);
+    vi.spyOn(DansshipAPI.paymentsAdmin, 'getAdminPaymentDetail').mockResolvedValue(ok(started));
+    const sync = vi
+      .spyOn(DansshipAPI.paymentsAdmin, 'syncBoldPayment')
+      .mockResolvedValue(ok({ outcome: 'no_notifications', message: '', intent: started }));
+
+    show();
+    expect((await screen.findAllByText('Pago iniciado')).length).toBeGreaterThan(0);
+    const dialog = await openDetail();
+    const syncButton = await within(dialog).findByRole('button', {
+      name: i18n.t('payments:admin.syncBold'),
+    });
+
+    expect(within(dialog).queryByRole('button', { name: 'Aprobar' })).toBeNull();
+    fireEvent.click(syncButton);
+    await waitFor(() => expect(sync).toHaveBeenCalledWith('pay-1'));
   });
 
   it('shows an error and no totals when the list fails', async () => {
