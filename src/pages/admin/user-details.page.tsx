@@ -126,7 +126,7 @@ function UserDetailsPage() {
         ) : null
       }
     >
-      <section className='grid gap-6'>
+      <section className='grid grid-cols-1 gap-6'>
         <UserDetailsHeader
           userId={userId}
           email={user?.email}
@@ -193,7 +193,7 @@ function UserDetailsPage() {
 
             <TabsContent value={PROFILE_TAB}>
               {activeTab === PROFILE_TAB ? (
-                <div className='grid gap-6'>
+                <div className='grid grid-cols-1 gap-6'>
                   <UserDetails user={user} isLoading={isLoading} hasError={hasError} />
                   {canManageUserContext && userId ? <UserChannelsSection userId={userId} /> : null}
                   {userId ? <UserRolesManager userId={userId} onChanged={() => void reFetch()} /> : null}

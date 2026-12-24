@@ -1,12 +1,18 @@
 import { DayPicker, DayPickerProps } from 'react-day-picker';
+import { enUS } from 'react-day-picker/locale/en-US';
+import { es } from 'react-day-picker/locale/es';
 import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 
 import { buttonVariants } from '@components/ui/button';
 import { cn } from '@helpers';
+import { useDateLocale } from '@hooks';
 
 export const Calendar = ({ className, classNames, showOutsideDays = true, ...props }: DayPickerProps) => {
+  const { code } = useDateLocale();
+
   return (
     <DayPicker
+      locale={code === es.code ? es : enUS}
       showOutsideDays={showOutsideDays}
       className={cn('relative p-3', className)}
       classNames={{

@@ -1,3 +1,4 @@
+import { format } from 'date-fns';
 import { type ReactNode } from 'react';
 import { DateBefore } from 'react-day-picker';
 import { type Control, Controller, type FieldValues, type Path } from 'react-hook-form';
@@ -5,6 +6,7 @@ import { LuCircleAlert } from 'react-icons/lu';
 
 import { Calendar, Input, Label, Popover, PopoverContent, PopoverTrigger } from '@components/ui';
 import { cn } from '@helpers';
+import { useDateLocale } from '@hooks';
 
 interface DateFieldProps<T extends FieldValues = Record<string, unknown>> {
   control: Control<T>;
@@ -46,6 +48,7 @@ export function DateField<T extends FieldValues = Record<string, unknown>>({
   helperText,
   labelAddon,
 }: DateFieldProps<T>) {
+  const locale = useDateLocale();
   const hasLeftIcon = Boolean(icon);
   const hasRightElement = Boolean(rightElement);
   const fieldId = id || `field-${name}`;
@@ -84,7 +87,7 @@ export function DateField<T extends FieldValues = Record<string, unknown>>({
                     hasRightElement && error && 'pr-16',
                     error && 'outline-alert-600 focus-visible:ring-alert-600',
                   )}
-                  value={field.value ? field.value.toLocaleDateString('en-US', { dateStyle: 'medium' }) : placeholder}
+                  value={field.value ? format(field.value, 'PP', { locale }) : placeholder}
                   onChange={() => {}}
                 />
               </PopoverTrigger>

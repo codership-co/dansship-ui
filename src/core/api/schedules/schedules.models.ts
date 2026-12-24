@@ -35,9 +35,32 @@ export interface ScheduledClass {
   has_active_bookings?: boolean;
 }
 
-export interface InstructorClassesResponse {
-  assigned: Array<ScheduledClass>;
-  taught: Array<ScheduledClass>;
+export type InstructorClassStatus = 'upcoming' | 'taught' | 'cancelled' | 'no_students';
+
+export interface InstructorClassItem {
+  id: string;
+  class_name: string;
+  room_name: string;
+  start_time: string;
+  end_time: string;
+  status: InstructorClassStatus;
+  cancellation_reason: string | null;
+}
+
+export interface GetInstructorClassesPayload {
+  status?: InstructorClassStatus;
+  /** Bogotá calendar days (yyyy-MM-dd), both inclusive. */
+  from?: string;
+  to?: string;
+  limit: number;
+  offset: number;
+}
+
+export interface InstructorClassesPage {
+  items: Array<InstructorClassItem>;
+  total: number;
+  limit: number;
+  offset: number;
 }
 
 export interface ScheduleWeek {
