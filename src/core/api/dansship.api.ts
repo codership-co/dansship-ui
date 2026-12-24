@@ -32,6 +32,7 @@ import { InstructorsAPI } from './instructors/instructors.api';
 import { InventoryAdminApi } from './inventory/inventory.admin.api';
 import { MerchAdminApi } from './merch/merch.admin.api';
 import { NotificationsAdminApi } from './notifications/notifications.admin.api';
+import { NotificationsAPI } from './notifications/notifications.api';
 import { OnboardingAPI } from './onboarding/onboarding.api';
 import { PaymentsAdminAPI } from './payments/payments.admin.api';
 import { PaymentsAPI } from './payments/payments.api';
@@ -90,6 +91,7 @@ export class DansshipAPI {
   static instructorConfirmationAdmin = new InstructorConfirmationAdminAPI(this.httpClient);
   static inventoryAdmin = new InventoryAdminApi(this.httpClient);
   static merchAdmin = new MerchAdminApi(this.httpClient);
+  static notifications = new NotificationsAPI(this.httpClient);
   static notificationsAdmin = new NotificationsAdminApi(this.httpClient);
   static onboarding = new OnboardingAPI(this.httpClient);
   static payments = new PaymentsAPI(this.httpClient);

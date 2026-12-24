@@ -13,3 +13,9 @@ export type UpdateNotificationConfigPayload = Pick<
   NotificationConfig,
   'enabled' | 'lead_time_hours' | 'lead_time_days'
 >;
+
+export interface NotificationPreference {
+  type: string;
+  /** Whether the person gets it today: their choice or, without one, the API's default audience. */
+  enabled: boolean;
+}
