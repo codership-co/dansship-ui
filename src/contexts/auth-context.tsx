@@ -577,8 +577,14 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       if (location.pathname === PageURLS.auth.forgotPassword) {
         navigate(PageURLS.auth.resetPassword, { state: { email: payload.email } });
       }
-    } catch {
-      t('auth:forgotPasswordFailed');
+    } catch (error) {
+      if (error instanceof DansshipAPIError && error.body.error_code === DANSSHIP_ERROR_CODE.TOO_MANY_REQUESTS) {
+        toast.error(t('errors:codes.TOO_MANY_REQUESTS'));
+
+        return;
+      }
+
+      toast.error(t('auth:forgotPasswordFailed'));
     }
   }
 
@@ -589,6 +595,20 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       navigate(PageURLS.auth.login);
     } catch (error) {
       if (error instanceof DansshipAPIError) {
+        if (error.body.error_code === DANSSHIP_ERROR_CODE.AUTH_OTP_ATTEMPTS_EXCEEDED) {
+          toast.error(t('auth:resetPasswordAttemptsExceeded'), {
+            description: t('auth:resetPasswordAttemptsExceededDesc'),
+          });
+
+          return;
+        }
+
+        if (error.body.error_code === DANSSHIP_ERROR_CODE.TOO_MANY_REQUESTS) {
+          toast.error(t('errors:codes.TOO_MANY_REQUESTS'));
+
+          return;
+        }
+
         const isOtpInvalid =
           error.body.error_code === DANSSHIP_ERROR_CODE.AUTH_OTP_INVALID || /otp/i.test(error.body.message);
 
