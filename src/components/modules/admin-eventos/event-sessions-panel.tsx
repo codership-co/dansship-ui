@@ -14,6 +14,8 @@ import {
 } from '@core/api';
 import { usePromise } from '@hooks';
 
+import type { Translate } from '@core/translate.types';
+
 interface EventSessionsPanelProps {
   event: EventAdmin;
   rooms: Array<{ id: string; name: string }>;
@@ -380,7 +382,7 @@ function toDatetimeLocal(value: string) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-export function conflictMessage(error: unknown, t: (key: string, options?: Record<string, unknown>) => string) {
+export function conflictMessage(error: unknown, t: Translate) {
   if (!(error instanceof DansshipAPIError)) {
     return t('eventos:admin.sessionSaveFailed');
   }

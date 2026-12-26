@@ -20,7 +20,7 @@ const published = (extra: Partial<PublishedClass> = {}) =>
     is_cancelled: true,
     two_for_one_eligible: false,
     class_definition: { name: 'Jazz' },
-    instructor: { full_name: 'Fabio Garzón' },
+    instructor: { public_name: 'Fabio Garzón' },
     ...extra,
   }) as PublishedClass;
 

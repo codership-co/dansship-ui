@@ -22,6 +22,8 @@ import { DansshipAPI, DansshipAPIError, type EventRosterEntry, type Registration
 import { formatPrice, groupEventRosterByPurchase } from '@helpers';
 import { useDateLocale } from '@hooks';
 
+import type { Translate } from '@core/translate.types';
+
 interface EventoRosterProps {
   rows: Array<EventRosterEntry>;
   eventId?: string;
@@ -33,10 +35,7 @@ function installmentStatusLabel(status: string, t: (key: string) => string) {
   return t(`bookings:installmentStatus.${status}`);
 }
 
-function paidByLabel(
-  installment: RegistrationInstallment,
-  t: (key: string, options?: Record<string, unknown>) => string,
-) {
+function paidByLabel(installment: RegistrationInstallment, t: Translate) {
   if (installment.status !== 'paid') {
     return null;
   }
@@ -48,7 +47,7 @@ function paidByLabel(
   return t('eventos:admin.registeredByStudent');
 }
 
-function sourceLabel(members: Array<EventRosterEntry>, t: (key: string, options?: Record<string, unknown>) => string) {
+function sourceLabel(members: Array<EventRosterEntry>, t: Translate) {
   const comboMember = members.find(member => member.source === 'combo');
 
   if (comboMember) {

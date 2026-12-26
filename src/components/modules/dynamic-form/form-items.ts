@@ -5,15 +5,7 @@
  */
 
 export type FormItemKind =
-  | 'short_text'
-  | 'long_text'
-  | 'link'
-  | 'choice'
-  | 'multi_choice'
-  | 'checkbox'
-  | 'people'
-  | 'section'
-  | 'file';
+  'short_text' | 'long_text' | 'link' | 'choice' | 'multi_choice' | 'checkbox' | 'people' | 'section' | 'file';
 
 export type FileCategory = 'audio' | 'image' | 'pdf';
 
@@ -57,12 +49,7 @@ export interface FileFormAnswer {
 }
 
 export type FormAnswer =
-  | string
-  | boolean
-  | Array<string>
-  | { url?: string; note?: string | null }
-  | FileFormAnswer
-  | null;
+  string | boolean | Array<string> | { url?: string; note?: string | null } | FileFormAnswer | null;
 
 /**
  * Content types each file category takes; the server checks them again (and the size) on submit.

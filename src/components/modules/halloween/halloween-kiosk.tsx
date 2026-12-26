@@ -29,15 +29,13 @@ import {
 } from '@core/api';
 import { useHalloweenWheel, usePromise } from '@hooks';
 
+import type { Translate } from '@core/translate.types';
+
 const SPIN_FALLBACK_MS = HALLOWEEN_SPIN_DURATION_MS + 100;
 
 type WheelPhase = 'idle' | 'spinning' | 'result';
 
-function prizeLabel(
-  t: (key: string, options?: Record<string, unknown>) => string,
-  labelKey: string,
-  percent: number | null,
-) {
+function prizeLabel(t: Translate, labelKey: string, percent: number | null) {
   return t(labelKey, { percent: percent ?? '' });
 }
 

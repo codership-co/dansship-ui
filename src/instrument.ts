@@ -17,6 +17,15 @@ if (import.meta.env.PROD && dsn) {
   init({
     dsn,
     environment: 'production',
+    // Since version 11 the SDK collects all of this unless told otherwise.
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpHeaders: false,
+      httpBodies: [],
+      urlQueryParams: false,
+      stackFrameVariables: false,
+    },
     integrations: [
       browserTracingIntegration(),
       replayIntegration({

@@ -21,7 +21,7 @@ import { PageURLS } from '@core/constants';
 import { cn } from '@helpers';
 import { usePromise, useScheduleProgress } from '@hooks';
 
-type Translate = (key: string, options?: Record<string, unknown>) => string;
+import type { Translate } from '@core/translate.types';
 
 /** Keeps the screen on while the view is open, when the browser allows it. */
 function useWakeLock() {

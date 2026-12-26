@@ -13,6 +13,8 @@ import { PageURLS } from '@core/constants';
 import { getBookingCountdown, rentalStatusI18nKey, reservationDisplayTitle, type ReservationItem } from '@helpers';
 import { useDateLocale } from '@hooks';
 
+import type { Translate } from '@core/translate.types';
+
 interface UpcomingReservationCardProps {
   item: ReservationItem;
   isCancelDisabled?: boolean;
@@ -33,7 +35,7 @@ function DateBlock({ start }: { start: Date }) {
   );
 }
 
-function relativeLabel(startTime: string, t: (key: string, options?: Record<string, unknown>) => string) {
+function relativeLabel(startTime: string, t: Translate) {
   const countdown = getBookingCountdown(startTime);
 
   if (countdown.kind === 'inProgress') {

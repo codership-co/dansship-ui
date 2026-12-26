@@ -10,14 +10,7 @@ export type PaymentProfileFileKind = Exclude<PaymentDocumentKind, 'social-securi
 export type PaymentDocumentStatus = 'issued' | 'confirmed' | 'disputed' | 'paid' | 'voided';
 
 export type PaymentMonthStatus =
-  | 'issued'
-  | 'confirmed'
-  | 'disputed'
-  | 'paid'
-  | 'available'
-  | 'blocked'
-  | 'in_progress'
-  | 'nothing_pending';
+  'issued' | 'confirmed' | 'disputed' | 'paid' | 'available' | 'blocked' | 'in_progress' | 'nothing_pending';
 
 export type PaymentDocumentContentType = 'application/pdf' | 'image/jpeg' | 'image/png' | 'image/webp';
 

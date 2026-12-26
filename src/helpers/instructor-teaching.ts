@@ -26,8 +26,7 @@ export interface TeachingDay {
 }
 
 export type NextTeaching =
-  | { kind: 'class'; scheduledClass: ScheduledClass }
-  | { kind: 'event'; event: InstructorTeachingEvent };
+  { kind: 'class'; scheduledClass: ScheduledClass } | { kind: 'event'; event: InstructorTeachingEvent };
 
 interface ClassUpcomingPayload {
   resolved_week_start: string;
