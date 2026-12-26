@@ -1,12 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from 'polpo/components';
 import { useEffect, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { LuImagePlus, LuX } from 'react-icons/lu';
 import { z } from 'zod';
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, Input, Label, Textarea } from '@components/ui';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, Input, Label, Switch, Textarea } from '@components/ui';
 import {
   CreateProductPayload,
   PaymentProofContentType,
@@ -15,14 +15,20 @@ import {
   UpdateProductPayload,
 } from '@core/api';
 
-const productSchema = z.object({
-  name: z.string().trim().min(1, 'Name is required'),
-  description: z.string().optional(),
-  price: z.coerce.number().gt(0, 'Price must be greater than 0'),
-  sku: z.string().optional(),
-  stock: z.coerce.number().int().min(0, 'Stock must be 0 or greater'),
-  category: z.string().optional(),
-});
+const productSchema = z
+  .object({
+    name: z.string().trim().min(1, 'Name is required'),
+    description: z.string().optional(),
+    price: z.coerce.number().gt(0, 'Price must be greater than 0'),
+    sku: z.string().optional(),
+    stock: z.coerce.number().int().min(0, 'Stock must be 0 or greater'),
+    category: z.string().optional(),
+    redeemable: z.boolean(),
+    points_cost: z.string().optional(),
+  })
+  .refine(values => !values.redeemable || /^[1-9]\d*$/.test(values.points_cost?.trim() ?? ''), {
+    path: ['points_cost'],
+  });
 
 type ProductFormInput = z.input<typeof productSchema>;
 type ProductFormOutput = z.output<typeof productSchema>;
@@ -50,8 +56,10 @@ export function ProductForm({ open, initialData, isLoading = false, onClose, onS
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
+    watch,
     formState: { errors },
   } = useForm<ProductFormInput, unknown, ProductFormOutput>({
     resolver: zodResolver(productSchema),
@@ -62,6 +70,8 @@ export function ProductForm({ open, initialData, isLoading = false, onClose, onS
       sku: '',
       stock: 0,
       category: '',
+      redeemable: false,
+      points_cost: '',
     },
   });
 
@@ -76,6 +86,8 @@ export function ProductForm({ open, initialData, isLoading = false, onClose, onS
         sku: initialData.sku ?? '',
         stock: initialData.stock,
         category: initialData.category ?? '',
+        redeemable: initialData.points_cost !== null && initialData.points_cost !== undefined,
+        points_cost: initialData.points_cost?.toString() ?? '',
       });
 
       return;
@@ -88,6 +100,8 @@ export function ProductForm({ open, initialData, isLoading = false, onClose, onS
       sku: '',
       stock: 0,
       category: '',
+      redeemable: false,
+      points_cost: '',
     });
   }, [initialData, open, reset]);
 
@@ -134,12 +148,15 @@ export function ProductForm({ open, initialData, isLoading = false, onClose, onS
     setSelectedImageFile(file);
   };
 
-  const handleFormSubmit = async (values: ProductFormOutput) => {
+  const isRedeemable = watch('redeemable');
+
+  const handleFormSubmit = async ({ redeemable, points_cost, ...values }: ProductFormOutput) => {
     const payload = {
       ...values,
       description: values.description?.trim() || null,
       sku: values.sku?.trim() || null,
       category: values.category?.trim() || null,
+      points_cost: redeemable ? Number(points_cost) : null,
     };
 
     await onSubmit(payload, {
@@ -195,6 +212,36 @@ export function ProductForm({ open, initialData, isLoading = false, onClose, onS
               <Input id='product-category' {...register('category')} />
             </div>
           </div>
+
+          <div className='flex items-center justify-between gap-3'>
+            <Label htmlFor='product-redeemable'>{t('merch:redeemable')}</Label>
+            <Controller
+              control={control}
+              name='redeemable'
+              render={({ field }) => (
+                <Switch id='product-redeemable' checked={field.value} onCheckedChange={field.onChange} />
+              )}
+            />
+          </div>
+
+          {isRedeemable ? (
+            <div className='space-y-2'>
+              <Label htmlFor='product-points-cost'>{t('merch:pointsCost')}</Label>
+              <Input
+                id='product-points-cost'
+                type='number'
+                min={1}
+                step={1}
+                aria-invalid={Boolean(errors.points_cost)}
+                {...register('points_cost')}
+              />
+              {errors.points_cost ? (
+                <p role='alert' className='text-sm text-alert-500'>
+                  {t('merch:pointsCostRequired')}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
 
           <div className='space-y-2 rounded-md border border-dashed border-gray-300 p-3'>
             <Label>{t('merch:productImage', { defaultValue: 'Product image' })}</Label>

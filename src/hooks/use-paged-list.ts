@@ -7,22 +7,25 @@ import type { OffsetPage, OffsetPageParams } from '@core/api';
 export const DEFAULT_PAGE_SIZE = 20;
 
 interface PageResult<Item> {
+  ok?: boolean;
   data: OffsetPage<Item> | null;
 }
 
 /**
  * One offset-paginated list: keeps the current page and fetches it. The API orders and paginates,
- * so the screen never loads every item. Pair it with `ListPagination`.
+ * so the screen never loads every item. Pair it with `ListPagination`. `deps` are the filters: a
+ * change reads again, and the caller goes back to page 1.
  */
 export const usePagedList = <Item>(
   fetchPage: (params: OffsetPageParams) => Promise<PageResult<Item>>,
   pageSize: number = DEFAULT_PAGE_SIZE,
+  deps: ReadonlyArray<unknown> = [],
 ) => {
   const [page, setPage] = useState(1);
-  const { response, isLoading } = usePromise(
+  const { response, isLoading, reFetch } = usePromise(
     () => fetchPage({ limit: pageSize, offset: (page - 1) * pageSize }),
     true,
-    [page, pageSize],
+    [page, pageSize, ...deps],
   );
 
   return {
@@ -32,5 +35,7 @@ export const usePagedList = <Item>(
     pageSize,
     setPage,
     isLoading: isLoading || response === null,
+    hasError: response?.ok === false,
+    reload: reFetch,
   };
 };

@@ -26,6 +26,8 @@ export interface Booking {
   cancellation_reason?: string | null;
   credit_restored?: boolean | null;
   would_restore_credit?: boolean | null;
+  /** Points for telling us, when cancelling now would lose the class (ADR-086). */
+  late_cancel_points?: number | null;
   subscription_id?: string | null;
   plan_name?: string | null;
   is_cancellable?: boolean;

@@ -21,6 +21,8 @@ interface ConfirmDialogProps {
   cancelLabel?: string;
   confirmVariant?: 'default' | 'destructive';
   isLoading?: boolean;
+  /** Text of the confirm button while loading. */
+  loadingLabel?: string;
   /** Renders above polpo AsideModal (z-index 1000). */
   elevated?: boolean;
 }
@@ -35,6 +37,7 @@ export function ConfirmDialog({
   cancelLabel = 'Cancel',
   confirmVariant = 'default',
   isLoading = false,
+  loadingLabel = 'Processing...',
   elevated = false,
 }: ConfirmDialogProps) {
   return (
@@ -71,7 +74,7 @@ export function ConfirmDialog({
             onClick={() => void onConfirm()}
             disabled={isLoading}
           >
-            {isLoading ? 'Processing...' : confirmLabel}
+            {isLoading ? loadingLabel : confirmLabel}
           </Button>
         </DialogFooter>
       </DialogContent>

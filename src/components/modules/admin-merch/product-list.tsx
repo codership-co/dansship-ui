@@ -218,6 +218,7 @@ export function ProductList() {
               <TableHead>{t('merch:productName')}</TableHead>
               <TableHead>{t('merch:productCategory')}</TableHead>
               <TableHead>{t('merch:productPrice')}</TableHead>
+              <TableHead>{t('merch:points')}</TableHead>
               <TableHead>{t('merch:productStock')}</TableHead>
               <TableHead>{t('merch:productSku')}</TableHead>
               <TableHead>{t('common:status')}</TableHead>
@@ -227,7 +228,7 @@ export function ProductList() {
           <TableBody>
             {sortedProducts.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className='py-8 text-center text-gray-500'>
+                <TableCell colSpan={9} className='py-8 text-center text-gray-500'>
                   {t('common:noData')}
                 </TableCell>
               </TableRow>
@@ -250,6 +251,7 @@ export function ProductList() {
                   <TableCell className='font-medium'>{product.name}</TableCell>
                   <TableCell>{product.category ?? '-'}</TableCell>
                   <TableCell>{formatMerchPrice(product.price)}</TableCell>
+                  <TableCell>{product.points_cost ?? '-'}</TableCell>
                   <TableCell>{product.stock}</TableCell>
                   <TableCell>{product.sku ?? '-'}</TableCell>
                   <TableCell>

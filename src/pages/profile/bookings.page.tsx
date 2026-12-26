@@ -472,6 +472,9 @@ function BookingsPage() {
                   })}
                 </>
               ) : null}
+              {bookingToCancel.late_cancel_points ? (
+                <> {t('bookings:lateCancelPoints', { count: bookingToCancel.late_cancel_points })}</>
+              ) : null}
             </>
           ) : bookingToCancel?.would_restore_credit === true ? (
             `${t('bookings:cancelBookingConfirm')} ${t(

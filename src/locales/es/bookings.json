@@ -71,6 +71,8 @@
     "returned": "Volvió a tu plan"
   },
   "cancelBookingNotReimbursed": "Esta cancelación NO devolverá la clase a tu contador. La ventana de reembolso ya pasó.",
+  "lateCancelPoints_one": "Por avisarnos ganas {{count}} punto.",
+  "lateCancelPoints_other": "Por avisarnos ganas {{count}} puntos.",
   "cancellationNotAllowed": "Esta reserva no se puede cancelar.",
   "status": {
     "active": "Reservada",

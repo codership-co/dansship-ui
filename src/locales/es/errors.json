@@ -1,5 +1,12 @@
 {
   "codes": {
+    "REWARDS_INSUFFICIENT_POINTS": "Tus puntos ya no alcanzan para este canje.",
+    "REWARDS_COST_CHANGED": "El costo en puntos cambió. Revísalo y canjea de nuevo.",
+    "REWARDS_NOT_AVAILABLE": "Esto ya no está disponible para canjear.",
+    "REWARDS_REDEMPTION_CLOSED": "Este canje ya se entregó o se canceló.",
+    "REWARDS_REDEMPTION_NOT_FOUND": "No encontramos este canje.",
+    "REWARDS_CLASS_NOT_FOUND": "Una de las clases ya no está activa. Actualiza la página.",
+    "REWARDS_CLASS_PLAN_MISSING": "Por ahora no se pueden canjear clases. Escríbenos y te ayudamos.",
     "BAD_REQUEST_GENERIC": "No pudimos procesar esta solicitud. Revisa los datos e intenta de nuevo.",
     "BOOKING_SUBSCRIPTION_NOT_ELIGIBLE": "Este usuario no tiene una suscripción activa con clases disponibles.",
     "BOOKING_SUBSCRIPTION_FROZEN": "Tu plan está congelado. Puedes descongelarlo si quieres volver antes.",
