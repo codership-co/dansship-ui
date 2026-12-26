@@ -129,7 +129,7 @@ function AdminAgendaPage() {
 
   return (
     <div className='mx-auto max-w-7xl px-4 py-8 space-y-4 pt-20'>
-      <header className='rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))] p-5'>
+      <header className='rounded-[calc(var(--radius)+4px)] bg-surface-container-low p-5'>
         <div className='flex flex-col gap-3 md:flex-row md:items-center md:justify-between'>
           <div>
             <SectionHeading className='mb-0' title={t('admin:agenda.title')} subtitle={t('admin:agenda.subtitle')} />
@@ -151,7 +151,7 @@ function AdminAgendaPage() {
       </header>
 
       {conflicts.length > 0 ? (
-        <div className='flex flex-col gap-2 rounded-(--radius) bg-[hsl(var(--error-container))] px-4 py-3 text-sm md:flex-row md:items-center md:justify-between'>
+        <div className='flex flex-col gap-2 rounded-(--radius) bg-error-container px-4 py-3 text-sm md:flex-row md:items-center md:justify-between'>
           <span className='text-destructive'>
             {t('admin:agenda.conflictBanner', {
               count: conflicts.length,
@@ -165,7 +165,7 @@ function AdminAgendaPage() {
         </div>
       ) : null}
 
-      <section className='rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))] p-4'>
+      <section className='rounded-[calc(var(--radius)+4px)] bg-surface-container-low p-4'>
         <div className='grid gap-3 lg:grid-cols-4'>
           <div>
             <label className='text-xs font-medium uppercase tracking-[0.05em] text-muted-foreground'>
@@ -222,7 +222,7 @@ function AdminAgendaPage() {
       </section>
 
       <div className='grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
-        <section className='min-w-0 rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))] p-4'>
+        <section className='min-w-0 rounded-[calc(var(--radius)+4px)] bg-surface-container-low p-4'>
           <h2 className='text-primary'>{t('admin:agenda.timeline.title')}</h2>
           <p className='mt-1 text-sm text-muted-foreground'>{t('admin:agenda.timeline.subtitle')}</p>
 
@@ -230,7 +230,7 @@ function AdminAgendaPage() {
             {isLoadingEvents ? (
               <SpinnerLoader message={t('admin:agenda.timeline.loading')} />
             ) : !eventsData?.ok ? (
-              <div className='rounded-(--radius) bg-[hsl(var(--error-container))] px-3 py-2 text-sm text-destructive'>
+              <div className='rounded-(--radius) bg-error-container px-3 py-2 text-sm text-destructive'>
                 <p>{t('admin:agenda.timeline.error')}</p>
                 <Button
                   color='primary'
@@ -261,13 +261,13 @@ function AdminAgendaPage() {
           </div>
         </section>
 
-        <aside className='min-w-0 break-words rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))] p-4'>
+        <aside className='min-w-0 break-words rounded-[calc(var(--radius)+4px)] bg-surface-container-low p-4'>
           <h2 className='text-primary'>{t('admin:agenda.inspector.title')}</h2>
 
           {!selectedEvent ? (
             <p className='mt-3 text-sm text-muted-foreground'>{t('admin:agenda.inspector.empty')}</p>
           ) : (
-            <div className='mt-3 space-y-2 rounded-(--radius) bg-[hsl(var(--surface-container-highest))] p-3 text-sm'>
+            <div className='mt-3 space-y-2 rounded-(--radius) bg-surface-container-highest p-3 text-sm'>
               <p>
                 <span className='font-semibold text-primary'>{t('admin:agenda.inspector.type')}:</span>{' '}
                 {t(`admin:agenda.types.${selectedEvent.event_type}`)}

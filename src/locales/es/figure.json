@@ -30,7 +30,8 @@
     "duration": "Tiempo para Dominar",
     "includedInCombos": "Incluido en Combos",
     "addToPlan": "Añadir al Plan de Entrenamiento",
-    "type": "Tipo"
+    "type": "Tipo",
+    "backToFigures": "Volver a figuras"
   },
   "similar": "Figuras Similares",
   "progress": {

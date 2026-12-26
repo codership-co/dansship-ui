@@ -25,7 +25,11 @@
     "addSlot": "Agregar Horario",
     "save": "Guardar Disponibilidad",
     "updateSuccess": "Disponibilidad actualizada exitosamente",
-    "updateFailed": "Error al actualizar la disponibilidad"
+    "updateFailed": "Error al actualizar la disponibilidad",
+    "checking": "Revisando disponibilidad...",
+    "available": "Está disponible en este horario",
+    "noAvailabilityForDay": "No tiene disponibilidad este día",
+    "notAvailableTime": "No está disponible en este horario. Su disponibilidad: {{slots}}"
   },
   "roster": {
     "title": "Lista de Alumnos",

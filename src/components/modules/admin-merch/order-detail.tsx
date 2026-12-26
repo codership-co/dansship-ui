@@ -112,15 +112,8 @@ export function OrderDetail({ orderId, onCancelOrder, isCancelling = false }: Or
       {paymentIntentId ? (
         <div className='space-y-2 rounded-md border border-gray-200 bg-gray-50 p-3'>
           <div>
-            <p className='text-sm font-semibold text-gray-900'>
-              {t('merch:paymentReview.title', { defaultValue: 'Payment review context' })}
-            </p>
-            <p className='text-xs text-gray-600'>
-              {t('merch:paymentReview.subtitle', {
-                defaultValue:
-                  'This order is linked to a payment intent. Use the payments queue for approve or reject actions.',
-              })}
-            </p>
+            <p className='text-sm font-semibold text-gray-900'>{t('merch:paymentReview.title')}</p>
+            <p className='text-xs text-gray-600'>{t('merch:paymentReview.subtitle')}</p>
           </div>
           <p className='text-sm font-semibold text-gray-900'>{t('payments:proofLabel')}</p>
           {hasProof ? (
@@ -168,15 +161,11 @@ export function OrderDetail({ orderId, onCancelOrder, isCancelling = false }: Or
               </p>
             )
           ) : (
-            <p className='text-xs text-gray-600'>
-              {t('payments:admin.noLongerPending', {
-                defaultValue: 'Payment review is already resolved for this order.',
-              })}
-            </p>
+            <p className='text-xs text-gray-600'>{t('payments:admin.noLongerPending')}</p>
           )}
 
           <Link to='/admin/payments' className='text-xs text-primary underline'>
-            {t('payments:admin.openQueue', { defaultValue: 'Open payment review queue' })}
+            {t('payments:admin.openQueue')}
           </Link>
         </div>
       ) : null}

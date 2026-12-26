@@ -21,7 +21,7 @@ export function StudioRentalRoomGrid({ rooms, onSelect }: StudioRentalRoomGridPr
 
         return (
           <Card key={room.id} className='overflow-hidden py-0'>
-            <div className='aspect-16/10 bg-[hsl(var(--surface-container-highest))]'>
+            <div className='aspect-16/10 bg-surface-container-highest'>
               {room.image_url ? (
                 <img src={room.image_url} alt={room.name} className='size-full object-cover' />
               ) : (

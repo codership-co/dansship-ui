@@ -10,6 +10,7 @@ import {
   DansshipAPI,
   type InternalReservedUseCreatePayload,
 } from '@core/api';
+import { formatDateTime } from '@helpers';
 import { useCallablePromise, usePromise } from '@hooks';
 
 function toDateTimeLocal(date: Date): string {
@@ -49,9 +50,9 @@ export function InternalReservedUsePanel() {
       const { ok } = await createInternalReservedUsePromise(payload);
 
       if (ok) {
-        toast.success(t('studioRental:toast.reservedUseCreated', { defaultValue: 'Reserved use created' }));
+        toast.success(t('studioRental:toast.reservedUseCreated'));
       } else {
-        toast.error(t('studioRental:toast.reservedUseCreateFailed', { defaultValue: 'Failed to create reserved use' }));
+        toast.error(t('studioRental:toast.reservedUseCreateFailed'));
       }
     },
     [createInternalReservedUsePromise, t],
@@ -62,13 +63,9 @@ export function InternalReservedUsePanel() {
       const { ok } = await cancelInternalReservedUsePromise(id, payload);
 
       if (ok) {
-        toast.success(
-          t('studioRental:toast.reservedUseCancelled', {
-            defaultValue: 'Reserved use cancelled',
-          }),
-        );
+        toast.success(t('studioRental:toast.reservedUseCancelled'));
       } else {
-        toast.error(t('studioRental:toast.reservedUseCancelFailed', { defaultValue: 'Failed to cancel reserved use' }));
+        toast.error(t('studioRental:toast.reservedUseCancelFailed'));
       }
     },
     [cancelInternalReservedUsePromise, t],
@@ -103,15 +100,9 @@ export function InternalReservedUsePanel() {
 
   return (
     <div className='space-y-4'>
-      <div className='rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))] p-4 shadow-sm'>
-        <h3 className='text-primary'>
-          {t('studioRental:admin.reservedUse.title', { defaultValue: 'Internal Reserved Use' })}
-        </h3>
-        <p className='mt-1 text-sm text-muted-foreground'>
-          {t('studioRental:admin.reservedUse.subtitle', {
-            defaultValue: 'Create private internal room reservations that are confirmed immediately.',
-          })}
-        </p>
+      <div className='rounded-[calc(var(--radius)+4px)] bg-surface-container-low p-4 shadow-sm'>
+        <h3 className='text-primary'>{t('studioRental:admin.reservedUse.title')}</h3>
+        <p className='mt-1 text-sm text-muted-foreground'>{t('studioRental:admin.reservedUse.subtitle')}</p>
 
         <div className='mt-4 grid gap-3 md:grid-cols-3'>
           <div>
@@ -120,11 +111,7 @@ export function InternalReservedUsePanel() {
             </label>
             <Select value={roomId} onValueChange={setRoomId}>
               <SelectTrigger>
-                <SelectValue
-                  placeholder={t('studioRental:admin.reservedUse.roomPlaceholder', {
-                    defaultValue: 'Select room',
-                  })}
-                />
+                <SelectValue placeholder={t('studioRental:admin.reservedUse.roomPlaceholder')} />
               </SelectTrigger>
               <SelectContent>
                 {(rooms?.data ?? []).map(room => (
@@ -138,14 +125,14 @@ export function InternalReservedUsePanel() {
 
           <div>
             <label className='text-xs font-medium uppercase text-muted-foreground'>
-              {t('studioRental:admin.reservedUse.startAt', { defaultValue: 'Start' })}
+              {t('studioRental:admin.reservedUse.startAt')}
             </label>
             <Input type='datetime-local' value={startAt} onChange={event => setStartAt(event.target.value)} />
           </div>
 
           <div>
             <label className='text-xs font-medium uppercase text-muted-foreground'>
-              {t('studioRental:admin.reservedUse.endAt', { defaultValue: 'End' })}
+              {t('studioRental:admin.reservedUse.endAt')}
             </label>
             <Input type='datetime-local' value={endAt} onChange={event => setEndAt(event.target.value)} />
           </div>
@@ -161,30 +148,20 @@ export function InternalReservedUsePanel() {
             disabled={!roomId || !startAt || !endAt || isCreatingInternalReservedUse}
           >
             {isCreatingInternalReservedUse
-              ? t('studioRental:admin.reservedUse.creating', { defaultValue: 'Creating...' })
-              : t('studioRental:admin.reservedUse.create', { defaultValue: 'Create Reserved Use' })}
+              ? t('studioRental:admin.reservedUse.creating')
+              : t('studioRental:admin.reservedUse.create')}
           </Button>
         </div>
       </div>
 
       {isLoadingInternalReservedUses ? (
-        <SpinnerLoader
-          message={t('studioRental:admin.reservedUse.loading', {
-            defaultValue: 'Loading reserved uses...',
-          })}
-        />
+        <SpinnerLoader message={t('studioRental:admin.reservedUse.loading')} />
       ) : !internalReservedUses?.ok ? (
-        <p className='rounded-(--radius) bg-[hsl(var(--error-container))] px-3 py-2 text-sm text-alert'>
-          {t('studioRental:admin.reservedUse.loadError', {
-            defaultValue: 'Unable to load reserved-use events.',
-          })}
+        <p className='rounded-(--radius) bg-error-container px-3 py-2 text-sm text-alert'>
+          {t('studioRental:admin.reservedUse.loadError')}
         </p>
       ) : (internalReservedUses.data ?? []).length === 0 ? (
-        <p className='text-sm text-muted-foreground'>
-          {t('studioRental:admin.reservedUse.empty', {
-            defaultValue: 'No internal reserved-use events found.',
-          })}
-        </p>
+        <p className='text-sm text-muted-foreground'>{t('studioRental:admin.reservedUse.empty')}</p>
       ) : (
         <div className='space-y-2'>
           {(internalReservedUses.data ?? []).map(request => {
@@ -197,12 +174,12 @@ export function InternalReservedUsePanel() {
                   <div>
                     <p className='text-sm font-semibold text-foreground'>#{request.id.slice(0, 8)}</p>
                     <p className='text-xs text-muted-foreground'>
-                      {t('studioRental:admin.reservedUse.room', { defaultValue: 'Room' })}: {roomName}
+                      {t('studioRental:admin.reservedUse.room')}: {roomName}
                     </p>
                     <p className='text-xs text-muted-foreground'>
                       {firstSlot
-                        ? `${new Date(firstSlot.start_time).toLocaleString()} - ${new Date(firstSlot.end_time).toLocaleString()}`
-                        : t('studioRental:admin.reservedUse.noSlots', { defaultValue: 'No slots' })}
+                        ? `${formatDateTime(firstSlot.start_time, 'es')} - ${formatDateTime(firstSlot.end_time, 'es')}`
+                        : t('studioRental:admin.reservedUse.noSlots')}
                     </p>
                   </div>
 
@@ -211,11 +188,7 @@ export function InternalReservedUsePanel() {
                     variant='outlined'
                     size='small'
                     onClick={() => {
-                      const shouldCancel = window.confirm(
-                        t('studioRental:admin.reservedUse.cancelConfirm', {
-                          defaultValue: 'Cancel this internal reserved-use request?',
-                        }),
-                      );
+                      const shouldCancel = window.confirm(t('studioRental:admin.reservedUse.cancelConfirm'));
 
                       if (!shouldCancel) {
                         return;
@@ -225,7 +198,7 @@ export function InternalReservedUsePanel() {
                     }}
                     disabled={isCancelingInternalReservedUse}
                   >
-                    {t('studioRental:admin.reservedUse.cancel', { defaultValue: 'Cancel' })}
+                    {t('studioRental:admin.reservedUse.cancel')}
                   </Button>
                 </div>
               </div>

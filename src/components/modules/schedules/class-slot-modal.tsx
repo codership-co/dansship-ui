@@ -175,9 +175,7 @@ export function ClassSlotModal({
     if (daySlots.length === 0)
       return {
         isAvailable: false,
-        message: t('instructor:availability.noAvailabilityForDay', {
-          defaultValue: 'Instructor has no availability on this day',
-        }),
+        message: t('instructor:availability.noAvailabilityForDay'),
       };
 
     const formatTime = (t: string) => t.substring(0, 5);
@@ -189,14 +187,13 @@ export function ClassSlotModal({
     if (isAvailable) {
       return {
         isAvailable: true,
-        message: t('instructor:availability.available', { defaultValue: 'Instructor is available' }),
+        message: t('instructor:availability.available'),
       };
     }
 
     return {
       isAvailable: false,
       message: t('instructor:availability.notAvailableTime', {
-        defaultValue: 'Instructor not available at this time. Availability: {{slots}}',
         slots: daySlots.map(s => `${formatTime(s.start_time)} - ${formatTime(s.end_time)}`).join(', '),
       }),
     };
@@ -385,7 +382,7 @@ export function ClassSlotModal({
                 {watchInstructorId && watchInstructorId !== UNASSIGNED_INSTRUCTOR && isLoadingAvailability && (
                   <div className='flex items-center text-xs text-muted-foreground mt-1'>
                     <LuLoaderCircle className='w-3 h-3 mr-1 animate-spin' />
-                    {t('instructor:availability.checking', 'Checking availability...')}
+                    {t('instructor:availability.checking')}
                   </div>
                 )}
 

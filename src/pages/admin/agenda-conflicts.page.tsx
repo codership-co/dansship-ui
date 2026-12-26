@@ -129,23 +129,23 @@ function AdminAgendaConflictsPage() {
 
   return (
     <div className='mx-auto max-w-7xl px-4 py-8 space-y-4 pt-20'>
-      <header className='rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))] p-5'>
+      <header className='rounded-[calc(var(--radius)+4px)] bg-surface-container-low p-5'>
         <SectionHeading className='mb-0' title={t('admin:conflicts.title')} subtitle={t('admin:conflicts.subtitle')} />
 
         <div className='mt-4 grid gap-2 sm:grid-cols-3'>
-          <div className='rounded-[var(--radius)] bg-[hsl(var(--surface-container-highest))] px-3 py-2'>
+          <div className='rounded-[var(--radius)] bg-surface-container-highest px-3 py-2'>
             <p className='text-xs uppercase tracking-[0.06em] text-muted-foreground'>
               {t('admin:conflicts.metrics.high')}
             </p>
             <p className='text-xl font-semibold text-foreground'>{highCount}</p>
           </div>
-          <div className='rounded-[var(--radius)] bg-[hsl(var(--surface-container-highest))] px-3 py-2'>
+          <div className='rounded-[var(--radius)] bg-surface-container-highest px-3 py-2'>
             <p className='text-xs uppercase tracking-[0.06em] text-muted-foreground'>
               {t('admin:conflicts.metrics.medium')}
             </p>
             <p className='text-xl font-semibold text-foreground'>{mediumCount}</p>
           </div>
-          <div className='rounded-[var(--radius)] bg-[hsl(var(--surface-container-highest))] px-3 py-2'>
+          <div className='rounded-[var(--radius)] bg-surface-container-highest px-3 py-2'>
             <p className='text-xs uppercase tracking-[0.06em] text-muted-foreground'>
               {t('admin:conflicts.metrics.low')}
             </p>
@@ -154,7 +154,7 @@ function AdminAgendaConflictsPage() {
         </div>
       </header>
 
-      <section className='rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))] p-4'>
+      <section className='rounded-[calc(var(--radius)+4px)] bg-surface-container-low p-4'>
         <div className='grid gap-3 lg:grid-cols-5'>
           <div>
             <label className='text-xs font-medium uppercase tracking-[0.05em] text-muted-foreground'>
@@ -228,14 +228,14 @@ function AdminAgendaConflictsPage() {
       </section>
 
       <div className='grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
-        <section className='rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))] p-4'>
+        <section className='rounded-[calc(var(--radius)+4px)] bg-surface-container-low p-4'>
           <h2 className='text-primary'>{t('admin:conflicts.list.title')}</h2>
 
           <div className='mt-3 space-y-2'>
             {isLoadingAgendaEvents ? (
               <SpinnerLoader message={t('admin:conflicts.list.loading')} />
             ) : !agendaEventsList?.ok ? (
-              <div className='rounded-[var(--radius)] bg-[hsl(var(--error-container))] px-3 py-2 text-sm text-destructive'>
+              <div className='rounded-[var(--radius)] bg-error-container px-3 py-2 text-sm text-destructive'>
                 <p>{t('admin:conflicts.list.error')}</p>
                 <Button
                   color='primary'
@@ -261,8 +261,8 @@ function AdminAgendaConflictsPage() {
                     onClick={() => setSelectedConflictId(conflict.id)}
                     className={`w-full rounded-(--radius) px-3 py-2 text-left transition ${
                       isSelected
-                        ? 'bg-[hsl(var(--primary-container))] text-[hsl(var(--primary-foreground))]'
-                        : 'bg-[hsl(var(--surface-container-highest))] hover:bg-[hsl(var(--surface-container))]'
+                        ? 'bg-primary-container text-primary-foreground'
+                        : 'bg-surface-container-highest hover:bg-surface-container'
                     }`}
                   >
                     <p className='text-xs uppercase tracking-[0.06em]'>
@@ -280,14 +280,14 @@ function AdminAgendaConflictsPage() {
           </div>
         </section>
 
-        <aside className='rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))] p-4'>
+        <aside className='rounded-[calc(var(--radius)+4px)] bg-surface-container-low p-4'>
           <h2 className='text-primary'>{t('admin:conflicts.detail.title')}</h2>
 
           {!selectedConflict ? (
             <p className='mt-3 text-sm text-muted-foreground'>{t('admin:conflicts.detail.empty')}</p>
           ) : (
             <div className='mt-3 space-y-3'>
-              <div className='rounded-[var(--radius)] bg-[hsl(var(--surface-container-highest))] p-3 text-sm'>
+              <div className='rounded-[var(--radius)] bg-surface-container-highest p-3 text-sm'>
                 <p>
                   <span className='font-semibold text-primary'>{t('admin:conflicts.detail.room')}:</span>{' '}
                   {roomNameById[selectedConflict.roomId] ?? selectedConflict.roomId}
@@ -303,7 +303,7 @@ function AdminAgendaConflictsPage() {
                 </p>
               </div>
 
-              <div className='space-y-2 rounded-[var(--radius)] bg-[hsl(var(--surface-container-highest))] p-3 text-sm'>
+              <div className='space-y-2 rounded-[var(--radius)] bg-surface-container-highest p-3 text-sm'>
                 {selectedConflict.events.map(event => (
                   <div key={`${event.source_id}-${event.start_time}`}>
                     <p className='font-semibold text-primary'>{t(`admin:agenda.types.${event.event_type}`)}</p>

@@ -221,6 +221,8 @@
       "saveFailed": "No pudimos guardar el envío del regalo. Intenta de nuevo.",
       "cancelled": "no se envió: el regalo se reclamó antes",
       "soon": "en la próxima hora"
-    }
+    },
+    "noLongerPending": "El pago de esta orden ya fue revisado.",
+    "openQueue": "Ir a Pagos"
   }
 }

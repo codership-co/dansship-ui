@@ -260,7 +260,7 @@ export function RentalPricingPanel() {
       {selectedRoom ? (
         <div className='space-y-4'>
           {!roomPricingConfigured ? (
-            <p className='rounded-(--radius) bg-[hsl(var(--surface-container-highest))] p-3 text-sm text-muted-foreground'>
+            <p className='rounded-(--radius) bg-surface-container-highest p-3 text-sm text-muted-foreground'>
               {t('studioRental:admin.pricing.roomPriceRequired')}
             </p>
           ) : null}
@@ -293,7 +293,7 @@ export function RentalPricingPanel() {
                     return (
                       <div
                         key={resource.id}
-                        className='space-y-2 rounded-(--radius) bg-[hsl(var(--surface-container-highest))] p-3 text-sm'
+                        className='space-y-2 rounded-(--radius) bg-surface-container-highest p-3 text-sm'
                       >
                         <p>
                           {resource.label?.trim()

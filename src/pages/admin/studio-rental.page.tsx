@@ -61,29 +61,26 @@ function AdminStudioRentalPage() {
       <SectionHeading title={t('studioRental:admin.title')} subtitle={t('studioRental:admin.subtitle')} />
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className='w-full'>
-        <TabsList className='mb-4 max-w-full justify-start overflow-x-auto overflow-y-hidden bg-[hsl(var(--surface-container-low))]'>
+        <TabsList className='mb-4 max-w-full justify-start overflow-x-auto overflow-y-hidden bg-surface-container-low'>
           <TabsTrigger value='pricing'>{t('studioRental:admin.tabs.pricing')}</TabsTrigger>
           <TabsTrigger value='blocks'>{t('studioRental:admin.tabs.blocks')}</TabsTrigger>
           <TabsTrigger value='reserved-use'>{t('studioRental:admin.tabs.reservedUse')}</TabsTrigger>
         </TabsList>
 
-        <TabsContent
-          value='reserved-use'
-          className='rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))] p-6'
-        >
+        <TabsContent value='reserved-use' className='rounded-[calc(var(--radius)+4px)] bg-surface-container-low p-6'>
           <InternalReservedUsePanel />
         </TabsContent>
 
         <TabsContent
           value='blocks'
-          className='space-y-4 rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))] p-6'
+          className='space-y-4 rounded-[calc(var(--radius)+4px)] bg-surface-container-low p-6'
         >
           <AvailabilityBlocksPanel />
         </TabsContent>
 
         <TabsContent
           value='pricing'
-          className='space-y-4 rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))] p-6'
+          className='space-y-4 rounded-[calc(var(--radius)+4px)] bg-surface-container-low p-6'
         >
           <RentalPricingPanel />
         </TabsContent>
