@@ -107,7 +107,7 @@ export function EventSessionsPanel({ event, rooms }: EventSessionsPanelProps) {
   };
 
   return (
-    <section className='grid gap-4 rounded-2xl border p-4'>
+    <section className='grid grid-cols-1 gap-4 rounded-2xl border p-4'>
       <h2 className='m-0 text-lg font-semibold'>{t('eventos:admin.sessionsTitle')}</h2>
       <ul className='grid gap-2'>
         {sessions.map(session => (
@@ -162,7 +162,7 @@ export function EventSessionsPanel({ event, rooms }: EventSessionsPanelProps) {
           </Button>
         </div>
       </form>
-      <div className='grid gap-3 md:grid-cols-3'>
+      <div className='grid grid-cols-1 gap-3 md:grid-cols-3'>
         <Label className='grid gap-1'>
           {t('eventos:admin.weekday')}
           <select
@@ -197,7 +197,7 @@ export function EventSessionsPanel({ event, rooms }: EventSessionsPanelProps) {
           {t('eventos:admin.excludedDates')}
           <Input value={excludedDates} onChange={event => setExcludedDates(event.target.value)} />
         </Label>
-        <div className='flex items-end gap-2'>
+        <div className='flex flex-wrap items-end gap-2'>
           <Button color='primary' variant='outlined' type='button' onClick={() => void previewSeries()}>
             {t('eventos:admin.previewSeries')}
           </Button>

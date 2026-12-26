@@ -13,7 +13,7 @@ import { FEATURE_FLAG, SecurityGuard, useOrPermissions } from '@contexts';
 import { DANSSHIP_ERROR_CODE, DansshipAPI, DansshipAPIError, ScheduledClass, type ScheduleWeek } from '@core/api';
 import { PageURLS } from '@core/constants';
 import { AdminPermissions, PERMISSION } from '@core/permissions';
-import { useClasses, usePromise, useRooms, useSchedules } from '@hooks';
+import { useClasses, useDateLocale, usePromise, useRooms, useSchedules } from '@hooks';
 
 interface ClassSlotFormData {
   class_definition_id: string;
@@ -51,6 +51,7 @@ function toUtcWeekRange(weekStartDate: string) {
 
 function AdminScheduleBuilderPage() {
   const { t } = useTranslation();
+  const locale = useDateLocale();
   const canCancelPublishedClass = useOrPermissions([PERMISSION.SCHEDULED_CLASS_CANCEL]);
   const canManageFullSchedule = useOrPermissions([PERMISSION.SCHEDULE_MANAGE]);
   const canEditDraftSchedule = useOrPermissions([PERMISSION.SCHEDULE_DRAFT_CREATE, PERMISSION.SCHEDULE_MANAGE]);
@@ -341,18 +342,18 @@ function AdminScheduleBuilderPage() {
 
   return (
     <div className='max-w-350 mx-auto py-8 px-4 pt-20'>
-      <div className='flex justify-between items-end mb-8'>
+      <div className='mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between'>
         <SectionHeading
           className='mb-0'
           title={t('schedules:builderTitle')}
           subtitle={t('schedules:builderSubtitle')}
         />
-        <div className='flex items-center space-x-4'>
+        <div className='flex items-center justify-between gap-4 md:justify-end'>
           <Button color='primary' variant='outlined' forIcon onClick={() => setCurrentDate(subWeeks(currentDate, 1))}>
             <LuChevronLeft className='h-4 w-4' />
           </Button>
           <div className='text-lg font-medium w-48 text-center'>
-            {t('schedules:weekOf')} {format(currentDate, 'MMM d, yyyy')}
+            {t('schedules:weekOf')} {format(currentDate, 'd MMM yyyy', { locale })}
           </div>
           <Button color='primary' variant='outlined' forIcon onClick={() => setCurrentDate(addWeeks(currentDate, 1))}>
             <LuChevronRight className='h-4 w-4' />
@@ -366,7 +367,7 @@ function AdminScheduleBuilderPage() {
         </div>
       ) : (
         <div className='space-y-4'>
-          <div className='flex justify-between items-center bg-gray-50 p-4 rounded-lg border border-gray-200'>
+          <div className='flex flex-wrap items-center justify-between gap-3 bg-gray-50 p-4 rounded-lg border border-gray-200'>
             <div>
               <span className='font-semibold text-gray-700 mr-4'>{t('schedules:statusLabel')}</span>
               <span
@@ -377,11 +378,11 @@ function AdminScheduleBuilderPage() {
                 ${!weekStatus ? 'bg-blue-100 text-blue-800' : ''}
               `}
               >
-                {weekStatus || 'New'}
+                {t(`schedules:weekStatus.${weekStatus ?? 'new'}`)}
               </span>
             </div>
 
-            <div className='flex items-center gap-3'>
+            <div className='flex flex-wrap items-center gap-3'>
               <div className='flex items-center gap-2'>
                 <span className='text-xs font-medium text-gray-600'>{t('schedules:dayWidth')}</span>
                 <Button

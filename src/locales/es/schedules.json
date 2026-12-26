@@ -119,5 +119,11 @@
       "blockedSpace": "Espacio bloqueado",
       "event": "Evento"
     }
+  },
+  "weekStatus": {
+    "draft": "Borrador",
+    "published": "Publicado",
+    "archived": "Archivado",
+    "new": "Nuevo"
   }
 }

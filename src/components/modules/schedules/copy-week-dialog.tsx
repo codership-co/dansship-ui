@@ -19,6 +19,7 @@ import {
   type ScheduleWeek,
   type WeekCopyConflict,
 } from '@core/api';
+import { useDateLocale } from '@hooks';
 
 interface CopyWeekDialogProps {
   open: boolean;
@@ -58,6 +59,7 @@ export function CopyWeekDialog({
   onSuccess,
 }: CopyWeekDialogProps) {
   const { t } = useTranslation();
+  const locale = useDateLocale();
   const [sourceWeekId, setSourceWeekId] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
@@ -97,11 +99,11 @@ export function CopyWeekDialog({
 
   const destinationLabel = useMemo(() => {
     try {
-      return format(parseISO(destinationWeekStart), 'MMM d, yyyy');
+      return format(parseISO(destinationWeekStart), 'd MMM yyyy', { locale });
     } catch {
       return destinationWeekStart;
     }
-  }, [destinationWeekStart]);
+  }, [destinationWeekStart, locale]);
 
   const handleConfirm = async () => {
     if (!sourceWeekId) {
@@ -183,7 +185,7 @@ export function CopyWeekDialog({
           <li key={`${conflict.source_class_id}-${conflict.conflict_type}-${conflict.start_time}`}>
             {t('schedules:copyWeek.conflictItem', {
               type: conflictTypeLabel(conflict.conflict_type),
-              time: format(parseISO(conflict.start_time), 'MMM d, HH:mm'),
+              time: format(parseISO(conflict.start_time), 'd MMM, HH:mm', { locale }),
               message: conflict.message,
             })}
           </li>
@@ -223,7 +225,8 @@ export function CopyWeekDialog({
               ) : (
                 selectableWeeks.map(week => (
                   <option key={week.id} value={week.id}>
-                    {format(parseISO(week.week_start_date), 'MMM d, yyyy')} ({week.status})
+                    {format(parseISO(week.week_start_date), 'd MMM yyyy', { locale })} (
+                    {t(`schedules:weekStatus.${week.status}`)})
                   </option>
                 ))
               )}
