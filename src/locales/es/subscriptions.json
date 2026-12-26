@@ -101,7 +101,7 @@
   "totalDue": "Total a Pagar",
   "walletApplied": "Saldo de billetera aplicado",
   "amountToCharge": "Monto a pagar",
-  "walletFullyCoveredNote": "Tu billetera cubre el total. Solo confirma para activar el plan.",
+  "walletFullyCoveredNote": "Tu billetera cubre el total. Solo confirma.",
   "confirmWalletPurchase": "Confirmar compra con billetera",
   "processing": "Procesando...",
   "confirmPurchase": "Confirmar Compra",

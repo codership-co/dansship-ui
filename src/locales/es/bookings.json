@@ -209,7 +209,9 @@
     "pay": "Pagar",
     "payDeposit": "Pagar anticipo",
     "payNextInstallment": "Pagar siguiente cuota",
+    "payAmount": "{{action}} · {{amount}}",
     "paymentSent": "Recibimos tu comprobante. Lo revisamos y te avisamos.",
+    "paymentCovered": "Tu billetera cubrió el total. Tu inscripción quedó pagada.",
     "payFailed": "No pudimos abrir el pago.",
     "installmentStatus": {
       "pending": "Pendiente",

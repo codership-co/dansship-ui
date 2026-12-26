@@ -20,6 +20,7 @@ interface NextReservationHeroProps {
   item: ReservationItem;
   isCancelDisabled?: boolean;
   onCancelClass: (booking: MyBooking) => void;
+  onEventPaid?: () => void;
 }
 
 function formatCountdownLabel(startTime: string, t: Translate) {
@@ -123,7 +124,7 @@ function GenericHero({
   );
 }
 
-export function NextReservationHero({ item, isCancelDisabled, onCancelClass }: NextReservationHeroProps) {
+export function NextReservationHero({ item, isCancelDisabled, onCancelClass, onEventPaid }: NextReservationHeroProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
@@ -132,7 +133,7 @@ export function NextReservationHero({ item, isCancelDisabled, onCancelClass }: N
   }
 
   if (item.kind === 'participation') {
-    return <ParticipationReservationCard row={item.participation} />;
+    return <ParticipationReservationCard row={item.participation} onPaid={onEventPaid} />;
   }
 
   if (item.kind === 'event') {

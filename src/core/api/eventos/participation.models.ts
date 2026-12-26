@@ -534,7 +534,7 @@ export interface MyParticipationRow {
   issues_entry_qr: boolean;
   installments?: Array<SignupInstallmentView>;
   pay_action?: ParticipationPayAction;
-  /** The installments "Pagar" opens and their amount. Null without a payment plan or with nothing to pay. */
+  /** What "Pagar" charges: the installments of a plan, or the whole signup (no `sequences`). Null with nothing to pay. */
   next_payment?: NextPaymentView | null;
   /** A signup with acts: its live acts. */
   acts?: Array<MyActRow>;

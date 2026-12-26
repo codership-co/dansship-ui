@@ -25,5 +25,5 @@ export const useSignupPayment = (row: MyParticipationRow) => {
     [row, usesInstallments],
   );
 
-  return { openPayment, usesInstallments };
+  return { openPayment };
 };

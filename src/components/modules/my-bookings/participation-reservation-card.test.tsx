@@ -186,16 +186,20 @@ describe('ParticipationReservationCard', () => {
   });
 
   it.each([
-    ['pay_deposit', [{ sequence: 1, due_date: '2026-11-20', amount: '532000', status: 'pending' }], 'Pagar anticipo'],
+    [
+      'pay_deposit',
+      [{ sequence: 1, due_date: '2026-11-20', amount: '532000', status: 'pending' }],
+      'Pagar anticipo · $\u00a0532.000',
+    ],
     [
       'pay',
       [
         { sequence: 1, due_date: '2026-11-20', amount: '532000', status: 'paid' },
         { sequence: 2, due_date: '2026-12-19', amount: '532000', status: 'pending' },
       ],
-      'Pagar siguiente cuota',
+      'Pagar siguiente cuota · $\u00a0532.000',
     ],
-    ['pay', [], 'Pagar'],
+    ['pay', [], 'Pagar · $\u00a0532.000'],
   ] as const)('offers the "%s" action as "%s"', (payAction, installments, label) => {
     render(
       <MemoryRouter>
@@ -205,7 +209,7 @@ describe('ParticipationReservationCard', () => {
             status: 'pending_payment',
             pay_action: payAction,
             installments: [...installments],
-            next_payment: installments.length ? { sequences: [installments.length], amount: '532000' } : null,
+            next_payment: { sequences: installments.length ? [installments.length] : [], amount: '532000' },
           }}
         />
       </MemoryRouter>,

@@ -48,7 +48,13 @@ const paymentForms: Array<[string, ReactNode]> = [
     'event signup',
     <SignupPayActions
       key='signup'
-      row={{ pay_action: 'pay', installments: [] } as unknown as ComponentProps<typeof SignupPayActions>['row']}
+      row={
+        {
+          pay_action: 'pay',
+          installments: [],
+          next_payment: { sequences: [], amount: '1000' },
+        } as unknown as ComponentProps<typeof SignupPayActions>['row']
+      }
     />,
   ],
   [
