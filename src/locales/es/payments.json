@@ -32,6 +32,7 @@
   "planFallback": "Plan",
   "userLabel": "Usuario",
   "proofLabel": "Comprobante",
+  "proofUploadHint": "Si subes el comprobante ahora, revisamos el pago más rápido.",
   "uploadProof": "Subir comprobante",
   "replaceProof": "Reemplazar comprobante",
   "proofPreviewAlt": "Vista previa del comprobante",

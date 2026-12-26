@@ -1,4 +1,4 @@
-import type { ListEnvelope, Order, Product } from './merch.models';
+import type { ListEnvelope, Order, OrderQuote, Product } from './merch.models';
 
 export function toNumber(value: unknown, fallback = 0): number {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
@@ -28,6 +28,17 @@ export function normalizeOrder(order: Order): Order {
       ...item,
       quantity: Math.max(0, Math.trunc(toNumber(item.quantity))),
       unit_price: toNumber(item.unit_price),
+    })),
+  };
+}
+
+export function normalizeOrderQuote(quote: OrderQuote): OrderQuote {
+  return {
+    total_amount: toNumber(quote.total_amount),
+    items: quote.items.map(line => ({
+      ...line,
+      unit_price: toNumber(line.unit_price),
+      line_total: toNumber(line.line_total),
     })),
   };
 }

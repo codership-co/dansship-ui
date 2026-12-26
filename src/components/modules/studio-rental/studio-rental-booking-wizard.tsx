@@ -25,6 +25,7 @@ import {
   toBogotaBoundary,
   WHOLE_ROOM,
 } from './studio-rental-helpers';
+import { StudioRentalPriceSummary } from './studio-rental-price-summary';
 
 import { CheckoutPaymentProofForm } from '@components/forms/checkout-payment-proof-form';
 import { FormStepperLayout } from '@components/layouts';
@@ -588,39 +589,7 @@ function WizardContent({ room, onClose }: { room: StudioRentalRoomOption; onClos
       {isLoadingPreview ? (
         <SpinnerLoader message={t('studioRental:browse.previewLoading')} />
       ) : preview ? (
-        <div className='space-y-2 rounded-xl bg-[hsl(var(--surface-container-highest))] p-4 text-sm'>
-          <p>
-            {t('studioRental:browse.baseAmount')}: {formatPrice(preview.base_amount, 'COP')}
-          </p>
-          <p>
-            {t('studioRental:browse.taxAmount')}: {formatPrice(preview.tax_amount, 'COP')}
-          </p>
-          <p>
-            {t('studioRental:browse.finalPrice')}: {formatPrice(preview.final_price, 'COP')}
-          </p>
-          {paymentOption === 'fifty_fifty' ? (
-            <>
-              <p className='pt-2 text-base font-semibold'>
-                {t('studioRental:browse.dueNow')}:{' '}
-                {formatPrice(
-                  preview.amount_to_charge > 0
-                    ? preview.amount_to_charge
-                    : (preview.deposit_amount ?? preview.final_price / 2),
-                  'COP',
-                )}
-              </p>
-              <p>
-                {t('studioRental:browse.balanceLater')}:{' '}
-                {formatPrice(preview.balance_amount ?? preview.final_price / 2, 'COP')}
-              </p>
-              <p className='text-xs text-muted-foreground'>{t('studioRental:browse.balanceDueHint')}</p>
-            </>
-          ) : (
-            <p className='pt-2 text-base font-semibold'>
-              {t('studioRental:browse.dueNow')}: {formatPrice(preview.amount_to_charge, 'COP')}
-            </p>
-          )}
-        </div>
+        <StudioRentalPriceSummary preview={preview} paymentOption={paymentOption} />
       ) : (
         <p className='text-sm text-muted-foreground'>{t('studioRental:browse.pricingBlocked')}</p>
       )}

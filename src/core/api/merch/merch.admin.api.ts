@@ -1,16 +1,18 @@
 import { HttpClient } from 'polpo-http-client';
 
-import { getEnvelopeItems, normalizeOrder, normalizeProduct } from './merch.helpers';
+import { getEnvelopeItems, normalizeOrder, normalizeOrderQuote, normalizeProduct } from './merch.helpers';
 
 import { DansshipAPIError } from '@core/api';
 
 import type {
+  CreateOrderItemPayload,
   CreateOrderPayload,
   CreateProductPayload,
   GetOrdersParams,
   GetProductsParams,
   Order,
   OrderListResponse,
+  OrderQuote,
   Product,
   ProductImageConfirmRequest,
   ProductImageUploadRequest,
@@ -122,6 +124,18 @@ export class MerchAdminApi {
         method: 'GET',
       },
       normalizeOrder,
+    );
+  }
+
+  /** Prices a cart without creating anything; the amounts are the ones to show. */
+  async quoteOrder(items: Array<CreateOrderItemPayload>) {
+    return this.httpClient.callNoError<OrderQuote, { items: Array<CreateOrderItemPayload> }>(
+      {
+        path: '/admin/merch/orders/quote',
+        method: 'POST',
+        data: { items },
+      },
+      normalizeOrderQuote,
     );
   }
 

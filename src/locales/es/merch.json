@@ -33,6 +33,7 @@
   "completeSale": "Completar Venta",
   "orderCreated": "Orden creada exitosamente",
   "cartTotal": "Total",
+  "retryQuote": "Volver a calcular",
   "ordersTitle": "Órdenes",
   "orderDetail": "Detalle de Orden",
   "orderStatus": {
@@ -52,7 +53,10 @@
     "productDeactivateFailed": "No se pudo desactivar el producto",
     "productReactivateFailed": "No se pudo reactivar el producto",
     "productImageUploadFailed": "No se pudo subir la imagen del producto",
+    "quoteFailed": "No pudimos calcular el total de la venta.",
+    "totalChanged": "Un precio cambió y la venta no se registró. Revisa el nuevo total y vuelve a completarla.",
     "orderCreateFailed": "No se pudo crear la orden",
+    "orderUnconfirmed": "No pudimos confirmar si la venta quedó registrada. Revisa las órdenes antes de volver a intentarlo.",
     "orderCancelFailed": "No se pudo cancelar la orden"
   }
 }

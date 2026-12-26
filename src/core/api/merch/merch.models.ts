@@ -104,6 +104,20 @@ export interface CreateOrderPayload {
   customer_id: string;
   items: Array<CreateOrderItemPayload>;
   payment_method_type: PaymentMethod;
+  /** The quoted total the seller saw; the API rejects the sale if it changed. */
+  expected_total: number;
+}
+
+export interface OrderQuoteLine {
+  product_id: string;
+  quantity: number;
+  unit_price: number;
+  line_total: number;
+}
+
+export interface OrderQuote {
+  items: Array<OrderQuoteLine>;
+  total_amount: number;
 }
 
 export interface CartItem {

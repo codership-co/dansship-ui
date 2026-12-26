@@ -21,7 +21,7 @@ interface POSCheckoutProps {
   onSelectCustomer: (customer: CustomerSearchUser) => void;
   selectedPaymentMethod: PaymentMethod;
   onSelectPaymentMethod: (method: PaymentMethod) => void;
-  cartTotal: number;
+  cartTotal: number | null;
   canSubmit: boolean;
   onSubmit: (proofFile?: File | null, proofUploadMode?: 'owner' | 'admin') => Promise<void>;
   isSubmitting?: boolean;
@@ -94,7 +94,7 @@ export function POSCheckout({
 
       <div className='flex items-center justify-between border-t pt-3'>
         <p className='font-semibold'>{t('merch:cartTotal')}</p>
-        <p className='text-lg font-bold'>{formatMerchPrice(cartTotal)}</p>
+        <p className='text-lg font-bold'>{cartTotal === null ? '—' : formatMerchPrice(cartTotal)}</p>
       </div>
 
       {canUploadProof ? (

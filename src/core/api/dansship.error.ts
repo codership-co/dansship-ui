@@ -168,6 +168,7 @@ export enum DANSSHIP_ERROR_CODE {
   MERCH_IMAGE_UPLOAD_FAILED = 'MERCH_IMAGE_UPLOAD_FAILED', // SYSTEM_ERROR = Product image upload failed |
   ORDER_NOT_FOUND = 'ORDER_NOT_FOUND', // RESOURCE_NOT_FOUND = Merch order does not exist |
   INVALID_ORDER_ITEMS = 'INVALID_ORDER_ITEMS', // VALIDATION_ERROR = Order items list is empty or invalid |
+  MERCH_TOTAL_CHANGED = 'MERCH_TOTAL_CHANGED', // CONFLICT = Prices changed since the cart was quoted |
   INSUFFICIENT_STOCK = 'INSUFFICIENT_STOCK', // CONFLICT = Product stock is insufficient to fulfill order |
   STOCK_DEPLETED_SINCE_ORDER = 'STOCK_DEPLETED_SINCE_ORDER', // CONFLICT = Product stock was depleted after order was placed but before payment confirmed |
   INVALID_ORDER_STATUS_TRANSITION = 'INVALID_ORDER_STATUS_TRANSITION', // CONFLICT = Order status transition is invalid (e.g., cannot cancel a completed order) |
@@ -434,6 +435,7 @@ export async function getResponseError(response: Response, message: string) {
 }
 
 const SKIP_API_ERROR_CODES = new Set<DANSSHIP_ERROR_CODE>([
+  DANSSHIP_ERROR_CODE.MERCH_TOTAL_CHANGED,
   DANSSHIP_ERROR_CODE.UNAUTHORIZED,
   DANSSHIP_ERROR_CODE.EMAIL_NOT_VERIFIED,
   DANSSHIP_ERROR_CODE.TEMP_PASSWORD_EXPIRED,
