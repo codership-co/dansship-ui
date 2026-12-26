@@ -8,6 +8,7 @@ import { SpinnerLoader } from '@components/loaders';
 import { FigureStatus, ProgressModal } from '@components/modules';
 import { Badge } from '@components/ui';
 import { FEATURE_FLAG, SecurityGuard } from '@contexts';
+import { PageURLS } from '@core/constants';
 import { useFigureDetails } from '@hooks';
 
 function FiguresDetailsPage() {
@@ -63,7 +64,7 @@ function FiguresDetailsPage() {
 
   return (
     <main className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 pt-20'>
-      <Link to='/figures'>
+      <Link to={PageURLS.figures}>
         <Button color='primary' variant='text' className='mb-6'>
           <LuChevronLeft className='h-5 w-5' />
           {t('figure:details.backToFigures')}
@@ -227,4 +228,6 @@ function FiguresDetailsPage() {
 
 export const SecureFiguresDetailsPage = SecurityGuard(FiguresDetailsPage, {
   featureFlags: [FEATURE_FLAG.areUserPagesEnabled, FEATURE_FLAG.isFiguresDetailsPageEnabled],
+  requiresAuth: true,
+  redirect: PageURLS.auth.login,
 });

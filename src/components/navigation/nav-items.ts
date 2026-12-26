@@ -1,7 +1,6 @@
 import { GrSchedules } from 'react-icons/gr';
 import {
   LuBellElectric,
-  LuBookImage,
   LuCalendarClock,
   LuCalendarHeart,
   LuDoorOpen,
@@ -74,9 +73,9 @@ export function getScheduleBuilderNavItem(t: Translate): NavItem {
 
 /**
  * Shared primary nav for desktop + mobile.
- * Guest: Classes → Plans → Figures
+ * Guest: Classes → Plans → Events
  * Signed-in: Mi Horario (instructor) → Classes → Bookings → Studio rental → Plans→subscription
- * Figuras/Progreso omitted when authenticated (not prod-ready).
+ * Figuras/Progreso need a session and are omitted from the menu until figures are loaded.
  */
 export function getPrimaryNavItems(
   t: Translate,
@@ -101,12 +100,6 @@ export function getPrimaryNavItems(
           label: t('nav:eventos'),
           featureFlags: [FEATURE_FLAG.isTalleresPageEnabled],
           icon: LuCalendarClock,
-        },
-        {
-          to: PageURLS.figures,
-          label: t('nav:menuFigures'),
-          featureFlags: [FEATURE_FLAG.isFiguresPageEnabled],
-          icon: LuBookImage,
         },
       ]
     : [

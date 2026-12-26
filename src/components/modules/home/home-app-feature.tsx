@@ -4,6 +4,7 @@ import { LuCalendar, LuHeart, LuSearch } from 'react-icons/lu';
 import { Link } from 'react-router';
 
 import { Section, SectionHeading } from '@components/containers';
+import { useAuth } from '@contexts';
 import { PageURLS } from '@core/constants';
 
 const progressFeatures = [
@@ -26,6 +27,7 @@ const progressFeatures = [
 
 export const HomeAppFeature = () => {
   const { t } = useTranslation();
+  const { isAuthenticated } = useAuth();
 
   return (
     <Section
@@ -71,11 +73,13 @@ export const HomeAppFeature = () => {
           })}
         </section>
 
-        <div className='flex flex-col gap-2.5 sm:max-w-90 sm:flex-row mt-8'>
-          <Link to={PageURLS.figures}>
-            <Button color='primary'>{t('home:stitch.progress.actions.viewAllFigures')}</Button>
-          </Link>
-        </div>
+        {isAuthenticated ? (
+          <div className='flex flex-col gap-2.5 sm:max-w-90 sm:flex-row mt-8'>
+            <Link to={PageURLS.figures}>
+              <Button color='primary'>{t('home:stitch.progress.actions.viewAllFigures')}</Button>
+            </Link>
+          </div>
+        ) : null}
       </div>
     </Section>
   );

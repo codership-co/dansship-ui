@@ -5,6 +5,7 @@ import {
   FiguresHeader,
 } from '@components/modules';
 import { FEATURE_FLAG, SecurityGuard } from '@contexts';
+import { PageURLS } from '@core/constants';
 import { useFigures } from '@hooks';
 
 function FiguresPage() {
@@ -32,4 +33,6 @@ function FiguresPage() {
 
 export const SecureFiguresPage = SecurityGuard(FiguresPage, {
   featureFlags: [FEATURE_FLAG.areUserPagesEnabled, FEATURE_FLAG.isFiguresPageEnabled],
+  requiresAuth: true,
+  redirect: PageURLS.auth.login,
 });
