@@ -1217,7 +1217,7 @@
   },
   "conflicts": {
     "title": "Cruces de horario",
-    "subtitle": "Revisa las salas con dos usos al mismo tiempo y resuélvelos.",
+    "subtitle": "Salas con dos usos al mismo tiempo. Mueve o cancela uno y el cruce sale de la lista.",
     "metrics": {
       "high": "Altos",
       "medium": "Medios",
@@ -1234,11 +1234,7 @@
       "room": "Sala",
       "allRooms": "Todas las salas",
       "severity": "Gravedad",
-      "all": "Todas",
-      "status": "Estado",
-      "open": "Abiertos",
-      "resolved": "Resueltos",
-      "allStatuses": "Todos"
+      "all": "Todas"
     },
     "list": {
       "title": "Lista de cruces",
@@ -1246,10 +1242,6 @@
       "error": "No pudimos revisar los cruces de horario.",
       "retry": "Reintentar",
       "empty": "No hay cruces con estos filtros."
-    },
-    "status": {
-      "resolved": "Resuelto",
-      "open": "Abierto"
     },
     "detail": {
       "title": "Detalle del cruce",
@@ -1259,8 +1251,6 @@
       "severity": "Gravedad"
     },
     "actions": {
-      "markOpen": "Marcar como abierto",
-      "resolve": "Marcar como resuelto",
       "openSource": "Abrir donde se creó"
     }
   },

@@ -70,7 +70,7 @@ describe('Admin agenda copy', () => {
     ]);
 
     expect(await screen.findByRole('heading', { name: 'Cruces de horario' })).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: /(Alta|Media|Baja) · Abierto/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Media/ })).toBeInTheDocument();
     expect(screen.getByText('Clase de estudio')).toBeInTheDocument();
     expect(screen.getByText('Renta externa')).toBeInTheDocument();
   });

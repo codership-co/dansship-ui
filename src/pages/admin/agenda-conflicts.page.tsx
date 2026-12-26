@@ -39,8 +39,6 @@ function AdminAgendaConflictsPage() {
   const [endDate, setEndDate] = useState(formatDateInput(nextWeek));
   const [roomId, setRoomId] = useState('all');
   const [severityFilter, setSeverityFilter] = useState<'all' | 'high' | 'medium' | 'low'>('all');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'resolved'>('open');
-  const [resolvedConflictIds, setResolvedConflictIds] = useState<Array<string>>([]);
   const [selectedConflictId, setSelectedConflictId] = useState<string | null>(null);
 
   const {
@@ -59,18 +57,8 @@ function AdminAgendaConflictsPage() {
   const conflicts = useMemo(() => buildAgendaConflicts(agendaEventsList?.data ?? []), [agendaEventsList?.data]);
 
   const filteredConflicts = useMemo(
-    () =>
-      conflicts.filter(conflict => {
-        const matchesSeverity = severityFilter === 'all' || conflict.severity === severityFilter;
-        const isResolved = resolvedConflictIds.includes(conflict.id);
-        const matchesStatus =
-          statusFilter === 'all' ||
-          (statusFilter === 'resolved' && isResolved) ||
-          (statusFilter === 'open' && !isResolved);
-
-        return matchesSeverity && matchesStatus;
-      }),
-    [conflicts, severityFilter, statusFilter, resolvedConflictIds],
+    () => conflicts.filter(conflict => severityFilter === 'all' || conflict.severity === severityFilter),
+    [conflicts, severityFilter],
   );
 
   useEffect(() => {
@@ -89,10 +77,9 @@ function AdminAgendaConflictsPage() {
 
   const selectedConflict = filteredConflicts.find(conflict => conflict.id === selectedConflictId) ?? null;
 
-  const openConflicts = conflicts.filter(conflict => !resolvedConflictIds.includes(conflict.id));
-  const highCount = openConflicts.filter(conflict => conflict.severity === 'high').length;
-  const mediumCount = openConflicts.filter(conflict => conflict.severity === 'medium').length;
-  const lowCount = openConflicts.filter(conflict => conflict.severity === 'low').length;
+  const highCount = conflicts.filter(conflict => conflict.severity === 'high').length;
+  const mediumCount = conflicts.filter(conflict => conflict.severity === 'medium').length;
+  const lowCount = conflicts.filter(conflict => conflict.severity === 'low').length;
 
   const roomNameById = useMemo(() => {
     const dictionary: Record<string, string> = {};
@@ -102,12 +89,6 @@ function AdminAgendaConflictsPage() {
 
     return dictionary;
   }, [rooms?.data]);
-
-  const toggleResolved = (conflictId: string) => {
-    setResolvedConflictIds(previous =>
-      previous.includes(conflictId) ? previous.filter(id => id !== conflictId) : [...previous, conflictId],
-    );
-  };
 
   const openSource = () => {
     if (!selectedConflict) {
@@ -124,8 +105,6 @@ function AdminAgendaConflictsPage() {
 
     navigate('/admin/studio-rental');
   };
-
-  const selectedIsResolved = selectedConflict ? resolvedConflictIds.includes(selectedConflict.id) : false;
 
   return (
     <div className='mx-auto max-w-7xl px-4 py-8 space-y-4 pt-20'>
@@ -155,7 +134,7 @@ function AdminAgendaConflictsPage() {
       </header>
 
       <section className='rounded-[calc(var(--radius)+4px)] bg-surface-container-low p-4'>
-        <div className='grid gap-3 lg:grid-cols-5'>
+        <div className='grid gap-3 lg:grid-cols-4'>
           <div>
             <label className='text-xs font-medium uppercase tracking-[0.05em] text-muted-foreground'>
               {t('admin:conflicts.filters.startDate')}
@@ -208,22 +187,6 @@ function AdminAgendaConflictsPage() {
               </SelectContent>
             </Select>
           </div>
-
-          <div>
-            <label className='text-xs font-medium uppercase tracking-[0.05em] text-muted-foreground'>
-              {t('admin:conflicts.filters.status')}
-            </label>
-            <Select value={statusFilter} onValueChange={value => setStatusFilter(value as 'all' | 'open' | 'resolved')}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value='all'>{t('admin:conflicts.filters.allStatuses')}</SelectItem>
-                <SelectItem value='open'>{t('admin:conflicts.filters.open')}</SelectItem>
-                <SelectItem value='resolved'>{t('admin:conflicts.filters.resolved')}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
         </div>
       </section>
 
@@ -251,7 +214,6 @@ function AdminAgendaConflictsPage() {
               <p className='text-sm text-muted-foreground'>{t('admin:conflicts.list.empty')}</p>
             ) : (
               filteredConflicts.map(conflict => {
-                const isResolved = resolvedConflictIds.includes(conflict.id);
                 const isSelected = selectedConflictId === conflict.id;
 
                 return (
@@ -266,8 +228,7 @@ function AdminAgendaConflictsPage() {
                     }`}
                   >
                     <p className='text-xs uppercase tracking-[0.06em]'>
-                      {t(`admin:conflicts.severity.${conflict.severity}`)} ·{' '}
-                      {isResolved ? t('admin:conflicts.status.resolved') : t('admin:conflicts.status.open')}
+                      {t(`admin:conflicts.severity.${conflict.severity}`)}
                     </p>
                     <p className='text-sm font-semibold'>{roomNameById[conflict.roomId] ?? conflict.roomId}</p>
                     <p className='text-xs'>
@@ -316,15 +277,7 @@ function AdminAgendaConflictsPage() {
               </div>
 
               <div className='flex flex-wrap gap-2'>
-                <Button
-                  color='primary'
-                  variant={selectedIsResolved ? 'outlined' : 'solid'}
-                  size='small'
-                  onClick={() => toggleResolved(selectedConflict.id)}
-                >
-                  {selectedIsResolved ? t('admin:conflicts.actions.markOpen') : t('admin:conflicts.actions.resolve')}
-                </Button>
-                <Button color='primary' variant='outlined' size='small' onClick={openSource}>
+                <Button color='primary' variant='solid' size='small' onClick={openSource}>
                   {t('admin:conflicts.actions.openSource')}
                 </Button>
               </div>
