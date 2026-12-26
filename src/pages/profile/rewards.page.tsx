@@ -62,6 +62,8 @@ function RewardsPage() {
 
         <TabsContent value='redeem'>
           <RewardsRedeemTab
+            needsPlan={!summary?.team}
+            onFailed={() => void reFetch()}
             onRedeemed={() => {
               void reFetch();
               openTab('history');

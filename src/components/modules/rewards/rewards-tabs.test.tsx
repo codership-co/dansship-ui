@@ -133,11 +133,15 @@ describe('RewardsSummaryTab', () => {
 });
 
 describe('RewardsRedeemTab', () => {
+  const onFailed = vi.fn();
+
+  afterEach(() => onFailed.mockReset());
+
   it('redeems a class with the cost on the screen, after confirming', async () => {
     vi.spyOn(DansshipAPI.rewards, 'getCatalog').mockResolvedValue(ok(catalog()));
     const redeem = vi.spyOn(DansshipAPI.rewards, 'redeem').mockResolvedValue(ok({}));
     const onRedeemed = vi.fn();
-    render(<RewardsRedeemTab onRedeemed={onRedeemed} />);
+    render(<RewardsRedeemTab needsPlan onRedeemed={onRedeemed} onFailed={onFailed} />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Canjear por 300 puntos' }));
     expect(screen.getByText('Te quedarán 50 puntos.')).toBeInTheDocument();
@@ -150,7 +154,7 @@ describe('RewardsRedeemTab', () => {
 
   it('blocks a product that costs more than the balance', async () => {
     vi.spyOn(DansshipAPI.rewards, 'getCatalog').mockResolvedValue(ok(catalog()));
-    render(<RewardsRedeemTab onRedeemed={vi.fn()} />);
+    render(<RewardsRedeemTab needsPlan onRedeemed={vi.fn()} onFailed={vi.fn()} />);
 
     expect(await screen.findByRole('button', { name: 'Termo: Canjear por 400 puntos' })).toBeDisabled();
     expect(screen.getByText('Te faltan 50 puntos')).toBeInTheDocument();
@@ -160,22 +164,67 @@ describe('RewardsRedeemTab', () => {
     const getCatalog = vi.spyOn(DansshipAPI.rewards, 'getCatalog').mockResolvedValue(ok(catalog()));
     vi.spyOn(DansshipAPI.rewards, 'redeem').mockResolvedValue({
       ok: false,
+      status: 409,
       data: null,
       error: { body: { error_code: 'REWARDS_COST_CHANGED' } },
     } as never);
     const onRedeemed = vi.fn();
-    render(<RewardsRedeemTab onRedeemed={onRedeemed} />);
+    render(<RewardsRedeemTab needsPlan onRedeemed={onRedeemed} onFailed={onFailed} />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Canjear por 300 puntos' }));
     fireEvent.click(screen.getByRole('button', { name: 'Canjear' }));
 
     await waitFor(() => expect(getCatalog).toHaveBeenCalledTimes(2));
     expect(onRedeemed).not.toHaveBeenCalled();
+    expect(onFailed).toHaveBeenCalled();
+  });
+
+  it('retries with the same id when the answer was lost, even after closing the dialog', async () => {
+    vi.spyOn(DansshipAPI.rewards, 'getCatalog').mockResolvedValue(ok(catalog()));
+    const lost = { ok: false, status: 0, data: null, error: {} } as never;
+    const redeem = vi
+      .spyOn(DansshipAPI.rewards, 'redeem')
+      .mockResolvedValueOnce(lost)
+      .mockResolvedValueOnce(lost)
+      .mockResolvedValue(ok({}));
+    const onRedeemed = vi.fn();
+    render(<RewardsRedeemTab needsPlan onRedeemed={onRedeemed} onFailed={onFailed} />);
+    const open = async () => fireEvent.click(await screen.findByRole('button', { name: 'Canjear por 300 puntos' }));
+    const accept = async () => {
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Canjear' })).toBeEnabled());
+      fireEvent.click(screen.getByRole('button', { name: 'Canjear' }));
+    };
+
+    await open();
+    await accept();
+    await waitFor(() => expect(redeem).toHaveBeenCalledTimes(1));
+    await accept();
+    await waitFor(() => expect(redeem).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Volver' })).toBeEnabled());
+    fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
+    expect(onFailed).toHaveBeenCalledTimes(1);
+    await open();
+    await accept();
+
+    await waitFor(() => expect(onRedeemed).toHaveBeenCalled());
+    expect(new Set(redeem.mock.calls.map(([payload]) => payload.request_id)).size).toBe(1);
+  });
+
+  it.each([
+    [true, true, /Por ahora no hay clases/],
+    [true, false, /último plan pagado/],
+    [false, false, /Por ahora no hay clases/],
+  ])('explains why there is no class (needs plan %s, has plan %s)', async (needsPlan, hasPlan, text) => {
+    const offer = { ...catalog().class_offer!, classes: [], limited_by_plan: hasPlan };
+    vi.spyOn(DansshipAPI.rewards, 'getCatalog').mockResolvedValue(ok(catalog({ class_offer: offer })));
+    render(<RewardsRedeemTab needsPlan={needsPlan} onRedeemed={vi.fn()} onFailed={vi.fn()} />);
+
+    expect(await screen.findByText(text)).toBeInTheDocument();
   });
 
   it('offers only merch when there is no class for this person', async () => {
     vi.spyOn(DansshipAPI.rewards, 'getCatalog').mockResolvedValue(ok(catalog({ class_offer: null })));
-    render(<RewardsRedeemTab onRedeemed={vi.fn()} />);
+    render(<RewardsRedeemTab needsPlan onRedeemed={vi.fn()} onFailed={vi.fn()} />);
 
     expect(await screen.findByText(/tus puntos son para merch/)).toBeInTheDocument();
     expect(screen.queryByText('Una clase')).not.toBeInTheDocument();

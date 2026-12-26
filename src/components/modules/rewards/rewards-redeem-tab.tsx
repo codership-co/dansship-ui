@@ -1,5 +1,5 @@
 import { Button } from 'polpo/components';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
@@ -13,14 +13,29 @@ import { useCallablePromise, usePromise } from '@hooks';
 
 type Choice = { kind: 'class'; offer: RewardClassOffer } | { kind: 'merch'; offer: RedeemableProduct };
 
-/** «Canjear»: a class and the merch this person can get. `onRedeemed` runs after a successful redemption. */
-export function RewardsRedeemTab({ onRedeemed }: { onRedeemed: () => void }) {
+interface RewardsRedeemTabProps {
+  /** Students need a paid plan to redeem a class; the team does not. */
+  needsPlan: boolean;
+  onRedeemed: () => void;
+  /** The redemption failed, so the balance on the screen may be old. */
+  onFailed: () => void;
+}
+
+const choiceKey = (choice: Choice) => (choice.kind === 'merch' ? choice.offer.id : 'class');
+
+/** «Canjear»: a class and the merch this person can get. */
+export function RewardsRedeemTab({ needsPlan, onRedeemed, onFailed }: Readonly<RewardsRedeemTabProps>) {
   const { t, i18n } = useTranslation();
   const [choice, setChoice] = useState<Choice | null>(null);
   const { response, isLoading, reFetch } = usePromise(() => DansshipAPI.rewards.getCatalog());
   const { call: redeem, isLoading: isRedeeming } = useCallablePromise((payload: CreateRedemptionPayload) =>
     DansshipAPI.rewards.redeem(payload),
   );
+  /*
+   * Attempts whose answer never arrived. The API may have charged them, so a
+   * retry sends the same id and gets that redemption instead of a new one.
+   */
+  const unconfirmedIds = useRef(new Map<string, string>());
   const catalog = response?.ok ? response.data : null;
 
   if (!catalog) {
@@ -38,27 +53,48 @@ export function RewardsRedeemTab({ onRedeemed }: { onRedeemed: () => void }) {
     );
   }
 
+  const reload = () => {
+    void reFetch();
+    onFailed();
+  };
+
   const confirm = async () => {
     if (!choice) return;
 
-    const { ok, error } = await redeem({
+    const key = choiceKey(choice);
+    const requestId = unconfirmedIds.current.get(key) ?? crypto.randomUUID();
+    const { ok, error, status } = await redeem({
       kind: choice.kind,
       expected_points: choice.offer.points_cost,
-      request_id: crypto.randomUUID(),
+      request_id: requestId,
       ...(choice.kind === 'merch' ? { product_id: choice.offer.id } : {}),
     });
 
+    if (!ok && (status === 0 || status >= 500)) {
+      unconfirmedIds.current.set(key, requestId);
+      toast.error(t('rewards:errors.unconfirmed'));
+
+      return;
+    }
+
+    unconfirmedIds.current.delete(key);
     setChoice(null);
 
     if (!ok) {
       toast.error(rewardErrorText(i18n, error, 'rewards:errors.generic'));
-      void reFetch();
+      reload();
 
       return;
     }
 
     toast.success(t(`rewards:redeemed.${choice.kind}`));
     onRedeemed();
+  };
+
+  const closeDialog = () => {
+    if (choice && unconfirmedIds.current.has(choiceKey(choice))) reload();
+
+    setChoice(null);
   };
 
   const { class_offer: classOffer, products } = catalog;
@@ -152,7 +188,7 @@ export function RewardsRedeemTab({ onRedeemed }: { onRedeemed: () => void }) {
       <ConfirmDialog
         open={choice !== null}
         onOpenChange={open => {
-          if (!open) setChoice(null);
+          if (!open) closeDialog();
         }}
         onConfirm={confirm}
         title={t('rewards:confirm.title', { count: choice?.offer.points_cost ?? 0 })}
@@ -166,7 +202,9 @@ export function RewardsRedeemTab({ onRedeemed }: { onRedeemed: () => void }) {
   );
 
   function classRule(offer: RewardClassOffer) {
-    if (!offer.classes.length) return t('rewards:catalog.classNone');
+    if (!offer.classes.length) {
+      return t(needsPlan && !offer.limited_by_plan ? 'rewards:catalog.classNoPlan' : 'rewards:catalog.classEmpty');
+    }
 
     return offer.limited_by_plan
       ? t('rewards:catalog.classByPlan', { count: offer.validity_days })

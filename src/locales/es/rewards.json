@@ -94,7 +94,8 @@
     "class": "Una clase",
     "classByPlan": "Las clases que puedes elegir dependen de tu último plan pagado. Tienes {{count}} días para tomarla desde que la canjeas.",
     "classAny": "Tienes {{count}} días para tomarla desde que la canjeas.",
-    "classNone": "La clase corresponde a tu último plan pagado. Cuando tengas uno, aquí verás cuáles puedes elegir.",
+    "classEmpty": "Por ahora no hay clases para canjear. Tus puntos se siguen sumando.",
+    "classNoPlan": "La clase corresponde a tu último plan pagado. Cuando tengas uno, aquí verás cuáles puedes elegir.",
     "choose": "Puedes elegir:",
     "missing_one": "Te falta {{count}} punto",
     "missing_other": "Te faltan {{count}} puntos",
@@ -162,6 +163,7 @@
     "expiry": "Vencieron tus puntos de {{year}}"
   },
   "errors": {
+    "unconfirmed": "No pudimos confirmar el canje. Intenta de nuevo: tus puntos no se descuentan dos veces.",
     "generic": "No pudimos hacer el canje. Intenta de nuevo.",
     "cancel": "No pudimos cancelar el canje. Intenta de nuevo."
   },
