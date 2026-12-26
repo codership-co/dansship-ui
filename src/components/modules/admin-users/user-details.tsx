@@ -274,7 +274,7 @@ export function UserDetails({ user, isLoading, hasError }: UserDetailsProps) {
               user.roles.map(role => (
                 <span
                   key={role}
-                  className='rounded-(--radius) bg-[hsl(var(--surface-container-highest))] px-2 py-1 text-sm text-foreground'
+                  className='rounded-(--radius) bg-surface-container-highest px-2 py-1 text-sm text-foreground'
                 >
                   {role}
                 </span>

@@ -57,7 +57,7 @@ export const FigureCatalogResults = ({
 
   return (
     <section className='min-w-0 flex-1'>
-      <div className='mb-6 flex items-end justify-between border-b border-[hsl(var(--surface-container))] pb-3'>
+      <div className='mb-6 flex items-end justify-between border-b border-surface-container-highest pb-3'>
         <p className='font-label text-xs font-medium uppercase tracking-widest text-muted-foreground sm:text-sm'>
           {t('browse:catalog.resultsFound', {
             count: total,
@@ -120,9 +120,7 @@ export const FigureCatalogResults = ({
       )}
 
       {!hasMore && figures.length > 0 && (
-        <div className='py-8 text-center text-muted-foreground'>
-          {t('browse:noMoreResults', 'No more figures to load')}
-        </div>
+        <div className='py-8 text-center text-muted-foreground'>{t('browse:noMoreResults')}</div>
       )}
     </section>
   );

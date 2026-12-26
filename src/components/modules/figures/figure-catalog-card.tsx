@@ -15,10 +15,10 @@ export const catalogCardDifficultyBadgeVariants = cva(
   {
     variants: {
       level: {
-        basic: 'bg-[hsl(var(--surface-container-highest)/0.9)] text-primary',
-        intermediate: 'bg-[hsl(var(--secondary-container)/0.9)] text-secondary',
-        'intermediate-advance': 'bg-[hsl(var(--tertiary-container)/0.9)] text-[hsl(var(--on-tertiary-container))]',
-        advance: 'bg-[hsl(var(--error)/0.9)] text-[hsl(var(--on-error))]',
+        basic: 'bg-surface-container-highest text-primary',
+        intermediate: 'bg-primary-200 text-primary',
+        'intermediate-advance': 'bg-primary text-primary-foreground',
+        advance: 'bg-primary text-primary-foreground',
       },
     },
     defaultVariants: {
@@ -37,8 +37,8 @@ export const FigureCatalogCard = ({ figure }: FigureCatalogCardProps) => {
 
   return (
     <Link to={PageURLS.figuresById(figure.id)} className='block h-full'>
-      <article className='group flex h-full flex-col overflow-hidden rounded-xl border border-accent/20 bg-[hsl(var(--surface-container-lowest))] shadow-[0_8px_30px_-12px_rgba(88,47,89,0.08)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-15px_rgba(88,47,89,0.16)]'>
-        <div className='relative aspect-4/5 overflow-hidden bg-[hsl(var(--surface-container-low))]'>
+      <article className='group flex h-full flex-col overflow-hidden rounded-xl border border-accent/20 bg-surface-container-low shadow-[0_8px_30px_-12px_rgba(88,47,89,0.08)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-15px_rgba(88,47,89,0.16)]'>
+        <div className='relative aspect-4/5 overflow-hidden bg-surface-container'>
           {imageUrl ? (
             <img
               src={imageUrl}
@@ -47,7 +47,7 @@ export const FigureCatalogCard = ({ figure }: FigureCatalogCardProps) => {
               loading='lazy'
             />
           ) : (
-            <div className='flex h-full w-full items-center justify-center bg-[hsl(var(--surface-container))] p-4 text-center text-sm font-semibold text-muted-foreground'>
+            <div className='flex h-full w-full items-center justify-center bg-surface-container-highest p-4 text-center text-sm font-semibold text-muted-foreground'>
               {figure.name}
             </div>
           )}
