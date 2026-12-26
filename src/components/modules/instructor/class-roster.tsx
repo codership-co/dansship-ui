@@ -52,7 +52,7 @@ function StudentName({ classId, student }: { classId: string; student: RosterStu
   ) : null;
 
   const milestone = student.class_milestone ? (
-    <Badge variant='outlineTertiary' size='small'>
+    <Badge variant='outlineTertiary' size='small' className='bg-tertiary-100 text-tertiary-800'>
       {t('rewards:roster.milestone', { count: student.class_milestone })}
     </Badge>
   ) : null;

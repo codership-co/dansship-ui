@@ -5,11 +5,11 @@ import { Link } from 'react-router';
 import { toast } from 'sonner';
 
 import { instantDay, movementText, redeemedItemName, redemptionStatusText, rewardErrorText } from './reward-text';
+import { RewardsCard } from './rewards-card';
 
 import { SpinnerLoader } from '@components/loaders';
 import { ConfirmDialog } from '@components/modals';
 import { ListPagination } from '@components/navigation';
-import { Card, CardContent } from '@components/ui';
 import { DansshipAPI, type RewardMovement, type RewardRedemption } from '@core/api';
 import { PageURLS } from '@core/constants';
 import { cn } from '@helpers';
@@ -133,22 +133,20 @@ function HistoryCard({
   const { t } = useTranslation();
 
   return (
-    <Card className='py-5'>
-      <CardContent className='grid gap-3 px-5'>
-        <h3 className='m-0 text-lg font-semibold'>{title}</h3>
-        {list.isLoading && !list.items.length ? (
-          <div className='grid place-content-center py-6'>
-            <SpinnerLoader />
-          </div>
-        ) : list.hasError ? (
-          <p className='m-0 text-sm text-muted-foreground'>{t('rewards:history.loadFailed')}</p>
-        ) : list.items.length ? (
-          <ul className={cn('m-0 list-none divide-y p-0', list.isLoading && 'opacity-60')}>{children}</ul>
-        ) : (
-          <p className='m-0 text-sm text-muted-foreground'>{empty}</p>
-        )}
-        <ListPagination page={list.page} pageSize={list.pageSize} total={list.total} onPageChange={list.setPage} />
-      </CardContent>
-    </Card>
+    <RewardsCard>
+      <h3 className='m-0 text-lg font-semibold'>{title}</h3>
+      {list.isLoading && !list.items.length ? (
+        <div className='grid place-content-center py-6'>
+          <SpinnerLoader />
+        </div>
+      ) : list.hasError ? (
+        <p className='m-0 text-sm text-muted-foreground'>{t('rewards:history.loadFailed')}</p>
+      ) : list.items.length ? (
+        <ul className={cn('m-0 list-none divide-y p-0', list.isLoading && 'opacity-60')}>{children}</ul>
+      ) : (
+        <p className='m-0 text-sm text-muted-foreground'>{empty}</p>
+      )}
+      <ListPagination page={list.page} pageSize={list.pageSize} total={list.total} onPageChange={list.setPage} />
+    </RewardsCard>
   );
 }

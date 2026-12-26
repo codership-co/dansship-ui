@@ -1,4 +1,8 @@
 {
+  "management": {
+    "productsSubtitle": "Administra el catálogo, los precios y las existencias.",
+    "ordersSubtitle": "Revisa las órdenes de venta y sus pagos."
+  },
   "quantity": "Cantidad",
   "productsTitle": "Productos",
   "addProduct": "Agregar Producto",

@@ -56,7 +56,7 @@ export function UserRewardsTab({ userId }: { userId: string }) {
     <div className='grid grid-cols-[minmax(0,1fr)] gap-6'>
       <dl className='m-0 grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-3'>
         {stats.map(stat => (
-          <div key={stat.label} className='rounded-xl border bg-white p-4'>
+          <div key={stat.label} className='rounded-xl border border-border bg-white p-4'>
             <dt className='text-sm text-muted-foreground'>{stat.label}</dt>
             <dd className='m-0 mt-1 text-xl font-bold text-primary'>{stat.value}</dd>
           </div>
@@ -68,7 +68,10 @@ export function UserRewardsTab({ userId }: { userId: string }) {
         {rewards.medals.length ? (
           <ul className='m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3 p-0'>
             {rewards.medals.map(medal => (
-              <li key={`${medal.code}-${medal.edition ?? ''}`} className='rounded-xl border bg-white px-4 py-3'>
+              <li
+                key={`${medal.code}-${medal.edition ?? ''}`}
+                className='rounded-xl border border-border bg-white px-4 py-3'
+              >
                 <p className='m-0 text-sm font-semibold'>{medalName(medal)}</p>
                 <p className='m-0 text-sm text-muted-foreground'>
                   {medal.awarded_on ? t('rewards:admin.user.awardedOn', { date: longDay(medal.awarded_on) }) : null}
@@ -136,7 +139,7 @@ function UserMovements({ userId }: { userId: string }) {
       ]}
       rows={list.items.map(item => ({
         id: item.id,
-        cells: [movementText(t, item), instantDay(item.occurred_at), signedPoints(item.points)],
+        cells: [movementText(t, item, 'admin'), instantDay(item.occurred_at), signedPoints(item.points)],
       }))}
       list={list}
     />
@@ -164,7 +167,7 @@ function ListSection({ title, empty, columns, rows, list }: ListSectionProps) {
       ) : list.hasError ? (
         <p className='m-0 text-sm text-muted-foreground'>{t('rewards:history.loadFailed')}</p>
       ) : rows.length ? (
-        <div className='rounded-md border bg-white'>
+        <div className='rounded-md border border-border bg-white'>
           <Table>
             <TableHeader>
               <TableRow>

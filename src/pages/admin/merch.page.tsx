@@ -18,13 +18,7 @@ function AdminMerchPage() {
     return requestedTab === 'orders' ? 'orders' : 'products';
   }, [searchParams]);
   const subtitle =
-    activeTab === 'orders'
-      ? t('merch:management.ordersSubtitle', {
-          defaultValue: 'Track sales orders and open payment reviews when needed.',
-        })
-      : t('merch:management.productsSubtitle', {
-          defaultValue: 'Manage catalog, prices, and stock availability.',
-        });
+    activeTab === 'orders' ? t('merch:management.ordersSubtitle') : t('merch:management.productsSubtitle');
 
   return (
     <div className='mx-auto max-w-7xl px-4 py-8 pt-20'>

@@ -3,11 +3,11 @@ import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
-import { groupList, rewardErrorText } from './reward-text';
+import { rewardErrorText } from './reward-text';
+import { RewardsCard } from './rewards-card';
 
 import { SpinnerLoader } from '@components/loaders';
 import { ConfirmDialog } from '@components/modals';
-import { Card, CardContent } from '@components/ui';
 import { DansshipAPI, type CreateRedemptionPayload, type RedeemableProduct, type RewardClassOffer } from '@core/api';
 import { useCallablePromise, usePromise } from '@hooks';
 
@@ -74,37 +74,35 @@ export function RewardsRedeemTab({ onRedeemed }: { onRedeemed: () => void }) {
       </p>
 
       {classOffer ? (
-        <Card className='py-5'>
-          <CardContent className='grid gap-3 px-5'>
-            <h3 className='m-0 text-lg font-semibold'>{t('rewards:catalog.class')}</h3>
-            <p className='m-0 text-sm text-muted-foreground'>{classRule(classOffer)}</p>
-            {classOffer.classes.length ? (
-              <>
-                <p className='m-0 text-sm'>
-                  <strong>{t('rewards:catalog.choose')}</strong>{' '}
-                  {new Intl.ListFormat('es', { type: 'disjunction' }).format(classOffer.classes.map(item => item.name))}
-                </p>
-                <div className='flex flex-wrap items-center gap-x-4 gap-y-2'>
-                  <Button
-                    type='button'
-                    color='primary'
-                    variant='solid'
-                    size='small'
-                    disabled={classOffer.missing_points > 0}
-                    onClick={() => setChoice({ kind: 'class', offer: classOffer })}
-                  >
-                    {t('rewards:catalog.redeemFor', { count: classOffer.points_cost })}
-                  </Button>
-                  {classOffer.missing_points > 0 ? (
-                    <span className='text-sm text-muted-foreground'>
-                      {t('rewards:catalog.missing', { count: classOffer.missing_points })}
-                    </span>
-                  ) : null}
-                </div>
-              </>
-            ) : null}
-          </CardContent>
-        </Card>
+        <RewardsCard>
+          <h3 className='m-0 text-lg font-semibold'>{t('rewards:catalog.class')}</h3>
+          <p className='m-0 text-sm text-muted-foreground'>{classRule(classOffer)}</p>
+          {classOffer.classes.length ? (
+            <>
+              <p className='m-0 text-sm'>
+                <strong>{t('rewards:catalog.choose')}</strong>{' '}
+                {new Intl.ListFormat('es', { type: 'disjunction' }).format(classOffer.classes.map(item => item.name))}
+              </p>
+              <div className='flex flex-wrap items-center gap-x-4 gap-y-2'>
+                <Button
+                  type='button'
+                  color='primary'
+                  variant='solid'
+                  size='small'
+                  disabled={classOffer.missing_points > 0}
+                  onClick={() => setChoice({ kind: 'class', offer: classOffer })}
+                >
+                  {t('rewards:catalog.redeemFor', { count: classOffer.points_cost })}
+                </Button>
+                {classOffer.missing_points > 0 ? (
+                  <span className='text-sm text-muted-foreground'>
+                    {t('rewards:catalog.missing', { count: classOffer.missing_points })}
+                  </span>
+                ) : null}
+              </div>
+            </>
+          ) : null}
+        </RewardsCard>
       ) : (
         <p className='m-0 text-sm text-muted-foreground'>{t('rewards:catalog.merchOnly')}</p>
       )}
@@ -115,7 +113,7 @@ export function RewardsRedeemTab({ onRedeemed }: { onRedeemed: () => void }) {
           <>
             <ul className='m-0 grid list-none grid-cols-[minmax(0,1fr)] gap-3 p-0 sm:grid-cols-2'>
               {products.map(product => (
-                <li key={product.id} className='flex gap-4 rounded-xl border bg-card p-4'>
+                <li key={product.id} className='flex gap-4 rounded-xl border border-border bg-white p-4'>
                   {product.image_url ? (
                     <img
                       src={product.image_url}
@@ -171,7 +169,7 @@ export function RewardsRedeemTab({ onRedeemed }: { onRedeemed: () => void }) {
     if (!offer.classes.length) return t('rewards:catalog.classNone');
 
     return offer.limited_by_plan
-      ? t('rewards:catalog.classByPlan', { groups: groupList(offer.class_group_names), count: offer.validity_days })
+      ? t('rewards:catalog.classByPlan', { count: offer.validity_days })
       : t('rewards:catalog.classAny', { count: offer.validity_days });
   }
 

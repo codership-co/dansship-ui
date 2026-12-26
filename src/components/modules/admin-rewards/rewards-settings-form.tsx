@@ -9,7 +9,8 @@ import { z } from 'zod';
 import { rewardErrorText } from '../rewards';
 
 import { SpinnerLoader } from '@components/loaders';
-import { Card, CardContent, Checkbox, Input, Label } from '@components/ui';
+import { RewardsCard } from '@components/modules/rewards';
+import { Checkbox, Input, Label } from '@components/ui';
 import { DansshipAPI, type RewardSettings, type UpdateRewardSettingsPayload } from '@core/api';
 import { useCallablePromise, usePromise } from '@hooks';
 
@@ -117,67 +118,63 @@ export function RewardsSettingsForm() {
       <p className='m-0 text-sm text-muted-foreground'>{t('rewards:admin.settings.intro')}</p>
 
       {SECTIONS.map(section => (
-        <Card key={section.id} className='py-5'>
-          <CardContent className='grid gap-4 px-5'>
-            <h3 className='m-0 text-lg font-semibold'>{t(`rewards:admin.settings.sections.${section.id}`)}</h3>
-            <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
-              {section.fields.map(name => (
-                <div key={name} className='grid content-end gap-2'>
-                  <Label htmlFor={name}>
-                    {t(`rewards:admin.settings.fields.${name}`, { count: settings.streak_block_weeks })}
-                  </Label>
-                  <Input
-                    id={name}
-                    type='number'
-                    min={LIMITS[name][0]}
-                    max={LIMITS[name][1]}
-                    step={1}
-                    aria-invalid={Boolean(errors.values?.[name])}
-                    aria-describedby={errors.values?.[name] ? `${name}-error` : undefined}
-                    {...register(`values.${name}`)}
-                  />
-                  {errors.values?.[name] ? (
-                    <p id={`${name}-error`} role='alert' className='m-0 text-sm text-alert-500'>
-                      {t('rewards:admin.settings.range', { min: LIMITS[name][0], max: LIMITS[name][1] })}
-                    </p>
-                  ) : null}
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+        <RewardsCard key={section.id} contentClassName='gap-4'>
+          <h3 className='m-0 text-lg font-semibold'>{t(`rewards:admin.settings.sections.${section.id}`)}</h3>
+          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+            {section.fields.map(name => (
+              <div key={name} className='grid content-end gap-2'>
+                <Label htmlFor={name}>
+                  {t(`rewards:admin.settings.fields.${name}`, { count: settings.streak_block_weeks })}
+                </Label>
+                <Input
+                  id={name}
+                  type='number'
+                  min={LIMITS[name][0]}
+                  max={LIMITS[name][1]}
+                  step={1}
+                  aria-invalid={Boolean(errors.values?.[name])}
+                  aria-describedby={errors.values?.[name] ? `${name}-error` : undefined}
+                  {...register(`values.${name}`)}
+                />
+                {errors.values?.[name] ? (
+                  <p id={`${name}-error`} role='alert' className='m-0 text-sm text-alert-500'>
+                    {t('rewards:admin.settings.range', { min: LIMITS[name][0], max: LIMITS[name][1] })}
+                  </p>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        </RewardsCard>
       ))}
 
-      <Card className='py-5'>
-        <CardContent className='grid gap-3 px-5'>
-          <h3 className='m-0 text-lg font-semibold'>{t('rewards:admin.settings.classesTitle')}</h3>
-          <p className='m-0 text-sm text-muted-foreground'>{t('rewards:admin.settings.classesHint')}</p>
-          <Controller
-            control={control}
-            name='classIds'
-            defaultValue={toForm(settings).classIds}
-            render={({ field }) => (
-              <div className='grid grid-cols-1 gap-x-4 sm:grid-cols-2'>
-                {settings.classes.map(item => (
-                  <Label key={item.id} className='flex min-h-11 cursor-pointer items-center gap-3 font-normal'>
-                    <Checkbox
-                      checked={field.value.includes(item.id)}
-                      onCheckedChange={checked =>
-                        field.onChange(
-                          checked === true ? [...field.value, item.id] : field.value.filter(id => id !== item.id),
-                        )
-                      }
-                    />
-                    <span>
-                      {item.name} <span className='text-muted-foreground'>· {item.class_group_name}</span>
-                    </span>
-                  </Label>
-                ))}
-              </div>
-            )}
-          />
-        </CardContent>
-      </Card>
+      <RewardsCard>
+        <h3 className='m-0 text-lg font-semibold'>{t('rewards:admin.settings.classesTitle')}</h3>
+        <p className='m-0 text-sm text-muted-foreground'>{t('rewards:admin.settings.classesHint')}</p>
+        <Controller
+          control={control}
+          name='classIds'
+          defaultValue={toForm(settings).classIds}
+          render={({ field }) => (
+            <div className='grid grid-cols-1 gap-x-4 sm:grid-cols-2'>
+              {settings.classes.map(item => (
+                <Label key={item.id} className='flex min-h-11 cursor-pointer items-center gap-3 font-normal'>
+                  <Checkbox
+                    checked={field.value.includes(item.id)}
+                    onCheckedChange={checked =>
+                      field.onChange(
+                        checked === true ? [...field.value, item.id] : field.value.filter(id => id !== item.id),
+                      )
+                    }
+                  />
+                  <span>
+                    {item.name} <span className='text-muted-foreground'>· {item.class_group_name}</span>
+                  </span>
+                </Label>
+              ))}
+            </div>
+          )}
+        />
+      </RewardsCard>
 
       <p className='m-0 text-sm text-muted-foreground'>{t('rewards:admin.settings.productsHint')}</p>
       <div>

@@ -116,7 +116,13 @@ export function RedemptionsPanel() {
       ) : !items.length ? (
         <p className='py-8 text-center text-sm text-muted-foreground'>{t('rewards:admin.empty')}</p>
       ) : (
-        <div className={isLoading ? 'rounded-md border bg-white opacity-60' : 'rounded-md border bg-white'}>
+        <div
+          className={
+            isLoading
+              ? 'rounded-md border border-border bg-white opacity-60'
+              : 'rounded-md border border-border bg-white'
+          }
+        >
           <Table>
             <TableHeader>
               <TableRow>

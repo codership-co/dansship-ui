@@ -49,12 +49,14 @@ export function ProductList() {
     isReactivating,
   } = useProducts();
 
-  const { response: products, isLoading } = usePromise(() =>
-    DansshipAPI.merchAdmin.getProducts({
-      is_active: isActive,
-      category,
-    }),
-  );
+  const {
+    response: products,
+    isLoading,
+    reFetch,
+  } = usePromise(() => DansshipAPI.merchAdmin.getProducts({ is_active: isActive, category }), true, [
+    isActive,
+    category,
+  ]);
 
   const categories = useMemo(() => {
     const allCategories = products?.data?.map(item => item.category).filter((value): value is string => Boolean(value));
@@ -146,6 +148,7 @@ export function ProductList() {
     }
 
     closeFormModal();
+    await reFetch();
   };
 
   const handleConfirmToggle = async () => {
@@ -158,9 +161,10 @@ export function ProductList() {
     }
 
     setProductToToggle(null);
+    await reFetch();
   };
 
-  if (isLoading) {
+  if (isLoading && !products) {
     return (
       <div className='flex justify-center py-8'>
         <SpinnerLoader />
@@ -304,9 +308,10 @@ export function ProductList() {
         title={productToToggle?.is_active ? t('common:deactivate') : t('common:reactivate')}
         description={
           productToToggle?.is_active
-            ? `${t('common:deactivate')} ${productToToggle?.name}?`
-            : `${t('common:reactivate')} ${productToToggle?.name}?`
+            ? `¿${t('common:deactivate')} ${productToToggle?.name}?`
+            : `¿${t('common:reactivate')} ${productToToggle?.name}?`
         }
+        cancelLabel={t('common:cancel')}
         confirmLabel={productToToggle?.is_active ? t('common:deactivate') : t('common:reactivate')}
         confirmVariant={productToToggle?.is_active ? 'destructive' : 'default'}
         isLoading={isDeactivating || isReactivating}

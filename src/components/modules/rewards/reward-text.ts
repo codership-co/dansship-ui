@@ -26,16 +26,9 @@ export const monthAndYear = (day: string): string => longDay(day).replace(/^\d+ 
 /** An instant from the API as its Bogotá day. */
 export const instantDay = (value: string): string => longDay(toColombiaDateKey(value));
 
-/** Name of what was redeemed: the product, or «Clase de baile o aéreos». */
-export function redeemedItemName(t: TFunction, kind: string | null, itemName: string | null): string {
-  if (kind !== 'class') return itemName ?? '';
-
-  return t('rewards:item.class', { groups: groupList((itemName ?? '').split(', ')) });
-}
-
-/** Class groups inside a sentence: «baile o aéreos». */
-export const groupList = (names: Array<string>): string =>
-  new Intl.ListFormat('es', { type: 'disjunction' }).format(names.map(name => name.toLowerCase()));
+/** Name of what was redeemed. A class has none: its groups are internal and only the admin knows them. */
+export const redeemedItemName = (t: TFunction, kind: string | null, itemName: string | null): string =>
+  kind === 'class' ? t('rewards:item.class') : (itemName ?? '');
 
 /** Status of a redemption. `scope` picks the wording for the person or for the admin. */
 export function redemptionStatusText(
@@ -50,22 +43,23 @@ export function redemptionStatusText(
   return t(`${prefix}.${status}`, { date: status_at ? instantDay(status_at) : '' });
 }
 
-/** One line of the points history. */
-export function movementText(t: TFunction, movement: RewardMovement): string {
+/** One line of the points history. `scope` picks the wording for the person or for the admin. */
+export function movementText(t: TFunction, movement: RewardMovement, scope: 'person' | 'admin' = 'person'): string {
+  const prefix = scope === 'admin' ? 'rewards:admin.movementText' : 'rewards:movement';
   const { reason, detail, person_name: name, entry_type: type } = movement;
 
-  if (reason === 'expiry') return t('rewards:movement.expiry', { year: movement.season_year });
+  if (reason === 'expiry') return t(`${prefix}.expiry`, { year: movement.season_year });
 
   if (reason === 'redemption') {
     const item = redeemedItemName(t, movement.redemption_kind, detail);
 
-    return type === 'refund' ? t('rewards:movement.refund', { item }) : item;
+    return type === 'refund' ? t(`${prefix}.refund`, { item }) : item;
   }
 
   const hasNamedText = reason === 'class_attended' || reason === 'streak' || reason === 'late_cancel';
-  const label = t(`rewards:movement.${reason}${name && hasNamedText ? 'For' : ''}`, { detail, name });
+  const label = t(`${prefix}.${reason}${name && hasNamedText ? 'For' : ''}`, { detail, name });
 
-  return type === 'reversal' ? t('rewards:movement.reversal', { label }) : label;
+  return type === 'reversal' ? t(`${prefix}.reversal`, { label }) : label;
 }
 
 export const medalName = (medal: RewardMedal): string =>

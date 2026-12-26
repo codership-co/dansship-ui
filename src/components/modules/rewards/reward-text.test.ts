@@ -50,6 +50,14 @@ describe('movementText', () => {
   ] as Array<[Partial<RewardMovement>, string]>)('names %o', (extra, expected) => {
     expect(movementText(t, movement(extra))).toBe(expected);
   });
+
+  it.each([
+    [{}, 'Asistió a Salsa'],
+    [{ entry_type: 'reversal', points: -10 }, 'Corrección: Asistió a Salsa'],
+    [{ entry_type: 'expire', reason: 'expiry', season_year: 2027 }, 'Vencieron los puntos de 2027'],
+  ] as Array<[Partial<RewardMovement>, string]>)('speaks about the person in the admin %o', (extra, expected) => {
+    expect(movementText(t, movement(extra), 'admin')).toBe(expected);
+  });
 });
 
 describe('medals', () => {

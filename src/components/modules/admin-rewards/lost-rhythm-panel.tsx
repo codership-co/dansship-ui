@@ -37,7 +37,7 @@ export function LostRhythmPanel() {
         <p className='m-0 text-sm text-muted-foreground'>{t('rewards:admin.lost.intro', { count: days })}</p>
       ) : null}
       {people.length ? (
-        <div className='rounded-md border bg-white'>
+        <div className='rounded-md border border-border bg-white'>
           <Table>
             <TableHeader>
               <TableRow>

@@ -170,7 +170,7 @@ export function ProductForm({ open, initialData, isLoading = false, onClose, onS
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent>
+      <DialogContent className='max-h-[calc(100dvh-2rem)] overflow-y-auto'>
         <DialogHeader>
           <DialogTitle>{initialData ? t('merch:editProduct') : t('merch:addProduct')}</DialogTitle>
         </DialogHeader>
@@ -219,7 +219,12 @@ export function ProductForm({ open, initialData, isLoading = false, onClose, onS
               control={control}
               name='redeemable'
               render={({ field }) => (
-                <Switch id='product-redeemable' checked={field.value} onCheckedChange={field.onChange} />
+                <Switch
+                  id='product-redeemable'
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                  className='data-[state=unchecked]:border-border data-[state=unchecked]:bg-gray-300'
+                />
               )}
             />
           </div>

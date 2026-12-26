@@ -222,7 +222,7 @@ describe('RewardsHistoryTab', () => {
     vi.spyOn(DansshipAPI.rewards, 'getMovements').mockResolvedValue(page([]));
     renderTab();
 
-    expect(await screen.findByText('Clase de baile')).toBeInTheDocument();
+    expect(await screen.findByText('Una clase')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Reservar clase' })).toHaveAttribute('href', '/classes');
     expect(screen.queryByRole('button', { name: 'Cancelar canje' })).not.toBeInTheDocument();
   });

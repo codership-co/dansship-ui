@@ -92,7 +92,7 @@
     "balance_one": "Tienes <strong>{{count}} punto</strong>",
     "balance_other": "Tienes <strong>{{count}} puntos</strong>",
     "class": "Una clase",
-    "classByPlan": "Según tu último plan pagado, es una clase de {{groups}}. Tienes {{count}} días para tomarla desde que la canjeas.",
+    "classByPlan": "Las clases que puedes elegir dependen de tu último plan pagado. Tienes {{count}} días para tomarla desde que la canjeas.",
     "classAny": "Tienes {{count}} días para tomarla desde que la canjeas.",
     "classNone": "La clase corresponde a tu último plan pagado. Cuando tengas uno, aquí verás cuáles puedes elegir.",
     "choose": "Puedes elegir:",
@@ -134,7 +134,7 @@
     "cancelling": "Cancelando...",
     "cancelled": "Canje cancelado. Tus puntos volvieron."
   },
-  "item": { "class": "Clase de {{groups}}" },
+  "item": { "class": "Una clase" },
   "cost_one": "{{count}} punto",
   "cost_other": "{{count}} puntos",
   "status": {
@@ -183,6 +183,20 @@
       "status": "Estado",
       "movement": "Movimiento",
       "actions": "Acciones"
+    },
+    "movementText": {
+      "class_attended": "Asistió a {{detail}}",
+      "class_attendedFor": "{{name}} asistió a {{detail}}",
+      "streak": "{{detail}} semanas seguidas",
+      "streakFor": "{{name}}: {{detail}} semanas seguidas",
+      "early_renewal": "Renovó antes del vencimiento",
+      "late_cancel": "Avisó que no venía a {{detail}}",
+      "late_cancelFor": "Avisó que {{name}} no venía a {{detail}}",
+      "class_taught": "Dictó {{detail}}",
+      "same_day_attendance": "Marcó la asistencia el mismo día",
+      "reversal": "Corrección: {{label}}",
+      "refund": "Canje cancelado: {{item}}",
+      "expiry": "Vencieron los puntos de {{year}}"
     },
     "status": {
       "available": "Disponible hasta el {{date}}",

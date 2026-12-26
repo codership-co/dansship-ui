@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { LuMedal } from 'react-icons/lu';
 
 import { dayAndMonth, longDay, medalName, medalText, monthAndYear, noticeText } from './reward-text';
+import { RewardsCard } from './rewards-card';
 
-import { Card, CardContent } from '@components/ui';
 import { cn } from '@helpers';
 
 import type { RewardMedal, RewardRate, RewardRateGroup, RewardSummary } from '@core/api';
@@ -112,12 +112,10 @@ function StatCard({
   children: React.ReactNode;
 }) {
   return (
-    <Card className={cn('py-5', highlighted && 'border-primary-100 bg-primary-100')}>
-      <CardContent className='grid gap-2 px-5'>
-        <h3 className='m-0 text-lg font-semibold'>{title}</h3>
-        {children}
-      </CardContent>
-    </Card>
+    <RewardsCard className={highlighted ? 'border-primary-100 bg-primary-100' : undefined} contentClassName='gap-2'>
+      <h3 className='m-0 text-lg font-semibold'>{title}</h3>
+      {children}
+    </RewardsCard>
   );
 }
 
@@ -199,7 +197,7 @@ function MedalItem({ medal, isSelf }: { medal: RewardMedal; isSelf: boolean }) {
   const text = medalText(t, medal, isSelf);
 
   return (
-    <li className='flex items-center gap-4 rounded-xl border bg-card p-4'>
+    <li className='flex items-center gap-4 rounded-xl border border-border bg-white p-4'>
       <span
         aria-hidden='true'
         className={cn(
@@ -240,24 +238,22 @@ function RateGroup({ group, summary, isFirst }: { group: RewardRateGroup; summar
   if (!group.rates.length) return null;
 
   return (
-    <Card className='py-5'>
-      <CardContent className='grid gap-2 px-5'>
-        <h3 className='m-0 text-lg font-semibold'>
-          {isExtra ? t('rewards:rates.titleSubstituteStudent') : t(`rewards:rates.title.${group.audience}`)}
-        </h3>
-        <dl className='m-0 divide-y'>
-          {group.rates.map(rate => (
-            <div key={rate.reason} className='flex items-center justify-between gap-3 py-3'>
-              <dt className='text-sm'>{label(rate)}</dt>
-              <dd className='m-0 flex-none font-bold text-primary'>+{rate.points}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className='m-0 text-sm text-muted-foreground'>
-          {t(`rewards:rates.note.${group.audience}`)}{' '}
-          {isFirst ? t('rewards:rates.expiry', { date: dayAndMonth(summary.year_points_expire_on) }) : null}
-        </p>
-      </CardContent>
-    </Card>
+    <RewardsCard contentClassName='gap-2'>
+      <h3 className='m-0 text-lg font-semibold'>
+        {isExtra ? t('rewards:rates.titleSubstituteStudent') : t(`rewards:rates.title.${group.audience}`)}
+      </h3>
+      <dl className='m-0 divide-y'>
+        {group.rates.map(rate => (
+          <div key={rate.reason} className='flex items-center justify-between gap-3 py-3'>
+            <dt className='text-sm'>{label(rate)}</dt>
+            <dd className='m-0 flex-none font-bold text-primary'>+{rate.points}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className='m-0 text-sm text-muted-foreground'>
+        {t(`rewards:rates.note.${group.audience}`)}{' '}
+        {isFirst ? t('rewards:rates.expiry', { date: dayAndMonth(summary.year_points_expire_on) }) : null}
+      </p>
+    </RewardsCard>
   );
 }
