@@ -4,28 +4,15 @@ import { useTranslation } from 'react-i18next';
 import { LuCheck, LuSearch, LuX } from 'react-icons/lu';
 
 import { catalogFilterChipVariants } from '@components/modules';
+import { FIGURE_DIFFICULTY_OPTIONS, FIGURE_TYPE_OPTIONS } from '@core/constants';
 import { BrowseFigureFilters } from '@hooks';
 
-const DIFFICULTIES: Array<{ value: BrowseFigureFilters['difficulty']; labelKey: string }> = [
-  { value: 'basic', labelKey: 'difficulty:beginner' },
-  { value: 'intermediate', labelKey: 'difficulty:intermediate' },
-  { value: 'advance', labelKey: 'difficulty:advanced' },
-];
-
-const TYPES: Array<{ value: BrowseFigureFilters['type']; labelKey: string }> = [
-  { value: 'spins', labelKey: 'figureTypes:spins' },
-  { value: 'climbs', labelKey: 'figureTypes:climbs' },
-  { value: 'inverts', labelKey: 'figureTypes:inverts' },
-  { value: 'flexibility', labelKey: 'figureTypes:flexibility' },
-  { value: 'strength', labelKey: 'figureTypes:strength' },
-];
-
 export const catalogDesktopCheckboxVariants = cva(
-  'flex h-5 w-5 items-center justify-center rounded border text-transparent transition-colors',
+  'flex h-5 w-5 items-center justify-center rounded border transition-colors',
   {
     variants: {
       checked: {
-        true: 'border-primary bg-primary text-on-primary',
+        true: 'border-primary bg-primary text-primary-foreground',
         false: 'border-accent text-transparent',
       },
     },
@@ -63,9 +50,9 @@ export const FigureCatalogSidebarFilters = ({ filters, setFilters }: FigureCatal
           </span>
           <input
             type='text'
-            value={filters.search}
+            value={filters.search ?? ''}
             onChange={event => setFilters(p => ({ ...p, search: event.target.value }))}
-            className='w-full rounded-lg border border-transparent bg-secondary-100 px-4 py-3 pl-10 text-sm text-foreground outline-none transition-all focus:border-primary focus:bg-surface-container-lowest focus:shadow-sm focus:ring-0'
+            className='w-full rounded-lg border border-transparent bg-secondary-100 px-4 py-3 pl-10 text-sm text-foreground outline-none transition-all focus:border-primary focus:bg-surface-container focus:shadow-sm focus:ring-0'
             placeholder={t('browse:catalog.searchPlaceholderDesktop')}
           />
         </div>
@@ -74,7 +61,7 @@ export const FigureCatalogSidebarFilters = ({ filters, setFilters }: FigureCatal
           {t('browse:filters.difficulty')}
         </p>
         <div className='space-y-1'>
-          {DIFFICULTIES.map(option => {
+          {FIGURE_DIFFICULTY_OPTIONS.map(option => {
             const checked = filters.difficulty === option.value;
 
             return (
@@ -92,7 +79,7 @@ export const FigureCatalogSidebarFilters = ({ filters, setFilters }: FigureCatal
                 <span className={catalogDesktopCheckboxVariants({ checked })}>
                   <LuCheck className='h-3.5 w-3.5' />
                 </span>
-                <span className='text-sm font-medium text-foreground'>{t(option.labelKey)}</span>
+                <span className='text-sm font-medium text-foreground'>{t(option.label)}</span>
               </button>
             );
           })}
@@ -102,7 +89,7 @@ export const FigureCatalogSidebarFilters = ({ filters, setFilters }: FigureCatal
           {t('browse:filters.type')}
         </p>
         <div className='flex flex-wrap gap-2'>
-          {TYPES.map(option => (
+          {FIGURE_TYPE_OPTIONS.map(option => (
             <button
               key={option.value}
               type='button'
@@ -114,7 +101,7 @@ export const FigureCatalogSidebarFilters = ({ filters, setFilters }: FigureCatal
                 }))
               }
             >
-              {t(option.labelKey)}
+              {t(option.label)}
             </button>
           ))}
         </div>

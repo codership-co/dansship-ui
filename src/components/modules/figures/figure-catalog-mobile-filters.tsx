@@ -4,21 +4,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuSearch, LuSlidersHorizontal, LuX } from 'react-icons/lu';
 
+import { FIGURE_DIFFICULTY_OPTIONS, FIGURE_TYPE_OPTIONS } from '@core/constants';
 import { BrowseFigureFilters } from '@hooks';
-
-const DIFFICULTIES: Array<{ value: BrowseFigureFilters['difficulty']; labelKey: string }> = [
-  { value: 'basic', labelKey: 'difficulty:beginner' },
-  { value: 'intermediate', labelKey: 'difficulty:intermediate' },
-  { value: 'advance', labelKey: 'difficulty:advanced' },
-];
-
-const TYPES: Array<{ value: BrowseFigureFilters['type']; labelKey: string }> = [
-  { value: 'spins', labelKey: 'figureTypes:spins' },
-  { value: 'climbs', labelKey: 'figureTypes:climbs' },
-  { value: 'inverts', labelKey: 'figureTypes:inverts' },
-  { value: 'flexibility', labelKey: 'figureTypes:flexibility' },
-  { value: 'strength', labelKey: 'figureTypes:strength' },
-];
 
 function hasAnyFilter(filters: BrowseFigureFilters) {
   return Boolean(filters.search || filters.difficulty || filters.type || filters.sortBy !== 'name');
@@ -30,7 +17,7 @@ export const catalogFilterChipVariants = cva(
     variants: {
       active: {
         true: 'bg-primary text-primary-foreground shadow-[inset_0_0_0_1px_var(--color-primary-400)]',
-        false: 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container',
+        false: 'bg-surface-container-low text-muted-foreground hover:bg-surface-container',
       },
     },
     defaultVariants: {
@@ -52,10 +39,10 @@ export const FigureCatalogMobileFilters = ({ filters, setFilters }: FigureCatalo
     const pills: Array<{ key: string; label: string; onRemove: () => void }> = [];
 
     if (filters.difficulty) {
-      const difficulty = DIFFICULTIES.find(item => item.value === filters.difficulty);
+      const difficulty = FIGURE_DIFFICULTY_OPTIONS.find(item => item.value === filters.difficulty);
       pills.push({
         key: `difficulty-${filters.difficulty}`,
-        label: difficulty ? t(difficulty.labelKey) : filters.difficulty,
+        label: difficulty ? t(difficulty.label) : filters.difficulty,
         onRemove: () =>
           setFilters(p => ({
             ...p,
@@ -65,10 +52,10 @@ export const FigureCatalogMobileFilters = ({ filters, setFilters }: FigureCatalo
     }
 
     if (filters.type) {
-      const type = TYPES.find(item => item.value === filters.type);
+      const type = FIGURE_TYPE_OPTIONS.find(item => item.value === filters.type);
       pills.push({
         key: `type-${filters.type}`,
-        label: type ? t(type.labelKey) : filters.type,
+        label: type ? t(type.label) : filters.type,
         onRemove: () =>
           setFilters(p => ({
             ...p,
@@ -80,7 +67,7 @@ export const FigureCatalogMobileFilters = ({ filters, setFilters }: FigureCatalo
     if (filters.sortBy !== 'name') {
       pills.push({
         key: 'sortBy',
-        label: t('browse:catalog.sortOptions.difficulty', { defaultValue: 'Difficulty' }),
+        label: t('browse:catalog.sortOptions.difficulty'),
         onRemove: () =>
           setFilters(p => ({
             ...p,
@@ -101,9 +88,9 @@ export const FigureCatalogMobileFilters = ({ filters, setFilters }: FigureCatalo
           </span>
           <input
             type='text'
-            value={filters.search}
+            value={filters.search ?? ''}
             onChange={event => setFilters(p => ({ ...p, search: event.target.value }))}
-            className='w-full rounded-lg border border-transparent bg-surface-container-low px-4 py-3 pl-10 text-sm text-foreground outline-none transition-all focus:border-primary focus:bg-surface-container-lowest focus:shadow-sm focus:ring-0'
+            className='w-full rounded-lg border border-transparent bg-surface-container-low px-4 py-3 pl-10 text-sm text-foreground outline-none transition-all focus:border-primary focus:bg-surface-container focus:shadow-sm focus:ring-0'
             placeholder={t('browse:catalog.searchPlaceholderMobile')}
           />
         </div>
@@ -115,7 +102,7 @@ export const FigureCatalogMobileFilters = ({ filters, setFilters }: FigureCatalo
           onClick={() => setIsPanelOpen(previous => !previous)}
         >
           <LuSlidersHorizontal className='h-4 w-4' />
-          {t('browse:filters.more', { defaultValue: 'Filters' })}
+          {t('browse:filters.more')}
         </Button>
       </div>
 
@@ -146,18 +133,18 @@ export const FigureCatalogMobileFilters = ({ filters, setFilters }: FigureCatalo
             }
             disabled={!hasAnyFilter(filters)}
           >
-            {t('browse:filters.clear', { defaultValue: 'Clear' })}
+            {t('browse:filters.clear')}
           </Button>
         </div>
       ) : null}
 
       {isPanelOpen ? (
-        <div className='rounded-xl border border-accent/45 bg-surface-container-lowest p-4 shadow-sm'>
+        <div className='rounded-xl border border-accent/45 bg-surface-container-low p-4 shadow-sm'>
           <p className='mb-3 mt-6 font-label text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground'>
-            {t('browse:filters.difficulty', { defaultValue: 'Difficulty' })}
+            {t('browse:filters.difficulty')}
           </p>
           <div className='flex flex-wrap gap-2'>
-            {DIFFICULTIES.map(option => (
+            {FIGURE_DIFFICULTY_OPTIONS.map(option => (
               <button
                 key={option.value}
                 type='button'
@@ -169,16 +156,16 @@ export const FigureCatalogMobileFilters = ({ filters, setFilters }: FigureCatalo
                   }))
                 }
               >
-                {t(option.labelKey)}
+                {t(option.label)}
               </button>
             ))}
           </div>
 
           <p className='mb-3 mt-6 font-label text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground'>
-            {t('browse:filters.type', { defaultValue: 'Type' })}
+            {t('browse:filters.type')}
           </p>
           <div className='flex flex-wrap gap-2'>
-            {TYPES.map(option => (
+            {FIGURE_TYPE_OPTIONS.map(option => (
               <button
                 key={option.value}
                 type='button'
@@ -190,13 +177,13 @@ export const FigureCatalogMobileFilters = ({ filters, setFilters }: FigureCatalo
                   }))
                 }
               >
-                {t(option.labelKey)}
+                {t(option.label)}
               </button>
             ))}
           </div>
 
           <p className='mb-3 mt-6 font-label text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground'>
-            {t('browse:catalog.sortByLabel', { defaultValue: 'Sort by' })}
+            {t('browse:catalog.sortByLabel')}
           </p>
           <select
             className='rounded-lg border border-accent/60 bg-transparent px-3 py-1.5 text-sm font-medium text-primary outline-none focus:border-primary focus:ring-0'
@@ -208,10 +195,8 @@ export const FigureCatalogMobileFilters = ({ filters, setFilters }: FigureCatalo
               }))
             }
           >
-            <option value='name'>{t('browse:catalog.sortOptions.name', { defaultValue: 'Name A-Z' })}</option>
-            <option value='difficulty'>
-              {t('browse:catalog.sortOptions.difficulty', { defaultValue: 'Difficulty' })}
-            </option>
+            <option value='name'>{t('browse:catalog.sortOptions.name')}</option>
+            <option value='difficulty'>{t('browse:catalog.sortOptions.difficulty')}</option>
           </select>
         </div>
       ) : null}

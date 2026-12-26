@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { Figure, DifficultyType } from '@core/api';
-import { mapDifficultyToDisplay } from '@helpers';
+import { Figure } from '@core/api';
 
 interface SavedStatsProps {
   figures: Array<Figure>;
@@ -42,9 +41,7 @@ export function SavedStats({ figures }: SavedStatsProps) {
           <div className='space-y-2'>
             {Object.entries(byDifficulty).map(([difficulty, count]) => (
               <div key={difficulty} className='flex justify-between items-center'>
-                <span className='text-gray-600'>
-                  {t(`difficulty:${mapDifficultyToDisplay(difficulty as DifficultyType).toLowerCase()}`)}
-                </span>
+                <span className='text-gray-600'>{t(`difficulty:${difficulty}`)}</span>
                 <span className='font-medium'>{count}</span>
               </div>
             ))}

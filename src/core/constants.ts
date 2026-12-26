@@ -18,6 +18,21 @@ export const DOCUMENT_TYPE_OPTIONS = [
   { value: 'TI', label: 'auth:onboarding.documentTypeOptions.TI' },
 ];
 
+export const FIGURE_DIFFICULTY_OPTIONS = [
+  { value: 'basic', label: 'difficulty:basic' },
+  { value: 'intermediate', label: 'difficulty:intermediate' },
+  { value: 'intermediate-advance', label: 'difficulty:intermediate-advance' },
+  { value: 'advance', label: 'difficulty:advance' },
+] as const;
+
+export const FIGURE_TYPE_OPTIONS = [
+  { value: 'spins', label: 'figureTypes:spins' },
+  { value: 'climbs', label: 'figureTypes:climbs' },
+  { value: 'inverts', label: 'figureTypes:inverts' },
+  { value: 'flexibility', label: 'figureTypes:flexibility' },
+  { value: 'strength', label: 'figureTypes:strength' },
+] as const;
+
 export const COUNTRY_CODE_OPTIONS = [
   { value: '+57', label: '🇨🇴 +57' },
   { value: '+58', label: '🇻🇪 +58' },

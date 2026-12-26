@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 
 import { Figure } from '@core/api';
 import { PageURLS } from '@core/constants';
-import { getDifficultyColor, mapDifficultyToDisplay, getRelativeTime } from '@helpers';
+import { getDifficultyColor, getRelativeTime } from '@helpers';
 
 interface SavedFiguresListProps {
   figures: Array<Figure>;
@@ -48,7 +48,7 @@ export function SavedFiguresList({ figures }: SavedFiguresListProps) {
                       <span
                         className={`px-2 py-1 rounded-full text-xs font-medium ${getDifficultyColor(figure.difficulty)}`}
                       >
-                        {t(`difficulty:${mapDifficultyToDisplay(figure.difficulty).toLowerCase()}`)}
+                        {t(`difficulty:${figure.difficulty}`)}
                       </span>
                     )}
                     {figure.type && (

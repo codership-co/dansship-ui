@@ -11,7 +11,6 @@ export * from './instructor-teaching';
 export * from './date';
 export * from './merch';
 export * from './delay-promise';
-export * from './figure-mappers';
 export * from './figure-utils';
 export * from './language';
 export * from './messaging-links';
