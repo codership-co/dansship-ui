@@ -33,7 +33,7 @@ export function ClassRecoveryReviewSection({ review }: { review: ClassRecoveryRe
               {line.plan_name ? ` · ${line.plan_name}` : ''}
               {line.attendee_name ? <Badge className='ml-2'>{line.attendee_name}</Badge> : null}
             </span>
-            <span className='font-semibold'>{formatPrice(line.unit_price * line.quantity, 'COP')}</span>
+            <span className='font-semibold'>{formatPrice(line.line_total, 'COP')}</span>
           </li>
         ))}
       </ul>
@@ -52,7 +52,7 @@ export function ClassRecoveryReviewSection({ review }: { review: ClassRecoveryRe
       {review.outcome === 'return_to_wallet' ? (
         <p className='m-0 rounded-md border border-warning p-3 text-sm'>
           {t('recovery:admin.review.alreadyReactivated', {
-            amount: formatPrice(recovery.amount_to_charge + recovery.wallet_applied, 'COP'),
+            amount: formatPrice(recovery.total_amount, 'COP'),
           })}
         </p>
       ) : reactivating.length ? (

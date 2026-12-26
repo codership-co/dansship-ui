@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 
-import { DansshipAPI, nextPayableSequences, type MyParticipationRow } from '@core/api';
+import { DansshipAPI, type MyParticipationRow } from '@core/api';
 
 /**
  * What "Pagar" opens from Mis reservas, by `pay_action`:
@@ -12,12 +12,12 @@ export const useSignupPayment = (row: MyParticipationRow) => {
   /** Installments are transfers with proof (`EVENT_INSTALLMENT_TRANSFER_ONLY`); a whole payment takes the chosen method. */
   const openPayment = useCallback(
     async (paymentMethodType: string) => {
-      if (!row.signup_id) {
+      if (!row.signup_id || (usesInstallments && !row.next_payment)) {
         return null;
       }
 
       const result = usesInstallments
-        ? await DansshipAPI.participation.paySignupInstallments(row.signup_id, nextPayableSequences(row))
+        ? await DansshipAPI.participation.paySignupInstallments(row.signup_id, row.next_payment?.sequences ?? [])
         : await DansshipAPI.participation.paySignup(row.signup_id, paymentMethodType);
 
       return result;

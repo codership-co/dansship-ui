@@ -1,5 +1,5 @@
 import { Button } from 'polpo/components';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuChevronDown } from 'react-icons/lu';
 
@@ -8,7 +8,7 @@ import { formatMonthLabel, parseMonthKey, toMonthKey } from './adjustment-months
 import { Card, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@components/ui';
 import { useDateLocale } from '@hooks';
 
-import type { PendingCuenta, PendingCuentaReason } from '@core/api';
+import type { PendingCuentaReason, PendingCuentasQuery, PendingCuentasResponse } from '@core/api';
 
 export interface PendingFilterValues {
   q: string;
@@ -30,30 +30,41 @@ export const DEFAULT_PENDING_FILTERS: PendingFilterValues = {
   reason: 'all',
 };
 
-const monthKeyOf = (item: PendingCuenta) => toMonthKey(item.period_year, item.period_month);
+const SEARCH_DEBOUNCE_MS = 300;
 
-export function filterPendingCuentas(items: Array<PendingCuenta>, { q, month, reason }: PendingFilterValues) {
-  const term = q.trim().toLowerCase();
-
-  return items.filter(
-    item =>
-      (month === 'all' || monthKeyOf(item) === month) &&
-      (reason === 'all' || item.reason === reason) &&
-      (!term || [item.full_name, item.email ?? ''].some(value => value.toLowerCase().includes(term))),
-  );
+export function toPendingQuery({ q, month, reason }: PendingFilterValues): PendingCuentasQuery {
+  return {
+    ...(q.trim() ? { q: q.trim() } : {}),
+    ...(month === 'all' ? {} : parseMonthKey(month)),
+    ...(reason === 'all' ? {} : { reason }),
+  };
 }
 
 interface PendingCuentasFiltersProps {
-  items: Array<PendingCuenta>;
+  periods: PendingCuentasResponse['periods'];
   values: PendingFilterValues;
   onChange: (values: PendingFilterValues) => void;
 }
 
-export function PendingCuentasFilters({ items, values, onChange }: PendingCuentasFiltersProps) {
+export function PendingCuentasFilters({ periods, values, onChange }: PendingCuentasFiltersProps) {
   const { t } = useTranslation();
   const locale = useDateLocale();
   const [isOpen, setIsOpen] = useState(false);
-  const months = [...new Set(items.map(monthKeyOf))].sort().reverse();
+  const [search, setSearch] = useState(values.q);
+  const months = periods.map(({ year, month }) => toMonthKey(year, month));
+
+  useEffect(() => {
+    setSearch(values.q);
+  }, [values.q]);
+
+  useEffect(() => {
+    if (search === values.q) return;
+
+    const timeout = setTimeout(() => onChange({ ...values, q: search }), SEARCH_DEBOUNCE_MS);
+
+    return () => clearTimeout(timeout);
+  }, [search, values, onChange]);
+
   const hasChanges = Boolean(values.q.trim()) || values.month !== 'all' || values.reason !== 'all';
   const monthLabel = (key: string) => {
     const { year, month } = parseMonthKey(key);
@@ -91,9 +102,9 @@ export function PendingCuentasFilters({ items, values, onChange }: PendingCuenta
               <Label htmlFor='pending-person'>{t('admin:payroll.pending.filters.person')}</Label>
               <Input
                 id='pending-person'
-                value={values.q}
+                value={search}
                 placeholder={t('admin:payroll.pending.filters.personPlaceholder')}
-                onChange={event => onChange({ ...values, q: event.target.value })}
+                onChange={event => setSearch(event.target.value)}
               />
             </div>
 

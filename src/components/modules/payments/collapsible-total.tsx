@@ -10,6 +10,8 @@ interface CollapsibleTotalProps {
   baseAmount: number;
   taxAmount: number;
   walletAmountApplied: number;
+  /** What a payment plan leaves for later; the subtotal and VAT cover the whole purchase. */
+  balanceAmount?: number | null;
 }
 
 /** Total to pay with a toggleable subtotal / VAT / wallet breakdown; shared by every transfer checkout. */
@@ -19,6 +21,7 @@ export function CollapsibleTotal({
   baseAmount,
   taxAmount,
   walletAmountApplied,
+  balanceAmount = null,
 }: CollapsibleTotalProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -58,6 +61,12 @@ export function CollapsibleTotal({
           <div className='flex items-center justify-between gap-2 text-primary'>
             <span className='min-w-0 break-words'>{t('subscriptions:walletApplied')}</span>
             <span className='shrink-0'>-{formatPrice(walletAmountApplied, 'COP')}</span>
+          </div>
+        ) : null}
+        {balanceAmount !== null ? (
+          <div className='flex items-center justify-between gap-2'>
+            <span className='min-w-0 break-words text-muted-foreground'>{t('eventos:checkout.balanceLater')}</span>
+            <span className='shrink-0'>-{formatPrice(balanceAmount, 'COP')}</span>
           </div>
         ) : null}
         <div className='flex items-center justify-between gap-2 font-bold'>

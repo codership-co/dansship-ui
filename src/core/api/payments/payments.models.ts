@@ -1,5 +1,6 @@
 import type { BillablePayment, BillingStatus } from '../electronic-invoices/electronic-invoices.models';
 import type { AdminGiftDelivery } from '../gifts/gifts.models';
+import type { RentalSeriesSchedule } from '../studio-rental/studio-rental.models';
 
 export enum PaymentMethod {
   TRANSFER = 'transfer',
@@ -114,6 +115,11 @@ export interface PaymentIntent {
   reference_id: string;
   payment_method_type: PaymentMethod;
   status: PaymentStatus;
+  /** What this payment covers, wallet included (payment detail only). */
+  purchase_total?: number | null;
+  /** Null when the payment kept no original price. */
+  original_price?: number | null;
+  discount_amount?: number | null;
   gateway_provider: string | null;
   gateway_reference: string | null;
   proof_url: string | null;
@@ -218,6 +224,8 @@ export interface PaymentPreviewRequest {
   end_time?: string;
   duration_hours?: number | string;
   payment_option?: 'full' | 'fifty_fifty';
+  /** Weekly rental: the API counts the dates and prices them all. */
+  series?: RentalSeriesSchedule;
   event_slug?: string;
 }
 
@@ -284,6 +292,8 @@ export interface InstallmentChargeOption {
   base_amount: string | number;
   tax_amount: string | number;
   amount_to_charge: string | number;
+  /** What stays pending after paying this option. */
+  balance_amount?: string | number | null;
 }
 
 export interface InstallmentChargeOptionMapped {
@@ -292,6 +302,7 @@ export interface InstallmentChargeOptionMapped {
   base_amount: number;
   tax_amount: number;
   amount_to_charge: number;
+  balance_amount: number | null;
 }
 
 export interface PaymentPreviewResponse {

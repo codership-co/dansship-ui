@@ -8,7 +8,6 @@ import {
   isFieldVisible,
   isoToBogotaLocal,
   configuredParticipationRows,
-  nextPayableSequences,
   participationErrorMessage,
   signupStatusTone,
 } from './participation.helpers';
@@ -54,26 +53,6 @@ describe('participation helpers', () => {
     expect(signupStatusTone('pending_payment')).toBe('review');
     expect(signupStatusTone('confirmed')).toBe('approved');
     expect(signupStatusTone('expired')).toBe('rejected');
-  });
-
-  it('pays the deposit lines already due, or the first unpaid one', () => {
-    const row = {
-      installments: [
-        { sequence: 1, due_date: '2026-11-20', amount: '532000', status: 'overdue' },
-        { sequence: 2, due_date: '2026-12-19', amount: '532000', status: 'pending' },
-      ],
-    } as Pick<MyParticipationRow, 'installments'>;
-    const now = new Date('2026-11-23T15:00:00Z');
-
-    expect(nextPayableSequences(row, now)).toEqual([1]);
-    expect(nextPayableSequences({ installments: [{ ...row.installments![1] }] }, now)).toEqual([2]);
-    expect(
-      nextPayableSequences(
-        { installments: [{ ...row.installments![0], status: 'in_review' }, row.installments![1]] },
-        now,
-      ),
-    ).toEqual([2]);
-    expect(nextPayableSequences({ installments: [] }, now)).toEqual([]);
   });
 
   it('keeps legacy rows out of the configured Mis reservas rows', () => {

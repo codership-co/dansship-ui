@@ -502,6 +502,11 @@ export interface SignupInstallmentView {
   status: InstallmentViewStatus;
 }
 
+export interface NextPaymentView {
+  sequences: Array<number>;
+  amount: string | number;
+}
+
 /** What "Pagar" would open now. */
 export type ParticipationPayAction = 'none' | 'pay' | 'pay_deposit';
 
@@ -535,6 +540,8 @@ export interface MyParticipationRow {
   issues_entry_qr: boolean;
   installments?: Array<SignupInstallmentView>;
   pay_action?: ParticipationPayAction;
+  /** The installments "Pagar" opens and their amount. Null without a payment plan or with nothing to pay. */
+  next_payment?: NextPaymentView | null;
   /** A signup with acts: its live acts. */
   acts?: Array<MyActRow>;
 }
@@ -705,7 +712,10 @@ export interface TicketTotals {
   base_amount: number;
   tax_amount: number;
   wallet_amount_applied: number;
+  /** What is paid now: the deposit when there is a payment plan. */
   amount_to_charge: number;
+  /** What a payment plan leaves for later. Null without one, even if the wallet pays part. */
+  balance_amount: number | null;
 }
 
 export interface TicketQuote {

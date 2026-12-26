@@ -28,6 +28,7 @@ function month(documents: Array<PaymentDocument>, overrides: Partial<PaymentMont
     social_security: null,
     issued_document: documents[0] ?? null,
     documents,
+    total_amount: null,
     can_generate: false,
     cuts: [],
     ...overrides,
@@ -80,7 +81,7 @@ describe('PaymentMonthsList month total', () => {
       void_reason: 'dato errado',
     });
 
-    render(<PaymentMonthsList months={[month([issued, voided])]} {...actions} />);
+    render(<PaymentMonthsList months={[month([issued, voided], { total_amount: 80000 })]} {...actions} />);
 
     expect(screen.getAllByText(standalonePrice(80000))).toHaveLength(2);
     expect(screen.queryByText(standalonePrice(100000))).not.toBeInTheDocument();

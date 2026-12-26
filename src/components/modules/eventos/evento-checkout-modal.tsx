@@ -391,9 +391,9 @@ function EventoCheckoutContent({
 
   if (hasInstallments) {
     priceSubLine =
-      isPartialPayment && nextDueDate
+      isPartialPayment && nextDueDate && selectedOption.balance_amount !== null
         ? t('eventos:checkout.balanceNote', {
-            amount: formatPrice(totalOption.amount - selectedOption.amount, 'COP'),
+            amount: formatPrice(selectedOption.balance_amount, 'COP'),
             date: nextDueDate,
             scope: t(`eventos:checkout.totalScope.${scopeKey ?? 'default'}`),
             total: formatPrice(totalOption.amount, 'COP'),

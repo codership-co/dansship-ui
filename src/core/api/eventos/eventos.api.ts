@@ -88,6 +88,10 @@ export class EventosAPI {
           base_amount: toNumber(option.base_amount),
           tax_amount: toNumber(option.tax_amount),
           amount_to_charge: toNumber(option.amount_to_charge),
+          balance_amount:
+            option.balance_amount !== null && option.balance_amount !== undefined
+              ? toNumber(option.balance_amount)
+              : null,
         })),
         deposit_amount:
           data.deposit_amount !== null && data.deposit_amount !== undefined ? toNumber(data.deposit_amount) : null,

@@ -1,6 +1,6 @@
 import { format } from 'date-fns';
 
-import { DANSSHIP_ERROR_CODE, DansshipAPIError } from '@core/api';
+import { DANSSHIP_ERROR_CODE, DansshipAPIError, type RentalSeriesSchedule } from '@core/api';
 
 export const WHOLE_ROOM = '__whole_room__';
 export const BOGOTA_OFFSET = '-05:00';
@@ -30,10 +30,13 @@ export function selectionToIso(selection: StudioRentalHourRange): { start_time: 
   };
 }
 
-export function hoursBetween(startIso: string, endIso: string): number {
-  const ms = new Date(endIso).getTime() - new Date(startIso).getTime();
+/** A weekly schedule the API can price; while the form is half filled there is nothing to ask. */
+export function isSeriesScheduleComplete(schedule: RentalSeriesSchedule): boolean {
+  if (!schedule.series_start_date || schedule.end_time <= schedule.start_time) return false;
 
-  return Math.max(ms / (1000 * 60 * 60), 0);
+  return schedule.series_end_date
+    ? schedule.series_end_date >= schedule.series_start_date
+    : Number.isInteger(schedule.occurrence_count) && Number(schedule.occurrence_count) > 0;
 }
 
 export function resolveStudioRentalMutationError(

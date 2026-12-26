@@ -82,10 +82,13 @@ function RecoveryResult({ recovery, onClose }: { recovery: ClassRecovery; onClos
   );
 }
 
-function SelectedLines({ groups, selection }: Pick<RecoveryCheckoutModalProps, 'groups' | 'selection'>) {
+function SelectedLines({
+  groups,
+  quoted,
+}: Pick<RecoveryCheckoutModalProps, 'groups'> & { quoted: ClassRecoveryPreview['lines'] }) {
   const { t } = useTranslation();
   const locale = useDateLocale();
-  const lines = useMemo(() => selectedRecoveryLines(groups, selection), [groups, selection]);
+  const lines = useMemo(() => selectedRecoveryLines(groups, quoted), [groups, quoted]);
 
   return (
     <ul className='m-0 grid list-none gap-2 p-0'>
@@ -103,7 +106,7 @@ function SelectedLines({ groups, selection }: Pick<RecoveryCheckoutModalProps, '
               {line.planName}
             </span>
           </div>
-          <span className='shrink-0 font-semibold'>{formatPrice(line.unitPrice * line.quantity, 'COP')}</span>
+          <span className='shrink-0 font-semibold'>{formatPrice(line.lineTotal, 'COP')}</span>
         </li>
       ))}
     </ul>
@@ -128,7 +131,7 @@ function RecoveryCheckoutBody({ preview, groups, selection, onClose, onSubmitted
     <CollapsibleTotal
       subtitle={t('recovery:checkout.value', { amount: formatPrice(preview.total_amount, 'COP') })}
       amount={preview.amount_to_charge}
-      baseAmount={preview.total_amount - preview.tax_amount}
+      baseAmount={preview.base_amount}
       taxAmount={preview.tax_amount}
       walletAmountApplied={preview.wallet_applied}
     />
@@ -143,7 +146,7 @@ function RecoveryCheckoutBody({ preview, groups, selection, onClose, onSubmitted
             {t('recovery:checkout.usableFor', { count: preview.extension_days })}
           </p>
         </header>
-        <SelectedLines groups={groups} selection={selection} />
+        <SelectedLines groups={groups} quoted={preview.lines} />
         {/* Flat on purpose: the next step repeats the total with its breakdown. */}
         <p className='m-0 flex items-baseline justify-between gap-4 border-t border-border pt-4'>
           <span className='text-muted-foreground'>

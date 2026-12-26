@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { formatPrice } from '@helpers';
 
 interface RecoverySummaryBarProps {
-  total: number;
+  /** Quoted by the API; null while there is no quote for this selection. */
+  total: number | null;
   selectedCount: number;
   onContinue: () => void;
   isBusy?: boolean;
@@ -22,7 +23,9 @@ export function RecoverySummaryBar({ total, selectedCount, onContinue, isBusy = 
     >
       <p className='m-0 grid min-w-0 leading-tight'>
         <span className='text-xs text-muted-foreground'>{t('recovery:summary.classes', { count: selectedCount })}</span>
-        <strong className='text-lg'>{formatPrice(total, 'COP')}</strong>
+        <strong className='text-lg' aria-live='polite'>
+          {total === null ? '—' : formatPrice(total, 'COP')}
+        </strong>
       </p>
       <Button
         color='primary'

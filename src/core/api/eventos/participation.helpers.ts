@@ -203,33 +203,6 @@ export function participationErrorDetails(error: unknown): { field_key?: string;
     : {};
 }
 
-/** Today's date in Bogotá as YYYY-MM-DD. */
-function bogotaToday(now: Date): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(now);
-}
-
-/**
- * Installment lines "Pagar anticipo" / "Pagar siguiente cuota" opens: every unpaid line already due,
- * and at least the first unpaid one. The row does not say which (API gap G4), so the UI derives it.
- */
-export function nextPayableSequences(
-  row: Pick<MyParticipationRow, 'installments'>,
-  now: Date = new Date(),
-): Array<number> {
-  const unpaid = (row.installments ?? [])
-    .filter(line => line.status === 'pending' || line.status === 'overdue')
-    .sort((left, right) => left.sequence - right.sequence);
-
-  if (unpaid.length === 0) {
-    return [];
-  }
-
-  const today = bogotaToday(now);
-  const due = unpaid.filter(line => line.status === 'overdue' || line.due_date <= today);
-
-  return (due.length > 0 ? due : unpaid.slice(0, 1)).map(line => line.sequence);
-}
-
 /**
  * Mis reservas rows of events configured by participant types. Legacy rows (`kind: "registration"`) keep
  * coming from `/events/registrations/me` until the unified endpoint carries their payment options (gap G3).

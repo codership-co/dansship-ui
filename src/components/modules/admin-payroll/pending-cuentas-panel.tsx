@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Tile } from './payroll-summary';
-import { DEFAULT_PENDING_FILTERS, PendingCuentasFilters, filterPendingCuentas } from './pending-cuentas-filters';
+import { DEFAULT_PENDING_FILTERS, PendingCuentasFilters, toPendingQuery } from './pending-cuentas-filters';
 import { PendingCuentasCards, PendingCuentasTable } from './pending-cuentas-table';
 
 import { SectionEmpty } from '@components/containers';
@@ -17,16 +17,15 @@ export function PendingCuentasPanel() {
   const { t } = useTranslation();
   const [filters, setFilters] = useState(DEFAULT_PENDING_FILTERS);
   const { response, isLoading, reFetch } = usePromise(
-    () => DansshipAPI.instructorPaymentsAdmin.listPendingCuentas(),
+    () => DansshipAPI.instructorPaymentsAdmin.listPendingCuentas(toPendingQuery(filters)),
     true,
-    [],
+    [filters],
   );
 
   const failed = response !== null && response !== undefined && !response.ok;
-  const items = response?.ok ? response.data?.items : undefined;
-  const visible = filterPendingCuentas(items ?? [], filters);
+  const data = response?.ok ? response.data : undefined;
+  const visible = data?.items ?? [];
   const people = new Set(visible.map(item => item.user_id)).size;
-  const amount = visible.reduce((total, item) => total + (item.estimated_amount ?? 0), 0);
 
   return (
     <div className='@container grid gap-4'>
@@ -39,13 +38,13 @@ export function PendingCuentasPanel() {
             {t('admin:payroll.pending.retry')}
           </Button>
         </div>
-      ) : !items ? (
+      ) : !data ? (
         <SpinnerLoader />
-      ) : items.length === 0 ? (
+      ) : data.periods.length === 0 ? (
         <SectionEmpty message={t('admin:payroll.pending.emptyTitle')} label={t('admin:payroll.pending.empty')} />
       ) : (
         <>
-          <PendingCuentasFilters items={items} values={filters} onChange={setFilters} />
+          <PendingCuentasFilters periods={data.periods} values={filters} onChange={setFilters} />
           <div className='grid grid-cols-2 gap-3'>
             <Tile
               label={t('admin:payroll.pending.summary.count')}
@@ -56,7 +55,7 @@ export function PendingCuentasPanel() {
             />
             <Tile
               label={t('admin:payroll.pending.summary.amount')}
-              value={formatPrice(amount, 'COP')}
+              value={formatPrice(data.total_estimated_amount, 'COP')}
               detail={t('admin:payroll.pending.summary.amountDetail')}
             />
           </div>

@@ -48,6 +48,7 @@ const quote: SignupQuote = {
     tax_amount: 84941,
     wallet_amount_applied: 0,
     amount_to_charge: 532000,
+    balance_amount: 532000,
   },
 };
 
@@ -92,6 +93,18 @@ describe('SignupCheckoutModal', () => {
     expect(screen.getByText('Pagas hoy')).toBeVisible();
     expect(screen.getByText('Saldo (según las cuotas)')).toBeVisible();
     expect(screen.queryByText(/Comunidad/)).toBeNull();
+  });
+
+  it('shows no pending balance when it is the wallet that pays a part', () => {
+    renderModal({
+      quote: {
+        ...quote,
+        totals: { ...quote.totals!, wallet_amount_applied: 64000, amount_to_charge: 1000000, balance_amount: null },
+      },
+    });
+
+    expect(screen.getByText('Pagas hoy')).toBeVisible();
+    expect(screen.queryByText('Saldo (según las cuotas)')).toBeNull();
   });
 
   it('goes to the payment step from the review', async () => {

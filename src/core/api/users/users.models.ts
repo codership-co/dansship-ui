@@ -51,6 +51,7 @@ export interface InPersonPlanPreview {
   is_valid: boolean;
   original_price: string | number;
   final_price: string | number;
+  discount_amount: string | number;
   amount_to_charge: string | number;
   wallet_amount_applied: string | number;
   tax_type_name: string;

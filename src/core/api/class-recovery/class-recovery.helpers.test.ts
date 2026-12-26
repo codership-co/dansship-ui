@@ -5,14 +5,14 @@ import { DANSSHIP_ERROR_CATEGORY, DANSSHIP_ERROR_CODE, DansshipAPIError } from '
 import {
   classRecoveryErrorKey,
   normalizeClassRecovery,
+  normalizeClassRecoveryPreview,
   normalizeRecoverableList,
   selectableInGroup,
   selectedRecoveryLines,
-  selectionTotal,
   toAmount,
 } from './class-recovery.helpers';
 
-import type { ClassRecovery, RecoverableList } from './class-recovery.models';
+import type { ClassRecovery, ClassRecoveryPreview, RecoverableList } from './class-recovery.models';
 
 const list = {
   settings: { recovery_window_days: 15, recovery_grace_days: 7, recovery_extension_days: 7 },
@@ -63,26 +63,22 @@ describe('class recovery helpers', () => {
     expect(normalized.subscriptions[0].classes[0].unit_price).toBe(12000);
   });
 
-  it('totals selected lost classes and unused credits with server prices', () => {
+  it('describes what the API quoted, with its amounts', () => {
     const groups = normalizeRecoverableList(list).subscriptions;
+    const { lines: quoted } = normalizeClassRecoveryPreview({
+      lines: [
+        { kind: 'lost_booking', subscription_id: 'sub-1', booking_id: 'b-1', quantity: 1, line_total: '12000.00' },
+        { kind: 'unused_credit', subscription_id: 'sub-2', booking_id: null, quantity: 2, line_total: '30000.00' },
+      ],
+    } as unknown as ClassRecoveryPreview);
+    const lines = selectedRecoveryLines(groups, quoted);
 
-    expect(selectionTotal(groups, new Set(['b-1']), { 'sub-2': 2 })).toEqual({ classes: 3, amount: 42000 });
-    expect(selectionTotal(groups, new Set(), {})).toEqual({ classes: 0, amount: 0 });
-  });
-
-  it('describes what a selection covers, in list order', () => {
-    const groups = normalizeRecoverableList(list).subscriptions;
-    const lines = selectedRecoveryLines(groups, {
-      booking_ids: ['b-1'],
-      unused_credits: [{ subscription_id: 'sub-2', quantity: 2 }],
-    });
-
-    expect(lines.map(line => [line.kind, line.quantity, line.unitPrice])).toEqual([
+    expect(lines.map(line => [line.kind, line.quantity, line.lineTotal])).toEqual([
       ['lost_booking', 1, 12000],
-      ['unused_credit', 2, 15000],
+      ['unused_credit', 2, 30000],
     ]);
     expect(lines[0]).toMatchObject({ className: 'Champeta', planName: 'Baile x8' });
-    expect(selectedRecoveryLines(groups, { booking_ids: [], unused_credits: [] })).toEqual([]);
+    expect(lines[1]).toMatchObject({ className: null, planName: 'Mix x4' });
   });
 
   it('blocks what is in a payment under review', () => {

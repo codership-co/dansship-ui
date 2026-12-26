@@ -89,6 +89,9 @@ export function normalizeIntent(intent: PaymentIntent): PaymentIntent {
     tax_rate_percentage_snapshot: toOptionalNumber(intent.tax_rate_percentage_snapshot),
     tax_amount: toOptionalNumber(intent.tax_amount),
     base_amount: toOptionalNumber(intent.base_amount),
+    purchase_total: toOptionalNumber(intent.purchase_total),
+    original_price: toOptionalNumber(intent.original_price),
+    discount_amount: toOptionalNumber(intent.discount_amount),
   };
 }
 
