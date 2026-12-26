@@ -84,4 +84,28 @@ describe('useFigures', () => {
     await act(async () => answerFirst(page([1, 2, 3])));
     expect(result.current.figures.map(figure => figure.id)).toEqual([9]);
   });
+
+  it('tells an empty library from a filter without results', async () => {
+    getFigures.mockResolvedValueOnce(page([]));
+    const empty = renderHook(() => useFigures());
+    expect(empty.result.current.isLibraryEmpty).toBeUndefined();
+    await waitFor(() => expect(empty.result.current.isLibraryEmpty).toBe(true));
+    empty.unmount();
+
+    getFigures.mockResolvedValueOnce(page([1]));
+    const { result } = renderHook(() => useFigures());
+    await waitFor(() => expect(result.current.isLibraryEmpty).toBe(false));
+
+    getFigures.mockResolvedValueOnce(page([]));
+    act(() => result.current.setFilters(previous => ({ ...previous, difficulty: 'advance' })));
+    await waitFor(() => expect(result.current.total).toBe(0));
+    expect(result.current.isLibraryEmpty).toBe(false);
+  });
+
+  it('does not call the library empty when the list fails to load', async () => {
+    getFigures.mockResolvedValueOnce({ ok: false, data: null } as unknown as ReturnType<typeof page>);
+    const { result } = renderHook(() => useFigures());
+
+    await waitFor(() => expect(result.current.isLibraryEmpty).toBe(false));
+  });
 });
