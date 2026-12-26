@@ -19,7 +19,7 @@ export const AdminPageLayout = ({
 }: AdminPageLayoutProps) => {
   return (
     <div data-component={dataComponent} className={cn('mx-auto max-w-7xl space-y-6 px-4 py-8 pt-20', className)}>
-      <header className='rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))]'>
+      <header>
         <div className='flex flex-row items-center justify-between gap-4'>
           <div>
             <h1 className='text-primary'>{title}</h1>

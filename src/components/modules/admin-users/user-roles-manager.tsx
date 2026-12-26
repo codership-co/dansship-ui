@@ -116,7 +116,7 @@ export function UserRolesManager({ userId, onChanged }: UserRolesManagerProps) {
               assignedRoles.map(role => (
                 <div
                   key={role.id}
-                  className='flex items-center gap-2 rounded-(--radius) bg-[hsl(var(--surface-container-highest))] px-2 py-1'
+                  className='flex items-center gap-2 rounded-(--radius) bg-surface-container-highest px-2 py-1'
                 >
                   <span className='text-sm text-foreground'>{role.name}</span>
                   <button
