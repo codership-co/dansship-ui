@@ -45,7 +45,8 @@ export function UserWalletTab({ userId }: { userId: string }) {
     !!userId,
   );
   const wallet = response?.data;
-  const recentPayments = paymentsResponse?.data?.items ?? [];
+  // The payments of one person never include refunds made outside the app.
+  const recentPayments = (paymentsResponse?.data?.items ?? []).filter(item => item.kind !== 'outside_refund');
   const { call: createEntry, isLoading: isSubmitting } = useCallablePromise((payload: CreateWalletEntryPayload) =>
     DansshipAPI.walletsAdmin.createEntry(userId, payload),
   );

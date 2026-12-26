@@ -15,7 +15,7 @@ import { PERMISSION } from '@core/permissions';
 
 interface CreatePersonActionProps {
   /** What the account is for: it changes the help shown when the email already has one. */
-  subject: 'event' | 'class';
+  subject: 'event' | 'class' | 'income';
   onCreated: (person: PersonSearchResult) => void;
 }
 

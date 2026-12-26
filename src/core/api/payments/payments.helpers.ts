@@ -106,15 +106,20 @@ export function normalizeAdminDetail(detail: PaymentIntentDetail): PaymentIntent
 export function normalizeAdminPage(data: AdminPaymentsPage): AdminPaymentsPage {
   return {
     ...data,
-    items: (data.items ?? []).map(item => ({
-      ...item,
-      ...normalizeIntent(item),
-      billing: item.billing ? normalizeBillablePayment(item.billing) : null,
-    })),
+    items: (data.items ?? []).map(item =>
+      item.kind === 'outside_refund'
+        ? { ...item, amount: toNumber(item.amount) }
+        : {
+            ...item,
+            ...normalizeIntent(item),
+            billing: item.billing ? normalizeBillablePayment(item.billing) : null,
+          },
+    ),
     summary: {
       ...data.summary,
       review_amount: toNumber(data.summary?.review_amount),
       pending_invoice_amount: toOptionalNumber(data.summary?.pending_invoice_amount) ?? null,
+      income: toOptionalNumber(data.summary?.income),
     },
   };
 }

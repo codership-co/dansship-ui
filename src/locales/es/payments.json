@@ -100,7 +100,10 @@
     "event_installment": "Cuota de evento",
     "private_class": "Clase privada",
     "studio_rental": "Alquiler de estudio",
-    "class_recovery": "Recuperación de clases"
+    "class_recovery": "Recuperación de clases",
+    "other_income": "Otro ingreso",
+    "outside_refund": "Devolución por fuera",
+    "collaboration": "Evento en colaboración"
   },
   "instructions": {
     "transfer": {
@@ -148,7 +151,8 @@
     "viewTitle": "Detalle del pago",
     "reviewedAt": "Revisado el",
     "reviewedBy": "Revisado por",
-    "total": "{{count}} pagos",
+    "total_one": "{{count}} pago",
+    "total_other": "{{count}} pagos",
     "viewProof": "Ver comprobante subido",
     "noProof": "Sin comprobante",
     "linkedPaymentNotFound": "No encontramos ese pago. Búscalo en la lista.",
@@ -191,7 +195,8 @@
       "allTypes": "Todos los tipos",
       "type": "Tipo de compra",
       "paymentStatus": "Estado del pago",
-      "month": "Mes"
+      "month": "Mes",
+      "allDansship": "Todos los de Dansship"
     },
     "pageSubtitleInvoicing": "Revisa los pagos y controla sus facturas en un solo lugar.",
     "summary": {
@@ -223,6 +228,99 @@
       "soon": "en la próxima hora"
     },
     "noLongerPending": "El pago de esta orden ya fue revisado.",
-    "openQueue": "Ir a Pagos"
+    "openQueue": "Ir a Pagos",
+    "income": {
+      "summary": "Ingresos",
+      "summaryMonth": "Ingresos de {{month}}",
+      "download": "Descargar",
+      "downloadFailed": "No pudimos descargar los ingresos. Inténtalo de nuevo.",
+      "collaborationNotice": "Este dinero es del colaborador. No suma en los ingresos de Dansship.",
+      "register": "Registrar otro ingreso",
+      "noAccount": "Sin cuenta",
+      "missingSupport": "Falta soporte",
+      "voided": "Anulado",
+      "returned": "Devuelto",
+      "outsideApp": "Por fuera de la app",
+      "channel": {
+        "transfer": "Transferencia",
+        "bold": "Bold"
+      },
+      "form": {
+        "person": "Persona (opcional)",
+        "payerName": "Nombre de quien pagó",
+        "payerPlaceholder": "Persona o empresa",
+        "channel": "Medio de pago",
+        "proof": "Comprobante (opcional)",
+        "proofUpload": "Subir comprobante",
+        "proofInvalid": "Sube una imagen JPG, PNG o WEBP, o un PDF.",
+        "proofFailed": "No pudimos subir el comprobante. Inténtalo de nuevo.",
+        "charge": "Cobro de Bold",
+        "chargePlaceholder": "Elige un cobro sin registrar",
+        "chargeOption": "{{date}} · {{amount}} · Ref. {{reference}}",
+        "chargeOther": "No está en la lista",
+        "boldReference": "Referencia de Bold (opcional)",
+        "receivedOn": "Fecha en que entró",
+        "amount": "Valor",
+        "type": "Tipo de ingreso",
+        "typePlaceholder": "Elige un tipo",
+        "description": "Descripción",
+        "descriptionPlaceholder": "Ej.: clase privada para un grupo",
+        "save": "Registrar",
+        "cancel": "Cancelar",
+        "success": "Ingreso registrado.",
+        "notStarted": "Podrás registrar otros ingresos desde el {{date}}."
+      },
+      "types": {
+        "manage": "Administrar tipos de ingreso",
+        "title": "Tipos de ingreso",
+        "description": "Solo se facturan las ventas. Un tipo inactivo ya no se puede elegir.",
+        "invoiceable": "Se factura",
+        "inactive": "{{name}} (inactivo)",
+        "activate": "Activar",
+        "deactivate": "Desactivar",
+        "newType": "Nuevo tipo",
+        "add": "Agregar tipo",
+        "back": "Volver"
+      },
+      "detail": {
+        "refundTitle": "Devolución por fuera",
+        "person": "Persona",
+        "description": "Descripción",
+        "event": "Evento",
+        "type": "Tipo de ingreso",
+        "channel": "Medio de pago",
+        "boldReference": "Cobro de Bold",
+        "proof": "Comprobante",
+        "proofFailed": "No pudimos abrir el comprobante.",
+        "date": "Fecha",
+        "amount": "Valor",
+        "status": "Estado",
+        "reason": "Motivo",
+        "registeredBy": "Registrado por",
+        "void": "Anular",
+        "close": "Cerrar"
+      },
+      "void": {
+        "title": "Anular este ingreso",
+        "description": "{{name}}, {{amount}}. Deja de sumar, pero queda en la lista. Para corregir un dato, anúlalo y regístralo de nuevo.",
+        "reason": "Motivo",
+        "confirm": "Anular ingreso",
+        "success": "Ingreso anulado."
+      },
+      "errors": {
+        "INCOME_TYPE_NOT_FOUND": "No encontramos ese tipo de ingreso.",
+        "INCOME_TYPE_NAME_TAKEN": "Ya hay un tipo con ese nombre.",
+        "INCOME_TYPE_INACTIVE": "Ese tipo de ingreso está inactivo. Elige otro.",
+        "USER_NOT_FOUND": "No encontramos esa persona.",
+        "OTHER_INCOME_NOT_FOUND": "No encontramos ese ingreso.",
+        "OTHER_INCOME_ALREADY_VOIDED": "Este ingreso ya estaba anulado.",
+        "OTHER_INCOME_INVOICED": "Este ingreso tiene una factura vigente. Anula primero la factura.",
+        "OTHER_INCOME_CHARGE_UNAVAILABLE": "Ese cobro de Bold ya está registrado o debes elegirlo de la lista.",
+        "OTHER_INCOME_BEFORE_START": "La fecha es anterior al inicio del registro de ingresos.",
+        "OTHER_INCOME_IN_FUTURE": "La fecha no puede ser futura.",
+        "OTHER_INCOME_PROOF_NOT_FOUND": "El comprobante no se subió bien. Súbelo de nuevo.",
+        "generic": "No pudimos guardar el cambio. Inténtalo de nuevo."
+      }
+    }
   }
 }

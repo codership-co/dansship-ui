@@ -82,14 +82,15 @@ export function RegisterInvoiceDialog({ payment, onClose, onSaved }: RegisterInv
   const { response, isLoading } = usePromise(
     () =>
       DansshipAPI.electronicInvoicesAdmin.listPayments(
-        { user_id: payment.user_id, status: 'pending' },
+        { user_id: payment.user_id ?? undefined, status: 'pending' },
         1,
         MAX_PAYMENTS,
       ),
-    true,
+    Boolean(payment.user_id),
     [payment.user_id],
   );
-  const payments = response?.ok ? (response.data?.items ?? []) : [];
+  // Someone without an account has no other payments to group.
+  const payments = !payment.user_id ? [payment] : response?.ok ? (response.data?.items ?? []) : [];
   const loadFailed = Boolean(response && !response.ok);
 
   const draftOf = (item: BillablePayment): LineDraft =>

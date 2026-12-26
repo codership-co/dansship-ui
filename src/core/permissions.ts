@@ -71,6 +71,9 @@ export enum PERMISSION {
   // ELECTRONIC INVOICES
   ELECTRONIC_INVOICE_MANAGE = 'manage:electronic_invoice',
 
+  // FINANCE (income total and other income)
+  FINANCE_MANAGE = 'manage:finance',
+
   // ORDER
   ORDER_CREATE = 'create:order',
 

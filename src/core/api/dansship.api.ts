@@ -23,6 +23,7 @@ import { ParticipationAPI } from './eventos/participation.api';
 import { FamilyAPI } from './family/family.api';
 import { FiguresAdminAPI } from './figures/figures.admin.api';
 import { FiguresAPI } from './figures/figures.api';
+import { FinanceAdminAPI } from './finance/finance.admin.api';
 import { GiftsAPI } from './gifts/gifts.api';
 import { HalloweenAdminAPI } from './halloween/halloween.admin.api';
 import { InstructorConfirmationAdminAPI } from './instructor-confirmation/instructor-confirmation.admin.api';
@@ -81,6 +82,7 @@ export class DansshipAPI {
   static classRecovery = new ClassRecoveryAPI(this.httpClient);
   static classRecoveryAdmin = new ClassRecoveryAdminAPI(this.httpClient);
   static electronicInvoicesAdmin = new ElectronicInvoicesAdminAPI(this.httpClient);
+  static financeAdmin = new FinanceAdminAPI(this.httpClient);
   static family = new FamilyAPI(this.httpClient);
   static figures = new FiguresAPI(this.httpClient);
   static figuresAdmin = new FiguresAdminAPI(this.httpClient);

@@ -51,7 +51,7 @@ export function TextPromptDialog({
 
   return (
     <Dialog open onOpenChange={open => (open ? undefined : onClose())}>
-      <DialogContent>
+      <DialogContent className='sm:max-w-lg'>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>

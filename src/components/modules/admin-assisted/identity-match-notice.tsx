@@ -66,7 +66,7 @@ export const blocksNewAccount = (state: IdentityCheckState) =>
 interface IdentityMatchNoticeProps {
   state: IdentityCheckState;
   /** What the existing account would carry: the event signup or the companion's booking. */
-  subject: 'event' | 'companion' | 'class';
+  subject: 'event' | 'companion' | 'class' | 'income';
   onUseAccount: (account: MatchedAccount) => void;
 }
 
