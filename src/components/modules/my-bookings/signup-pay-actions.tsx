@@ -28,14 +28,16 @@ export function payActionLabel(
 /**
  * A signup's installments and its "Pagar" action. No action unless the API offers one:
  * a paid signup in review, a confirmed one with nothing due, or one already paying shows none.
+ * The amount is the API's (`next_payment`), on the button and in the payment window.
  */
 export function SignupPayActions({ row }: { row: MyParticipationRow }) {
   const { t } = useTranslation();
-  const { openPayment, usesInstallments } = useSignupPayment(row);
+  const { openPayment } = useSignupPayment(row);
   const [amount, setAmount] = useState<number | null>(null);
   useHoldCampaigns(amount !== null);
 
-  const label = usesInstallments && !row.next_payment ? null : payActionLabel(row, t);
+  const due = row.next_payment ? toNumber(row.next_payment.amount) : null;
+  const label = due === null ? null : payActionLabel(row, t);
   const installments = row.installments ?? [];
 
   return (
@@ -61,10 +63,9 @@ export function SignupPayActions({ row }: { row: MyParticipationRow }) {
           size='small'
           type='button'
           className='justify-self-start'
-          // A payment without a plan is priced by the API when it opens.
-          onClick={() => setAmount(toNumber(row.next_payment?.amount ?? 0))}
+          onClick={() => setAmount(due)}
         >
-          {label}
+          {t('bookings:participation.payAmount', { action: label, amount: formatPrice(due ?? 0, 'COP') })}
         </Button>
       ) : null}
       {amount !== null ? (
@@ -73,7 +74,7 @@ export function SignupPayActions({ row }: { row: MyParticipationRow }) {
           finalPrice={amount}
           amountToCharge={amount}
           walletAmountApplied={0}
-          hideSummary
+          summaryTitle={row.event_name}
           onClose={() => setAmount(null)}
           onBack={() => setAmount(null)}
           onSubmit={() => {
