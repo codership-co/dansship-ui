@@ -93,5 +93,5 @@ function LegalPage() {
 }
 
 export const SecureLegalPage = SecurityGuard(LegalPage, {
-  featureFlags: [FEATURE_FLAG.areUserPagesEnabled, FEATURE_FLAG.isFiguresPageEnabled],
+  featureFlags: [FEATURE_FLAG.areUserPagesEnabled],
 });
