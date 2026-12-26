@@ -59,12 +59,7 @@ export interface RewardMedal {
 }
 
 export type RewardEarnReason =
-  | 'class_attended'
-  | 'streak'
-  | 'early_renewal'
-  | 'late_cancel'
-  | 'class_taught'
-  | 'same_day_attendance';
+  'class_attended' | 'streak' | 'early_renewal' | 'late_cancel' | 'class_taught' | 'same_day_attendance';
 
 export interface RewardRate {
   reason: RewardEarnReason;
@@ -137,13 +132,7 @@ export interface RewardCatalog {
 export type RedemptionKind = 'class' | 'merch';
 
 export type RedemptionStatus =
-  | 'available'
-  | 'booked'
-  | 'used'
-  | 'expired'
-  | 'pending_pickup'
-  | 'delivered'
-  | 'cancelled';
+  'available' | 'booked' | 'used' | 'expired' | 'pending_pickup' | 'delivered' | 'cancelled';
 
 export interface RewardRedemption {
   id: string;
