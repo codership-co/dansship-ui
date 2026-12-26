@@ -8,7 +8,6 @@ import { SpinnerLoader } from '@components/loaders';
 import { FigureStatus, ProgressModal } from '@components/modules';
 import { Badge } from '@components/ui';
 import { FEATURE_FLAG, SecurityGuard } from '@contexts';
-import { mapDifficultyToDisplay } from '@helpers';
 import { useFigureDetails } from '@hooks';
 
 function FiguresDetailsPage() {
@@ -38,8 +37,6 @@ function FiguresDetailsPage() {
   }
 
   if (!figure) return <div>{t('figure:notFound')}</div>;
-
-  const displayDifficulty = mapDifficultyToDisplay(figure.difficulty);
 
   const activeImageUrl = imageUrls[currentImageIndex] ?? '';
   const showCarouselControls = imageUrls.length > 1;
@@ -159,7 +156,7 @@ function FiguresDetailsPage() {
           <h1 className='text-4xl font-bold text-gray-900 mb-4'>{figure.name}</h1>
 
           <div className='flex flex-wrap gap-3 mb-6'>
-            <Badge variant='secondary'>{t(`difficulty:${displayDifficulty.toLowerCase()}`)}</Badge>
+            <Badge variant='secondary'>{t(`difficulty:${figure.difficulty}`)}</Badge>
             <Badge variant='outline'>{t(`figureTypes:${figure.type.toLowerCase()}`)}</Badge>
           </div>
 
@@ -172,7 +169,7 @@ function FiguresDetailsPage() {
             <div className='flex items-center space-x-2 text-gray-600'>
               <LuChartBar className='w-5 h-5' />
               <span>
-                {t('difficulty:title')}: {t(`difficulty:${displayDifficulty.toLowerCase()}`)}
+                {t('difficulty:title')}: {t(`difficulty:${figure.difficulty}`)}
               </span>
             </div>
             <div className='flex items-center space-x-2 text-gray-600'>

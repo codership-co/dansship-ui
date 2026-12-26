@@ -4,21 +4,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuSearch, LuSlidersHorizontal, LuX } from 'react-icons/lu';
 
+import { FIGURE_DIFFICULTY_OPTIONS, FIGURE_TYPE_OPTIONS } from '@core/constants';
 import { BrowseFigureFilters } from '@hooks';
-
-const DIFFICULTIES: Array<{ value: BrowseFigureFilters['difficulty']; labelKey: string }> = [
-  { value: 'basic', labelKey: 'difficulty:beginner' },
-  { value: 'intermediate', labelKey: 'difficulty:intermediate' },
-  { value: 'advance', labelKey: 'difficulty:advanced' },
-];
-
-const TYPES: Array<{ value: BrowseFigureFilters['type']; labelKey: string }> = [
-  { value: 'spins', labelKey: 'figureTypes:spins' },
-  { value: 'climbs', labelKey: 'figureTypes:climbs' },
-  { value: 'inverts', labelKey: 'figureTypes:inverts' },
-  { value: 'flexibility', labelKey: 'figureTypes:flexibility' },
-  { value: 'strength', labelKey: 'figureTypes:strength' },
-];
 
 function hasAnyFilter(filters: BrowseFigureFilters) {
   return Boolean(filters.search || filters.difficulty || filters.type || filters.sortBy !== 'name');
@@ -52,10 +39,10 @@ export const FigureCatalogMobileFilters = ({ filters, setFilters }: FigureCatalo
     const pills: Array<{ key: string; label: string; onRemove: () => void }> = [];
 
     if (filters.difficulty) {
-      const difficulty = DIFFICULTIES.find(item => item.value === filters.difficulty);
+      const difficulty = FIGURE_DIFFICULTY_OPTIONS.find(item => item.value === filters.difficulty);
       pills.push({
         key: `difficulty-${filters.difficulty}`,
-        label: difficulty ? t(difficulty.labelKey) : filters.difficulty,
+        label: difficulty ? t(difficulty.label) : filters.difficulty,
         onRemove: () =>
           setFilters(p => ({
             ...p,
@@ -65,10 +52,10 @@ export const FigureCatalogMobileFilters = ({ filters, setFilters }: FigureCatalo
     }
 
     if (filters.type) {
-      const type = TYPES.find(item => item.value === filters.type);
+      const type = FIGURE_TYPE_OPTIONS.find(item => item.value === filters.type);
       pills.push({
         key: `type-${filters.type}`,
-        label: type ? t(type.labelKey) : filters.type,
+        label: type ? t(type.label) : filters.type,
         onRemove: () =>
           setFilters(p => ({
             ...p,
@@ -157,7 +144,7 @@ export const FigureCatalogMobileFilters = ({ filters, setFilters }: FigureCatalo
             {t('browse:filters.difficulty')}
           </p>
           <div className='flex flex-wrap gap-2'>
-            {DIFFICULTIES.map(option => (
+            {FIGURE_DIFFICULTY_OPTIONS.map(option => (
               <button
                 key={option.value}
                 type='button'
@@ -169,7 +156,7 @@ export const FigureCatalogMobileFilters = ({ filters, setFilters }: FigureCatalo
                   }))
                 }
               >
-                {t(option.labelKey)}
+                {t(option.label)}
               </button>
             ))}
           </div>
@@ -178,7 +165,7 @@ export const FigureCatalogMobileFilters = ({ filters, setFilters }: FigureCatalo
             {t('browse:filters.type')}
           </p>
           <div className='flex flex-wrap gap-2'>
-            {TYPES.map(option => (
+            {FIGURE_TYPE_OPTIONS.map(option => (
               <button
                 key={option.value}
                 type='button'
@@ -190,7 +177,7 @@ export const FigureCatalogMobileFilters = ({ filters, setFilters }: FigureCatalo
                   }))
                 }
               >
-                {t(option.labelKey)}
+                {t(option.label)}
               </button>
             ))}
           </div>

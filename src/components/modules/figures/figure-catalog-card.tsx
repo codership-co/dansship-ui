@@ -4,7 +4,6 @@ import { Link } from 'react-router';
 
 import { Figure } from '@core/api';
 import { PageURLS } from '@core/constants';
-import { mapDifficultyToDisplay } from '@helpers';
 
 interface FigureCatalogCardProps {
   figure: Figure;
@@ -17,7 +16,7 @@ export const catalogCardDifficultyBadgeVariants = cva(
       level: {
         basic: 'bg-surface-container-highest text-primary',
         intermediate: 'bg-primary-100 text-primary',
-        'intermediate-advance': 'bg-primary text-primary-foreground',
+        'intermediate-advance': 'bg-primary-400 text-primary-foreground',
         advance: 'bg-primary text-primary-foreground',
       },
     },
@@ -31,8 +30,6 @@ export const FigureCatalogCard = ({ figure }: FigureCatalogCardProps) => {
   const { t } = useTranslation();
 
   const imageUrl = figure.image_url || figure.image || '';
-  const difficultyLevel = figure.difficulty as 'basic' | 'intermediate' | 'intermediate-advance' | 'advance';
-  const displayDifficulty = mapDifficultyToDisplay(figure.difficulty);
   const description = figure.description?.trim() ? figure.description : t('browse:catalog.cardDescriptionFallback');
 
   return (
@@ -55,8 +52,8 @@ export const FigureCatalogCard = ({ figure }: FigureCatalogCardProps) => {
           <div className='pointer-events-none absolute inset-0 bg-linear-to-t from-black/55 via-transparent to-transparent' />
 
           <div className='absolute bottom-4 left-4 right-4 flex items-end justify-between gap-2'>
-            <span className={catalogCardDifficultyBadgeVariants({ level: difficultyLevel })}>
-              {t(`difficulty:${displayDifficulty.toLowerCase()}`)}
+            <span className={catalogCardDifficultyBadgeVariants({ level: figure.difficulty })}>
+              {t(`difficulty:${figure.difficulty}`)}
             </span>
             <span className='rounded-full border border-white/10 bg-black/35 px-2.5 py-1 text-[10px] font-medium uppercase tracking-widest text-white/95'>
               {t(`figureTypes:${figure.type.toLowerCase()}`)}
