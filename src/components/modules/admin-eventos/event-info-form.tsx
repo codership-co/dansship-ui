@@ -382,7 +382,7 @@ export function EventInfoForm({ event, onSaved }: EventInfoFormProps) {
   const duplicating = isNew && startFrom === 'duplicate';
 
   return (
-    <form className='grid gap-6' noValidate onSubmit={change => void submit(change)}>
+    <form className='grid grid-cols-1 gap-6' noValidate onSubmit={change => void submit(change)}>
       {isNew ? (
         <Card className={ADMIN_CARD}>
           <CardHeader>
@@ -455,7 +455,7 @@ export function EventInfoForm({ event, onSaved }: EventInfoFormProps) {
             <CardHeader>
               <CardTitle>{t('eventos:info.general')}</CardTitle>
             </CardHeader>
-            <CardContent className='grid gap-5'>
+            <CardContent className='grid grid-cols-1 gap-5'>
               <div className='grid gap-5 md:grid-cols-2'>
                 <EditorField label={t('eventos:info.name')} required htmlFor='event-name' error={errors.name?.message}>
                   <Input
@@ -539,7 +539,7 @@ export function EventInfoForm({ event, onSaved }: EventInfoFormProps) {
                 <InfoTooltip content={t('eventos:info.datesTooltip')} />
               </CardTitle>
             </CardHeader>
-            <CardContent className='grid gap-5'>
+            <CardContent className='grid grid-cols-1 gap-5'>
               {asksSession ? <EventSessionRows form={form} rooms={rooms} disabled={locked} /> : null}
               <Controller
                 control={control}
@@ -564,7 +564,7 @@ export function EventInfoForm({ event, onSaved }: EventInfoFormProps) {
             <CardHeader>
               <CardTitle>{t('eventos:info.visibilityAndPayment')}</CardTitle>
             </CardHeader>
-            <CardContent className='grid gap-5'>
+            <CardContent className='grid grid-cols-1 gap-5'>
               <EditorSelect
                 control={control}
                 name='visibility'

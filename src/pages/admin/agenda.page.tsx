@@ -11,7 +11,16 @@ import { FEATURE_FLAG, SecurityGuard } from '@contexts';
 import { AgendaEventType, buildAgendaConflicts, DansshipAPI } from '@core/api';
 import { PageURLS } from '@core/constants';
 import { AdminPermissions } from '@core/permissions';
+import { formatDateTime } from '@helpers';
 import { usePromise } from '@hooks';
+
+const AGENDA_EVENT_TYPES: Array<AgendaEventType> = [
+  'studio_class',
+  'space_rental_external',
+  'internal_reserved_use',
+  'blocked_space',
+  'workshop',
+];
 
 function formatDateInput(date: Date): string {
   return date.toISOString().slice(0, 10);
@@ -80,6 +89,16 @@ function AdminAgendaPage() {
     [events, eventTypeFilter],
   );
 
+  // The grid falls back to the raw event type when an event has no title.
+  const gridEvents = useMemo<Array<GridEvent>>(
+    () =>
+      filteredEvents.map(event => ({
+        ...event,
+        metadata: { ...event.metadata, title: event.metadata?.title || t(`admin:agenda.types.${event.event_type}`) },
+      })),
+    [filteredEvents, t],
+  );
+
   useEffect(() => {
     if (filteredEvents.length === 0) {
       setSelectedEventId(null);
@@ -104,27 +123,8 @@ function AdminAgendaPage() {
     filteredEvents.find(event => eventKey(event.source_id, event.start_time) === selectedEventId) ?? null;
 
   const typeOptions: Array<{ value: 'all' | AgendaEventType; label: string }> = [
-    { value: 'all', label: t('admin:agenda.filters.all', { defaultValue: 'All' }) },
-    {
-      value: 'studio_class',
-      label: t('admin:agenda.filters.studioClass', { defaultValue: 'Studio Class' }),
-    },
-    {
-      value: 'space_rental_external',
-      label: t('admin:agenda.filters.externalRental', { defaultValue: 'External Rental' }),
-    },
-    {
-      value: 'internal_reserved_use',
-      label: t('admin:agenda.filters.internalReservedUse', { defaultValue: 'Internal Reserved Use' }),
-    },
-    {
-      value: 'blocked_space',
-      label: t('admin:agenda.filters.blockedSpace', { defaultValue: 'Blocked Space' }),
-    },
-    {
-      value: 'workshop',
-      label: t('admin:agenda.filters.event', { defaultValue: 'Evento' }),
-    },
+    { value: 'all', label: t('admin:agenda.filters.all') },
+    ...AGENDA_EVENT_TYPES.map(type => ({ value: type, label: t(`admin:agenda.types.${type}`) })),
   ];
 
   return (
@@ -132,24 +132,18 @@ function AdminAgendaPage() {
       <header className='rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))] p-5'>
         <div className='flex flex-col gap-3 md:flex-row md:items-center md:justify-between'>
           <div>
-            <SectionHeading
-              className='mb-0'
-              title={t('admin:agenda.title', { defaultValue: 'Unified Agenda' })}
-              subtitle={t('admin:agenda.subtitle', {
-                defaultValue: 'Track classes, rentals, reserved use, and blocked-space occupancy in one timeline.',
-              })}
-            />
+            <SectionHeading className='mb-0' title={t('admin:agenda.title')} subtitle={t('admin:agenda.subtitle')} />
           </div>
 
           <div className='flex flex-wrap gap-2'>
             <Link to='/admin/studio-rental?tab=reserved-use'>
               <Button color='primary' variant='outlined' size='small'>
-                {t('admin:agenda.actions.addReservedUse', { defaultValue: 'Add Internal Reserved Use' })}
+                {t('admin:agenda.actions.addReservedUse')}
               </Button>
             </Link>
             <Link to='/admin/agenda/conflicts'>
               <Button color='primary' variant='outlined' size='small'>
-                {t('admin:agenda.actions.openConflictQueue', { defaultValue: 'Open Conflict Queue' })}
+                {t('admin:agenda.actions.openConflictQueue')}
               </Button>
             </Link>
           </div>
@@ -161,12 +155,11 @@ function AdminAgendaPage() {
           <span className='text-destructive'>
             {t('admin:agenda.conflictBanner', {
               count: conflicts.length,
-              defaultValue: `${conflicts.length} occupancy conflict(s) detected for this range.`,
             })}
           </span>
           <Link to='/admin/agenda/conflicts'>
             <Button color='primary' variant='outlined' size='small'>
-              {t('admin:agenda.conflictBannerAction', { defaultValue: 'Review conflicts' })}
+              {t('admin:agenda.conflictBannerAction')}
             </Button>
           </Link>
         </div>
@@ -176,28 +169,28 @@ function AdminAgendaPage() {
         <div className='grid gap-3 lg:grid-cols-4'>
           <div>
             <label className='text-xs font-medium uppercase tracking-[0.05em] text-muted-foreground'>
-              {t('admin:agenda.filters.startDate', { defaultValue: 'Start Date' })}
+              {t('admin:agenda.filters.startDate')}
             </label>
             <Input type='date' value={startDate} onChange={event => setStartDate(event.target.value)} />
           </div>
 
           <div>
             <label className='text-xs font-medium uppercase tracking-[0.05em] text-muted-foreground'>
-              {t('admin:agenda.filters.endDate', { defaultValue: 'End Date' })}
+              {t('admin:agenda.filters.endDate')}
             </label>
             <Input type='date' value={endDate} onChange={event => setEndDate(event.target.value)} />
           </div>
 
           <div>
             <label className='text-xs font-medium uppercase tracking-[0.05em] text-muted-foreground'>
-              {t('admin:agenda.filters.room', { defaultValue: 'Room' })}
+              {t('admin:agenda.filters.room')}
             </label>
             <Select value={roomId} onValueChange={setRoomId}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value='all'>{t('admin:agenda.filters.allRooms', { defaultValue: 'All rooms' })}</SelectItem>
+                <SelectItem value='all'>{t('admin:agenda.filters.allRooms')}</SelectItem>
                 {(rooms?.data ?? []).map(room => (
                   <SelectItem key={room.id} value={room.id}>
                     {room.name}
@@ -209,7 +202,7 @@ function AdminAgendaPage() {
 
           <div>
             <label className='text-xs font-medium uppercase tracking-[0.05em] text-muted-foreground'>
-              {t('admin:agenda.filters.eventType', { defaultValue: 'Usage Type' })}
+              {t('admin:agenda.filters.eventType')}
             </label>
             <div className='mt-1 flex flex-wrap gap-1.5'>
               {typeOptions.map(option => (
@@ -229,28 +222,16 @@ function AdminAgendaPage() {
       </section>
 
       <div className='grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
-        <section className='rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))] p-4'>
-          <h2 className='text-primary'>{t('admin:agenda.timeline.title', { defaultValue: 'Timeline' })}</h2>
-          <p className='mt-1 text-sm text-muted-foreground'>
-            {t('admin:agenda.timeline.subtitle', {
-              defaultValue: 'Select an event to inspect details and source metadata.',
-            })}
-          </p>
+        <section className='min-w-0 rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))] p-4'>
+          <h2 className='text-primary'>{t('admin:agenda.timeline.title')}</h2>
+          <p className='mt-1 text-sm text-muted-foreground'>{t('admin:agenda.timeline.subtitle')}</p>
 
           <div className='mt-4 space-y-2'>
             {isLoadingEvents ? (
-              <SpinnerLoader
-                message={t('admin:agenda.timeline.loading', {
-                  defaultValue: 'Loading agenda events...',
-                })}
-              />
+              <SpinnerLoader message={t('admin:agenda.timeline.loading')} />
             ) : !eventsData?.ok ? (
               <div className='rounded-(--radius) bg-[hsl(var(--error-container))] px-3 py-2 text-sm text-destructive'>
-                <p>
-                  {t('admin:agenda.timeline.error', {
-                    defaultValue: 'Unable to load agenda events for this range.',
-                  })}
-                </p>
+                <p>{t('admin:agenda.timeline.error')}</p>
                 <Button
                   color='primary'
                   variant='outlined'
@@ -258,20 +239,16 @@ function AdminAgendaPage() {
                   className='mt-2'
                   onClick={() => void getAgendaEvents()}
                 >
-                  {t('admin:agenda.timeline.retry', { defaultValue: 'Retry' })}
+                  {t('admin:agenda.timeline.retry')}
                 </Button>
               </div>
             ) : filteredEvents.length === 0 ? (
-              <p className='text-sm text-muted-foreground'>
-                {t('admin:agenda.timeline.empty', {
-                  defaultValue: 'No events found with the current filters.',
-                })}
-              </p>
+              <p className='text-sm text-muted-foreground'>{t('admin:agenda.timeline.empty')}</p>
             ) : (
               <div className='overflow-x-auto'>
                 <ScheduleGrid
                   weekDate={startDate}
-                  events={filteredEvents as Array<GridEvent>}
+                  events={gridEvents}
                   onClassClick={event => {
                     if ('source_id' in event) {
                       setSelectedEventId(eventKey(event.source_id, event.start_time));
@@ -284,54 +261,39 @@ function AdminAgendaPage() {
           </div>
         </section>
 
-        <aside className='rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))] p-4'>
-          <h2 className='text-primary'>{t('admin:agenda.inspector.title', { defaultValue: 'Event Inspector' })}</h2>
+        <aside className='min-w-0 break-words rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))] p-4'>
+          <h2 className='text-primary'>{t('admin:agenda.inspector.title')}</h2>
 
           {!selectedEvent ? (
-            <p className='mt-3 text-sm text-muted-foreground'>
-              {t('admin:agenda.inspector.empty', {
-                defaultValue: 'Pick an event from the timeline to inspect details.',
-              })}
-            </p>
+            <p className='mt-3 text-sm text-muted-foreground'>{t('admin:agenda.inspector.empty')}</p>
           ) : (
             <div className='mt-3 space-y-2 rounded-(--radius) bg-[hsl(var(--surface-container-highest))] p-3 text-sm'>
               <p>
-                <span className='font-semibold text-primary'>
-                  {t('admin:agenda.inspector.type', { defaultValue: 'Type' })}:
-                </span>{' '}
-                {selectedEvent.event_type}
+                <span className='font-semibold text-primary'>{t('admin:agenda.inspector.type')}:</span>{' '}
+                {t(`admin:agenda.types.${selectedEvent.event_type}`)}
               </p>
               <p>
-                <span className='font-semibold text-primary'>
-                  {t('admin:agenda.inspector.room', { defaultValue: 'Room' })}:
-                </span>{' '}
+                <span className='font-semibold text-primary'>{t('admin:agenda.inspector.room')}:</span>{' '}
                 {roomNameById[selectedEvent.room_id] ?? selectedEvent.room_id}
               </p>
               <p>
-                <span className='font-semibold text-primary'>
-                  {t('admin:agenda.inspector.status', { defaultValue: 'Status' })}:
-                </span>{' '}
-                {selectedEvent.status ?? t('admin:agenda.inspector.none', { defaultValue: 'N/A' })}
+                <span className='font-semibold text-primary'>{t('admin:agenda.inspector.status')}:</span>{' '}
+                {selectedEvent.status
+                  ? t(`admin:agenda.statuses.${selectedEvent.status}`, { defaultValue: selectedEvent.status })
+                  : t('admin:agenda.inspector.none')}
               </p>
               <p>
-                <span className='font-semibold text-primary'>
-                  {t('admin:agenda.inspector.sourceId', { defaultValue: 'Source ID' })}:
-                </span>{' '}
+                <span className='font-semibold text-primary'>{t('admin:agenda.inspector.sourceId')}:</span>{' '}
                 {selectedEvent.source_id}
               </p>
               <p>
-                <span className='font-semibold text-primary'>
-                  {t('admin:agenda.inspector.time', { defaultValue: 'Time' })}:
-                </span>{' '}
-                {new Date(selectedEvent.start_time).toLocaleString()} -{' '}
-                {new Date(selectedEvent.end_time).toLocaleString()}
+                <span className='font-semibold text-primary'>{t('admin:agenda.inspector.time')}:</span>{' '}
+                {formatDateTime(selectedEvent.start_time, 'es')} - {formatDateTime(selectedEvent.end_time, 'es')}
               </p>
 
               {Object.entries(selectedEvent.metadata ?? {}).length > 0 ? (
                 <div>
-                  <p className='font-semibold text-primary'>
-                    {t('admin:agenda.inspector.metadata', { defaultValue: 'Metadata' })}
-                  </p>
+                  <p className='font-semibold text-primary'>{t('admin:agenda.inspector.metadata')}</p>
                   <div className='mt-1 space-y-1 text-xs text-muted-foreground'>
                     {Object.entries(selectedEvent.metadata).map(([key, value]) => (
                       <p key={key}>

@@ -61,7 +61,7 @@ function AdminStudioRentalPage() {
       <SectionHeading title={t('studioRental:admin.title')} subtitle={t('studioRental:admin.subtitle')} />
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className='w-full'>
-        <TabsList className='mb-4 bg-[hsl(var(--surface-container-low))]'>
+        <TabsList className='mb-4 max-w-full justify-start overflow-x-auto overflow-y-hidden bg-[hsl(var(--surface-container-low))]'>
           <TabsTrigger value='pricing'>{t('studioRental:admin.tabs.pricing')}</TabsTrigger>
           <TabsTrigger value='blocks'>{t('studioRental:admin.tabs.blocks')}</TabsTrigger>
           <TabsTrigger value='reserved-use'>{t('studioRental:admin.tabs.reservedUse')}</TabsTrigger>

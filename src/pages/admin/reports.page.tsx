@@ -78,7 +78,7 @@ function AdminReportsPage() {
       <SectionHeading title={t('admin:reports.title')} subtitle={t('admin:reports.subtitle')} />
 
       <Tabs value={activeTab} onValueChange={setTab} className='w-full'>
-        <TabsList className='mb-4 bg-white border border-gray-200 shadow-sm flex-wrap h-auto gap-1 p-1'>
+        <TabsList className='mb-4 bg-white border border-gray-200 shadow-sm flex-wrap group-data-[orientation=horizontal]/tabs:h-auto gap-1 p-1'>
           {tabs.map(item => (
             <TabsTrigger key={item.value} value={item.value}>
               {item.label}

@@ -1150,5 +1150,191 @@
         }
       }
     }
+  },
+  "agenda": {
+    "title": "Agenda unificada",
+    "subtitle": "Clases, rentas, uso interno y espacios bloqueados en una sola línea de tiempo.",
+    "actions": {
+      "addReservedUse": "Agregar uso interno",
+      "openConflictQueue": "Ver cruces de horario"
+    },
+    "conflictBanner_one": "Hay {{count}} cruce de horario en estas fechas.",
+    "conflictBanner_many": "Hay {{count}} cruces de horario en estas fechas.",
+    "conflictBanner_other": "Hay {{count}} cruces de horario en estas fechas.",
+    "conflictBannerAction": "Revisar cruces",
+    "filters": {
+      "all": "Todos",
+      "startDate": "Fecha desde",
+      "endDate": "Fecha hasta",
+      "room": "Sala",
+      "allRooms": "Todas las salas",
+      "eventType": "Tipo de uso"
+    },
+    "timeline": {
+      "title": "Línea de tiempo",
+      "subtitle": "Elige un elemento para ver su detalle.",
+      "loading": "Cargando la agenda...",
+      "error": "No pudimos cargar la agenda de estas fechas.",
+      "retry": "Reintentar",
+      "empty": "No hay nada en la agenda con estos filtros."
+    },
+    "inspector": {
+      "title": "Detalle",
+      "empty": "Elige un elemento de la línea de tiempo para ver su detalle.",
+      "type": "Tipo",
+      "room": "Sala",
+      "status": "Estado",
+      "none": "Sin dato",
+      "sourceId": "ID de origen",
+      "time": "Horario",
+      "metadata": "Otros datos"
+    },
+    "types": {
+      "studio_class": "Clase de estudio",
+      "space_rental_external": "Renta externa",
+      "internal_reserved_use": "Uso interno reservado",
+      "blocked_space": "Espacio bloqueado",
+      "workshop": "Evento"
+    },
+    "statuses": {
+      "draft": "Borrador",
+      "published": "Publicado",
+      "archived": "Archivado",
+      "pending_payment": "Pago pendiente",
+      "on_hold": "En reserva (saldo pendiente)",
+      "confirmed": "Confirmada",
+      "cancelled": "Cancelada"
+    }
+  },
+  "conflicts": {
+    "title": "Cruces de horario",
+    "subtitle": "Revisa las salas con dos usos al mismo tiempo y resuélvelos.",
+    "metrics": {
+      "high": "Altos",
+      "medium": "Medios",
+      "low": "Bajos"
+    },
+    "severity": {
+      "high": "Alta",
+      "medium": "Media",
+      "low": "Baja"
+    },
+    "filters": {
+      "startDate": "Fecha desde",
+      "endDate": "Fecha hasta",
+      "room": "Sala",
+      "allRooms": "Todas las salas",
+      "severity": "Gravedad",
+      "all": "Todas",
+      "status": "Estado",
+      "open": "Abiertos",
+      "resolved": "Resueltos",
+      "allStatuses": "Todos"
+    },
+    "list": {
+      "title": "Lista de cruces",
+      "loading": "Buscando cruces...",
+      "error": "No pudimos revisar los cruces de horario.",
+      "retry": "Reintentar",
+      "empty": "No hay cruces con estos filtros."
+    },
+    "status": {
+      "resolved": "Resuelto",
+      "open": "Abierto"
+    },
+    "detail": {
+      "title": "Detalle del cruce",
+      "empty": "Elige un cruce de la lista para ver su detalle.",
+      "room": "Sala",
+      "overlap": "Se cruzan",
+      "severity": "Gravedad"
+    },
+    "actions": {
+      "markOpen": "Marcar como abierto",
+      "resolve": "Marcar como resuelto",
+      "openSource": "Abrir donde se creó"
+    }
+  },
+  "figures": {
+    "title": "Gestión de figuras",
+    "subtitle": "Importa varias figuras en borrador o edita cada una antes de aprobarla.",
+    "tabs": {
+      "crud": "Figuras",
+      "bulk": "Importar varias"
+    },
+    "filters": {
+      "status": "Estado"
+    },
+    "status": {
+      "draft": "Borrador",
+      "approved": "Aprobada"
+    },
+    "actions": {
+      "create": "Nueva figura",
+      "approve": "Aprobar"
+    },
+    "total": "Total: {{count}}",
+    "table": {
+      "name": "Nombre",
+      "status": "Estado",
+      "difficulty": "Dificultad",
+      "type": "Tipo",
+      "ipsf": "IPSF"
+    },
+    "bulk": {
+      "fileLabel": "Archivo CSV",
+      "importing": "Importando...",
+      "importAction": "Importar CSV",
+      "summary": "Filas: {{rows}} | Creadas: {{created}} | Omitidas: {{skipped}}",
+      "errors": {
+        "row": "Fila",
+        "id": "ID",
+        "name": "Nombre",
+        "reason": "Motivo"
+      },
+      "noErrors": "Ninguna fila tuvo errores."
+    },
+    "form": {
+      "editTitle": "Editar figura",
+      "createTitle": "Crear figura",
+      "dialogDescription": "Edita los datos, las imágenes y las figuras previas.",
+      "name": "Nombre",
+      "description": "Descripción",
+      "difficulty": "Dificultad",
+      "type": "Tipo",
+      "ipsf": "Código IPSF",
+      "aliases": "Otros nombres",
+      "images": "Imágenes",
+      "imagesHelp": "Sube una o más imágenes. Para reemplazar una, quítala primero.",
+      "imageAlt": "Imagen de la figura",
+      "removeImage": "Quitar",
+      "noImages": "Todavía no hay imágenes.",
+      "imagesCreateHint": "Primero crea la figura; luego edítala para subir imágenes.",
+      "prerequisites": "Figuras previas",
+      "prerequisitesHelp": "Elige las figuras que se deben dominar antes de esta.",
+      "prerequisitesSearchPlaceholder": "Busca por nombre o código IPSF",
+      "noPrerequisitesOptions": "No hay figuras para elegir.",
+      "noPrerequisitesMatches": "Ninguna figura coincide con la búsqueda.",
+      "prerequisitesEditHint": "Lo que elijas aquí reemplaza las figuras previas que ya tenía.",
+      "create": "Crear"
+    },
+    "deleteTitle": "Eliminar figura",
+    "confirmDelete": "¿Eliminar la figura «{{name}}»?",
+    "createSuccess": "Figura creada.",
+    "updateSuccess": "Figura actualizada.",
+    "approveSuccess": "Figura aprobada.",
+    "deleteSuccess": "Figura eliminada.",
+    "importSuccess": "Importación terminada: {{count}} creadas.",
+    "imageUploadSuccess": "Imagen subida.",
+    "imageRemoveSuccess": "Imagen quitada.",
+    "errors": {
+      "create": "No pudimos crear la figura.",
+      "update": "No pudimos actualizar la figura.",
+      "approve": "No pudimos aprobar la figura.",
+      "delete": "No pudimos eliminar la figura.",
+      "import": "No pudimos importar el archivo CSV.",
+      "imageUpload": "No pudimos subir la imagen.",
+      "imageRemove": "No pudimos quitar la imagen."
+    }
   }
 }

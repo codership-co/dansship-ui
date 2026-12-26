@@ -2,5 +2,8 @@
   "title": "Dificultad",
   "beginner": "Principiante",
   "intermediate": "Intermedio",
-  "advanced": "Avanzado"
+  "advanced": "Avanzado",
+  "basic": "Principiante",
+  "intermediate-advance": "Intermedio avanzado",
+  "advance": "Avanzado"
 }

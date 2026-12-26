@@ -266,7 +266,7 @@ export function PaymentAssignmentsPanel({ onReady }: { onReady: (openCreate: () 
   };
 
   return (
-    <section className='grid gap-4'>
+    <section className='grid grid-cols-1 gap-4'>
       {isLoading ? <SpinnerLoader /> : null}
 
       {!isLoading && !groups.length ? (
