@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { toast } from 'sonner';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SignupPayActions } from './signup-pay-actions';
@@ -62,6 +63,23 @@ describe('SignupPayActions', () => {
     expect(form.props).toMatchObject({ finalPrice: 80000, amountToCharge: 80000 });
     await act(async () => (form.props?.onCreateIntent as () => Promise<unknown>)());
     expect(pay).toHaveBeenCalledWith('signup-1', 'transfer');
+  });
+
+  it.each([
+    ['80000.00', 'Recibimos tu comprobante. Lo revisamos y te avisamos.'],
+    ['0.00', 'Tu billetera cubrió el total. Tu inscripción quedó pagada.'],
+  ])('says what happened after paying %s and reloads what is owed', (amount, message) => {
+    const success = vi.spyOn(toast, 'success').mockReturnValue('');
+    const onPaid = vi.fn();
+
+    render(
+      <SignupPayActions row={row({ installments: [], next_payment: { sequences: [], amount } })} onPaid={onPaid} />,
+    );
+    fireEvent.click(screen.getByRole('button'));
+    act(() => (form.props?.onSubmit as () => void)());
+
+    expect(success).toHaveBeenCalledWith(message);
+    expect(onPaid).toHaveBeenCalledOnce();
   });
 
   it('offers no payment when the API sends none', () => {

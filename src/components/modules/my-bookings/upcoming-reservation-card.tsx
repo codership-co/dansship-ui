@@ -19,6 +19,7 @@ interface UpcomingReservationCardProps {
   item: ReservationItem;
   isCancelDisabled?: boolean;
   onCancelClass: (booking: MyBooking) => void;
+  onEventPaid?: () => void;
 }
 
 function DateBlock({ start }: { start: Date }) {
@@ -57,7 +58,12 @@ function relativeLabel(startTime: string, t: Translate) {
   return t('bookings:countdown.inDays', { count: countdown.days });
 }
 
-export function UpcomingReservationCard({ item, isCancelDisabled, onCancelClass }: UpcomingReservationCardProps) {
+export function UpcomingReservationCard({
+  item,
+  isCancelDisabled,
+  onCancelClass,
+  onEventPaid,
+}: UpcomingReservationCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
@@ -66,7 +72,7 @@ export function UpcomingReservationCard({ item, isCancelDisabled, onCancelClass 
   }
 
   if (item.kind === 'participation') {
-    return <ParticipationReservationCard row={item.participation} />;
+    return <ParticipationReservationCard row={item.participation} onPaid={onEventPaid} />;
   }
 
   const start = new Date(item.startsAt);

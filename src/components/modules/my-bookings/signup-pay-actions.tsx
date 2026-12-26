@@ -25,12 +25,18 @@ export function payActionLabel(
   return null;
 }
 
+interface SignupPayActionsProps {
+  row: MyParticipationRow;
+  /** The payment opened: what other signups owe may have changed too, the wallet is shared. */
+  onPaid?: () => void;
+}
+
 /**
  * A signup's installments and its "Pagar" action. No action unless the API offers one:
  * a paid signup in review, a confirmed one with nothing due, or one already paying shows none.
  * The amount is the API's (`next_payment`), on the button and in the payment window.
  */
-export function SignupPayActions({ row }: { row: MyParticipationRow }) {
+export function SignupPayActions({ row, onPaid }: SignupPayActionsProps) {
   const { t } = useTranslation();
   const { openPayment } = useSignupPayment(row);
   const [amount, setAmount] = useState<number | null>(null);
@@ -79,7 +85,8 @@ export function SignupPayActions({ row }: { row: MyParticipationRow }) {
           onBack={() => setAmount(null)}
           onSubmit={() => {
             setAmount(null);
-            toast.success(t('bookings:participation.paymentSent'));
+            toast.success(t(`bookings:participation.${amount > 0 ? 'paymentSent' : 'paymentCovered'}`));
+            onPaid?.();
           }}
           onCreateIntent={async () => {
             const result = await openPayment(PaymentMethod.TRANSFER);

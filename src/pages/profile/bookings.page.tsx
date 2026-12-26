@@ -98,7 +98,7 @@ function BookingsPage() {
     [],
     RESUME_REVALIDATE,
   );
-  const { response: participationUpcomingResponse } = usePromise(
+  const { response: participationUpcomingResponse, reFetch: reFetchParticipation } = usePromise(
     () => DansshipAPI.participation.listMine('upcoming'),
     true,
     [],
@@ -383,6 +383,7 @@ function BookingsPage() {
                   item={nextReservation}
                   isCancelDisabled={isCancelingClass || isRefreshingBookings}
                   onCancelClass={setBookingToCancel}
+                  onEventPaid={() => void reFetchParticipation()}
                 />
               ) : null}
               {furtherUpcoming.map(item => (
@@ -391,6 +392,7 @@ function BookingsPage() {
                   item={item}
                   isCancelDisabled={isCancelingClass || isRefreshingBookings}
                   onCancelClass={setBookingToCancel}
+                  onEventPaid={() => void reFetchParticipation()}
                 />
               ))}
             </div>

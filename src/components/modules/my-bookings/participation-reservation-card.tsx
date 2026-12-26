@@ -15,13 +15,14 @@ import { useDateLocale } from '@hooks';
 interface ParticipationReservationCardProps {
   row: MyParticipationRow;
   tone?: 'upcoming' | 'history';
+  onPaid?: () => void;
 }
 
 /**
  * A row of "Mis reservas" for a participant-type event (ADR-064): the artist registration
  * ("Ver inscripción") or one adult ticket, with the minors who enter with it and "Volver a pagar".
  */
-export function ParticipationReservationCard({ row, tone = 'upcoming' }: ParticipationReservationCardProps) {
+export function ParticipationReservationCard({ row, tone = 'upcoming', onPaid }: ParticipationReservationCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const locale = useDateLocale();
@@ -160,7 +161,7 @@ export function ParticipationReservationCard({ row, tone = 'upcoming' }: Partici
             ) : null}
           </div>
         </div>
-        {tone === 'upcoming' && !cancelled && !row.is_attendee ? <SignupPayActions row={row} /> : null}
+        {tone === 'upcoming' && !cancelled && !row.is_attendee ? <SignupPayActions row={row} onPaid={onPaid} /> : null}
       </div>
     </article>
   );
