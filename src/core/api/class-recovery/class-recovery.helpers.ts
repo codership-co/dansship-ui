@@ -3,10 +3,10 @@ import { DANSSHIP_ERROR_CODE, DansshipAPIError } from '../dansship.error';
 import type {
   ClassRecovery,
   ClassRecoveryPreview,
+  ClassRecoveryPreviewLine,
   ClassRecoveryReview,
   RecoverableList,
   RecoverableSubscription,
-  RecoverySelection,
   UserClassRecoveries,
 } from './class-recovery.models';
 
@@ -55,7 +55,13 @@ export function normalizeRecoverableList(data: RecoverableList): RecoverableList
 export function normalizeClassRecoveryPreview(data: ClassRecoveryPreview): ClassRecoveryPreview {
   return {
     ...data,
+    lines: (data.lines ?? []).map(line => ({
+      ...line,
+      unit_price: toAmount(line.unit_price),
+      line_total: toAmount(line.line_total),
+    })),
     total_amount: toAmount(data.total_amount),
+    base_amount: toAmount(data.base_amount),
     tax_amount: toAmount(data.tax_amount),
     wallet_applied: toAmount(data.wallet_applied),
     amount_to_charge: toAmount(data.amount_to_charge),
@@ -72,6 +78,7 @@ export function normalizeClassRecovery(data: ClassRecovery): ClassRecovery {
     lines: (data.lines ?? []).map(line => ({
       ...line,
       unit_price: toAmount(line.unit_price),
+      line_total: toAmount(line.line_total),
       tax_amount: toAmount(line.tax_amount),
     })),
   };
@@ -93,32 +100,6 @@ export function normalizeUserClassRecoveries(data: UserClassRecoveries): UserCla
   };
 }
 
-/** Total for a selection, using the server prices already in the list. */
-export function selectionTotal(
-  groups: Array<RecoverableSubscription>,
-  bookingIds: ReadonlySet<string>,
-  unused: Readonly<Record<string, number>>,
-): { classes: number; amount: number } {
-  let classes = 0;
-  let amount = 0;
-
-  for (const group of groups) {
-    for (const item of group.classes) {
-      if (bookingIds.has(item.booking_id)) {
-        classes += 1;
-        amount += item.unit_price;
-      }
-    }
-
-    const quantity = unused[group.subscription_id] ?? 0;
-
-    classes += quantity;
-    amount += quantity * group.unit_price;
-  }
-
-  return { classes, amount };
-}
-
 export interface SelectedRecoveryLine {
   key: string;
   kind: 'lost_booking' | 'unused_credit';
@@ -127,50 +108,29 @@ export interface SelectedRecoveryLine {
   attendeeName: string | null;
   classStart: string | null;
   quantity: number;
-  unitPrice: number;
+  lineTotal: number;
 }
 
-/** The items a selection covers, in list order, for the review step of the checkout. */
+/** The items the API quoted, described with the list they were selected from. */
 export function selectedRecoveryLines(
   groups: Array<RecoverableSubscription>,
-  selection: RecoverySelection,
+  quoted: Array<ClassRecoveryPreviewLine>,
 ): Array<SelectedRecoveryLine> {
-  const bookingIds = new Set(selection.booking_ids);
-  const lines: Array<SelectedRecoveryLine> = [];
+  return quoted.map(line => {
+    const group = groups.find(item => item.subscription_id === line.subscription_id);
+    const lost = group?.classes.find(item => item.booking_id === line.booking_id);
 
-  for (const group of groups) {
-    for (const item of group.classes) {
-      if (bookingIds.has(item.booking_id)) {
-        lines.push({
-          key: item.booking_id,
-          kind: 'lost_booking',
-          planName: group.plan_name,
-          className: item.class_name,
-          attendeeName: item.attendee_name,
-          classStart: item.class_start,
-          quantity: 1,
-          unitPrice: item.unit_price,
-        });
-      }
-    }
-
-    const quantity = selection.unused_credits.find(entry => entry.subscription_id === group.subscription_id)?.quantity;
-
-    if (quantity) {
-      lines.push({
-        key: `unused-${group.subscription_id}`,
-        kind: 'unused_credit',
-        planName: group.plan_name,
-        className: null,
-        attendeeName: null,
-        classStart: null,
-        quantity,
-        unitPrice: group.unit_price,
-      });
-    }
-  }
-
-  return lines;
+    return {
+      key: line.booking_id ?? `unused-${line.subscription_id}`,
+      kind: line.kind,
+      planName: group?.plan_name ?? '',
+      className: lost?.class_name ?? null,
+      attendeeName: lost?.attendee_name ?? null,
+      classStart: lost?.class_start ?? null,
+      quantity: line.quantity,
+      lineTotal: line.line_total,
+    };
+  });
 }
 
 const RECOVERY_ERROR_CODES = new Set<string>([

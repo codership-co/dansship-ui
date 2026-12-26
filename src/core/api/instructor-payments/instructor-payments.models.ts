@@ -171,6 +171,8 @@ export interface PaymentMonthSummary {
   social_security: SocialSecurityPeriodStatus | null;
   issued_document: PaymentDocument | null;
   documents: Array<PaymentDocument>;
+  /** Sum of the cuentas that are not voided. Null without any. */
+  total_amount: number | null;
   can_generate: boolean;
   /** Empty when the month has one cuenta. */
   cuts: Array<PaymentMonthCut>;
@@ -249,6 +251,8 @@ export function normalizePaymentDocumentList(data: PaymentDocumentListResponse):
       social_security: month.social_security ?? null,
       issued_document: month.issued_document ? normalizeDocument(month.issued_document) : null,
       documents: (month.documents ?? []).map(normalizeDocument),
+      total_amount:
+        month.total_amount === null || month.total_amount === undefined ? null : toNumber(month.total_amount),
       can_generate: month.can_generate ?? false,
       cuts: month.cuts ?? [],
     })),
@@ -406,8 +410,19 @@ export interface PendingCuenta {
   estimated_amount: number | null;
 }
 
+export interface PendingCuentasQuery {
+  q?: string;
+  year?: number;
+  month?: number;
+  reason?: PendingCuentaReason;
+}
+
 export interface PendingCuentasResponse {
   items: Array<PendingCuenta>;
+  /** Sum of the rows returned. */
+  total_estimated_amount: number;
+  /** Every period with a pending cuenta, newest first, whatever the filters. */
+  periods: Array<{ year: number; month: number }>;
 }
 
 export function normalizePendingCuentas(data: PendingCuentasResponse): PendingCuentasResponse {
@@ -416,6 +431,8 @@ export function normalizePendingCuentas(data: PendingCuentasResponse): PendingCu
       ...item,
       estimated_amount: item.estimated_amount === null ? null : toNumber(item.estimated_amount),
     })),
+    total_estimated_amount: toNumber(data.total_estimated_amount),
+    periods: data.periods ?? [],
   };
 }
 

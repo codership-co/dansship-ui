@@ -16,9 +16,8 @@ import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 
 import {
-  BOGOTA_OFFSET,
   formatDateInput,
-  hoursBetween,
+  isSeriesScheduleComplete,
   padHour,
   resolveStudioRentalMutationError,
   selectionToIso,
@@ -45,6 +44,7 @@ import {
   PaymentPreviewMappedResponse,
   PaymentPreviewRequest,
   type RentalPaymentOption,
+  type RentalSeriesSchedule,
   type StudioRentalRoomOption,
 } from '@core/api';
 import { PageURLS } from '@core/constants';
@@ -183,9 +183,33 @@ function WizardContent({ room, onClose }: { room: StudioRentalRoomOption; onClos
     setSeriesDayOfWeek(DAY_OF_WEEK_VALUES[getDay(parseISO(rangeSelection.date))]);
   }, [rangeSelection]);
 
+  // The same schedule is priced and created, so both cover the same dates.
+  const seriesSchedule = useMemo(
+    (): RentalSeriesSchedule => ({
+      day_of_week: seriesDayOfWeek,
+      start_time: `${seriesStartTime}:00`,
+      end_time: `${seriesEndTime}:00`,
+      series_start_date: seriesStartDate,
+      ...(seriesTermination === 'end_date'
+        ? { series_end_date: seriesEndDate, occurrence_count: null }
+        : { occurrence_count: Number(occurrenceCount), series_end_date: null }),
+    }),
+    [
+      occurrenceCount,
+      seriesDayOfWeek,
+      seriesEndDate,
+      seriesEndTime,
+      seriesStartDate,
+      seriesStartTime,
+      seriesTermination,
+    ],
+  );
+
   const selectedRangeIso = useMemo(() => (rangeSelection ? selectionToIso(rangeSelection) : null), [rangeSelection]);
 
   useEffect(() => {
+    let isCurrent = true;
+
     const runPreview = async () => {
       if (!selectionPricingConfigured) {
         setPreview(null);
@@ -194,21 +218,7 @@ function WizardContent({ room, onClose }: { room: StudioRentalRoomOption; onClos
       }
 
       if (requestMode === 'series') {
-        const duration = hoursBetween(
-          `${seriesStartDate}T${seriesStartTime}:00${BOGOTA_OFFSET}`,
-          `${seriesStartDate}T${seriesEndTime}:00${BOGOTA_OFFSET}`,
-        );
-        const count =
-          seriesTermination === 'count'
-            ? Number(occurrenceCount) || 0
-            : Math.max(
-                1,
-                Math.ceil(
-                  (new Date(seriesEndDate).getTime() - new Date(seriesStartDate).getTime()) / (7 * 24 * 60 * 60 * 1000),
-                ) + 1,
-              );
-
-        if (duration <= 0 || count <= 0) {
+        if (!isSeriesScheduleComplete(seriesSchedule)) {
           setPreview(null);
 
           return;
@@ -218,9 +228,12 @@ function WizardContent({ room, onClose }: { room: StudioRentalRoomOption; onClos
           purchase_type: 'studio_rental',
           room_id: room.id,
           resource_id: resourceId,
-          duration_hours: duration * count,
+          series: seriesSchedule,
           payment_option: paymentOption,
         });
+
+        if (!isCurrent) return;
+
         setPreview(ok && data ? data : null);
 
         return;
@@ -240,12 +253,18 @@ function WizardContent({ room, onClose }: { room: StudioRentalRoomOption; onClos
         end_time: selectedRangeIso.end_time,
         payment_option: paymentOption,
       });
+
+      if (!isCurrent) return;
+
       setPreview(ok && data ? data : null);
     };
 
     void runPreview();
+
+    return () => {
+      isCurrent = false;
+    };
   }, [
-    occurrenceCount,
     paymentOption,
     previewPayment,
     requestMode,
@@ -253,11 +272,7 @@ function WizardContent({ room, onClose }: { room: StudioRentalRoomOption; onClos
     room.id,
     selectedRangeIso,
     selectionPricingConfigured,
-    seriesEndDate,
-    seriesEndTime,
-    seriesStartDate,
-    seriesStartTime,
-    seriesTermination,
+    seriesSchedule,
   ]);
 
   const calendarEvents = useMemo((): Array<AgendaEvent> => {
@@ -322,16 +337,10 @@ function WizardContent({ room, onClose }: { room: StudioRentalRoomOption; onClos
     const payload: CreateRentalSeriesPayload = {
       room_id: room.id,
       resource_id: resourceId,
-      day_of_week: seriesDayOfWeek,
-      start_time: `${seriesStartTime}:00`,
-      end_time: `${seriesEndTime}:00`,
-      series_start_date: seriesStartDate,
+      ...seriesSchedule,
       terms_accepted: true,
       payment_method_type: paymentMethod === PaymentMethod.CARD ? 'card' : 'transfer',
       payment_option: paymentOption,
-      ...(seriesTermination === 'end_date'
-        ? { series_end_date: seriesEndDate, occurrence_count: null }
-        : { occurrence_count: Number(occurrenceCount), series_end_date: null }),
     };
     const { data, error } = await createSeries(payload);
 

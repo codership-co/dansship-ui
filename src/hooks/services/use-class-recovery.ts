@@ -1,8 +1,10 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { RESUME_REVALIDATE, usePromise } from '../use-promise';
 
-import { DansshipAPI } from '@core/api';
+import { DansshipAPI, type ClassRecoveryPreview, type RecoverySelection } from '@core/api';
+
+const QUOTE_DEBOUNCE_MS = 250;
 
 /** Lost and unused credits the student can pay to recover (ADR-056). */
 export const useRecoverableClasses = () => {
@@ -22,6 +24,37 @@ export const useRecoverableClasses = () => {
     hasError: Boolean(response && !response.ok),
     reload: reFetch,
   };
+};
+
+/**
+ * What the API would charge for a selection. Null while there is no answer for this exact selection,
+ * so an amount never stays next to a different number of classes.
+ */
+export const useRecoveryQuote = (selection: RecoverySelection): ClassRecoveryPreview | null => {
+  const [quote, setQuote] = useState<ClassRecoveryPreview | null>(null);
+  const key = JSON.stringify(selection);
+
+  useEffect(() => {
+    const current = JSON.parse(key) as RecoverySelection;
+    let isCurrent = true;
+
+    setQuote(null);
+
+    if (!current.booking_ids.length && !current.unused_credits.length) return;
+
+    const timeout = setTimeout(() => {
+      void DansshipAPI.classRecovery.preview(current).then(result => {
+        if (isCurrent && result.ok) setQuote(result.data);
+      });
+    }, QUOTE_DEBOUNCE_MS);
+
+    return () => {
+      isCurrent = false;
+      clearTimeout(timeout);
+    };
+  }, [key]);
+
+  return quote;
 };
 
 export const useClassRecoverySettings = (enabled = true) => {

@@ -30,7 +30,9 @@ import type {
 } from './participation.models';
 
 type RawLine = Omit<TicketLine, 'price'> & { price: string | number };
-type RawPreview = Record<keyof TicketTotals, string | number>;
+type RawPreview = Record<Exclude<keyof TicketTotals, 'balance_amount'>, string | number> & {
+  balance_amount?: string | number | null;
+};
 
 function toLines(lines: Array<RawLine>): Array<TicketLine> {
   return lines.map(line => ({ ...line, price: toNumber(line.price) }));
@@ -43,6 +45,8 @@ function toTotals(preview: RawPreview): TicketTotals {
     tax_amount: toNumber(preview.tax_amount),
     wallet_amount_applied: toNumber(preview.wallet_amount_applied),
     amount_to_charge: toNumber(preview.amount_to_charge),
+    balance_amount:
+      preview.balance_amount === null || preview.balance_amount === undefined ? null : toNumber(preview.balance_amount),
   };
 }
 

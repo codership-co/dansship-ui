@@ -53,7 +53,7 @@ export async function fetchSignupQuote(source: SignupQuoteSource) {
       total: result.data.total,
       discountPercent: null,
       deposit: payNow,
-      balance: Math.max(0, result.data.total - payNow),
+      balance: result.data.totals?.balance_amount ?? 0,
     },
     lines: result.data.lines,
     totals: result.data.totals,

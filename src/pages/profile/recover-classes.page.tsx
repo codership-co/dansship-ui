@@ -11,9 +11,9 @@ import {
   RecoverySummaryBar,
 } from '@components/modules/class-recovery';
 import { FEATURE_FLAG, SecurityGuard } from '@contexts';
-import { selectableInGroup, selectionTotal, type RecoverableSubscription, type RecoverySelection } from '@core/api';
+import { selectableInGroup, type RecoverableSubscription, type RecoverySelection } from '@core/api';
 import { PageURLS } from '@core/constants';
-import { useRecoverableClasses } from '@hooks';
+import { useRecoverableClasses, useRecoveryQuote } from '@hooks';
 
 const NO_ROWS: ReadonlySet<number> = new Set();
 
@@ -42,10 +42,6 @@ function RecoverClassesPage() {
 
     return new Set([...selectedBookingIds].filter(id => selectable.has(id)));
   }, [subscriptions, selectedBookingIds]);
-  const totals = useMemo(
-    () => selectionTotal(subscriptions, activeBookingIds, unused),
-    [subscriptions, activeBookingIds, unused],
-  );
   const selection: RecoverySelection = useMemo(
     () => ({
       booking_ids: [...activeBookingIds],
@@ -55,6 +51,8 @@ function RecoverClassesPage() {
     }),
     [activeBookingIds, unused],
   );
+  const selectedCount = activeBookingIds.size + Object.values(unused).reduce((sum, quantity) => sum + quantity, 0);
+  const quote = useRecoveryQuote(selection);
 
   const toggleBooking = (bookingId: string, selected: boolean) =>
     setSelectedBookingIds(current => {
@@ -78,7 +76,7 @@ function RecoverClassesPage() {
   const selectableCount = selectableByGroup.reduce((sum, count) => sum + count, 0);
   // With a single plan the card's own button already does this.
   const showSelectAll = selectableByGroup.filter(count => count > 0).length > 1;
-  const allSelected = selectableCount > 0 && totals.classes === selectableCount;
+  const allSelected = selectableCount > 0 && selectedCount === selectableCount;
 
   const toggleUnusedRow = (subscriptionId: string, row: number, selected: boolean) =>
     setUnusedRows(current => {
@@ -166,8 +164,8 @@ function RecoverClassesPage() {
             />
           ))}
           <RecoverySummaryBar
-            total={totals.amount}
-            selectedCount={totals.classes}
+            total={quote?.total_amount ?? null}
+            selectedCount={selectedCount}
             onContinue={() => setIsCheckoutOpen(true)}
           />
         </>

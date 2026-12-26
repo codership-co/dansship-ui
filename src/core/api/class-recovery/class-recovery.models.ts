@@ -62,9 +62,21 @@ export interface CreateClassRecoveryPayload extends RecoverySelection {
   payment_method_type: PaymentMethod;
 }
 
+export interface ClassRecoveryPreviewLine {
+  kind: 'lost_booking' | 'unused_credit';
+  subscription_id: string;
+  /** `null` for unused credits. */
+  booking_id: string | null;
+  quantity: number;
+  unit_price: number;
+  line_total: number;
+}
+
 export interface ClassRecoveryPreview {
+  lines: Array<ClassRecoveryPreviewLine>;
   classes_count: number;
   total_amount: number;
+  base_amount: number;
   tax_amount: number;
   wallet_applied: number;
   amount_to_charge: number;
@@ -81,6 +93,7 @@ export interface ClassRecoveryLine {
   plan_state_at_submit: RecoveryPlanState;
   status: 'pending' | 'approved' | 'released';
   unit_price: number;
+  line_total: number;
   tax_amount: number;
   lost_booking_id: string | null;
   attendee_user_id: string | null;

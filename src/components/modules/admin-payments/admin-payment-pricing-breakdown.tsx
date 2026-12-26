@@ -9,37 +9,17 @@ interface AdminPaymentPricingBreakdownProps {
   intent: PaymentIntent | PaymentIntentDetail;
 }
 
-function parseMetadataNumber(value: unknown): number | null {
-  if (typeof value === 'number' && Number.isFinite(value)) {
-    return value;
-  }
-
-  if (typeof value === 'string') {
-    const parsed = Number(value);
-
-    if (Number.isFinite(parsed)) {
-      return parsed;
-    }
-  }
-
-  return null;
-}
-
 export function AdminPaymentPricingBreakdown({ intent }: AdminPaymentPricingBreakdownProps) {
   const { t } = useTranslation();
   const currency = intent.currency;
   const metadata = intent.metadata ?? {};
   const detail = intent as PaymentIntentDetail;
 
-  const originalPrice = parseMetadataNumber(metadata.original_price);
-  const finalPrice =
-    parseMetadataNumber(metadata.final_price) ??
-    (intent.wallet_amount_applied && intent.wallet_amount_applied > 0
-      ? intent.amount + intent.wallet_amount_applied
-      : null);
+  const originalPrice = intent.original_price ?? null;
+  const discountAmount = intent.discount_amount ?? null;
   const walletApplied = intent.wallet_amount_applied ?? 0;
-  const discountAmount =
-    originalPrice !== null && finalPrice !== null && originalPrice > finalPrice ? originalPrice - finalPrice : null;
+  // Without a wallet or a kept price it would only repeat what is left to pay.
+  const purchaseTotal = originalPrice !== null || walletApplied > 0 ? (intent.purchase_total ?? null) : null;
   const discountCode =
     detail.discount_code ?? (typeof metadata.discount_code === 'string' ? metadata.discount_code : null);
   const referralCode =
@@ -98,10 +78,10 @@ export function AdminPaymentPricingBreakdown({ intent }: AdminPaymentPricingBrea
           </div>
         ) : null}
 
-        {finalPrice !== null ? (
+        {purchaseTotal !== null ? (
           <div className='flex items-center justify-between gap-3 border-t border-gray-100 pt-1.5 font-medium text-gray-900'>
             <span>{t('payments:admin.pricingBreakdown.purchaseTotal')}</span>
-            <span>{formatPrice(finalPrice, currency)}</span>
+            <span>{formatPrice(purchaseTotal, currency)}</span>
           </div>
         ) : null}
 

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -40,8 +40,15 @@ const SECOND_CUT = {
 const list = vi.spyOn(DansshipAPI.instructorPaymentsAdmin, 'listPendingCuentas');
 const open = vi.spyOn(window, 'open');
 
+const PERIODS = [
+  { year: 2026, month: 12 },
+  { year: 2026, month: 11 },
+];
+const answer = (items: Array<PendingCuenta>, total = 0, periods = items.length ? PERIODS : []) =>
+  ({ ok: true, data: { items, total_estimated_amount: total, periods } }) as never;
+
 async function renderPanel(items: Array<PendingCuenta> | null) {
-  list.mockResolvedValue((items ? { ok: true, data: { items } } : { ok: false }) as never);
+  list.mockResolvedValue((items ? answer(items) : { ok: false }) as never);
   render(
     <MemoryRouter>
       <PendingCuentasPanel />
@@ -74,7 +81,12 @@ describe('PendingCuentasPanel', () => {
   afterEach(cleanup);
 
   it('shows the totals, the cut and the link to the person', async () => {
-    await renderPanel([cuenta(), cuenta({ ...SECOND_CUT, estimated_amount: 50000 })]);
+    list.mockResolvedValue(answer([cuenta(), cuenta({ ...SECOND_CUT, estimated_amount: 50000 })], 150000));
+    render(
+      <MemoryRouter>
+        <PendingCuentasPanel />
+      </MemoryRouter>,
+    );
 
     expect(await screen.findByText('1 persona')).toBeTruthy();
     expect(screen.getByText(/150\.000/)).toBeTruthy();
@@ -144,21 +156,38 @@ describe('PendingCuentasPanel', () => {
     expect(screen.queryByText('Ya puede generarla.')).toBeNull();
   });
 
-  it('filters by person and updates the totals', async () => {
+  it('asks the API to filter by person and shows its totals', async () => {
     await renderPanel([cuenta(), cuenta({ user_id: 'user-2', full_name: 'Eva Ruiz', email: null })]);
     expect(await screen.findByText('2 personas')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar u ocultar filtros' }));
+    list.mockResolvedValue(answer([cuenta({ user_id: 'user-2', full_name: 'Eva Ruiz', email: null })], 70000));
     fireEvent.change(screen.getByLabelText('Persona'), {
       target: { value: 'eva' },
     });
-    expect(screen.getByText('1 persona')).toBeTruthy();
+    expect(await screen.findByText('1 persona')).toBeTruthy();
+    expect(list).toHaveBeenLastCalledWith({ q: 'eva' });
+    expect(screen.getByText(/70\.000/)).toBeTruthy();
     expect(screen.queryByText('Ana López')).toBeNull();
 
+    list.mockResolvedValue(answer([], 0, PERIODS));
     fireEvent.change(screen.getByLabelText('Persona'), {
       target: { value: 'nadie' },
     });
-    expect(screen.getByText('No hay cuentas por generar con estos filtros.')).toBeTruthy();
+    expect(await screen.findByText('No hay cuentas por generar con estos filtros.')).toBeTruthy();
+  });
+
+  it('clears a search still being typed when the filters are reset', async () => {
+    await renderPanel([cuenta()]);
+    fireEvent.click(await screen.findByRole('button', { name: 'Mostrar u ocultar filtros' }));
+    fireEvent.change(screen.getByLabelText('Persona'), { target: { value: 'eva' } });
+    await waitFor(() => expect(list).toHaveBeenLastCalledWith({ q: 'eva' }));
+
+    fireEvent.change(screen.getByLabelText('Persona'), { target: { value: 'eva r' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Restablecer filtros' }));
+
+    await waitFor(() => expect(list).toHaveBeenLastCalledWith({}));
+    expect(screen.getByLabelText('Persona')).toHaveValue('');
   });
 
   it('says when every cuenta is generated', async () => {
@@ -168,7 +197,7 @@ describe('PendingCuentasPanel', () => {
 
   it('offers to retry when it fails', async () => {
     await renderPanel(null);
-    list.mockResolvedValue({ ok: true, data: { items: [] } } as never);
+    list.mockResolvedValue(answer([]));
     fireEvent.click(await screen.findByRole('button', { name: 'Reintentar' }));
     expect(await screen.findByText('Todas las cuentas están generadas')).toBeTruthy();
   });

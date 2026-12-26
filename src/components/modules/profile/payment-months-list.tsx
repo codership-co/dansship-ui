@@ -35,14 +35,6 @@ function monthDocuments(month: PaymentMonthSummary) {
   return month.issued_document ? [month.issued_document] : [];
 }
 
-function monthTotal(documents: Array<PaymentDocument>) {
-  const counted = documents.filter(document => document.status !== 'voided');
-
-  if (!counted.length) return null;
-
-  return counted.reduce((sum, document) => sum + document.total_amount, 0);
-}
-
 function documentNote(document: PaymentDocument, voidedNote: (reason: string) => string) {
   if (document.status === 'voided' && document.void_reason) return voidedNote(document.void_reason);
 
@@ -192,7 +184,7 @@ function MonthBlock({
 }: { month: PaymentMonthSummary } & Omit<PaymentMonthsListProps, 'months'>) {
   const { t } = useTranslation();
   const documents = monthDocuments(month);
-  const total = monthTotal(documents);
+  const total = month.total_amount;
   const hasCuts = month.cuts.length > 0;
   // With cuts, each cut has its own row and button.
   const canGenerate = !hasCuts && (month.can_generate || month.status === 'available');

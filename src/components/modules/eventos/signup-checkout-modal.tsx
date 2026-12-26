@@ -126,6 +126,8 @@ function SignupCheckoutContent({
   const totals = repaying ? (repayDetail?.totals ?? null) : (quote?.totals ?? null);
   const total = quote?.total ?? totals?.final_price ?? 0;
   const payNow = totals?.amount_to_charge ?? total;
+  // A plan with every installment already due leaves nothing for later.
+  const balance = totals?.balance_amount || null;
   const isWalletCovered = Boolean(totals && totals.amount_to_charge === 0 && totals.wallet_amount_applied > 0);
 
   useEffect(() => {
@@ -236,16 +238,16 @@ function SignupCheckoutContent({
             <span>{formatPrice(total, 'COP')}</span>
           </p>
           {payNow < total ? (
-            <>
-              <p className='m-0 flex justify-between gap-3'>
-                <span>{t('eventos:checkout.payToday')}</span>
-                <span>{formatPrice(payNow, 'COP')}</span>
-              </p>
-              <p className='m-0 flex justify-between gap-3 text-muted-foreground'>
-                <span>{t('eventos:checkout.balanceLater')}</span>
-                <span>{formatPrice(total - payNow, 'COP')}</span>
-              </p>
-            </>
+            <p className='m-0 flex justify-between gap-3'>
+              <span>{t('eventos:checkout.payToday')}</span>
+              <span>{formatPrice(payNow, 'COP')}</span>
+            </p>
+          ) : null}
+          {balance !== null ? (
+            <p className='m-0 flex justify-between gap-3 text-muted-foreground'>
+              <span>{t('eventos:checkout.balanceLater')}</span>
+              <span>{formatPrice(balance, 'COP')}</span>
+            </p>
           ) : null}
         </div>
         <div className='flex items-start gap-2.5 text-muted-foreground'>
@@ -315,6 +317,7 @@ function SignupCheckoutContent({
               baseAmount={totals.base_amount}
               taxAmount={totals.tax_amount}
               walletAmountApplied={totals.wallet_amount_applied}
+              balanceAmount={balance}
             />
           </div>
         }

@@ -79,15 +79,19 @@ export interface CreateRentalRequestPayload {
   slots: Array<RentalSlotCreate>;
 }
 
-export interface CreateRentalSeriesPayload {
-  room_id: string;
-  resource_id?: string | null;
+/** When a weekly rental happens: the same shape is priced (`/payments/preview`) and created. */
+export interface RentalSeriesSchedule {
   day_of_week: DayOfWeek;
   start_time: string;
   end_time: string;
   series_start_date: string;
   series_end_date?: string | null;
   occurrence_count?: number | null;
+}
+
+export interface CreateRentalSeriesPayload extends RentalSeriesSchedule {
+  room_id: string;
+  resource_id?: string | null;
   terms_accepted: true;
   payment_method_type?: 'transfer' | 'card';
   payment_option?: RentalPaymentOption;

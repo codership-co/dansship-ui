@@ -239,20 +239,7 @@ export function CheckoutPayForm({
   const promotionTerms = paymentData.promotion?.terms ?? null;
   const promotionTermsAccepted = acceptedTermsVersion(promotionTerms, acceptedTermsVersionId) !== null;
   const isDuo = checkoutData.purchase_mode === 'duo';
-  const discountLines =
-    paymentData.appliedDiscounts.length > 0
-      ? paymentData.appliedDiscounts
-      : paymentData.applied && paymentData.discountBenefitCode
-        ? [
-            {
-              code: paymentData.discountBenefitCode,
-              name: '',
-              type: '',
-              value: paymentData.discountValue,
-              calculatedAmount: Math.max(paymentData.originalPrice - paymentData.finalPrice, 0),
-            } satisfies AppliedDiscountMapped,
-          ]
-        : [];
+  const discountLines = paymentData.appliedDiscounts;
   const showOriginalPrice =
     !isDuo && paymentData.originalPrice > paymentData.finalPrice && (discountLines.length > 0 || paymentData.applied);
 

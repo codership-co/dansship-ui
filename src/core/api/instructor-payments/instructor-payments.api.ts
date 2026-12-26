@@ -28,6 +28,7 @@ import {
   type AdvancePayload,
   type PayrollQuery,
   type PayrollSummary,
+  type PendingCuentasQuery,
   type PendingCuentasResponse,
   type CreatePaymentAssignmentPayload,
   type PaymentAssignment,
@@ -366,9 +367,9 @@ export class InstructorPaymentsAdminAPI {
     });
   }
 
-  async listPendingCuentas() {
+  async listPendingCuentas(query: PendingCuentasQuery = {}) {
     return this.httpClient.callNoError<PendingCuentasResponse>(
-      { path: '/admin/payroll/pending-cuentas', method: 'GET' },
+      { path: '/admin/payroll/pending-cuentas', method: 'GET', params: { ...query } },
       normalizePendingCuentas,
     );
   }

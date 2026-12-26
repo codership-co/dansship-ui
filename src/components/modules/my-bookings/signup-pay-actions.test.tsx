@@ -1,0 +1,57 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { SignupPayActions } from './signup-pay-actions';
+
+import { DansshipAPI, type MyParticipationRow } from '@core/api';
+import '@core/i18n';
+
+const form = vi.hoisted(() => ({ props: null as null | Record<string, unknown> }));
+
+vi.mock('@contexts', () => ({ useHoldCampaigns: () => undefined }));
+vi.mock('@components/forms/checkout-payment-proof-form', () => ({
+  CheckoutPaymentProofForm: (props: Record<string, unknown>) => {
+    form.props = props;
+
+    return null;
+  },
+}));
+
+const row = (overrides: Partial<MyParticipationRow> = {}) =>
+  ({
+    signup_id: 'signup-1',
+    pay_action: 'pay',
+    installments: [
+      { sequence: 1, due_date: '2026-12-10', amount: '50000', status: 'overdue' },
+      { sequence: 2, due_date: '2027-01-10', amount: '50000', status: 'pending' },
+    ],
+    next_payment: { sequences: [1], amount: '55000.00' },
+    ...overrides,
+  }) as MyParticipationRow;
+
+describe('SignupPayActions', () => {
+  afterEach(() => {
+    cleanup();
+    form.props = null;
+    vi.restoreAllMocks();
+  });
+
+  it('charges the installments and the amount the API sent', async () => {
+    const pay = vi
+      .spyOn(DansshipAPI.participation, 'paySignupInstallments')
+      .mockResolvedValue({ ok: true, data: { payment_intent_id: 'intent-1' } } as never);
+
+    render(<SignupPayActions row={row()} />);
+    fireEvent.click(screen.getByRole('button'));
+
+    expect(form.props).toMatchObject({ finalPrice: 55000, amountToCharge: 55000 });
+    await act(async () => (form.props?.onCreateIntent as () => Promise<unknown>)());
+    expect(pay).toHaveBeenCalledWith('signup-1', [1]);
+  });
+
+  it('offers no payment when the API sends none', () => {
+    render(<SignupPayActions row={row({ next_payment: null })} />);
+
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+});

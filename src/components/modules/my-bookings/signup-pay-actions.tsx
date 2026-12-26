@@ -5,13 +5,7 @@ import { toast } from 'sonner';
 
 import { CheckoutPaymentProofForm } from '@components/forms/checkout-payment-proof-form';
 import { useHoldCampaigns } from '@contexts';
-import {
-  PaymentMethod,
-  nextPayableSequences,
-  participationErrorMessage,
-  toNumber,
-  type MyParticipationRow,
-} from '@core/api';
+import { PaymentMethod, participationErrorMessage, toNumber, type MyParticipationRow } from '@core/api';
 import { formatPrice } from '@helpers';
 import { useSignupPayment } from '@hooks';
 
@@ -41,7 +35,7 @@ export function SignupPayActions({ row }: { row: MyParticipationRow }) {
   const [amount, setAmount] = useState<number | null>(null);
   useHoldCampaigns(amount !== null);
 
-  const label = payActionLabel(row, t);
+  const label = usesInstallments && !row.next_payment ? null : payActionLabel(row, t);
   const installments = row.installments ?? [];
 
   return (
@@ -67,16 +61,8 @@ export function SignupPayActions({ row }: { row: MyParticipationRow }) {
           size='small'
           type='button'
           className='justify-self-start'
-          onClick={() => {
-            // The lines this payment covers; a payment without a plan is priced by the API when it opens.
-            const sequences = usesInstallments ? nextPayableSequences(row) : [];
-
-            setAmount(
-              installments
-                .filter(line => sequences.includes(line.sequence))
-                .reduce((total, line) => total + toNumber(line.amount), 0),
-            );
-          }}
+          // A payment without a plan is priced by the API when it opens.
+          onClick={() => setAmount(toNumber(row.next_payment?.amount ?? 0))}
         >
           {label}
         </Button>
