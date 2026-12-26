@@ -18,14 +18,15 @@ function InscripcionEditarPage() {
     [signupId],
   );
   const signup = signupResponse?.data;
+  // The API refuses the form once the event ended, so it is only asked for while the signup can change.
   const { response: formResponse } = usePromise(
     () => DansshipAPI.participation.getForm(signup?.participant_type_id ?? ''),
-    Boolean(signup?.participant_type_id),
-    [signup?.participant_type_id],
+    Boolean(signup?.editable),
+    [signup?.participant_type_id, signup?.editable],
   );
   const form = formResponse?.data;
 
-  if ((isLoading && !signupResponse) || (signup && !formResponse)) {
+  if ((isLoading && !signupResponse) || (signup?.editable && !formResponse)) {
     return (
       <Section navbarPadding>
         <SpinnerLoader />
@@ -36,14 +37,16 @@ function InscripcionEditarPage() {
   return (
     <Section navbarPadding className='pb-10'>
       <div className='mx-auto max-w-2xl'>
-        {signup && form ? (
-          signup.editable ? (
-            <ParticipantSignupForm form={form} signup={signup} />
-          ) : (
-            <p className='text-muted-foreground'>{t('eventos:participation.mine.notEditable')}</p>
-          )
+        {signup?.editable && form ? (
+          <ParticipantSignupForm form={form} signup={signup} />
         ) : (
-          <p className='text-muted-foreground'>{t('eventos:participation.mine.notFound')}</p>
+          <p className='text-muted-foreground'>
+            {t(
+              signup && !signup.editable
+                ? 'eventos:participation.mine.notEditable'
+                : 'eventos:participation.mine.notFound',
+            )}
+          </p>
         )}
       </div>
     </Section>

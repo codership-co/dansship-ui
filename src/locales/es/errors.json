@@ -128,6 +128,7 @@
     "EVENT_ANSWER_FILE_UPLOAD_NOT_CONFIGURED": "La subida de archivos no está disponible en este momento.",
     "EVENT_ANSWER_FILE_UPLOAD_FAILED": "No pudimos preparar la subida del archivo. Inténtalo de nuevo.",
     "EVENT_CANCELLED": "Este evento se canceló.",
+    "PAYMENT_ASSIGNMENT_OVERLAP": "Las fechas se cruzan con otra vinculación de esta persona. Cambia las fechas o ponle fin a la otra primero.",
     "EVENT_FINISHED": "Este evento ya pasó y no recibe más inscripciones.",
     "EVENT_UNPUBLISH_BLOCKED": "No puedes pasarlo a Borrador: tiene inscripciones o pagos en curso. Si no se va a hacer, cancélalo.",
     "EVENT_CANCEL_NOT_DATED": "Este borrador no tiene fechas, así que no se puede cancelar.",

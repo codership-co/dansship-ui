@@ -23,7 +23,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@components/ui';
-import { DansshipAPI, type PaymentAssignment, type PaymentAssignmentState, type PaymentType } from '@core/api';
+import {
+  DANSSHIP_ERROR_CODE,
+  DansshipAPI,
+  DansshipAPIError,
+  type PaymentAssignment,
+  type PaymentAssignmentState,
+  type PaymentType,
+} from '@core/api';
 import { PageURLS } from '@core/constants';
 import { formatPrice } from '@helpers';
 import { useCallablePromise, useDateLocale, usePromise } from '@hooks';
@@ -52,6 +59,10 @@ const STATE_VARIANT: Record<PaymentAssignmentState, 'outlineActive' | 'outline' 
   scheduled: 'outline',
   ended: 'outlineNeutral',
 };
+
+function isOverlap(error: unknown): boolean {
+  return error instanceof DansshipAPIError && error.body.error_code === DANSSHIP_ERROR_CODE.PAYMENT_ASSIGNMENT_OVERLAP;
+}
 
 function groupAssignments(items: Array<PaymentAssignment>): Array<AssignmentGroup> {
   const groups = new Map<string, AssignmentGroup>();
@@ -240,7 +251,11 @@ export function PaymentAssignmentsPanel({ onReady }: { onReady: (openCreate: () 
       : await createAssignment({ ...payload, user_id: person.id });
 
     if (!result.ok) {
-      toast.error(t('admin:paymentAssignments.saveFailed'));
+      toast.error(
+        isOverlap(result.error)
+          ? t('errors:codes.PAYMENT_ASSIGNMENT_OVERLAP')
+          : t('admin:paymentAssignments.saveFailed'),
+      );
 
       return;
     }

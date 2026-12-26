@@ -6,7 +6,7 @@ import { SpinnerLoader } from '@components/loaders';
 import { ParticipantSignupForm } from '@components/modules/event-participation';
 import { PreviewBanner } from '@components/modules/eventos';
 import { FEATURE_FLAG, SecurityGuard, useAuth, useOrPermissions } from '@contexts';
-import { DansshipAPI, type EventLanding } from '@core/api';
+import { DansshipAPI, participationErrorMessage, type EventLanding } from '@core/api';
 import { PageURLS } from '@core/constants';
 import { AdminPermissions } from '@core/permissions';
 import { usePromise } from '@hooks';
@@ -41,7 +41,9 @@ function EventoInscripcionPage() {
   if (!form) {
     return (
       <Section navbarPadding>
-        <p className='text-muted-foreground'>{t('eventos:landing.notFound')}</p>
+        <p className='text-muted-foreground'>
+          {participationErrorMessage(response?.error, t, 'eventos:landing.notFound')}
+        </p>
       </Section>
     );
   }
@@ -85,7 +87,9 @@ function GuestSignupPage({ slug, typeId, landing }: { slug: string; typeId: stri
   if (!form) {
     return (
       <Section navbarPadding>
-        <p className='text-muted-foreground'>{t('eventos:landing.notFound')}</p>
+        <p className='text-muted-foreground'>
+          {participationErrorMessage(response?.error, t, 'eventos:landing.notFound')}
+        </p>
       </Section>
     );
   }
