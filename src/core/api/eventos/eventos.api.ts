@@ -74,6 +74,7 @@ export class EventosAPI {
         bonus_benefit_name: data.bonus_benefit_name ?? null,
         discount_benefit_code: data.discount_benefit_code ?? null,
         applied_discounts: mapAppliedDiscounts(data.applied_discounts),
+        outranked_codes: data.outranked_codes ?? [],
         promotion: null,
         gift_claim: null,
         plan_expires_on: null,

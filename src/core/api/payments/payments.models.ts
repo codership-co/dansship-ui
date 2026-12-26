@@ -221,6 +221,9 @@ export interface PaymentPreviewRequest {
   event_slug?: string;
 }
 
+/** Checkout input whose code is valid but lost to a larger discount: only the largest one applies. */
+export type OutrankedCode = 'discount_code' | 'referral_code';
+
 export interface AppliedDiscountPreview {
   code: string;
   name: string;
@@ -308,6 +311,7 @@ export interface PaymentPreviewResponse {
   bonus_benefit_name?: string | null;
   discount_benefit_code?: string | null;
   applied_discounts?: Array<AppliedDiscountPreview>;
+  outranked_codes?: Array<OutrankedCode>;
   is_first_plan_purchase?: boolean;
   wallet_amount_applied?: string;
   amount_to_charge?: string;
@@ -338,6 +342,7 @@ export interface PaymentPreviewMappedResponse {
   bonus_benefit_name: string | null;
   discount_benefit_code: string | null;
   applied_discounts: Array<AppliedDiscountMapped>;
+  outranked_codes: Array<OutrankedCode>;
   is_first_plan_purchase: boolean;
   wallet_amount_applied: number;
   amount_to_charge: number;

@@ -188,6 +188,15 @@ export function AdminPlanPurchase({ userId }: AdminPlanPurchaseProps) {
               {preview.promotion?.ignored_inputs.length ? (
                 <p className='m-0 text-sm text-gray-500'>{t('admin:users.registration.promotionCodesIgnored')}</p>
               ) : null}
+              {preview.outranked_codes?.length ? (
+                <p className='m-0 text-sm text-gray-500'>
+                  {t(
+                    preview.outranked_codes.includes('referral_code')
+                      ? 'admin:users.registration.referralCodeOutranked'
+                      : 'admin:users.registration.discountCodeOutranked',
+                  )}
+                </p>
+              ) : null}
             </div>
           }
           onClose={() => undefined}

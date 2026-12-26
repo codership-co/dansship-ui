@@ -341,6 +341,7 @@ export function CheckoutPurchaseModeForm({
           bonus_benefit_name,
           discount_benefit_code,
           applied_discounts,
+          outranked_codes,
           wallet_amount_applied,
           amount_to_charge,
         } = data;
@@ -353,6 +354,7 @@ export function CheckoutPurchaseModeForm({
           discountCode: nextDiscountCode.toUpperCase(),
           discountBenefitCode: discount_benefit_code,
           appliedDiscounts: applied_discounts ?? [],
+          outrankedCodes: outranked_codes ?? [],
           error: rejection_reason || '',
           applied: discount_applied,
           discountValue: discount_value,

@@ -58,6 +58,8 @@
   "ownReferralCode": "No puedes usar tu propio código de referido",
   "referralNotFirstPurchase": "El descuento por referido solo aplica a tu primera compra de plan",
   "discountReferral": "Descuento por referido",
+  "discountCodeOutranked": "Tu código es válido, pero ya tienes un descuento mayor.",
+  "referralCodeOutranked": "Tu código es válido, pero ya tienes un descuento mayor. Quien te refirió recibe su clase gratis.",
   "discountQuarterly": "Descuento trimestral (10%)",
   "quarterlyToggleLabel": "¿Pago Trimestral?",
   "quarterlyDiscountBadge": "10% de descuento",
