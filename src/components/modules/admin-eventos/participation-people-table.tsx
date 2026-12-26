@@ -33,6 +33,8 @@ import { AssistedPermissions } from '@core/permissions';
 import { cn, formatPrice } from '@helpers';
 import { usePromise } from '@hooks';
 
+import type { Translate } from '@core/translate.types';
+
 const SELECT_CLASS = 'h-10 rounded-md border border-input bg-background px-3 text-sm';
 const TONE_BADGE = { approved: 'outlineActive', review: 'outlineWarning', rejected: 'outlineNeutral' } as const;
 
@@ -77,7 +79,7 @@ export function RefundBadge({
   ) : null;
 }
 
-function roleLabel(row: ParticipationPersonRow, t: (key: string, options?: Record<string, unknown>) => string) {
+function roleLabel(row: ParticipationPersonRow, t: Translate) {
   if (row.role === 'member') {
     return row.is_minor
       ? t('eventos:participation.people.minorMember', { name: row.leader_name ?? '' })

@@ -39,8 +39,7 @@ import {
 import { useDateLocale, usePromise } from '@hooks';
 
 type SelectedTeaching =
-  | { kind: 'class'; scheduledClass: ScheduledClass }
-  | { kind: 'event'; event: InstructorTeachingEvent };
+  { kind: 'class'; scheduledClass: ScheduledClass } | { kind: 'event'; event: InstructorTeachingEvent };
 
 function isMissingTeachingProfile(error: unknown): boolean {
   return (

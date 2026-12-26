@@ -16,7 +16,7 @@ const published = {
   enrolled_count: 3,
   capacity: 12,
   two_for_one_eligible: false,
-  instructor: { full_name: 'Fabio Garzón' },
+  instructor: { public_name: 'Fabio Garzón' },
 } as PublishedClass;
 
 const item = (extra: Partial<AssistedBookingItem> = {}) =>

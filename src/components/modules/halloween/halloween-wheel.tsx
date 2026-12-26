@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next';
 
 import { HALLOWEEN_SPIN_DURATION_MS, wedgeSpan, type WheelWedge } from './pick-winning-slice';
 
+import type { Translate } from '@core/translate.types';
+
 const SIZE = 100;
 const CENTER = 50;
 const RADIUS = 46;
@@ -55,10 +57,7 @@ interface SliceLine {
   size: number;
 }
 
-function sliceLines(
-  t: (key: string, options?: Record<string, unknown>) => string,
-  wedge: WheelWedge,
-): Array<SliceLine> {
+function sliceLines(t: Translate, wedge: WheelWedge): Array<SliceLine> {
   if (wedge.percent !== null) {
     return [
       { text: t('halloween:prizes.sliceValue', { percent: wedge.percent }), size: 4.6 },

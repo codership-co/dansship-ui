@@ -193,7 +193,7 @@ export function ClassDayRow({ entry, actions }: { entry: ClassDayEntry; actions:
         <span className='text-sm text-muted-foreground'>
           {format(parseISO(entry.startTime), 'p', { locale })}
           {published ? ` · ${published.enrolled_count}/${published.capacity}` : ''}
-          {published?.instructor?.full_name ? ` · ${published.instructor.full_name}` : ''}
+          {published?.instructor?.public_name ? ` · ${published.instructor.public_name}` : ''}
         </span>
         <StatusBadges entry={entry} />
       </div>

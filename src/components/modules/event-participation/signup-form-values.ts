@@ -21,6 +21,8 @@ import {
   type SignupSubmitPayload,
 } from '@core/api';
 
+import type { Translate } from '@core/translate.types';
+
 export interface MemberDraft {
   full_name: string;
   is_minor: boolean;
@@ -60,8 +62,6 @@ export interface SignupFormValues {
   donation_type_ids: Array<string>;
   accepted_terms: boolean;
 }
-
-type Translate = (key: string, options?: Record<string, unknown>) => string;
 
 /** Fields answered inside each act; empty when the form takes no acts. */
 export function actFieldsOf(fields: Array<ParticipantField>, allowsActs: boolean): Array<ParticipantField> {

@@ -8,7 +8,7 @@ const STATUSES = ['issued', 'confirmed', 'disputed', 'paid', 'voided'];
 
 describe('payroll copy', () => {
   it('resolves every payroll key to Spanish copy', () => {
-    const t = (key: string, options?: Record<string, unknown>) => i18n.t(`admin:payroll.${key}`, options);
+    const t = (key: string, options: Record<string, unknown> = {}) => i18n.t(`admin:payroll.${key}`, options);
     const keys = [
       ...['title', 'subtitle', 'tabs.payments', 'tabs.assignments', 'assignmentsSubtitle', 'issuedOn', 'empty'],
       ...['filters.title', 'filters.person', 'filters.status', 'filters.dateBy', 'filters.from', 'filters.to'],

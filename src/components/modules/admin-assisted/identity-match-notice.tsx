@@ -10,10 +10,7 @@ const emailSchema = z.string().trim().email();
 
 /** `idle`: nothing to check yet; `checking`, `failed` and a found account keep saving on hold. */
 export type IdentityCheckState =
-  | { status: 'idle' }
-  | { status: 'checking' }
-  | { status: 'failed' }
-  | { status: 'done'; result: IdentityMatchResult };
+  { status: 'idle' } | { status: 'checking' } | { status: 'failed' } | { status: 'done'; result: IdentityMatchResult };
 
 /**
  * Asks the API which account a new person would be linked to while the admin types

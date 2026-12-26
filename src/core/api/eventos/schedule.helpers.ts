@@ -7,8 +7,7 @@ import type {
   ScheduleSavePayload,
   ScheduleStage,
 } from './schedule.models';
-
-type Translate = (key: string, options?: Record<string, unknown>) => string;
+import type { Translate } from '@core/translate.types';
 
 /** One row of the schedule being edited: an act, or a row that is not an act with its title. */
 export interface ScheduleDraftRow {

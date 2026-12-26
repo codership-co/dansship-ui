@@ -1,4 +1,5 @@
 import type { MyBooking, MyEventRegistration, MyParticipationRow, RentalRequest, RentalSeries } from '@core/api';
+import type { Translate } from '@core/translate.types';
 
 export type ReservationKind = 'class' | 'event' | 'rental' | 'rental_series' | 'participation';
 
@@ -63,10 +64,7 @@ export function rentalSeriesReservation(series: RentalSeries, roomName: string):
   };
 }
 
-export function reservationDisplayTitle(
-  item: ReservationItem,
-  t: (key: string, options?: Record<string, unknown>) => string,
-): string {
+export function reservationDisplayTitle(item: ReservationItem, t: Translate): string {
   if (item.kind === 'class') {
     return item.booking.scheduled_class.class_definition?.name ?? t('bookings:classFallback');
   }

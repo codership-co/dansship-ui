@@ -4,7 +4,7 @@ import { paymentNotice } from './installment-notice';
 
 import i18n from '@core/i18n';
 
-const t = (key: string, options?: Record<string, unknown>) => i18n.t(key, options);
+const t = (key: string, options: Record<string, unknown> = {}) => i18n.t(key, options);
 
 const singlePayment = 'La inscripción a este evento es de pago único y no reembolsable, una vez confirmada.';
 const comboPayment = 'La inscripción al combo es de pago único y no reembolsable, una vez confirmada.';
