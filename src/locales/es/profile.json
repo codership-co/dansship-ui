@@ -185,7 +185,8 @@
       "10": "Octubre",
       "11": "Noviembre",
       "12": "Diciembre"
-    }
+    },
+    "loadFailed": "No pudimos cargar tus documentos de pago."
   },
   "gifts": {
     "nav": "Regalos",
@@ -317,5 +318,6 @@
   "notSet": "Sin configurar",
   "adminSectionTitle": "Acceso de administrador",
   "adminSectionDescription": "Las capacidades administrativas se gestionan mediante roles y permisos.",
-  "permissionsCount": "permisos asignados"
+  "permissionsCount": "permisos asignados",
+  "notFound": "No encontramos este perfil."
 }

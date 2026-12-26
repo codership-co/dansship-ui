@@ -148,7 +148,7 @@ export function AvailabilityBlocksPanel() {
           {(blocks.data ?? []).map(block => (
             <div
               key={block.id}
-              className='flex flex-col gap-2 rounded-(--radius) bg-[hsl(var(--surface-container-highest))] p-3 text-sm md:flex-row md:items-center md:justify-between'
+              className='flex flex-col gap-2 rounded-(--radius) bg-surface-container-highest p-3 text-sm md:flex-row md:items-center md:justify-between'
             >
               <div>
                 <p>

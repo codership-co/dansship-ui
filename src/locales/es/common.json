@@ -93,5 +93,7 @@
     "previous": "Anterior",
     "next": "Siguiente",
     "page": "Página {{page}} de {{pages}}"
-  }
+  },
+  "undo": "Deshacer",
+  "error": "Algo salió mal. Inténtalo de nuevo."
 }

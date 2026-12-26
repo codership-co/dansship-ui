@@ -14,7 +14,7 @@ export function StudioRentalPriceSummary({ preview, paymentOption }: StudioRenta
   const { t } = useTranslation();
 
   return (
-    <div className='space-y-2 rounded-xl bg-[hsl(var(--surface-container-highest))] p-4 text-sm'>
+    <div className='space-y-2 rounded-xl bg-surface-container-highest p-4 text-sm'>
       <p>
         {t('studioRental:browse.baseAmount')}: {formatPrice(preview.base_amount, 'COP')}
       </p>

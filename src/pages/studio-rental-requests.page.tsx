@@ -97,7 +97,7 @@ function RequestListCard({
   return (
     <article
       className={cn(
-        'rounded-xl bg-[hsl(var(--surface-container-highest))] px-4 py-3',
+        'rounded-xl bg-surface-container-highest px-4 py-3',
         clickable && 'cursor-pointer transition-colors hover:bg-black/5',
       )}
       role={clickable ? 'link' : undefined}

@@ -39,8 +39,6 @@ function AdminAgendaConflictsPage() {
   const [endDate, setEndDate] = useState(formatDateInput(nextWeek));
   const [roomId, setRoomId] = useState('all');
   const [severityFilter, setSeverityFilter] = useState<'all' | 'high' | 'medium' | 'low'>('all');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'resolved'>('open');
-  const [resolvedConflictIds, setResolvedConflictIds] = useState<Array<string>>([]);
   const [selectedConflictId, setSelectedConflictId] = useState<string | null>(null);
 
   const {
@@ -59,18 +57,8 @@ function AdminAgendaConflictsPage() {
   const conflicts = useMemo(() => buildAgendaConflicts(agendaEventsList?.data ?? []), [agendaEventsList?.data]);
 
   const filteredConflicts = useMemo(
-    () =>
-      conflicts.filter(conflict => {
-        const matchesSeverity = severityFilter === 'all' || conflict.severity === severityFilter;
-        const isResolved = resolvedConflictIds.includes(conflict.id);
-        const matchesStatus =
-          statusFilter === 'all' ||
-          (statusFilter === 'resolved' && isResolved) ||
-          (statusFilter === 'open' && !isResolved);
-
-        return matchesSeverity && matchesStatus;
-      }),
-    [conflicts, severityFilter, statusFilter, resolvedConflictIds],
+    () => conflicts.filter(conflict => severityFilter === 'all' || conflict.severity === severityFilter),
+    [conflicts, severityFilter],
   );
 
   useEffect(() => {
@@ -89,10 +77,9 @@ function AdminAgendaConflictsPage() {
 
   const selectedConflict = filteredConflicts.find(conflict => conflict.id === selectedConflictId) ?? null;
 
-  const openConflicts = conflicts.filter(conflict => !resolvedConflictIds.includes(conflict.id));
-  const highCount = openConflicts.filter(conflict => conflict.severity === 'high').length;
-  const mediumCount = openConflicts.filter(conflict => conflict.severity === 'medium').length;
-  const lowCount = openConflicts.filter(conflict => conflict.severity === 'low').length;
+  const highCount = conflicts.filter(conflict => conflict.severity === 'high').length;
+  const mediumCount = conflicts.filter(conflict => conflict.severity === 'medium').length;
+  const lowCount = conflicts.filter(conflict => conflict.severity === 'low').length;
 
   const roomNameById = useMemo(() => {
     const dictionary: Record<string, string> = {};
@@ -102,12 +89,6 @@ function AdminAgendaConflictsPage() {
 
     return dictionary;
   }, [rooms?.data]);
-
-  const toggleResolved = (conflictId: string) => {
-    setResolvedConflictIds(previous =>
-      previous.includes(conflictId) ? previous.filter(id => id !== conflictId) : [...previous, conflictId],
-    );
-  };
 
   const openSource = () => {
     if (!selectedConflict) {
@@ -125,27 +106,25 @@ function AdminAgendaConflictsPage() {
     navigate('/admin/studio-rental');
   };
 
-  const selectedIsResolved = selectedConflict ? resolvedConflictIds.includes(selectedConflict.id) : false;
-
   return (
     <div className='mx-auto max-w-7xl px-4 py-8 space-y-4 pt-20'>
-      <header className='rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))] p-5'>
+      <header className='rounded-[calc(var(--radius)+4px)] bg-surface-container-low p-5'>
         <SectionHeading className='mb-0' title={t('admin:conflicts.title')} subtitle={t('admin:conflicts.subtitle')} />
 
         <div className='mt-4 grid gap-2 sm:grid-cols-3'>
-          <div className='rounded-[var(--radius)] bg-[hsl(var(--surface-container-highest))] px-3 py-2'>
+          <div className='rounded-[var(--radius)] bg-surface-container-highest px-3 py-2'>
             <p className='text-xs uppercase tracking-[0.06em] text-muted-foreground'>
               {t('admin:conflicts.metrics.high')}
             </p>
             <p className='text-xl font-semibold text-foreground'>{highCount}</p>
           </div>
-          <div className='rounded-[var(--radius)] bg-[hsl(var(--surface-container-highest))] px-3 py-2'>
+          <div className='rounded-[var(--radius)] bg-surface-container-highest px-3 py-2'>
             <p className='text-xs uppercase tracking-[0.06em] text-muted-foreground'>
               {t('admin:conflicts.metrics.medium')}
             </p>
             <p className='text-xl font-semibold text-foreground'>{mediumCount}</p>
           </div>
-          <div className='rounded-[var(--radius)] bg-[hsl(var(--surface-container-highest))] px-3 py-2'>
+          <div className='rounded-[var(--radius)] bg-surface-container-highest px-3 py-2'>
             <p className='text-xs uppercase tracking-[0.06em] text-muted-foreground'>
               {t('admin:conflicts.metrics.low')}
             </p>
@@ -154,8 +133,8 @@ function AdminAgendaConflictsPage() {
         </div>
       </header>
 
-      <section className='rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))] p-4'>
-        <div className='grid gap-3 lg:grid-cols-5'>
+      <section className='rounded-[calc(var(--radius)+4px)] bg-surface-container-low p-4'>
+        <div className='grid gap-3 lg:grid-cols-4'>
           <div>
             <label className='text-xs font-medium uppercase tracking-[0.05em] text-muted-foreground'>
               {t('admin:conflicts.filters.startDate')}
@@ -208,34 +187,18 @@ function AdminAgendaConflictsPage() {
               </SelectContent>
             </Select>
           </div>
-
-          <div>
-            <label className='text-xs font-medium uppercase tracking-[0.05em] text-muted-foreground'>
-              {t('admin:conflicts.filters.status')}
-            </label>
-            <Select value={statusFilter} onValueChange={value => setStatusFilter(value as 'all' | 'open' | 'resolved')}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value='all'>{t('admin:conflicts.filters.allStatuses')}</SelectItem>
-                <SelectItem value='open'>{t('admin:conflicts.filters.open')}</SelectItem>
-                <SelectItem value='resolved'>{t('admin:conflicts.filters.resolved')}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
         </div>
       </section>
 
       <div className='grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
-        <section className='rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))] p-4'>
+        <section className='rounded-[calc(var(--radius)+4px)] bg-surface-container-low p-4'>
           <h2 className='text-primary'>{t('admin:conflicts.list.title')}</h2>
 
           <div className='mt-3 space-y-2'>
             {isLoadingAgendaEvents ? (
               <SpinnerLoader message={t('admin:conflicts.list.loading')} />
             ) : !agendaEventsList?.ok ? (
-              <div className='rounded-[var(--radius)] bg-[hsl(var(--error-container))] px-3 py-2 text-sm text-destructive'>
+              <div className='rounded-[var(--radius)] bg-error-container px-3 py-2 text-sm text-destructive'>
                 <p>{t('admin:conflicts.list.error')}</p>
                 <Button
                   color='primary'
@@ -251,7 +214,6 @@ function AdminAgendaConflictsPage() {
               <p className='text-sm text-muted-foreground'>{t('admin:conflicts.list.empty')}</p>
             ) : (
               filteredConflicts.map(conflict => {
-                const isResolved = resolvedConflictIds.includes(conflict.id);
                 const isSelected = selectedConflictId === conflict.id;
 
                 return (
@@ -261,13 +223,12 @@ function AdminAgendaConflictsPage() {
                     onClick={() => setSelectedConflictId(conflict.id)}
                     className={`w-full rounded-(--radius) px-3 py-2 text-left transition ${
                       isSelected
-                        ? 'bg-[hsl(var(--primary-container))] text-[hsl(var(--primary-foreground))]'
-                        : 'bg-[hsl(var(--surface-container-highest))] hover:bg-[hsl(var(--surface-container))]'
+                        ? 'bg-primary-container text-primary-foreground'
+                        : 'bg-surface-container-highest hover:bg-surface-container'
                     }`}
                   >
                     <p className='text-xs uppercase tracking-[0.06em]'>
-                      {t(`admin:conflicts.severity.${conflict.severity}`)} ·{' '}
-                      {isResolved ? t('admin:conflicts.status.resolved') : t('admin:conflicts.status.open')}
+                      {t(`admin:conflicts.severity.${conflict.severity}`)}
                     </p>
                     <p className='text-sm font-semibold'>{roomNameById[conflict.roomId] ?? conflict.roomId}</p>
                     <p className='text-xs'>
@@ -280,14 +241,14 @@ function AdminAgendaConflictsPage() {
           </div>
         </section>
 
-        <aside className='rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))] p-4'>
+        <aside className='rounded-[calc(var(--radius)+4px)] bg-surface-container-low p-4'>
           <h2 className='text-primary'>{t('admin:conflicts.detail.title')}</h2>
 
           {!selectedConflict ? (
             <p className='mt-3 text-sm text-muted-foreground'>{t('admin:conflicts.detail.empty')}</p>
           ) : (
             <div className='mt-3 space-y-3'>
-              <div className='rounded-[var(--radius)] bg-[hsl(var(--surface-container-highest))] p-3 text-sm'>
+              <div className='rounded-[var(--radius)] bg-surface-container-highest p-3 text-sm'>
                 <p>
                   <span className='font-semibold text-primary'>{t('admin:conflicts.detail.room')}:</span>{' '}
                   {roomNameById[selectedConflict.roomId] ?? selectedConflict.roomId}
@@ -303,7 +264,7 @@ function AdminAgendaConflictsPage() {
                 </p>
               </div>
 
-              <div className='space-y-2 rounded-[var(--radius)] bg-[hsl(var(--surface-container-highest))] p-3 text-sm'>
+              <div className='space-y-2 rounded-[var(--radius)] bg-surface-container-highest p-3 text-sm'>
                 {selectedConflict.events.map(event => (
                   <div key={`${event.source_id}-${event.start_time}`}>
                     <p className='font-semibold text-primary'>{t(`admin:agenda.types.${event.event_type}`)}</p>
@@ -316,15 +277,7 @@ function AdminAgendaConflictsPage() {
               </div>
 
               <div className='flex flex-wrap gap-2'>
-                <Button
-                  color='primary'
-                  variant={selectedIsResolved ? 'outlined' : 'solid'}
-                  size='small'
-                  onClick={() => toggleResolved(selectedConflict.id)}
-                >
-                  {selectedIsResolved ? t('admin:conflicts.actions.markOpen') : t('admin:conflicts.actions.resolve')}
-                </Button>
-                <Button color='primary' variant='outlined' size='small' onClick={openSource}>
+                <Button color='primary' variant='solid' size='small' onClick={openSource}>
                   {t('admin:conflicts.actions.openSource')}
                 </Button>
               </div>

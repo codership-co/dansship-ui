@@ -109,6 +109,9 @@
       "subtitle": "No importa si empiezas con una sola clase o con un plan completo. Lo importante es dar el primer paso. Desde {{studioName}} estaremos contigo en cada etapa del camino.",
       "helpText": "¿No sabes cuál plan elegir? Escríbenos. Te ayudaremos a encontrar la opción que mejor se adapte a tus objetivos y a tu ritmo.",
       "viewAllPlans": "Ver todos los planes"
+    },
+    "app": {
+      "imageAlt": "La app de Dansship en un celular"
     }
   },
   "admin": {

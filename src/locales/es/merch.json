@@ -69,5 +69,10 @@
     "orderUnconfirmed": "No pudimos confirmar si la venta quedó registrada. Vuelve a completarla sin cambiar nada ni recargar: si ya quedó, no se cobra dos veces.",
     "previousOrderUnconfirmed": "No pudimos confirmar si la venta anterior quedó registrada. Revisa las órdenes antes de completar esta.",
     "orderCancelFailed": "No se pudo cancelar la orden"
-  }
+  },
+  "paymentReview": {
+    "title": "Pago de esta orden",
+    "subtitle": "Esta orden tiene un pago asociado. Para aprobarlo o rechazarlo, ve a Pagos."
+  },
+  "purchaseApproved": "Compra aprobada"
 }

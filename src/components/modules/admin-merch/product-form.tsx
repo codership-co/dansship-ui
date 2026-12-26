@@ -316,9 +316,7 @@ export function ProductForm({ open, initialData, isLoading = false, onClose, onS
                     setImageValidationError(null);
                   }}
                 >
-                  {removeImage
-                    ? t('common:undo', { defaultValue: 'Undo' })
-                    : t('merch:removeImage', { defaultValue: 'Remove image' })}
+                  {removeImage ? t('common:undo') : t('merch:removeImage', { defaultValue: 'Remove image' })}
                 </Button>
               </div>
             ) : null}

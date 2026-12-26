@@ -207,11 +207,7 @@ export const useMerchPos = () => {
       return;
     }
 
-    toast.success(
-      t('merch:purchaseApproved', {
-        defaultValue: 'Purchase approved',
-      }),
-    );
+    toast.success(t('merch:purchaseApproved'));
   };
 
   const submitOrder = async (

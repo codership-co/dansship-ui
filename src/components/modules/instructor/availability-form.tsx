@@ -153,7 +153,7 @@ export function AvailabilityForm() {
                           }
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder={t('instructor.availability.selectDay')} />
+                            <SelectValue placeholder={t('instructor:availability.selectDay')} />
                           </SelectTrigger>
 
                           <SelectContent>

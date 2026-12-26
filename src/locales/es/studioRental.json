@@ -152,6 +152,22 @@
       "time": "Horario",
       "dayOfWeek": "Día de la semana",
       "allDays": "Todos los días"
+    },
+    "reservedUse": {
+      "title": "Uso interno reservado",
+      "subtitle": "Aparta una sala para uso del equipo. Queda confirmado de una vez.",
+      "room": "Sala",
+      "roomPlaceholder": "Selecciona una sala",
+      "startAt": "Inicio",
+      "endAt": "Fin",
+      "create": "Reservar la sala",
+      "creating": "Reservando...",
+      "loading": "Cargando usos reservados...",
+      "loadError": "No pudimos cargar los usos reservados.",
+      "empty": "Todavía no hay usos internos reservados.",
+      "noSlots": "Sin horario",
+      "cancel": "Cancelar uso",
+      "cancelConfirm": "¿Cancelar este uso interno? La sala queda libre en ese horario."
     }
   },
   "toast": {
