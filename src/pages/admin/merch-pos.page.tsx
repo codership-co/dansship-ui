@@ -15,6 +15,7 @@ function AdminMerchPosPage() {
     cart,
     quote,
     quoteErrorKey,
+    saleNoticeKey,
     retryQuote,
     selectedCustomer,
     selectedPaymentMethod,
@@ -52,6 +53,7 @@ function AdminMerchPosPage() {
             onSelectPaymentMethod={setPaymentMethod}
             cartTotal={quote?.total_amount ?? null}
             canSubmit={quote !== null && Boolean(selectedCustomer)}
+            noticeKey={saleNoticeKey}
             onSubmit={async (proofFile, proofUploadMode) => {
               const success = await submitOrder(proofFile, proofUploadMode);
 

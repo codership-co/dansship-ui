@@ -45,6 +45,7 @@
   "retryQuote": "Volver a calcular",
   "ordersTitle": "Órdenes",
   "orderDetail": "Detalle de Orden",
+  "orderStatusLabel": "Estado de la orden",
   "orderStatus": {
     "pending": "Pendiente",
     "paid": "Pagado",
@@ -65,7 +66,8 @@
     "quoteFailed": "No pudimos calcular el total de la venta.",
     "totalChanged": "Un precio cambió y la venta no se registró. Revisa el nuevo total y vuelve a completarla.",
     "orderCreateFailed": "No se pudo crear la orden",
-    "orderUnconfirmed": "No pudimos confirmar si la venta quedó registrada. Revisa las órdenes antes de volver a intentarlo.",
+    "orderUnconfirmed": "No pudimos confirmar si la venta quedó registrada. Vuelve a completarla sin cambiar nada ni recargar: si ya quedó, no se cobra dos veces.",
+    "previousOrderUnconfirmed": "No pudimos confirmar si la venta anterior quedó registrada. Revisa las órdenes antes de completar esta.",
     "orderCancelFailed": "No se pudo cancelar la orden"
   }
 }

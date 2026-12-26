@@ -110,6 +110,8 @@ export interface CreateOrderPayload {
   payment_method_type: PaymentMethod;
   /** The quoted total the seller saw; the API rejects the sale if it changed. */
   expected_total: number;
+  /** One per sale: sending the same sale again returns its order and charges nothing more. */
+  idempotency_key: string;
 }
 
 export interface OrderQuoteLine {

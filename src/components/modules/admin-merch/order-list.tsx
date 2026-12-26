@@ -125,8 +125,8 @@ export function OrderList() {
               <TableHead>ID</TableHead>
               <TableHead>{t('common:email')}</TableHead>
               <TableHead>{t('payments:total')}</TableHead>
-              <TableHead>{t('merch:orderStatusLabel', { defaultValue: 'Order status' })}</TableHead>
-              <TableHead>{t('payments:statusLabel', { defaultValue: 'Payment status' })}</TableHead>
+              <TableHead>{t('merch:orderStatusLabel')}</TableHead>
+              <TableHead>{t('payments:admin.filter.paymentStatus')}</TableHead>
               <TableHead>{t('common:date')}</TableHead>
               <TableHead>{t('payments:userLabel')}</TableHead>
               <TableHead className='text-right'>{t('common:actions')}</TableHead>
@@ -146,7 +146,7 @@ export function OrderList() {
                   <TableCell>{formatEntityDisplay(order.customer)}</TableCell>
                   <TableCell>{formatMerchPrice(order.total_amount)}</TableCell>
                   <TableCell>
-                    <span className='capitalize'>{t(`merch.orderStatus.${order.status}`)}</span>
+                    <span className='capitalize'>{t(`merch:orderStatus.${order.status}`)}</span>
                   </TableCell>
                   <TableCell>
                     {order.payment_intent?.status ? (

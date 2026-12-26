@@ -23,6 +23,8 @@ interface POSCheckoutProps {
   onSelectPaymentMethod: (method: PaymentMethod) => void;
   cartTotal: number | null;
   canSubmit: boolean;
+  /** Shown next to the submit button: the last sale has no confirmed result. */
+  noticeKey: string | null;
   onSubmit: (proofFile?: File | null, proofUploadMode?: 'owner' | 'admin') => Promise<void>;
   isSubmitting?: boolean;
 }
@@ -34,6 +36,7 @@ export function POSCheckout({
   onSelectPaymentMethod,
   cartTotal,
   canSubmit,
+  noticeKey,
   onSubmit,
   isSubmitting = false,
 }: POSCheckoutProps) {
@@ -156,6 +159,12 @@ export function POSCheckout({
             />
           ) : null}
         </div>
+      ) : null}
+
+      {noticeKey ? (
+        <p role='alert' className='text-sm text-alert-600'>
+          {t(noticeKey)}
+        </p>
       ) : null}
 
       <Button
