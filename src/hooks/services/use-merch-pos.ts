@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
@@ -17,11 +17,13 @@ import {
   PaymentProofContentType,
   PaymentProofContentTypesList,
   Product,
-  isDansshipTransportError,
 } from '@core/api';
 
 const hasErrorCode = (error: unknown, code: DANSSHIP_ERROR_CODE) =>
   error instanceof DansshipAPIError && error.body?.error_code === code;
+
+/** No answer, or a server failure: the sale may exist. */
+const isUnconfirmed = (status: number) => status === 0 || status >= 500;
 
 export const useMerchPos = () => {
   const { t } = useTranslation();
@@ -63,6 +65,13 @@ export const useMerchPos = () => {
       isCurrent = false;
     };
   }, [items, quoteAttempt]);
+
+  // The key of the sale on screen. Any change makes it another sale, with its own key.
+  const saleKey = useRef<string | null>(null);
+
+  useEffect(() => {
+    saleKey.current = null;
+  }, [items, selectedCustomer, selectedPaymentMethod]);
 
   const retryQuote = () => setQuoteAttempt(attempt => attempt + 1);
 
@@ -122,7 +131,7 @@ export const useMerchPos = () => {
 
   const createOrder = useCallback(
     async (payload: CreateOrderPayload) => {
-      const { data, ok, error } = await createOrderPromise(payload);
+      const { data, ok, error, status } = await createOrderPromise(payload);
 
       if (ok) {
         setLatestCreatedOrder(data);
@@ -131,9 +140,8 @@ export const useMerchPos = () => {
         return data;
       }
 
-      if (isDansshipTransportError(error)) {
-        // No answer: the sale may exist. The notice stays, and selling again takes a deliberate step.
-        setQuote(null);
+      if (isUnconfirmed(status)) {
+        // The same sale can be sent again with its key: if it was saved, that order comes back.
         setQuoteErrorKey('merch:errors.orderUnconfirmed');
 
         return;
@@ -214,11 +222,14 @@ export const useMerchPos = () => {
 
     if (!quote) return false;
 
+    saleKey.current ??= crypto.randomUUID();
+
     const payload: CreateOrderPayload = {
       customer_id: selectedCustomer.id,
       items,
       payment_method_type: selectedPaymentMethod,
       expected_total: quote.total_amount,
+      idempotency_key: saleKey.current,
     };
 
     const createdOrder = await createOrder(payload);

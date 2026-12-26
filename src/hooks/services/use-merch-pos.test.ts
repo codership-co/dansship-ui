@@ -111,18 +111,56 @@ describe('useMerchPos', () => {
     expect(result.current.cart).toHaveLength(1);
   });
 
-  it('does not offer to sell again right away when the sale got no answer', async () => {
-    const createOrder = vi.spyOn(DansshipAPI.merchAdmin, 'createOrder').mockResolvedValue({
-      ok: false,
-      error: new DansshipTransportError('timeout', 'POST', '/admin/merch/orders', null),
-    } as never);
+  const noAnswer = {
+    ok: false,
+    status: 0,
+    error: new DansshipTransportError('timeout', 'POST', '/admin/merch/orders', null),
+  } as never;
+  const serverFailure = {
+    ok: false,
+    status: 504,
+    error: new DansshipAPIError({ message: 'Timeout' } as never, 504, 'Timeout'),
+  } as never;
+  const sold = { ok: true, status: 201, data: { id: 'order' } } as never;
+  const spyOnSales = () => {
+    const spy = vi.spyOn(DansshipAPI.merchAdmin, 'createOrder');
+
+    return { spy, keys: () => spy.mock.calls.map(([payload]) => payload.idempotency_key) };
+  };
+
+  it.each([
+    ['no answer', noAnswer],
+    ['a server failure', serverFailure],
+  ])('sends the same sale again with its key after %s', async (_, failure) => {
+    const { spy, keys } = spyOnSales();
+
+    spy.mockResolvedValueOnce(failure).mockResolvedValueOnce(sold);
     const { result } = await withCart();
 
     await act(async () => expect(await result.current.submitOrder()).toBe(false));
     expect(result.current.quoteErrorKey).toBe('merch:errors.orderUnconfirmed');
-    await act(async () => expect(await result.current.submitOrder()).toBe(false));
+    expect(result.current.quote?.total_amount).toBe(50000);
+    await act(async () => expect(await result.current.submitOrder()).toBe(true));
 
-    expect(createOrder).toHaveBeenCalledTimes(1);
+    expect(keys()[0]).toBeTruthy();
+    expect(keys()[1]).toBe(keys()[0]);
+  });
+
+  it('uses another key when the sale changes, and for the next sale', async () => {
+    const { spy, keys } = spyOnSales();
+
+    spy.mockResolvedValueOnce(noAnswer).mockResolvedValue(sold);
+    const { result } = await withCart();
+
+    await act(async () => void (await result.current.submitOrder()));
+    act(() => result.current.updateQuantity('top', 2));
+    await waitFor(() => expect(result.current.quote).not.toBeNull());
+    await act(async () => expect(await result.current.submitOrder()).toBe(true));
+    act(() => result.current.addToCart(product));
+    await waitFor(() => expect(result.current.quote).not.toBeNull());
+    await act(async () => expect(await result.current.submitOrder()).toBe(true));
+
+    expect(new Set(keys()).size).toBe(3);
   });
 
   it('shows no total and sells nothing when the quote fails, until it is retried', async () => {
