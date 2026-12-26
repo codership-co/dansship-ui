@@ -250,7 +250,7 @@ function AdminAgendaPage() {
           </div>
         </section>
 
-        <aside className='rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))] p-4'>
+        <aside className='min-w-0 break-words rounded-[calc(var(--radius)+4px)] bg-[hsl(var(--surface-container-low))] p-4'>
           <h2 className='text-primary'>{t('admin:agenda.inspector.title')}</h2>
 
           {!selectedEvent ? (

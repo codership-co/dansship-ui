@@ -339,8 +339,8 @@ function AdminFiguresPage() {
                             : t('admin:figures.status.draft')}
                         </span>
                       </TableCell>
-                      <TableCell>{figure.difficulty}</TableCell>
-                      <TableCell>{figure.type}</TableCell>
+                      <TableCell>{t(`difficulty:${figure.difficulty}`)}</TableCell>
+                      <TableCell>{t(`figureTypes:${figure.type}`)}</TableCell>
                       <TableCell>{figure.ipsf_code ?? '-'}</TableCell>
                       <TableCell>
                         <div className='flex justify-end gap-2'>
@@ -497,10 +497,10 @@ function AdminFiguresPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value='basic'>basic</SelectItem>
-                    <SelectItem value='intermediate'>intermediate</SelectItem>
-                    <SelectItem value='intermediate-advance'>intermediate-advance</SelectItem>
-                    <SelectItem value='advance'>advance</SelectItem>
+                    <SelectItem value='basic'>{t('difficulty:basic')}</SelectItem>
+                    <SelectItem value='intermediate'>{t('difficulty:intermediate')}</SelectItem>
+                    <SelectItem value='intermediate-advance'>{t('difficulty:intermediate-advance')}</SelectItem>
+                    <SelectItem value='advance'>{t('difficulty:advance')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -520,11 +520,11 @@ function AdminFiguresPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value='spins'>spins</SelectItem>
-                    <SelectItem value='climbs'>climbs</SelectItem>
-                    <SelectItem value='inverts'>inverts</SelectItem>
-                    <SelectItem value='flexibility'>flexibility</SelectItem>
-                    <SelectItem value='strength'>strength</SelectItem>
+                    <SelectItem value='spins'>{t('figureTypes:spins')}</SelectItem>
+                    <SelectItem value='climbs'>{t('figureTypes:climbs')}</SelectItem>
+                    <SelectItem value='inverts'>{t('figureTypes:inverts')}</SelectItem>
+                    <SelectItem value='flexibility'>{t('figureTypes:flexibility')}</SelectItem>
+                    <SelectItem value='strength'>{t('figureTypes:strength')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
