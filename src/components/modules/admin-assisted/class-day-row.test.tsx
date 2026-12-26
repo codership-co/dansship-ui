@@ -164,4 +164,13 @@ describe('ClassDayRow', () => {
     expect(screen.getByText('Clase cancelada')).toBeTruthy();
     expect(handlers.onBook).toHaveBeenCalledWith(cancelled);
   });
+
+  it('tags a class with more people than seats', () => {
+    const over = { ...entry({ kind: 'reserved', booking: item() }), published: { ...published, enrolled_count: 13 } };
+    const { rerender } = render(<ClassDayRow entry={over} actions={actions()} />);
+    expect(screen.getByText('Sobrecupo')).toBeInTheDocument();
+
+    rerender(<ClassDayRow entry={entry({ kind: 'reserved', booking: item() })} actions={actions()} />);
+    expect(screen.queryByText('Sobrecupo')).toBeNull();
+  });
 });

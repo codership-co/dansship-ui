@@ -37,7 +37,7 @@ export function cancellationLine(t: TFunction, cancellation: ClassCancellation):
   return cancellation.note ? `${by} ${t('admin:roster.cancelledNote', { note: cancellation.note })}` : by;
 }
 
-function WarningAlert({ title, lines }: { title: string; lines: Array<string> }) {
+export function WarningAlert({ title, lines }: { title: string; lines: Array<string> }) {
   return (
     <div
       role='alert'

@@ -11,12 +11,12 @@ import type {
   AssistedBookingItem,
   AssistedBookingPayload,
   AssistedBookingResult,
+  AssistedCompanionPayload,
   AssistedCancelPayload,
   AssistedCancelResult,
   AssistedReimbursePayload,
   BenefitGrantItem,
   BenefitGrantPayload,
-  CompanionInput,
   ContactLead,
   ContactLeadCreatePayload,
   ContactLeadList,
@@ -94,11 +94,11 @@ export class AssistedAdminAPI {
     });
   }
 
-  async addCompanion(bookingId: string, companion: CompanionInput, reason?: string) {
-    return this.httpClient.callNoError<AssistedBookingResult, { companion: CompanionInput; reason?: string }>({
+  async addCompanion(bookingId: string, payload: AssistedCompanionPayload) {
+    return this.httpClient.callNoError<AssistedBookingResult, AssistedCompanionPayload>({
       path: `/admin/assisted/bookings/${bookingId}/companion`,
       method: 'POST',
-      data: { companion, reason },
+      data: payload,
     });
   }
 

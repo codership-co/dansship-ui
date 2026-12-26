@@ -1,9 +1,16 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BookingConfirmDialog } from './booking-confirm-dialog';
 
-import { type ClassRosterResponse, DansshipAPI, type PersonSearchResult, type PublishedClass } from '@core/api';
+import {
+  type ClassRosterResponse,
+  DANSSHIP_ERROR_CODE,
+  DansshipAPI,
+  DansshipAPIError,
+  type PersonSearchResult,
+  type PublishedClass,
+} from '@core/api';
 import '@core/i18n';
 
 vi.mock('@contexts', () => ({ useOrPermissions: () => false }));
@@ -89,5 +96,48 @@ describe('BookingConfirmDialog in a held class', () => {
 
     expect(spy).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Reservar' })).toBeEnabled();
+  });
+});
+
+const classFull = (details: object | null) =>
+  ({
+    ok: false,
+    error: new DansshipAPIError({ error_code: DANSSHIP_ERROR_CODE.BOOKING_CLASS_FULL, details } as never, 409),
+  }) as never;
+
+describe('BookingConfirmDialog in a full class', () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it('says how full it ends and books only after a second confirmation', async () => {
+    const book = vi
+      .spyOn(DansshipAPI.assistedAdmin, 'book')
+      .mockResolvedValueOnce(classFull({ capacity: 10, enrolled_count: 10, seats_needed: 1 }))
+      .mockResolvedValueOnce({ ok: true, data: { booking_id: 'booking-1' } } as never);
+
+    renderDialog(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Reservar' }));
+
+    expect(await screen.findByText('La clase está llena (10/10)')).toBeInTheDocument();
+    expect(screen.getByText('Si continúas, quedará en 11/10.')).toBeInTheDocument();
+    expect(book.mock.calls[0][0].allow_over_capacity).toBe(false);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reservar de todas formas' }));
+    await waitFor(() => expect(book).toHaveBeenCalledTimes(2));
+    expect(book.mock.calls[1][0].allow_over_capacity).toBe(true);
+  });
+
+  it('asks once for a 2x1 pair with a single seat left', async () => {
+    vi.spyOn(DansshipAPI.assistedAdmin, 'book').mockResolvedValue(
+      classFull({ capacity: 10, enrolled_count: 9, seats_needed: 2 }),
+    );
+
+    renderDialog(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Reservar' }));
+
+    expect(await screen.findByText('La clase no tiene cupos suficientes (9/10)')).toBeInTheDocument();
+    expect(screen.getByText('Si continúas, quedará en 11/10.')).toBeInTheDocument();
   });
 });

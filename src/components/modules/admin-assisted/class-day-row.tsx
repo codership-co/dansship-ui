@@ -2,6 +2,8 @@ import { format, parseISO } from 'date-fns';
 import { Button } from 'polpo/components';
 import { useTranslation } from 'react-i18next';
 
+import { OverCapacityBadge } from '../admin-class-roster';
+
 import { Badge } from '@components/ui';
 import { useOrPermissions } from '@contexts';
 import { type AssistedBookingItem, type PublishedClass } from '@core/api';
@@ -42,6 +44,9 @@ function StatusBadges({ entry }: { entry: ClassDayEntry }) {
         <Badge variant='outlineActive' size='small'>
           2x1
         </Badge>
+      ) : null}
+      {entry.published ? (
+        <OverCapacityBadge enrolled={entry.published.enrolled_count} capacity={entry.published.capacity} />
       ) : null}
       {entry.published?.is_cancelled ? (
         <Badge variant='outlineWarning' size='small'>

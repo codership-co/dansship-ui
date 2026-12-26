@@ -58,6 +58,15 @@ export interface AssistedBookingPayload {
   companion?: CompanionInput;
   /** Whose plan pays instead of the person's own (ADR-078). */
   lender_user_id?: string;
+  /** Confirms booking into a full class. */
+  allow_over_capacity?: boolean;
+}
+
+export interface AssistedCompanionPayload {
+  companion: CompanionInput;
+  reason?: string;
+  /** Confirms adding the companion to a full class. */
+  allow_over_capacity?: boolean;
 }
 
 export interface LentClassPreviewParams {

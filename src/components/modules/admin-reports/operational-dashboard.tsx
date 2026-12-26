@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { SpinnerLoader } from '@components/loaders';
+import { OverCapacityBadge } from '@components/modules/admin-class-roster';
 import { ClassCancellationsTable } from '@components/modules/admin-reports/class-cancellations-table';
 import { ReportDateRange } from '@components/modules/admin-reports/report-date-range';
 import {
@@ -418,7 +419,10 @@ export function OperationalDashboard() {
                         <TableCell>{instructorDisplayName(row)}</TableCell>
                         <TableCell>{row.room}</TableCell>
                         <TableCell className='text-right'>
-                          {row.enrolled} / {row.capacity}
+                          <span className='inline-flex flex-wrap items-center justify-end gap-2'>
+                            <OverCapacityBadge enrolled={row.enrolled} capacity={row.capacity} />
+                            {row.enrolled} / {row.capacity}
+                          </span>
                         </TableCell>
                         <TableCell className='text-right font-semibold'>
                           <span className={row.fill_rate < 50 ? 'text-alert-500' : 'text-active-600'}>
