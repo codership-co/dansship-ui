@@ -3,18 +3,23 @@ import { useTranslation } from 'react-i18next';
 import { LuTrash2 } from 'react-icons/lu';
 
 import { Input } from '@components/ui';
-import { type CartItem } from '@core/api';
+import { type CartItem, type OrderQuote } from '@core/api';
 import { formatMerchPrice } from '@helpers';
 
 interface POSCartProps {
   cart: Array<CartItem>;
-  cartTotal: number;
+  /** Null while the API prices the cart, or when it could not. */
+  quote: OrderQuote | null;
+  quoteErrorKey: string | null;
+  onRetryQuote: () => void;
   onRemove: (productId: string) => void;
   onUpdateQuantity: (productId: string, quantity: number) => void;
 }
 
-export function POSCart({ cart, cartTotal, onRemove, onUpdateQuantity }: POSCartProps) {
+export function POSCart({ cart, quote, quoteErrorKey, onRetryQuote, onRemove, onUpdateQuantity }: POSCartProps) {
   const { t } = useTranslation();
+  const lineOf = (productId: string) => quote?.items.find(line => line.product_id === productId);
+  const amount = (value: number | undefined) => (value === undefined ? '—' : formatMerchPrice(value));
 
   return (
     <div className='space-y-3 rounded-lg border bg-white p-4 shadow-sm'>
@@ -29,7 +34,9 @@ export function POSCart({ cart, cartTotal, onRemove, onUpdateQuantity }: POSCart
               <div className='flex items-start justify-between gap-3'>
                 <div>
                   <p className='font-medium text-gray-900'>{item.product.name}</p>
-                  <p className='text-xs text-gray-500'>{formatMerchPrice(item.product.price)}</p>
+                  <p className='text-xs text-gray-500'>
+                    {formatMerchPrice(lineOf(item.product.id)?.unit_price ?? item.product.price)}
+                  </p>
                 </div>
 
                 <Button
@@ -58,18 +65,25 @@ export function POSCart({ cart, cartTotal, onRemove, onUpdateQuantity }: POSCart
                   }}
                   className='w-24'
                 />
-                <p className='text-sm font-semibold text-gray-700'>
-                  {formatMerchPrice(item.product.price * item.quantity)}
-                </p>
+                <p className='text-sm font-semibold text-gray-700'>{amount(lineOf(item.product.id)?.line_total)}</p>
               </div>
             </div>
           ))}
         </div>
       )}
 
+      {quoteErrorKey ? (
+        <div role='alert' className='flex flex-wrap items-center justify-between gap-2 text-sm text-alert-600'>
+          <span>{t(quoteErrorKey)}</span>
+          <Button color='primary' variant='outlined' size='small' type='button' onClick={onRetryQuote}>
+            {t('merch:retryQuote')}
+          </Button>
+        </div>
+      ) : null}
+
       <div className='flex items-center justify-between border-t pt-3'>
         <p className='font-semibold text-gray-800'>{t('merch:cartTotal')}</p>
-        <p className='text-lg font-bold text-gray-900'>{formatMerchPrice(cartTotal)}</p>
+        <p className='text-lg font-bold text-gray-900'>{amount(quote?.total_amount)}</p>
       </div>
     </div>
   );

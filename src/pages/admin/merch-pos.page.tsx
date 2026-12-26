@@ -13,7 +13,9 @@ function AdminMerchPosPage() {
   const navigate = useNavigate();
   const {
     cart,
-    cartTotal,
+    quote,
+    quoteErrorKey,
+    retryQuote,
     selectedCustomer,
     selectedPaymentMethod,
     addToCart,
@@ -35,14 +37,21 @@ function AdminMerchPosPage() {
         </section>
 
         <aside className='space-y-4'>
-          <POSCart cart={cart} cartTotal={cartTotal} onRemove={removeFromCart} onUpdateQuantity={updateQuantity} />
+          <POSCart
+            cart={cart}
+            quote={quote}
+            quoteErrorKey={quoteErrorKey}
+            onRetryQuote={retryQuote}
+            onRemove={removeFromCart}
+            onUpdateQuantity={updateQuantity}
+          />
           <POSCheckout
             selectedCustomer={selectedCustomer}
             onSelectCustomer={setCustomer}
             selectedPaymentMethod={selectedPaymentMethod}
             onSelectPaymentMethod={setPaymentMethod}
-            cartTotal={cartTotal}
-            canSubmit={cart.length > 0 && Boolean(selectedCustomer)}
+            cartTotal={quote?.total_amount ?? null}
+            canSubmit={quote !== null && Boolean(selectedCustomer)}
             onSubmit={async (proofFile, proofUploadMode) => {
               const success = await submitOrder(proofFile, proofUploadMode);
 
