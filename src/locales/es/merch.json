@@ -45,6 +45,7 @@
   "retryQuote": "Volver a calcular",
   "ordersTitle": "Órdenes",
   "orderDetail": "Detalle de Orden",
+  "orderStatusLabel": "Estado de la orden",
   "orderStatus": {
     "pending": "Pendiente",
     "paid": "Pagado",

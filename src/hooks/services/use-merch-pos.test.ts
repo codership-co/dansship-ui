@@ -145,7 +145,7 @@ describe('useMerchPos', () => {
     const { result } = await withCart();
 
     await act(async () => expect(await result.current.submitOrder()).toBe(false));
-    expect(result.current.quoteErrorKey).toBe('merch:errors.orderUnconfirmed');
+    expect(result.current.saleNoticeKey).toBe('merch:errors.orderUnconfirmed');
     expect(result.current.quote?.total_amount).toBe(50000);
     await act(async () => expect(await result.current.submitOrder()).toBe(true));
 
@@ -161,7 +161,7 @@ describe('useMerchPos', () => {
 
     await act(async () => void (await result.current.submitOrder()));
     act(() => result.current.setPaymentMethod(PaymentMethod.CARD));
-    expect(result.current.quoteErrorKey).toBe('merch:errors.previousOrderUnconfirmed');
+    expect(result.current.saleNoticeKey).toBe('merch:errors.previousOrderUnconfirmed');
     act(() => {
       result.current.setPaymentMethod(PaymentMethod.TRANSFER);
       result.current.setCustomer({ id: 'customer', email: 'c@example.com' });
@@ -169,7 +169,7 @@ describe('useMerchPos', () => {
     });
     act(() => result.current.updateQuantity('top', 1));
     await waitFor(() => expect(result.current.quote).not.toBeNull());
-    expect(result.current.quoteErrorKey).toBe('merch:errors.orderUnconfirmed');
+    expect(result.current.saleNoticeKey).toBe('merch:errors.orderUnconfirmed');
     await act(async () => expect(await result.current.submitOrder()).toBe(true));
 
     expect(keys()[1]).toBe(keys()[0]);
@@ -183,7 +183,7 @@ describe('useMerchPos', () => {
 
     await act(async () => void (await result.current.submitOrder()));
     act(() => result.current.clearCart());
-    expect(result.current.quoteErrorKey).toBeNull();
+    expect(result.current.saleNoticeKey).toBeNull();
     act(() => result.current.addToCart(product));
     await waitFor(() => expect(result.current.quote).not.toBeNull());
     await act(async () => expect(await result.current.submitOrder()).toBe(true));

@@ -75,11 +75,9 @@ export function POSCart({ cart, quote, quoteErrorKey, onRetryQuote, onRemove, on
       {quoteErrorKey ? (
         <div role='alert' className='flex flex-wrap items-center justify-between gap-2 text-sm text-alert-600'>
           <span>{t(quoteErrorKey)}</span>
-          {quote ? null : (
-            <Button color='primary' variant='outlined' size='small' type='button' onClick={onRetryQuote}>
-              {t('merch:retryQuote')}
-            </Button>
-          )}
+          <Button color='primary' variant='outlined' size='small' type='button' onClick={onRetryQuote}>
+            {t('merch:retryQuote')}
+          </Button>
         </div>
       ) : null}
 

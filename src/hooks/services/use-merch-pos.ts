@@ -78,7 +78,7 @@ export const useMerchPos = () => {
     if (items.length === 0) setUnconfirmedSale(null);
   }, [items]);
 
-  const unconfirmedNoticeKey =
+  const saleNoticeKey =
     unconfirmedSale &&
     (unconfirmedSale.content === saleContent
       ? 'merch:errors.orderUnconfirmed'
@@ -268,7 +268,8 @@ export const useMerchPos = () => {
     selectedCustomer,
     selectedPaymentMethod,
     quote,
-    quoteErrorKey: quoteErrorKey ?? unconfirmedNoticeKey,
+    quoteErrorKey,
+    saleNoticeKey,
     retryQuote,
     addToCart,
     removeFromCart,
