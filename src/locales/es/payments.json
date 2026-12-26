@@ -80,7 +80,8 @@
     "nequi": "Nequi",
     "daviplata": "Daviplata",
     "card": "Tarjeta de crédito o débito",
-    "breb": "Bre-B/Transferencia"
+    "breb": "Bre-B/Transferencia",
+    "wallet": "Billetera"
   },
   "methodDesc": {
     "breb": "Envía tu pago a Bre-B y sube el comprobante",
