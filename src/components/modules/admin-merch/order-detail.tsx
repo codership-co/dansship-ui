@@ -186,7 +186,7 @@ export function OrderDetail({ orderId, onCancelOrder, isCancelling = false }: Or
           <TableHeader>
             <TableRow>
               <TableHead>{t('merch:productName')}</TableHead>
-              <TableHead>Qty</TableHead>
+              <TableHead>{t('merch:quantity')}</TableHead>
               <TableHead>{t('merch:productPrice')}</TableHead>
               <TableHead className='text-right'>{t('payments:total')}</TableHead>
             </TableRow>
@@ -197,7 +197,7 @@ export function OrderDetail({ orderId, onCancelOrder, isCancelling = false }: Or
                 <TableCell>{item.product?.name ?? item.product_id}</TableCell>
                 <TableCell>{item.quantity}</TableCell>
                 <TableCell>{formatMerchPrice(item.unit_price)}</TableCell>
-                <TableCell className='text-right'>{formatMerchPrice(item.unit_price * item.quantity)}</TableCell>
+                <TableCell className='text-right'>{formatMerchPrice(item.line_total)}</TableCell>
               </TableRow>
             ))}
           </TableBody>

@@ -28,6 +28,7 @@ export function normalizeOrder(order: Order): Order {
       ...item,
       quantity: Math.max(0, Math.trunc(toNumber(item.quantity))),
       unit_price: toNumber(item.unit_price),
+      line_total: toNumber(item.line_total),
     })),
   };
 }

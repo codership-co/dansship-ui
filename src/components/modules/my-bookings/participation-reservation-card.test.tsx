@@ -200,7 +200,13 @@ describe('ParticipationReservationCard', () => {
     render(
       <MemoryRouter>
         <ParticipationReservationCard
-          row={{ ...row, status: 'pending_payment', pay_action: payAction, installments: [...installments] }}
+          row={{
+            ...row,
+            status: 'pending_payment',
+            pay_action: payAction,
+            installments: [...installments],
+            next_payment: installments.length ? { sequences: [installments.length], amount: '532000' } : null,
+          }}
         />
       </MemoryRouter>,
     );
