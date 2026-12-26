@@ -44,7 +44,8 @@ export type RewardMedalMetric =
   | 'weeks_with_class_in_year'
   | 'team_founder_year'
   | 'classes_taught'
-  | 'months_in_team';
+  | 'months_in_team'
+  | 'people_referred';
 
 export interface RewardMedal {
   code: string;
@@ -59,7 +60,13 @@ export interface RewardMedal {
 }
 
 export type RewardEarnReason =
-  'class_attended' | 'streak' | 'early_renewal' | 'late_cancel' | 'class_taught' | 'same_day_attendance';
+  | 'class_attended'
+  | 'class_rated'
+  | 'streak'
+  | 'early_renewal'
+  | 'late_cancel'
+  | 'class_taught'
+  | 'same_day_attendance';
 
 export interface RewardRate {
   reason: RewardEarnReason;
@@ -71,6 +78,34 @@ export interface RewardRate {
 export interface RewardRateGroup {
   audience: 'student' | 'instructor';
   rates: Array<RewardRate>;
+}
+
+export type ChallengeGoalType = 'classes' | 'distinct_classes' | 'selected_classes' | 'consecutive_weeks';
+
+/** A challenge as the person sees it. */
+export interface RewardChallengeProgress {
+  id: string;
+  name: string;
+  description: string | null;
+  goal_type: ChallengeGoalType;
+  points: number;
+  starts_on: string;
+  ends_on: string;
+  /** Only for `selected_classes`. */
+  class_names: Array<string>;
+  current: number;
+  target: number;
+  is_completed: boolean;
+  /** The goal is reached, but the points still need a class of a paid plan. */
+  needs_paid_class: boolean;
+}
+
+export type RewardFirstStepCode = 'first_class' | 'rate_class' | 'another_class' | 'first_plan';
+
+export interface RewardFirstSteps {
+  points: number;
+  is_completed: boolean;
+  steps: Array<{ code: RewardFirstStepCode; is_done: boolean }>;
 }
 
 export interface RewardSummary {
@@ -90,6 +125,11 @@ export interface RewardSummary {
   can_redeem_merch: boolean;
   student: RewardStudentStats | null;
   team: RewardTeamStats | null;
+  challenges: Array<RewardChallengeProgress>;
+  first_steps: RewardFirstSteps | null;
+  /** False for anyone under 18. */
+  can_share: boolean;
+  referral_code: string | null;
   medals: Array<RewardMedal>;
   rate_groups: Array<RewardRateGroup>;
 }
@@ -156,7 +196,7 @@ export interface CreateRedemptionPayload {
 export interface RewardMovement {
   id: string;
   entry_type: 'earn' | 'reversal' | 'redeem' | 'refund' | 'expire';
-  reason: RewardEarnReason | 'redemption' | 'expiry';
+  reason: RewardEarnReason | 'challenge' | 'first_steps' | 'adjustment' | 'redemption' | 'expiry';
   points: number;
   detail: string | null;
   redemption_kind: RedemptionKind | null;
@@ -194,6 +234,8 @@ export interface LostRhythmPerson {
 
 export interface RewardSettingsValues {
   points_class_attended: number;
+  points_class_rated: number;
+  points_first_steps: number;
   points_streak: number;
   points_early_renewal: number;
   points_late_cancel: number;
@@ -225,4 +267,35 @@ export interface AdminUserRewards {
   classes_this_year: number;
   classes_taught_this_year: number | null;
   medals: Array<RewardMedal>;
+}
+
+export interface RewardChallengePayload {
+  name: string;
+  description: string | null;
+  goal_type: ChallengeGoalType;
+  goal: number;
+  starts_on: string;
+  ends_on: string;
+  points: number;
+  class_ids: Array<string>;
+}
+
+export interface AdminRewardChallenge extends RewardChallengePayload {
+  id: string;
+  class_names: Array<string>;
+  is_active: boolean;
+  /** Turned on once: only the name and description can change. */
+  is_locked: boolean;
+  status: 'inactive' | 'scheduled' | 'running' | 'finished';
+  /** Null when it was never turned on. */
+  participants: number | null;
+  completed: number | null;
+}
+
+export interface PointsAdjustmentPayload {
+  /** Negative takes points away. */
+  points: number;
+  reason: string;
+  /** One per confirmation: the API never applies the same one twice. */
+  request_id: string;
 }

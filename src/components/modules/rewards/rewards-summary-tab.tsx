@@ -1,9 +1,15 @@
 import { Button } from 'polpo/components';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuMedal } from 'react-icons/lu';
 
+import { ChallengeCard } from './challenge-card';
+import { FirstStepsCard } from './first-steps-card';
 import { dayAndMonth, longDay, medalName, medalText, monthAndYear, noticeText } from './reward-text';
 import { RewardsCard } from './rewards-card';
+import { RewardsProgress } from './rewards-progress';
+import { ShareAchievementDialog, type Achievement } from './share-achievement-dialog';
+import { ShareButton } from './share-button';
 
 import { cn } from '@helpers';
 
@@ -15,12 +21,18 @@ interface RewardsSummaryTabProps {
   onRedeem: () => void;
 }
 
-/** «Resumen»: points, streak, classes, medals and how to earn points. */
+/** A shorter streak is not something to show off yet. */
+const MIN_SHARED_STREAK_WEEKS = 2;
+
+/** «Resumen»: points, streak, classes, challenges, medals and how to earn points. */
 export function RewardsSummaryTab({ summary, onSelectPerson, onRedeem }: RewardsSummaryTabProps) {
   const { t } = useTranslation();
   const person = summary.people.find(item => item.user_id === summary.person_user_id);
   const isSelf = person?.is_self ?? true;
   const name = person?.name ?? '';
+  const [achievement, setAchievement] = useState<Achievement | null>(null);
+  // Undefined hides every «Compartir».
+  const share = summary.can_share ? setAchievement : undefined;
 
   return (
     <div className='grid grid-cols-[minmax(0,1fr)] gap-6'>
@@ -70,16 +82,22 @@ export function RewardsSummaryTab({ summary, onSelectPerson, onRedeem }: Rewards
           </StatCard>
         )}
 
-        {summary.student ? <StudentStats summary={summary} isSelf={isSelf} name={name} /> : null}
+        {summary.student ? <StudentStats summary={summary} isSelf={isSelf} name={name} onShare={share} /> : null}
         {summary.team ? <TeamStats summary={summary} /> : null}
       </div>
+
+      {summary.challenges.map(challenge => (
+        <ChallengeCard key={challenge.id} challenge={challenge} isSelf={isSelf} onShare={share} />
+      ))}
+
+      {summary.first_steps ? <FirstStepsCard firstSteps={summary.first_steps} isSelf={isSelf} name={name} /> : null}
 
       {summary.medals.length ? (
         <section className='grid gap-3'>
           <h3 className='m-0 text-lg font-semibold'>{t('rewards:medals.title')}</h3>
           <ul className='m-0 grid list-none grid-cols-[minmax(0,1fr)] gap-3 p-0 sm:grid-cols-2'>
             {summary.medals.map(medal => (
-              <MedalItem key={`${medal.code}-${medal.edition ?? ''}`} medal={medal} isSelf={isSelf} />
+              <MedalItem key={`${medal.code}-${medal.edition ?? ''}`} medal={medal} isSelf={isSelf} onShare={share} />
             ))}
           </ul>
         </section>
@@ -88,6 +106,13 @@ export function RewardsSummaryTab({ summary, onSelectPerson, onRedeem }: Rewards
       {summary.rate_groups.map((group, index) => (
         <RateGroup key={group.audience} group={group} summary={summary} isFirst={index === 0} />
       ))}
+
+      <ShareAchievementDialog
+        achievement={achievement}
+        name={name}
+        referralCode={summary.referral_code}
+        onClose={() => setAchievement(null)}
+      />
     </div>
   );
 
@@ -127,7 +152,14 @@ const StatHint = ({ children }: { children: React.ReactNode }) => (
   <p className='m-0 text-sm text-muted-foreground'>{children}</p>
 );
 
-function StudentStats({ summary, isSelf, name }: { summary: RewardSummary; isSelf: boolean; name: string }) {
+interface StudentStatsProps {
+  summary: RewardSummary;
+  isSelf: boolean;
+  name: string;
+  onShare?: (achievement: Achievement) => void;
+}
+
+function StudentStats({ summary, isSelf, name, onShare }: StudentStatsProps) {
   const { t } = useTranslation();
   const { student, year, counting_starts_on: countingStartsOn } = summary;
 
@@ -155,6 +187,19 @@ function StudentStats({ summary, isSelf, name }: { summary: RewardSummary; isSel
           {streak.current_weeks ? t('rewards:streak.weeks', { count: streak.current_weeks }) : t('rewards:streak.none')}
         </StatValue>
         <StatHint>{hints.join(' ')}</StatHint>
+        {onShare && streak.current_weeks >= MIN_SHARED_STREAK_WEEKS ? (
+          <ShareButton
+            name={t('rewards:streak.title')}
+            onClick={() =>
+              onShare({
+                title: t('rewards:share.streak', {
+                  count: streak.current_weeks,
+                }),
+                detail: t('rewards:share.streakDetail'),
+              })
+            }
+          />
+        ) : null}
       </StatCard>
       <StatCard title={t('rewards:classes.title', { year })}>
         <StatValue>{student.classes_this_year}</StatValue>
@@ -192,7 +237,13 @@ function TeamStats({ summary }: { summary: RewardSummary }) {
   );
 }
 
-function MedalItem({ medal, isSelf }: { medal: RewardMedal; isSelf: boolean }) {
+interface MedalItemProps {
+  medal: RewardMedal;
+  isSelf: boolean;
+  onShare?: (achievement: Achievement) => void;
+}
+
+function MedalItem({ medal, isSelf, onShare }: MedalItemProps) {
   const { t } = useTranslation();
   const text = medalText(t, medal, isSelf);
 
@@ -211,11 +262,19 @@ function MedalItem({ medal, isSelf }: { medal: RewardMedal; isSelf: boolean }) {
         <p className='m-0 font-semibold'>{medalName(medal)}</p>
         <p className='m-0 text-sm text-muted-foreground'>{text}</p>
         {!medal.is_awarded ? (
-          <progress
-            aria-label={text}
-            className='h-2 w-full overflow-hidden rounded-full [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-gray-200 [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-primary'
-            value={medal.current}
-            max={medal.target}
+          <RewardsProgress label={text} current={medal.current} target={medal.target} />
+        ) : onShare ? (
+          <ShareButton
+            name={medalName(medal)}
+            onClick={() =>
+              onShare({
+                title: medalName(medal),
+                detail:
+                  medal.metric === 'people_referred'
+                    ? t('rewards:share.referredDetail', { count: medal.target })
+                    : t('rewards:share.medalDetail'),
+              })
+            }
           />
         ) : null}
       </div>

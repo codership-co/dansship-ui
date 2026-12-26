@@ -1,3 +1,5 @@
+import { Button } from 'polpo/components';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -10,6 +12,8 @@ import {
   signedPoints,
 } from '../rewards';
 
+import { AdjustPointsDialog } from './adjust-points-dialog';
+
 import { SpinnerLoader } from '@components/loaders';
 import { ListPagination } from '@components/navigation';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@components/ui';
@@ -18,10 +22,14 @@ import { usePagedList, usePromise } from '@hooks';
 
 const PAGE_SIZE = 5;
 
-/** Vista 360 «Puntos y medallas» (ADR-086). Read only: redemptions are managed in /admin/rewards. */
+/** Vista 360 «Puntos y medallas» (ADR-086). Only the points are adjusted here: redemptions are managed in /admin/rewards. */
 export function UserRewardsTab({ userId }: { userId: string }) {
   const { t } = useTranslation();
-  const { response, isLoading } = usePromise(() => DansshipAPI.rewardsAdmin.getUserSummary(userId), true, [userId]);
+  const [isAdjusting, setIsAdjusting] = useState(false);
+  const [adjustments, setAdjustments] = useState(0);
+  const { response, isLoading, reFetch } = usePromise(() => DansshipAPI.rewardsAdmin.getUserSummary(userId), true, [
+    userId,
+  ]);
   const rewards = response?.ok ? response.data : null;
 
   if (!rewards) {
@@ -54,6 +62,25 @@ export function UserRewardsTab({ userId }: { userId: string }) {
 
   return (
     <div className='grid grid-cols-[minmax(0,1fr)] gap-6'>
+      {rewards.balance !== null ? (
+        <div className='flex justify-end'>
+          <Button type='button' color='primary' variant='outlined' size='small' onClick={() => setIsAdjusting(true)}>
+            {t('rewards:admin.user.adjust.action')}
+          </Button>
+          <AdjustPointsDialog
+            userId={userId}
+            balance={rewards.balance}
+            open={isAdjusting}
+            onClose={() => setIsAdjusting(false)}
+            onSaved={() => {
+              setIsAdjusting(false);
+              setAdjustments(count => count + 1);
+              void reFetch();
+            }}
+          />
+        </div>
+      ) : null}
+
       <dl className='m-0 grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-3'>
         {stats.map(stat => (
           <div key={stat.label} className='rounded-xl border border-border bg-white p-4'>
@@ -85,7 +112,7 @@ export function UserRewardsTab({ userId }: { userId: string }) {
       </section>
 
       <UserRedemptions key={`redemptions-${userId}`} userId={userId} />
-      <UserMovements key={`movements-${userId}`} userId={userId} />
+      <UserMovements key={`movements-${userId}-${adjustments}`} userId={userId} />
     </div>
   );
 }

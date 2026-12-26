@@ -5,9 +5,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RewardsHistoryTab } from './rewards-history-tab';
 import { RewardsRedeemTab } from './rewards-redeem-tab';
 import { RewardsSummaryTab } from './rewards-summary-tab';
+import { shareCardImage } from './share-card-image';
 
-import { DansshipAPI, type RewardCatalog, type RewardSummary } from '@core/api';
+import { DansshipAPI, type RewardCatalog, type RewardChallengeProgress, type RewardSummary } from '@core/api';
 import '@core/i18n';
+
+// jsdom has no canvas.
+vi.mock('./share-card-image', () => ({ shareCardImage: vi.fn() }));
 
 const ok = (data: unknown) => ({ ok: true, data, error: null }) as never;
 const page = (items: Array<unknown>, total = items.length) => ok({ items, total, limit: 5, offset: 0 });
@@ -36,6 +40,10 @@ const summary = (extra: Partial<RewardSummary> = {}): RewardSummary => ({
     classes_total: 36,
   },
   team: null,
+  challenges: [],
+  first_steps: null,
+  can_share: true,
+  referral_code: 'CAMI4821',
   medals: [],
   rate_groups: [{ audience: 'student', rates: [{ reason: 'late_cancel', points: 3, count: 60 }] }],
   ...extra,
@@ -85,6 +93,103 @@ describe('RewardsSummaryTab', () => {
     expect(screen.getByText('Tu mejor racha es de 11. Te queda 1 semana de protección.')).toBeInTheDocument();
     expect(screen.getByText(/mínimo 1 hora antes/)).toBeInTheDocument();
     expect(screen.getByText(/hasta el 31 de marzo del siguiente/)).toBeInTheDocument();
+  });
+
+  const challenge = (extra: Partial<RewardChallengeProgress> = {}): RewardChallengeProgress => ({
+    id: 'c1',
+    name: 'Junio en movimiento',
+    description: null,
+    goal_type: 'classes',
+    points: 40,
+    starts_on: '2027-06-01',
+    ends_on: '2027-06-30',
+    class_names: [],
+    current: 2,
+    target: 8,
+    is_completed: false,
+    needs_paid_class: false,
+    ...extra,
+  });
+
+  it('shows a running challenge with its goal and progress', () => {
+    renderTab(summary({ challenges: [challenge()] }));
+
+    expect(screen.getByText('Reto · 1 al 30 de junio')).toBeInTheDocument();
+    expect(screen.getByText('+40 puntos')).toBeInTheDocument();
+    expect(screen.getByText('Asiste a 8 clases.')).toBeInTheDocument();
+    expect(screen.getByText('2 de 8 clases')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Compartir Junio en movimiento' })).not.toBeInTheDocument();
+  });
+
+  it('says when a completed challenge still needs a paid class', () => {
+    renderTab(
+      summary({
+        challenges: [
+          challenge({
+            goal_type: 'selected_classes',
+            class_names: ['Pole', 'Silks'],
+            current: 2,
+            target: 2,
+            is_completed: true,
+            needs_paid_class: true,
+          }),
+        ],
+      }),
+    );
+
+    expect(screen.getByText('¡Lo lograste! 2 de 2 clases de Pole o Silks')).toBeInTheDocument();
+    expect(screen.getByText(/necesitas al menos una clase de un plan pagado/)).toBeInTheDocument();
+  });
+
+  it('shows the first steps of someone new', () => {
+    renderTab(
+      summary({
+        first_steps: {
+          points: 30,
+          is_completed: false,
+          steps: [
+            { code: 'first_class', is_done: true },
+            { code: 'rate_class', is_done: false },
+          ],
+        },
+      }),
+    );
+
+    expect(screen.getByText('+30 puntos al completarlos')).toBeInTheDocument();
+    expect(screen.getAllByText('Listo')).toHaveLength(1);
+    expect(screen.getByText('Califica una clase')).toBeInTheDocument();
+  });
+
+  it('makes the card with the name and the referral code, and shares the file', async () => {
+    vi.mocked(shareCardImage).mockResolvedValue(new Blob(['png'], { type: 'image/png' }));
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:card', revokeObjectURL: vi.fn() }));
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { canShare: () => true, share });
+    renderTab(summary());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Compartir Tu racha' }));
+    expect(await screen.findByRole('img')).toHaveAttribute(
+      'alt',
+      'Camila lo logró: 9 semanas seguidas, bailando en Dansship',
+    );
+    expect(shareCardImage).toHaveBeenCalledWith(expect.objectContaining({ referralCode: 'CAMI4821' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Compartir' }));
+
+    await waitFor(() => expect(share).toHaveBeenCalledWith({ files: [expect.any(File)] }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    Object.assign(navigator, { canShare: undefined, share: undefined });
+  });
+
+  it('never offers to share the achievements of a minor', () => {
+    renderTab(
+      summary({
+        can_share: false,
+        referral_code: null,
+        challenges: [challenge({ current: 8, is_completed: true })],
+      }),
+    );
+
+    expect(screen.queryByRole('button', { name: /Compartir/ })).not.toBeInTheDocument();
   });
 
   it('explains to a guardian that the points of a minor are in their own account', () => {
