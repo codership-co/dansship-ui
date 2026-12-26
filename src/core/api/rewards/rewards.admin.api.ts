@@ -4,9 +4,12 @@ import { DansshipAPIError } from '@core/api';
 
 import type {
   AdminRedemptionsParams,
+  AdminRewardChallenge,
   AdminRewardRedemption,
   AdminUserRewards,
   LostRhythmPerson,
+  PointsAdjustmentPayload,
+  RewardChallengePayload,
   RewardMovement,
   RewardRedemption,
   RewardSettings,
@@ -51,6 +54,45 @@ export class RewardsAdminAPI {
     return this.httpClient.callNoError<RewardSettings, UpdateRewardSettingsPayload>({
       path: '/admin/rewards/settings',
       method: 'PUT',
+      data: payload,
+    });
+  }
+
+  async getChallenges(params: OffsetPageParams) {
+    return this.httpClient.callNoError<OffsetPage<AdminRewardChallenge>>({
+      path: '/admin/rewards/challenges',
+      method: 'GET',
+      params: { ...params },
+    });
+  }
+
+  async createChallenge(payload: RewardChallengePayload) {
+    return this.httpClient.callNoError<AdminRewardChallenge, RewardChallengePayload>({
+      path: '/admin/rewards/challenges',
+      method: 'POST',
+      data: payload,
+    });
+  }
+
+  async updateChallenge(challengeId: string, payload: RewardChallengePayload) {
+    return this.httpClient.callNoError<AdminRewardChallenge, RewardChallengePayload>({
+      path: `/admin/rewards/challenges/${challengeId}`,
+      method: 'PUT',
+      data: payload,
+    });
+  }
+
+  async setChallengeActive(challengeId: string, isActive: boolean) {
+    return this.httpClient.callNoError<AdminRewardChallenge>({
+      path: `/admin/rewards/challenges/${challengeId}/${isActive ? 'activate' : 'deactivate'}`,
+      method: 'POST',
+    });
+  }
+
+  async adjustUserPoints(userId: string, payload: PointsAdjustmentPayload) {
+    return this.httpClient.callNoError<AdminUserRewards, PointsAdjustmentPayload>({
+      path: `/admin/rewards/users/${userId}/adjustments`,
+      method: 'POST',
       data: payload,
     });
   }

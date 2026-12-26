@@ -17,6 +17,8 @@ import { useCallablePromise, usePromise } from '@hooks';
 /** Same limits as the API (`RewardSettingsValues`). */
 const LIMITS = {
   points_class_attended: [0, 100_000],
+  points_class_rated: [0, 100_000],
+  points_first_steps: [0, 100_000],
   points_streak: [0, 100_000],
   points_early_renewal: [0, 100_000],
   points_late_cancel: [0, 100_000],
@@ -32,15 +34,20 @@ type FieldName = keyof typeof LIMITS;
 
 const FIELDS = Object.keys(LIMITS) as Array<FieldName>;
 
-const SECTIONS: Array<{ id: 'student' | 'instructor' | 'redeem'; fields: Array<FieldName> }> = [
+const SECTIONS: Array<{
+  id: 'student' | 'instructor' | 'redeem';
+  fields: Array<FieldName>;
+}> = [
   {
     id: 'student',
     fields: [
       'points_class_attended',
+      'points_class_rated',
       'points_streak',
       'points_early_renewal',
       'points_late_cancel',
       'late_cancel_min_notice_minutes',
+      'points_first_steps',
     ],
   },
   { id: 'instructor', fields: ['points_class_taught', 'points_same_day_attendance'] },

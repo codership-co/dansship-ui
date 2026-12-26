@@ -303,6 +303,11 @@ export enum DANSSHIP_ERROR_CODE {
   REWARDS_REDEMPTION_CLOSED = 'REWARDS_REDEMPTION_CLOSED', // CONFLICT = Already delivered or cancelled, or it is a class |
   REWARDS_REDEMPTION_NOT_FOUND = 'REWARDS_REDEMPTION_NOT_FOUND', // RESOURCE_NOT_FOUND = Unknown redemption |
   REWARDS_CLASS_NOT_FOUND = 'REWARDS_CLASS_NOT_FOUND', // RESOURCE_NOT_FOUND = Unknown or inactive class in the settings |
+  REWARDS_CHALLENGE_NOT_FOUND = 'REWARDS_CHALLENGE_NOT_FOUND', // RESOURCE_NOT_FOUND = Unknown challenge |
+  REWARDS_CHALLENGE_LOCKED = 'REWARDS_CHALLENGE_LOCKED', // CONFLICT = Already turned on: only the texts can change |
+  REWARDS_CHALLENGE_FINISHED = 'REWARDS_CHALLENGE_FINISHED', // CONFLICT = The last day already passed |
+  REWARDS_CHALLENGE_IMPOSSIBLE = 'REWARDS_CHALLENGE_IMPOSSIBLE', // CONFLICT = The dates have fewer weeks than the goal |
+  REWARDS_ADJUSTMENT_NOT_ALLOWED = 'REWARDS_ADJUSTMENT_NOT_ALLOWED', // CONFLICT = A managed minor has no points |
   REWARDS_CLASS_PLAN_MISSING = 'REWARDS_CLASS_PLAN_MISSING', // CONFLICT = The system plan is not seeded |
   CLASS_FEEDBACK_NOT_ELIGIBLE = 'CLASS_FEEDBACK_NOT_ELIGIBLE', // VALIDATION_ERROR = The attendee cannot rate this class (not attended, cancelled, no instructor, out of the 15-day window or already rated) |
   CLASS_FEEDBACK_ALREADY_SUBMITTED = 'CLASS_FEEDBACK_ALREADY_SUBMITTED', // CONFLICT = The attendee already rated this class |
