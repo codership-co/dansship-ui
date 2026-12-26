@@ -55,6 +55,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
     ...(isAuthenticated ? [getMobileProfileNavItem(t)] : []),
     ...getPrimaryNavItems(t, {
       isAuthenticated,
+      showFigures: true,
       showManagedEvents: (collaborations?.data?.length ?? 0) > 0,
       showEntryValidation: canValidateEntries && !canManageEvents,
     }),

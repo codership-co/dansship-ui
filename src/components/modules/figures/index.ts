@@ -4,6 +4,7 @@ export * from './figure-catalog-card';
 export * from './figure-catalog-mobile-filters';
 export * from './figure-catalog-results';
 export * from './figure-catalog-sidebar-filters';
+export * from './figure-library-empty';
 export * from './figures-header';
 export * from './saved-figures';
 export * from './saved-figures-list';
