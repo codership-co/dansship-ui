@@ -83,7 +83,9 @@ export function POSCart({ cart, quote, quoteErrorKey, onRetryQuote, onRemove, on
 
       <div className='flex items-center justify-between border-t pt-3'>
         <p className='font-semibold text-gray-800'>{t('merch:cartTotal')}</p>
-        <p className='text-lg font-bold text-gray-900'>{amount(quote?.total_amount)}</p>
+        <p className='text-lg font-bold text-gray-900' aria-live='polite'>
+          {amount(quote?.total_amount)}
+        </p>
       </div>
     </div>
   );

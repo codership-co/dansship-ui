@@ -17,6 +17,7 @@ import {
   PaymentProofContentType,
   PaymentProofContentTypesList,
   Product,
+  isDansshipTransportError,
 } from '@core/api';
 
 const hasErrorCode = (error: unknown, code: DANSSHIP_ERROR_CODE) =>
@@ -130,13 +131,23 @@ export const useMerchPos = () => {
         return data;
       }
 
-      if (hasErrorCode(error, DANSSHIP_ERROR_CODE.MERCH_TOTAL_CHANGED)) {
-        // The seller sees the new total and confirms it by completing the sale again.
-        toast.error(t('merch:errors.totalChanged'));
-        setQuoteAttempt(attempt => attempt + 1);
-      } else {
-        toast.error(t('merch:errors.orderCreateFailed'));
+      if (isDansshipTransportError(error)) {
+        // No answer: the sale may exist. The notice stays, and selling again takes a deliberate step.
+        setQuote(null);
+        setQuoteErrorKey('merch:errors.orderUnconfirmed');
+
+        return;
       }
+
+      // The API refused the sale. A new quote shows the total, or the reason, before trying again.
+      toast.error(
+        t(
+          hasErrorCode(error, DANSSHIP_ERROR_CODE.MERCH_TOTAL_CHANGED)
+            ? 'merch:errors.totalChanged'
+            : 'merch:errors.orderCreateFailed',
+        ),
+      );
+      setQuoteAttempt(attempt => attempt + 1);
     },
     [createOrderPromise, t],
   );

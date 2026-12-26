@@ -30,11 +30,13 @@ export function StudioRentalPriceSummary({ preview, paymentOption }: StudioRenta
             {t('studioRental:browse.dueNow')}: {formatPrice(preview.amount_to_charge, 'COP')}
           </p>
           {preview.balance_amount !== null ? (
-            <p>
-              {t('studioRental:browse.balanceLater')}: {formatPrice(preview.balance_amount, 'COP')}
-            </p>
+            <>
+              <p>
+                {t('studioRental:browse.balanceLater')}: {formatPrice(preview.balance_amount, 'COP')}
+              </p>
+              <p className='text-xs text-muted-foreground'>{t('studioRental:browse.balanceDueHint')}</p>
+            </>
           ) : null}
-          <p className='text-xs text-muted-foreground'>{t('studioRental:browse.balanceDueHint')}</p>
         </>
       ) : (
         <p className='pt-2 text-base font-semibold'>

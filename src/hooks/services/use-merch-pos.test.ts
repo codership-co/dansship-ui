@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useMerchPos } from './use-merch-pos';
 
-import { DANSSHIP_ERROR_CODE, DansshipAPI, DansshipAPIError, type Product } from '@core/api';
+import { DANSSHIP_ERROR_CODE, DansshipAPI, DansshipAPIError, DansshipTransportError, type Product } from '@core/api';
 import '@core/i18n';
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
@@ -94,6 +94,35 @@ describe('useMerchPos', () => {
     await waitFor(() => expect(result.current.quote?.total_amount).toBe(60000));
     expect(result.current.cart).toHaveLength(1);
     expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('Un precio cambió'));
+  });
+
+  it('keeps the cart and quotes again when the API refuses the sale', async () => {
+    vi.spyOn(DansshipAPI.merchAdmin, 'createOrder').mockResolvedValue(
+      apiError(DANSSHIP_ERROR_CODE.INSUFFICIENT_STOCK, 400),
+    );
+    const { result } = await withCart();
+
+    vi.mocked(DansshipAPI.merchAdmin.quoteOrder).mockResolvedValue(
+      apiError(DANSSHIP_ERROR_CODE.INSUFFICIENT_STOCK, 400),
+    );
+    await act(async () => expect(await result.current.submitOrder()).toBe(false));
+
+    await waitFor(() => expect(result.current.quoteErrorKey).toBe('merch:errors.insufficientStock'));
+    expect(result.current.cart).toHaveLength(1);
+  });
+
+  it('does not offer to sell again right away when the sale got no answer', async () => {
+    const createOrder = vi.spyOn(DansshipAPI.merchAdmin, 'createOrder').mockResolvedValue({
+      ok: false,
+      error: new DansshipTransportError('timeout', 'POST', '/admin/merch/orders', null),
+    } as never);
+    const { result } = await withCart();
+
+    await act(async () => expect(await result.current.submitOrder()).toBe(false));
+    expect(result.current.quoteErrorKey).toBe('merch:errors.orderUnconfirmed');
+    await act(async () => expect(await result.current.submitOrder()).toBe(false));
+
+    expect(createOrder).toHaveBeenCalledTimes(1);
   });
 
   it('shows no total and sells nothing when the quote fails, until it is retried', async () => {
