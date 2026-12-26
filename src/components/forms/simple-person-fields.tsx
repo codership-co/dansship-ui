@@ -65,27 +65,30 @@ export function SimplePersonFields({ control, idPrefix, termsI18nKey, placeholde
             id={`${idPrefix}-terms`}
             name='terms_accepted'
             label={
-              <Trans
-                i18nKey={termsI18nKey}
-                components={{
-                  LinkTerms: (
-                    <a
-                      target='_blank'
-                      href={LEGAL_DOCUMENTS.termsOfService}
-                      className='text-info underline'
-                      rel='noreferrer'
-                    />
-                  ),
-                  LinkPrivacy: (
-                    <a
-                      target='_blank'
-                      href={LEGAL_DOCUMENTS.privacyPolicy}
-                      className='text-info underline'
-                      rel='noreferrer'
-                    />
-                  ),
-                }}
-              />
+              // One element, so the label's flex layout doesn't split the sentence.
+              <span>
+                <Trans
+                  i18nKey={termsI18nKey}
+                  components={{
+                    LinkTerms: (
+                      <a
+                        target='_blank'
+                        href={LEGAL_DOCUMENTS.termsOfService}
+                        className='text-info underline'
+                        rel='noreferrer'
+                      />
+                    ),
+                    LinkPrivacy: (
+                      <a
+                        target='_blank'
+                        href={LEGAL_DOCUMENTS.privacyPolicy}
+                        className='text-info underline'
+                        rel='noreferrer'
+                      />
+                    ),
+                  }}
+                />
+              </span>
             }
             checked={field.value === true}
             onChange={event => field.onChange(event.target.checked)}
