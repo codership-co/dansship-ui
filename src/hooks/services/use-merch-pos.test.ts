@@ -3,7 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useMerchPos } from './use-merch-pos';
 
-import { DANSSHIP_ERROR_CODE, DansshipAPI, DansshipAPIError, DansshipTransportError, type Product } from '@core/api';
+import {
+  DANSSHIP_ERROR_CODE,
+  DansshipAPI,
+  DansshipAPIError,
+  DansshipTransportError,
+  PaymentMethod,
+  type Product,
+} from '@core/api';
 import '@core/i18n';
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
@@ -144,6 +151,44 @@ describe('useMerchPos', () => {
 
     expect(keys()[0]).toBeTruthy();
     expect(keys()[1]).toBe(keys()[0]);
+  });
+
+  it('keeps the key when the sale is changed and then put back', async () => {
+    const { spy, keys } = spyOnSales();
+
+    spy.mockResolvedValueOnce(noAnswer).mockResolvedValueOnce(sold);
+    const { result } = await withCart();
+
+    await act(async () => void (await result.current.submitOrder()));
+    act(() => result.current.setPaymentMethod(PaymentMethod.CARD));
+    expect(result.current.quoteErrorKey).toBe('merch:errors.previousOrderUnconfirmed');
+    act(() => {
+      result.current.setPaymentMethod(PaymentMethod.TRANSFER);
+      result.current.setCustomer({ id: 'customer', email: 'c@example.com' });
+      result.current.updateQuantity('top', 2);
+    });
+    act(() => result.current.updateQuantity('top', 1));
+    await waitFor(() => expect(result.current.quote).not.toBeNull());
+    expect(result.current.quoteErrorKey).toBe('merch:errors.orderUnconfirmed');
+    await act(async () => expect(await result.current.submitOrder()).toBe(true));
+
+    expect(keys()[1]).toBe(keys()[0]);
+  });
+
+  it('starts over with an empty cart', async () => {
+    const { spy, keys } = spyOnSales();
+
+    spy.mockResolvedValueOnce(noAnswer).mockResolvedValueOnce(sold);
+    const { result } = await withCart();
+
+    await act(async () => void (await result.current.submitOrder()));
+    act(() => result.current.clearCart());
+    expect(result.current.quoteErrorKey).toBeNull();
+    act(() => result.current.addToCart(product));
+    await waitFor(() => expect(result.current.quote).not.toBeNull());
+    await act(async () => expect(await result.current.submitOrder()).toBe(true));
+
+    expect(keys()[1]).not.toBe(keys()[0]);
   });
 
   it('uses another key when the sale changes, and for the next sale', async () => {

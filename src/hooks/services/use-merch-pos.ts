@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
@@ -66,12 +66,23 @@ export const useMerchPos = () => {
     };
   }, [items, quoteAttempt]);
 
-  // The key of the sale on screen. Any change makes it another sale, with its own key.
-  const saleKey = useRef<string | null>(null);
+  // What makes two submits the same sale.
+  const saleContent = JSON.stringify([selectedCustomer?.id, selectedPaymentMethod, items]);
+  /*
+   * A sale sent without an answer. The same content, even after changing it and back, is sent again with its key:
+   * if it was saved, that order comes back. An empty cart starts over.
+   */
+  const [unconfirmedSale, setUnconfirmedSale] = useState<{ content: string; key: string } | null>(null);
 
   useEffect(() => {
-    saleKey.current = null;
-  }, [items, selectedCustomer, selectedPaymentMethod]);
+    if (items.length === 0) setUnconfirmedSale(null);
+  }, [items]);
+
+  const unconfirmedNoticeKey =
+    unconfirmedSale &&
+    (unconfirmedSale.content === saleContent
+      ? 'merch:errors.orderUnconfirmed'
+      : 'merch:errors.previousOrderUnconfirmed');
 
   const retryQuote = () => setQuoteAttempt(attempt => attempt + 1);
 
@@ -130,7 +141,7 @@ export const useMerchPos = () => {
   );
 
   const createOrder = useCallback(
-    async (payload: CreateOrderPayload) => {
+    async (payload: CreateOrderPayload, content: string) => {
       const { data, ok, error, status } = await createOrderPromise(payload);
 
       if (ok) {
@@ -141,8 +152,7 @@ export const useMerchPos = () => {
       }
 
       if (isUnconfirmed(status)) {
-        // The same sale can be sent again with its key: if it was saved, that order comes back.
-        setQuoteErrorKey('merch:errors.orderUnconfirmed');
+        setUnconfirmedSale({ content, key: payload.idempotency_key });
 
         return;
       }
@@ -222,17 +232,15 @@ export const useMerchPos = () => {
 
     if (!quote) return false;
 
-    saleKey.current ??= crypto.randomUUID();
-
     const payload: CreateOrderPayload = {
       customer_id: selectedCustomer.id,
       items,
       payment_method_type: selectedPaymentMethod,
       expected_total: quote.total_amount,
-      idempotency_key: saleKey.current,
+      idempotency_key: unconfirmedSale?.content === saleContent ? unconfirmedSale.key : crypto.randomUUID(),
     };
 
-    const createdOrder = await createOrder(payload);
+    const createdOrder = await createOrder(payload, saleContent);
 
     if (!createdOrder) return false;
 
@@ -260,7 +268,7 @@ export const useMerchPos = () => {
     selectedCustomer,
     selectedPaymentMethod,
     quote,
-    quoteErrorKey,
+    quoteErrorKey: quoteErrorKey ?? unconfirmedNoticeKey,
     retryQuote,
     addToCart,
     removeFromCart,
