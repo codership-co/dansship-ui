@@ -2,13 +2,13 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 
 import { SectionHeading } from '@components/containers';
-import { LostRhythmPanel, RedemptionsPanel, RewardsSettingsForm } from '@components/modules';
+import { ChallengesPanel, LostRhythmPanel, RedemptionsPanel, RewardsSettingsForm } from '@components/modules';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@components/ui';
 import { FEATURE_FLAG, SecurityGuard } from '@contexts';
 import { PageURLS } from '@core/constants';
 import { AdminPermissions } from '@core/permissions';
 
-const TABS = ['redemptions', 'lostRhythm', 'settings'] as const;
+const TABS = ['redemptions', 'lostRhythm', 'challenges', 'settings'] as const;
 
 function AdminRewardsPage() {
   const { t } = useTranslation();
@@ -36,6 +36,9 @@ function AdminRewardsPage() {
         </TabsContent>
         <TabsContent value='lostRhythm'>
           <LostRhythmPanel />
+        </TabsContent>
+        <TabsContent value='challenges'>
+          <ChallengesPanel />
         </TabsContent>
         <TabsContent value='settings'>
           <RewardsSettingsForm />

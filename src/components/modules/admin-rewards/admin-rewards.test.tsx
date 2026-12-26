@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { ChallengesPanel } from './challenges-panel';
 import { LostRhythmPanel } from './lost-rhythm-panel';
 import { RedemptionsPanel } from './redemptions-panel';
 import { RewardsSettingsForm } from './rewards-settings-form';
@@ -13,6 +14,8 @@ const ok = (data: unknown) => ({ ok: true, data, error: null }) as never;
 
 const SETTINGS = {
   points_class_attended: 10,
+  points_class_rated: 2,
+  points_first_steps: 30,
   points_streak: 20,
   points_early_renewal: 50,
   points_late_cancel: 3,
@@ -153,5 +156,100 @@ describe('RewardsSettingsForm', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Escribe un número entero entre 1 y');
     expect(update).not.toHaveBeenCalled();
+  });
+});
+
+describe('ChallengesPanel', () => {
+  const challenge = {
+    id: 'r1',
+    name: 'Mayo sin parar',
+    description: null,
+    goal_type: 'classes',
+    goal: 8,
+    starts_on: '2027-05-01',
+    ends_on: '2027-05-31',
+    points: 40,
+    class_ids: [],
+    class_names: [],
+    is_active: true,
+    is_locked: true,
+    status: 'running',
+    participants: 71,
+    completed: 29,
+  };
+  const renderPanel = async (extra = {}) => {
+    vi.spyOn(DansshipAPI.rewardsAdmin, 'getSettings').mockResolvedValue(ok(settings));
+    vi.spyOn(DansshipAPI.rewardsAdmin, 'getChallenges').mockResolvedValue(
+      ok({ items: [{ ...challenge, ...extra }], total: 1, limit: 20, offset: 0 }),
+    );
+    render(<ChallengesPanel />);
+    await screen.findByText('Mayo sin parar');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Crear reto' })).toBeEnabled());
+  };
+  const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+  it('lists the results and turns a challenge off', async () => {
+    const setActive = vi.spyOn(DansshipAPI.rewardsAdmin, 'setChallengeActive').mockResolvedValue(ok({}));
+    await renderPanel();
+
+    expect(screen.getByText('1 al 31 de mayo de 2027')).toBeInTheDocument();
+    expect(screen.getByText('71')).toBeInTheDocument();
+    expect(screen.getByText('En curso')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('switch', { name: 'Activar Mayo sin parar' }));
+    await waitFor(() => expect(setActive).toHaveBeenCalledWith('r1', false));
+  });
+
+  it('leaves a finished challenge only to duplicate', async () => {
+    await renderPanel({ status: 'finished' });
+
+    expect(screen.getByRole('switch')).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Editar Mayo sin parar' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Duplicar Mayo sin parar' })).toBeEnabled();
+  });
+
+  it('changes only the texts of one already turned on', async () => {
+    const update = vi.spyOn(DansshipAPI.rewardsAdmin, 'updateChallenge').mockResolvedValue(ok({}));
+    await renderPanel();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Editar Mayo sin parar' }));
+    expect(screen.getByLabelText('Cuántas clases')).toBeDisabled();
+    fill('Nombre', 'Mayo en movimiento');
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar reto' }));
+
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith(
+        'r1',
+        expect.objectContaining({ name: 'Mayo en movimiento', goal: 8, starts_on: '2027-05-01' }),
+      ),
+    );
+  });
+
+  it('duplicates with new dates and checks them', async () => {
+    const create = vi.spyOn(DansshipAPI.rewardsAdmin, 'createChallenge').mockResolvedValue(ok({}));
+    await renderPanel();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Duplicar Mayo sin parar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar reto' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Completa el nombre');
+    fill('Desde', '2099-12-15');
+    fill('Hasta', '2100-01-15');
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar reto' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('en el mismo año');
+    expect(create).not.toHaveBeenCalled();
+    fill('Hasta', '2099-12-31');
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar reto' }));
+
+    await waitFor(() =>
+      expect(create).toHaveBeenCalledWith({
+        name: 'Mayo sin parar (copia)',
+        description: null,
+        goal_type: 'classes',
+        goal: 8,
+        starts_on: '2099-12-15',
+        ends_on: '2099-12-31',
+        points: 40,
+        class_ids: [],
+      }),
+    );
   });
 });

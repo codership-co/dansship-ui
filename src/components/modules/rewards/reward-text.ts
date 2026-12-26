@@ -1,6 +1,6 @@
 import { formatCalendarDay, toColombiaDateKey } from '@helpers';
 
-import type { DANSSHIP_ERROR_CODE, RewardMedal, RewardMovement, RewardRedemption } from '@core/api';
+import type { ChallengeGoalType, DANSSHIP_ERROR_CODE, RewardMedal, RewardMovement, RewardRedemption } from '@core/api';
 import type { i18n as I18n, TFunction } from 'i18next';
 
 /** Copy of an API error, or `fallback` when its code has none. */
@@ -23,6 +23,29 @@ export const dayAndMonth = (day: string): string => longDay(day).replace(/ de \d
 /** «marzo de 2027». */
 export const monthAndYear = (day: string): string => longDay(day).replace(/^\d+ de /, '');
 
+/** «1 al 30 de junio», or «28 de mayo al 10 de junio». */
+export function dayRange(from: string, to: string): string {
+  if (from === to) return dayAndMonth(from);
+
+  const start = from.slice(0, 7) === to.slice(0, 7) ? String(Number(from.slice(8))) : dayAndMonth(from);
+
+  return `${start} al ${dayAndMonth(to)}`;
+}
+
+/** Texts of a challenge: its goal, or how far the person is. */
+export const challengeText = (
+  t: TFunction,
+  prefix: 'rewards:challenge.goal' | 'rewards:challenge.progress' | 'rewards:admin.challenges.goal',
+  challenge: { goal_type: ChallengeGoalType; class_names: Array<string> },
+  target: number,
+  current = 0,
+): string =>
+  t(`${prefix}.${challenge.goal_type}`, {
+    count: target,
+    current,
+    classes: challenge.class_names.join(' o '),
+  });
+
 /** An instant from the API as its Bogotá day. */
 export const instantDay = (value: string): string => longDay(toColombiaDateKey(value));
 
@@ -43,6 +66,16 @@ export function redemptionStatusText(
   return t(`${prefix}.${status}`, { date: status_at ? instantDay(status_at) : '' });
 }
 
+/** Movements that say who did it, when the points of a minor reach the guardian. */
+const NAMED_REASONS = new Set<RewardMovement['reason']>([
+  'class_attended',
+  'class_rated',
+  'streak',
+  'late_cancel',
+  'challenge',
+  'first_steps',
+]);
+
 /** One line of the points history. `scope` picks the wording for the person or for the admin. */
 export function movementText(t: TFunction, movement: RewardMovement, scope: 'person' | 'admin' = 'person'): string {
   const prefix = scope === 'admin' ? 'rewards:admin.movementText' : 'rewards:movement';
@@ -56,10 +89,10 @@ export function movementText(t: TFunction, movement: RewardMovement, scope: 'per
     return type === 'refund' ? t(`${prefix}.refund`, { item }) : item;
   }
 
-  const hasNamedText = reason === 'class_attended' || reason === 'streak' || reason === 'late_cancel';
-  const label = t(`${prefix}.${reason}${name && hasNamedText ? 'For' : ''}`, { detail, name });
+  const label = t(`${prefix}.${reason}${name && NAMED_REASONS.has(reason) ? 'For' : ''}`, { detail, name });
 
-  return type === 'reversal' ? t(`${prefix}.reversal`, { label }) : label;
+  // An adjustment that takes points away is not a correction of another movement.
+  return type === 'reversal' && reason !== 'adjustment' ? t(`${prefix}.reversal`, { label }) : label;
 }
 
 export const medalName = (medal: RewardMedal): string =>
@@ -70,7 +103,11 @@ export function medalText(t: TFunction, medal: RewardMedal, isSelf: boolean): st
   const suffix = isSelf ? '' : 'For';
 
   if (!medal.awarded_on) {
-    return t(`rewards:medals.progress.${medal.metric}`, { current: medal.current, target: medal.target });
+    return t(`rewards:medals.progress.${medal.metric}`, {
+      current: medal.current,
+      target: medal.target,
+      count: medal.target,
+    });
   }
 
   if (medal.metric === 'founder_year' || medal.metric === 'team_founder_year') {
