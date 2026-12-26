@@ -7,6 +7,7 @@ import { EventoRoster } from '../admin-eventos/evento-roster';
 import { AdminRosterTable } from './admin-roster-table';
 import { ClassHistorySection } from './class-cancellation';
 import { ClassWaitingForSeatSection } from './class-waiting-for-seat';
+import { OverCapacityBadge } from './over-capacity';
 import { RefundClassCreditsDialog } from './refund-class-credits-dialog';
 import { RetroactiveAttendanceDialog } from './retroactive-attendance-dialog';
 
@@ -90,6 +91,11 @@ export function AdminClassRosterDialog({ kind, id, open, onOpenChange, title }: 
                         count: eventRows.length,
                       })}
             </DialogDescription>
+            {isClass && roster ? (
+              <div className='empty:hidden'>
+                <OverCapacityBadge enrolled={countEnrolled(students)} capacity={capacity} />
+              </div>
+            ) : null}
           </DialogHeader>
 
           {isLoading ? (

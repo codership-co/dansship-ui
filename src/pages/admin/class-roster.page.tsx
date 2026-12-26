@@ -9,6 +9,7 @@ import {
   AdminRosterTable,
   ClassHistorySection,
   ClassWaitingForSeatSection,
+  OverCapacityBadge,
   RefundClassCreditsDialog,
   RetroactiveAttendanceDialog,
 } from '@components/modules';
@@ -75,11 +76,12 @@ function AdminClassRosterPage() {
             <p className='text-sm text-muted-foreground'>{t('admin:roster.attendanceNote')}</p>
           ) : null}
           <section className='grid grid-cols-1 gap-3'>
-            <h5 className='text-sm font-semibold'>
+            <h5 className='flex flex-wrap items-center gap-2 text-sm font-semibold'>
               {t('admin:roster.enrolled', {
                 count: countEnrolled(students),
                 capacity,
               })}
+              <OverCapacityBadge enrolled={countEnrolled(students)} capacity={capacity} />
             </h5>
             <AdminRosterTable
               attendees={students}

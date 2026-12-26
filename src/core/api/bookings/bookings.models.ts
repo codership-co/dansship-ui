@@ -123,6 +123,8 @@ export interface AdminBookClassPayload extends BookClassPayload {
   user_id: string;
   reason?: string;
   as_attended?: boolean;
+  /** Confirms booking into a full class. */
+  allow_over_capacity?: boolean;
 }
 
 export interface AdminBookingUser {

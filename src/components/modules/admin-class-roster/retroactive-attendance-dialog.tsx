@@ -5,6 +5,7 @@ import { LuSearch } from 'react-icons/lu';
 import { toast } from 'sonner';
 
 import { CancelledClassWarning, IssuedCuentaWarning } from './class-cancellation';
+import { type ClassSeats, fullClassSeats, OverCapacityWarning } from './over-capacity';
 
 import { SpinnerLoader } from '@components/loaders';
 import {
@@ -55,6 +56,8 @@ export function RetroactiveAttendanceDialog({
   const [selectedUserId, setSelectedUserId] = useState('');
   const [selectedUserEmail, setSelectedUserEmail] = useState('');
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
+  // Set when the API answered that the class is full: the next confirm goes over capacity.
+  const [fullSeats, setFullSeats] = useState<ClassSeats | null>(null);
   const userDropdownRef = useRef<HTMLDivElement>(null);
 
   const { response: users, isLoading: isLoadingUsers } = usePromise(
@@ -74,6 +77,7 @@ export function RetroactiveAttendanceDialog({
       setSelectedUserId('');
       setSelectedUserEmail('');
       setIsUserDropdownOpen(false);
+      setFullSeats(null);
     }
   }, [open]);
 
@@ -101,6 +105,7 @@ export function RetroactiveAttendanceDialog({
     setEmailInput(value);
     setSelectedUserId('');
     setSelectedUserEmail('');
+    setFullSeats(null);
     setIsUserDropdownOpen(true);
   };
 
@@ -122,12 +127,21 @@ export function RetroactiveAttendanceDialog({
       user_id: selectedUserId,
       scheduled_class_id: classId,
       as_attended: true,
+      allow_over_capacity: fullSeats !== null,
     });
 
     if (ok) {
       toast.success(t(cancellation ? 'admin:roster.successReactivated' : 'admin:roster.success'));
       onOpenChange(false);
       onRegistered();
+
+      return;
+    }
+
+    const seats = fullClassSeats(error);
+
+    if (seats) {
+      setFullSeats(seats);
 
       return;
     }
@@ -162,7 +176,7 @@ export function RetroactiveAttendanceDialog({
     } else {
       toast.error(t('admin:bookings.errorDescription'));
     }
-  }, [adminBookClassPromise, cancellation, classId, onOpenChange, onRegistered, selectedUserId, t]);
+  }, [adminBookClassPromise, cancellation, classId, fullSeats, onOpenChange, onRegistered, selectedUserId, t]);
 
   const shouldShowUserEmptyState = !isLoadingUsers && emailQuery.length >= 3 && (!users?.ok || users.data.length === 0);
 
@@ -228,6 +242,8 @@ export function RetroactiveAttendanceDialog({
           ) : null}
         </div>
 
+        {fullSeats ? <OverCapacityWarning seats={fullSeats} /> : null}
+
         <DialogFooter>
           <Button
             color='primary'
@@ -245,7 +261,9 @@ export function RetroactiveAttendanceDialog({
             onClick={() => void handleConfirm()}
             disabled={isSubmitting || !selectedUserId}
           >
-            {isSubmitting ? t('admin:roster.submitting') : t('admin:roster.confirm')}
+            {isSubmitting
+              ? t('admin:roster.submitting')
+              : t(fullSeats ? 'admin:roster.overCapacity.register' : 'admin:roster.confirm')}
           </Button>
         </DialogFooter>
       </DialogContent>

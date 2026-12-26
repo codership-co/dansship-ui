@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
+import { type ClassSeats, fullClassSeats, OverCapacityWarning } from '../admin-class-roster';
+
 import { apiErrorCode } from './assisted-errors';
 import { CompanionChooser } from './companion-chooser';
 
@@ -126,8 +128,10 @@ export function AddCompanionDialog({
 }) {
   const { t } = useTranslation('assisted');
   const [companion, setCompanion] = useState<CompanionInput | null>(null);
+  // Set when the API answered that the class is full: the next confirm goes over capacity.
+  const [fullSeats, setFullSeats] = useState<ClassSeats | null>(null);
   const { call: add, isLoading } = useCallablePromise((input: CompanionInput) =>
-    DansshipAPI.assistedAdmin.addCompanion(booking.id, input),
+    DansshipAPI.assistedAdmin.addCompanion(booking.id, { companion: input, allow_over_capacity: fullSeats !== null }),
   );
 
   const submit = async () => {
@@ -136,6 +140,13 @@ export function AddCompanionDialog({
     }
 
     const { ok, error } = await add(companion);
+    const seats = fullClassSeats(error);
+
+    if (seats) {
+      setFullSeats(seats);
+
+      return;
+    }
 
     if (!ok) {
       toast.error(
@@ -164,6 +175,7 @@ export function AddCompanionDialog({
           </DialogDescription>
         </DialogHeader>
         <CompanionChooser onChange={setCompanion} excludeUserId={userId} />
+        {fullSeats ? <OverCapacityWarning seats={fullSeats} /> : null}
         <DialogFooter>
           <Button color='primary' variant='outlined' type='button' onClick={() => onOpenChange(false)}>
             {t('common.cancel')}
@@ -175,7 +187,7 @@ export function AddCompanionDialog({
             disabled={!companion || isLoading}
             onClick={() => void submit()}
           >
-            {t('class.addCompanionAction')}
+            {t(fullSeats ? 'admin:roster.overCapacity.add' : 'class.addCompanionAction')}
           </Button>
         </DialogFooter>
       </DialogContent>

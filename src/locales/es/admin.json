@@ -626,6 +626,15 @@
       "reactivatedByUnknown": "Al registrar una asistencia",
       "creditsWithheld": "Sin devolver la clase a las inscritas"
     },
+    "overCapacity": {
+      "badge": "Sobrecupo",
+      "full": "La clase está llena ({{enrolled}}/{{capacity}})",
+      "notEnoughSeats": "La clase no tiene cupos suficientes ({{enrolled}}/{{capacity}})",
+      "result": "Si continúas, quedará en {{enrolled}}/{{capacity}}.",
+      "register": "Registrar de todas formas",
+      "book": "Reservar de todas formas",
+      "add": "Agregar de todas formas"
+    },
     "waitingForSeat": {
       "title": "Esperan cupo ({{count}})",
       "note_one": "{{count}} persona pidió que le avisemos si se libera un cupo.",

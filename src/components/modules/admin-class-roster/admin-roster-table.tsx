@@ -9,6 +9,13 @@ import { type RosterStudent } from '@core/api';
 import { classLevelLabelKey, rosterStudentName } from '@helpers';
 import { useAdminRoster } from '@hooks';
 
+const STATUS_LABEL: Record<string, string> = {
+  active: 'bookings:status.active',
+  attended: 'bookings:status.attended',
+  cancelled: 'bookings:status.cancelled',
+  no_show: 'bookings:status.noShow',
+};
+
 const MARKABLE_STATUSES = new Set(['active', 'attended', 'no_show']);
 
 function rosterClassLevel(student: RosterStudent, t: (key: string) => string) {
@@ -129,7 +136,9 @@ export function AdminRosterTable({
                 </TableCell>
                 <TableCell>{student.user_email || '-'}</TableCell>
                 <TableCell>{rosterClassLevel(student, t)}</TableCell>
-                <TableCell>{student.status}</TableCell>
+                <TableCell>
+                  {student.status in STATUS_LABEL ? t(STATUS_LABEL[student.status]) : student.status}
+                </TableCell>
                 <TableCell className='text-right'>
                   {canMarkAttendance(student) ? (
                     <AttendanceActions

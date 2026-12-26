@@ -79,7 +79,7 @@ export function CompanionChooser({ onChange, excludeUserId }: CompanionChooserPr
   return (
     <div className='grid gap-3 rounded-xl border border-border p-3'>
       {canRegister ? (
-        <div className='flex gap-2'>
+        <div className='flex flex-wrap gap-2'>
           <Button
             color='primary'
             size='small'

@@ -4,7 +4,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
-import { CancelledClassWarning, IssuedCuentaWarning } from '../admin-class-roster';
+import {
+  CancelledClassWarning,
+  type ClassSeats,
+  fullClassSeats,
+  IssuedCuentaWarning,
+  OverCapacityWarning,
+} from '../admin-class-roster';
 
 import { apiErrorCode } from './assisted-errors';
 import { CompanionChooser } from './companion-chooser';
@@ -53,6 +59,8 @@ export function BookingConfirmDialog({
   const [isLenderReady, setIsLenderReady] = useState(false);
   const [withCompanion, setWithCompanion] = useState(false);
   const [companion, setCompanion] = useState<CompanionInput | null>(null);
+  // Set when the API answered that the class is full: the next confirm goes over capacity.
+  const [fullSeats, setFullSeats] = useState<ClassSeats | null>(null);
   // Same warnings as the class roster (ADR-024, addendum 2026-12-15): a cancelled class and an issued cuenta.
   const { response: rosterResponse, error: rosterError } = usePromise(
     () => DansshipAPI.bookingsAdmin.getAdminClassRoster(scheduledClass.id),
@@ -87,7 +95,15 @@ export function BookingConfirmDialog({
       gift,
       companion: needsCompanion && companion ? companion : undefined,
       lender_user_id: isLent ? lender?.id : undefined,
+      allow_over_capacity: fullSeats !== null,
     });
+    const seats = fullClassSeats(error);
+
+    if (seats) {
+      setFullSeats(seats);
+
+      return;
+    }
 
     if (!ok || !data) {
       toast.error(
@@ -151,6 +167,7 @@ export function BookingConfirmDialog({
                   setGift(value === true);
                   setIsLent(false);
                   setWithCompanion(false);
+                  setFullSeats(null);
                 }}
               />
               <Label htmlFor='assisted-gift' className='font-normal'>
@@ -169,6 +186,7 @@ export function BookingConfirmDialog({
                   setIsLenderReady(false);
                   setGift(false);
                   setWithCompanion(false);
+                  setFullSeats(null);
                 }}
               />
               <Label htmlFor='assisted-lent' className='font-normal'>
@@ -195,7 +213,10 @@ export function BookingConfirmDialog({
                 <Checkbox
                   id='assisted-companion'
                   checked={withCompanion}
-                  onCheckedChange={value => setWithCompanion(value === true)}
+                  onCheckedChange={value => {
+                    setWithCompanion(value === true);
+                    setFullSeats(null);
+                  }}
                 />
                 <Label htmlFor='assisted-companion' className='font-normal'>
                   {t(isHeld ? 'class.cameWithCompanion' : 'class.goesWithCompanion')}
@@ -204,13 +225,16 @@ export function BookingConfirmDialog({
               {withCompanion ? <CompanionChooser onChange={setCompanion} excludeUserId={person.id} /> : null}
             </div>
           ) : null}
+          {fullSeats ? <OverCapacityWarning seats={fullSeats} /> : null}
         </div>
         <DialogFooter>
           <Button color='primary' variant='outlined' type='button' onClick={() => onOpenChange(false)}>
             {t('common.cancel')}
           </Button>
           <Button color='primary' variant='solid' type='button' disabled={!canSubmit} onClick={() => void submit()}>
-            {t(isHeld ? 'class.registerAttendance' : 'class.book')}
+            {fullSeats
+              ? t(isHeld ? 'admin:roster.overCapacity.register' : 'admin:roster.overCapacity.book')
+              : t(isHeld ? 'class.registerAttendance' : 'class.book')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,8 +1,9 @@
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { RetroactiveAttendanceDialog } from './retroactive-attendance-dialog';
 
+import { DANSSHIP_ERROR_CODE, DansshipAPI, DansshipAPIError } from '@core/api';
 import '@core/i18n';
 
 const cancellation = {
@@ -51,5 +52,49 @@ describe('RetroactiveAttendanceDialog', () => {
 
     expect(screen.queryByText('Esta clase está cancelada')).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('registers in a full class only after a second confirmation', async () => {
+    vi.spyOn(DansshipAPI.bookingsAdmin, 'searchUsers').mockResolvedValue({
+      ok: true,
+      data: [{ id: 'user-1', email: 'laura@example.com' }],
+    } as never);
+    const register = vi
+      .spyOn(DansshipAPI.bookingsAdmin, 'adminBookClass')
+      .mockResolvedValueOnce({
+        ok: false,
+        error: new DansshipAPIError(
+          {
+            error_code: DANSSHIP_ERROR_CODE.BOOKING_CLASS_FULL,
+            details: { capacity: 10, enrolled_count: 11, seats_needed: 1 },
+          } as never,
+          409,
+        ),
+      } as never)
+      .mockResolvedValueOnce({ ok: true, data: {} } as never);
+    const onRegistered = vi.fn();
+
+    render(
+      <RetroactiveAttendanceDialog
+        classId='class-1'
+        open
+        onOpenChange={() => undefined}
+        instructorPaymentDocumentIssued={false}
+        rosterIsEmpty={false}
+        onRegistered={onRegistered}
+      />,
+    );
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'laura' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'laura@example.com' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Registrar asistencia' }));
+
+    expect(await screen.findByText('La clase está llena (11/10)')).toBeInTheDocument();
+    expect(screen.getByText('Si continúas, quedará en 12/10.')).toBeInTheDocument();
+    expect(onRegistered).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Registrar de todas formas' }));
+    await waitFor(() => expect(onRegistered).toHaveBeenCalled());
+    expect(register.mock.calls.map(([payload]) => payload.allow_over_capacity)).toEqual([false, true]);
+    vi.restoreAllMocks();
   });
 });
