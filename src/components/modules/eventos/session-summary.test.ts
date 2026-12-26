@@ -4,7 +4,7 @@ import { sessionSummaryText } from './session-summary';
 
 import i18n from '@core/i18n';
 
-const t = (key: string, options?: Record<string, unknown>) => String(i18n.t(key, options));
+const t = (key: string, options: Record<string, unknown> = {}) => String(i18n.t(key, options));
 
 describe('sessionSummaryText', () => {
   it('returns nothing when there are no extra sessions', () => {

@@ -28,6 +28,8 @@ import { AdminPermissions } from '@core/permissions';
 import { consumePendingEventoCheckoutIntent, formatPrice, setPendingEventoCheckoutIntent } from '@helpers';
 import { usePromise } from '@hooks';
 
+import type { Translate } from '@core/translate.types';
+
 function LandingHero({ landing, showCapacity }: { landing: EventLanding; showCapacity: boolean }) {
   const { t } = useTranslation();
 
@@ -138,10 +140,7 @@ function ClosedNote({ landing }: { landing: EventLanding }) {
   );
 }
 
-function installmentCaption(
-  amounts: Array<string | number>,
-  t: (key: string, options?: Record<string, unknown>) => string,
-) {
+function installmentCaption(amounts: Array<string | number>, t: Translate) {
   const values = amounts.map(amount => Number(amount));
   const same = values.every(value => value === values[0]);
 

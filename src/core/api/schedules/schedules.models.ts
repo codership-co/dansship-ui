@@ -27,8 +27,9 @@ export interface ScheduledClass {
   instructor?: {
     id: string;
     user_id: string;
-    email: string;
-    full_name: string;
+    /** Only the admin endpoints send the email and the legal name. */
+    email?: string;
+    full_name?: string;
     public_name: string;
     photo_url?: string | null;
   } | null;
@@ -72,11 +73,7 @@ export interface ScheduleWeek {
 }
 
 export type AgendaEventType =
-  | 'studio_class'
-  | 'space_rental_external'
-  | 'internal_reserved_use'
-  | 'blocked_space'
-  | 'workshop';
+  'studio_class' | 'space_rental_external' | 'internal_reserved_use' | 'blocked_space' | 'workshop';
 
 export interface AgendaEvent {
   event_type: AgendaEventType;

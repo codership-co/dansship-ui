@@ -11,7 +11,9 @@ import { answerText, bogotaDeadlineLabel, type MySignup, type SignupAnswerView }
 import { PageURLS } from '@core/constants';
 import { buildStudioWhatsAppLink, formatDateTime } from '@helpers';
 
-function statusMessage(signup: MySignup, t: (key: string, options?: Record<string, unknown>) => string) {
+import type { Translate } from '@core/translate.types';
+
+function statusMessage(signup: MySignup, t: Translate) {
   if (signup.status === 'not_approved') return t('eventos:participation.mine.notApproved');
 
   // Only when the deadline really passed: a paid signup is not editable by status, yet its deadline may be ahead.

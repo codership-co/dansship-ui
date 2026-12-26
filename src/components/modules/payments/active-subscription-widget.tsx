@@ -24,6 +24,8 @@ import {
 } from '@helpers';
 import { useDateLocale } from '@hooks';
 
+import type { Translate } from '@core/translate.types';
+
 function statusBadgeVariant(status: SubscriptionStatus): 'default' | 'secondary' | 'destructive' | 'outline' {
   if (status === 'active') return 'default';
 
@@ -53,7 +55,7 @@ function sortSubscriptions(subscriptions: Array<ActiveSubscription>): Array<Acti
   });
 }
 
-function expirationLabel(daysLeft: number, t: (key: string, options?: { count: number }) => string): string {
+function expirationLabel(daysLeft: number, t: Translate): string {
   if (daysLeft < 0) return t('subscriptions:expired');
 
   if (daysLeft === 0) return t('subscriptions:expiresToday');

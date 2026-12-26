@@ -14,6 +14,7 @@ import { getBookingCountdown, rentalStatusI18nKey, reservationDisplayTitle, type
 import { useDateLocale } from '@hooks';
 
 import type { MyBooking } from '@core/api';
+import type { Translate } from '@core/translate.types';
 
 interface NextReservationHeroProps {
   item: ReservationItem;
@@ -21,7 +22,7 @@ interface NextReservationHeroProps {
   onCancelClass: (booking: MyBooking) => void;
 }
 
-function formatCountdownLabel(startTime: string, t: (key: string, options?: Record<string, unknown>) => string) {
+function formatCountdownLabel(startTime: string, t: Translate) {
   const countdown = getBookingCountdown(startTime);
 
   switch (countdown.kind) {

@@ -10,8 +10,7 @@ import type {
   ParticipantTypeAdmin,
   SignupAnswerValue,
 } from './participation.models';
-
-type Translate = (key: string, options?: Record<string, unknown>) => string;
+import type { Translate } from '@core/translate.types';
 
 /** Bogotá has no daylight saving time: its offset is always -05:00. */
 const BOGOTA_OFFSET = '-05:00';

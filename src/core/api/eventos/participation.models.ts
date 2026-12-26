@@ -30,13 +30,7 @@ export type EventFormFieldKind =
   /** «Archivo o enlace»: an uploaded file, or a link when the field allows it. */
   | 'file';
 export type EventSignupStatus =
-  | 'in_review'
-  | 'approved'
-  | 'not_approved'
-  | 'pending_payment'
-  | 'confirmed'
-  | 'payment_rejected'
-  | 'expired';
+  'in_review' | 'approved' | 'not_approved' | 'pending_payment' | 'confirmed' | 'payment_rejected' | 'expired';
 export type ParticipantTypeState = 'open' | 'closed' | 'sold_out';
 export type PeopleKind = 'all' | 'holders' | 'members' | 'tickets' | 'refund_due';
 export type PeopleStatusGroup = 'review' | 'approved' | 'not_approved';

@@ -20,6 +20,8 @@ import { PageURLS } from '@core/constants';
 import { formatPrice } from '@helpers';
 import { usePromise } from '@hooks';
 
+import type { Translate } from '@core/translate.types';
+
 /** Where a guest purchase (no session) lands after the checkout. */
 export function GuestPaymentResult() {
   const { t } = useTranslation();
@@ -62,11 +64,7 @@ export function GuestPaymentResult() {
   );
 }
 
-function resultText(
-  t: (key: string, options?: Record<string, unknown>) => string,
-  stored: StoredGuestPass | null,
-  state: { email?: string; free?: boolean },
-): string {
+function resultText(t: Translate, stored: StoredGuestPass | null, state: { email?: string; free?: boolean }): string {
   if (state.free && state.email) return t('eventos:guest.resultFree', { email: state.email });
 
   if (!stored) return t('eventos:guest.resultNoPass');

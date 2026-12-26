@@ -1,4 +1,5 @@
 import type { EventLanding } from '@core/api';
+import type { Translate } from '@core/translate.types';
 
 const WEEKDAYS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados', 'domingos'];
 
@@ -12,10 +13,7 @@ function clockLabel(value: string) {
   return `${twelve}:${minute} ${suffix}`;
 }
 
-export function sessionSummaryText(
-  landing: Pick<EventLanding, 'session_summary'>,
-  translate: (key: string, options?: Record<string, unknown>) => string,
-) {
+export function sessionSummaryText(landing: Pick<EventLanding, 'session_summary'>, translate: Translate) {
   const summary = landing.session_summary;
 
   if (!summary || summary.extra_count < 1) {

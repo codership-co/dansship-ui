@@ -32,12 +32,11 @@ import {
 import { cn, formatPrice } from '@helpers';
 import { usePromise } from '@hooks';
 
+import type { Translate } from '@core/translate.types';
+
 const COPY = 'eventos:lifecycle.cancel';
 
-function summaryRows(
-  preview: EventCancelPreview,
-  t: (key: string, options?: Record<string, unknown>) => string,
-): Array<{ label: string; value: string }> {
+function summaryRows(preview: EventCancelPreview, t: Translate): Array<{ label: string; value: string }> {
   const totals = (item: EventPaymentTotals) =>
     t(`${COPY}.totals`, { count: item.count, amount: formatPrice(toNumber(item.amount), 'COP') });
 

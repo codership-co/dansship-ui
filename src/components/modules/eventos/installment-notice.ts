@@ -2,8 +2,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale/es';
 
 import type { EventOfferingKind } from '@core/api';
-
-type Translate = (key: string, options?: Record<string, unknown>) => string;
+import type { Translate } from '@core/translate.types';
 
 export interface PaymentNoticeInput {
   kind: EventOfferingKind;

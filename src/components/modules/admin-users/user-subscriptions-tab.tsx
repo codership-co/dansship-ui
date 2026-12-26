@@ -36,17 +36,15 @@ import {
 import { formatFreezeDay } from '@helpers';
 import { useCallablePromise, useDateLocale, usePromise } from '@hooks';
 
+import type { Translate } from '@core/translate.types';
+
 const EXTENDABLE_STATUSES = new Set(['active', 'expired']);
 const DEFAULT_EXTEND_DAYS = '15';
 
 const canExtend = (subscription: ActiveSubscription) => EXTENDABLE_STATUSES.has(subscription.status);
 
 /** One line of the freeze history (subscription_history), with its hour for the audit. */
-function freezeHistoryText(
-  event: FreezeHistoryItem,
-  t: (key: string, options?: Record<string, unknown>) => string,
-  day: (value: string) => string,
-): string {
+function freezeHistoryText(event: FreezeHistoryItem, t: Translate, day: (value: string) => string): string {
   const options = { count: event.days, date: event.start_date ? day(event.start_date) : '—' };
 
   switch (event.action) {

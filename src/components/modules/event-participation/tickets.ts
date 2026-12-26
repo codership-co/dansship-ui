@@ -1,4 +1,5 @@
 import type { TicketInputPayload } from '@core/api';
+import type { Translate } from '@core/translate.types';
 
 /** One ticket being filled in ("Varias entradas por compra"). */
 export interface TicketDraft {
@@ -34,7 +35,7 @@ export function inboxEmail(tickets: Array<TicketDraft>, inboxIndex: number | nul
 export function validateTickets(
   tickets: Array<TicketDraft>,
   perAdultMax: number | null,
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t: Translate,
   options?: { inboxIndex?: number | null },
 ): Record<number, string> {
   const inbox = activeInbox(tickets, options?.inboxIndex ?? null);
