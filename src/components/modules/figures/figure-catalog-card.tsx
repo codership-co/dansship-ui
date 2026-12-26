@@ -16,7 +16,7 @@ export const catalogCardDifficultyBadgeVariants = cva(
     variants: {
       level: {
         basic: 'bg-surface-container-highest text-primary',
-        intermediate: 'bg-primary-200 text-primary',
+        intermediate: 'bg-primary-100 text-primary',
         'intermediate-advance': 'bg-primary text-primary-foreground',
         advance: 'bg-primary text-primary-foreground',
       },
