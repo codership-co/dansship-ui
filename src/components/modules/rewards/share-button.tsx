@@ -12,7 +12,7 @@ export function ShareButton({ name, onClick }: { name: string; onClick: () => vo
         color='primary'
         variant='text'
         size='small'
-        className='-ml-3'
+        className='-ml-6'
         aria-label={t('rewards:share.actionFor', { name })}
         onClick={onClick}
       >

@@ -92,6 +92,7 @@ export function ChallengesPanel() {
                   <TableCell>{t(`rewards:admin.challenges.status.${item.status}`)}</TableCell>
                   <TableCell>
                     <Switch
+                      className='data-[state=unchecked]:bg-gray-300'
                       aria-label={t('rewards:admin.challenges.activate', {
                         name: item.name,
                       })}
