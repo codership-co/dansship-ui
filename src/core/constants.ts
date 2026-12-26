@@ -141,6 +141,7 @@ export const PageURLS = {
     wallet: '/profile/wallet',
     paymentDocuments: '/profile/payment-documents',
     gifts: '/profile/gifts',
+    rewards: '/profile/rewards',
   },
   instructor: {
     root: '/instructor',
@@ -173,6 +174,8 @@ export const PageURLS = {
       `/admin/payments?${ADMIN_PAYMENT_QUERY_PARAM}=${encodeURIComponent(paymentId)}`,
     merch: '/admin/merch',
     merchPos: '/admin/merch/pos',
+    rewards: '/admin/rewards',
+    userRewards: (userId: string) => `/admin/users/${userId}?tab=rewards`,
     figures: '/admin/figures',
     studioRental: '/admin/studio-rental',
     doorCode: '/admin/door-code',

@@ -38,6 +38,8 @@ import { PaymentsAdminAPI } from './payments/payments.admin.api';
 import { PaymentsAPI } from './payments/payments.api';
 import { RbacAdminAPI } from './rbac/rbac.admin.api';
 import { ReportsAdminAPI } from './reports/reports.admin.api';
+import { RewardsAdminAPI } from './rewards/rewards.admin.api';
+import { RewardsAPI } from './rewards/rewards.api';
 import { SchedulesAdminAPI } from './schedules/schedules.admin.api';
 import { SchedulesAPI } from './schedules/schedules.api';
 import { StudioRentalAdminAPI } from './studio-rental/studio-rental.admin.api';
@@ -97,6 +99,8 @@ export class DansshipAPI {
   static payments = new PaymentsAPI(this.httpClient);
   static paymentsAdmin = new PaymentsAdminAPI(this.httpClient);
   static reportsAdmin = new ReportsAdminAPI(this.httpClient);
+  static rewards = new RewardsAPI(this.httpClient);
+  static rewardsAdmin = new RewardsAdminAPI(this.httpClient);
   static schedules = new SchedulesAPI(this.httpClient);
   static schedulesAdmin = new SchedulesAdminAPI(this.httpClient);
   static studioRental = new StudioRentalAPI(this.httpClient);

@@ -146,6 +146,10 @@ export enum PERMISSION {
   BENEFIT_GRANT = 'grant:benefit',
   HALLOWEEN_WHEEL_MANAGE = 'manage:halloween_wheel',
 
+  // REWARDS
+  /** Points and redemptions (ADR-086). Admin only. */
+  REWARDS_MANAGE = 'manage:rewards',
+
   // CAMPAIGN
   CAMPAIGN_MANAGE = 'manage:campaign',
 
@@ -223,6 +227,7 @@ export const AdminPermissions = {
   benefits: [PERMISSION.BENEFIT_READ],
   benefitWindows: [PERMISSION.BENEFIT_MANAGE],
   halloweenWheel: [PERMISSION.HALLOWEEN_WHEEL_MANAGE],
+  rewards: [PERMISSION.REWARDS_MANAGE],
   merch: [PERMISSION.PRODUCT_MANAGE],
   merchPos: [PERMISSION.ORDER_CREATE],
   figures: [PERMISSION.FIGURE_MANAGE],

@@ -3,7 +3,16 @@ import { cn } from 'polpo/helpers';
 import { ChangeEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaFileUpload, FaSave } from 'react-icons/fa';
-import { LuCalendar, LuClipboardList, LuCreditCard, LuFileText, LuGift, LuPencil, LuWallet } from 'react-icons/lu';
+import {
+  LuCalendar,
+  LuClipboardList,
+  LuCreditCard,
+  LuFileText,
+  LuGift,
+  LuMedal,
+  LuPencil,
+  LuWallet,
+} from 'react-icons/lu';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 
@@ -193,6 +202,13 @@ export function ProfileHeader({ editMode, onEdit }: ProfileHeaderProps) {
               <Button variant='solid' color='primary' size='small' fullWidth>
                 <LuGift className='h-4 w-4' />
                 {t('profile:gifts.nav')}
+              </Button>
+            </Link>
+
+            <Link to={PageURLS.profile.rewards}>
+              <Button variant='solid' color='primary' size='small' fullWidth>
+                <LuMedal className='h-4 w-4' />
+                {t('rewards:nav')}
               </Button>
             </Link>
           </section>

@@ -12,6 +12,8 @@ export interface Product {
   price: number;
   sku: string | null;
   stock: number;
+  /** Points to redeem it (ADR-086); null = not redeemable. */
+  points_cost: number | null;
   category: string | null;
   image_key?: string | null;
   image_url?: string | null;
@@ -31,6 +33,7 @@ export interface CreateProductPayload {
   price: number;
   sku?: string | null;
   stock: number;
+  points_cost?: number | null;
   category?: string | null;
   image_key?: string | null;
 }

@@ -1,4 +1,8 @@
 {
+  "management": {
+    "productsSubtitle": "Administra el catálogo, los precios y las existencias.",
+    "ordersSubtitle": "Revisa las órdenes de venta y sus pagos."
+  },
   "quantity": "Cantidad",
   "productsTitle": "Productos",
   "addProduct": "Agregar Producto",
@@ -8,6 +12,10 @@
   "productPrice": "Precio",
   "productSku": "SKU",
   "productStock": "Stock",
+  "redeemable": "Se puede canjear con puntos",
+  "pointsCost": "Puntos que cuesta",
+  "pointsCostRequired": "Escribe cuántos puntos cuesta.",
+  "points": "Puntos",
   "productCategory": "Categoría",
   "productImage": "Imagen",
   "uploadImage": "Subir imagen",

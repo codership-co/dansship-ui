@@ -97,6 +97,8 @@ export interface RosterStudent {
   is_two_for_one?: boolean;
   /** Celebrates on the class's Bogotá day (ADR-075). The birth date itself is never sent. */
   has_birthday_on_class_day?: boolean;
+  /** This class is their Nth, when N is a medal (ADR-086). */
+  class_milestone?: number | null;
 }
 
 export interface ClassRosterResponse {

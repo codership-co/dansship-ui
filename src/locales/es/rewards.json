@@ -1,0 +1,282 @@
+{
+  "nav": "Puntos y medallas",
+  "title": "Puntos y medallas",
+  "subtitle": {
+    "student": "Cada avance cuenta. Aquí ves tus puntos y todo lo que has logrado.",
+    "team": "Cada clase que dictas suma. Aquí ves tus puntos y lo que has logrado."
+  },
+  "tabs": { "summary": "Resumen", "redeem": "Canjear", "history": "Historial" },
+  "loading": "Cargando tus puntos...",
+  "loadFailed": "No pudimos cargar tus puntos.",
+  "retry": "Reintentar",
+  "family": "Ver los logros de",
+  "expiring_one": "{{count}} de tus puntos es de {{year}} y vence el {{date}}. Al canjear, usamos primero ese.",
+  "expiring_other": "{{count}} de tus puntos son de {{year}} y vencen el {{date}}. Al canjear, usamos primero esos.",
+  "points": {
+    "title": "Tus puntos",
+    "enoughForClass": "Ya te alcanza para una clase.",
+    "missingForClass_one": "Te falta {{count}} para una clase.",
+    "missingForClass_other": "Te faltan {{count}} para una clase.",
+    "enoughForMerch": "Ya te alcanza para merch.",
+    "keepGoing": "Sigue sumando para tu próximo canje.",
+    "redeem": "Canjear puntos",
+    "minorTitle": "Puntos",
+    "minorHint": "Los puntos de las clases de {{name}} llegan a tu cuenta. Sus medallas son suyas."
+  },
+  "streak": {
+    "title": "Tu racha",
+    "titleFor": "La racha de {{name}}",
+    "none": "Por empezar",
+    "noneHint": "Ven una vez por semana y empieza a sumar.",
+    "noneHintFor": "Con una clase por semana empieza a sumar.",
+    "weeks_one": "{{count}} semana",
+    "weeks_other": "{{count}} semanas",
+    "comeThisWeek": "Ven esta semana y sigue tu racha.",
+    "best": "Tu mejor racha es de {{count}}.",
+    "bestFor": "Su mejor racha es de {{count}}.",
+    "previousYear": "Empezó de nuevo el 1 de enero. En {{year}} llegaste a {{count}}.",
+    "previousYearFor": "Empezó de nuevo el 1 de enero. En {{year}} llegó a {{count}}.",
+    "protection_one": "Te queda {{count}} semana de protección.",
+    "protection_other": "Te quedan {{count}} semanas de protección."
+  },
+  "classes": {
+    "title": "Clases en {{year}}",
+    "since": "Desde el 1 de enero.",
+    "total": "Y {{count}} en total desde {{year}}.",
+    "notStarted": "Las clases empiezan a contar el {{date}}."
+  },
+  "team": {
+    "taughtTitle": "Clases que has dictado",
+    "taughtValue": "{{count}} en {{year}}",
+    "sameDay": "Marcaste la asistencia el mismo día en {{count}}.",
+    "timeTitle": "Tu tiempo en el equipo",
+    "months_one": "{{count}} mes",
+    "months_other": "{{count}} meses",
+    "since": "Desde {{date}}."
+  },
+  "medals": {
+    "title": "Medallas",
+    "founder": "Estás desde {{year}}, el año en que empezamos.",
+    "founderFor": "Está desde {{year}}, el año en que empezamos.",
+    "awarded": "La lograste en {{date}}.",
+    "awardedFor": "La logró en {{date}}.",
+    "progress": {
+      "classes_attended": "{{current}} de {{target}} clases",
+      "months_in_dansship": "{{current}} de {{target}} meses con plan",
+      "weeks_with_class_in_year": "{{current}} de {{target}} semanas con clase este año",
+      "classes_taught": "{{current}} de {{target}} clases dictadas",
+      "months_in_team": "{{current}} de {{target}} meses"
+    }
+  },
+  "rates": {
+    "title": { "student": "Así ganas puntos", "instructor": "Así ganas puntos como instructor" },
+    "titleSubstituteStudent": "Y si tomas clases con un plan pagado",
+    "class_attended": "Asistir a una clase de tu plan",
+    "streak": "{{count}} semanas seguidas viniendo",
+    "early_renewal": "Renovar antes de que venza tu plan",
+    "late_cancel": "Avisar que no vienes, aunque ya no se devuelva la clase",
+    "late_cancelNotice": "Avisar que no vienes, aunque ya no se devuelva la clase (mínimo {{notice}} antes)",
+    "hours_one": "{{count}} hora",
+    "hours_other": "{{count}} horas",
+    "minutes_one": "{{count}} minuto",
+    "minutes_other": "{{count}} minutos",
+    "class_taught": "Dictar una clase",
+    "same_day_attendance": "Marcar la asistencia el mismo día",
+    "note": {
+      "student": "Los verás cuando se confirme la asistencia, máximo dos días después de la clase.",
+      "instructor": "Los verás a más tardar el día siguiente de la clase."
+    },
+    "expiry": "Los puntos de cada año se pueden canjear hasta el {{date}} del siguiente."
+  },
+  "catalog": {
+    "balance_one": "Tienes <strong>{{count}} punto</strong>",
+    "balance_other": "Tienes <strong>{{count}} puntos</strong>",
+    "class": "Una clase",
+    "classByPlan": "Las clases que puedes elegir dependen de tu último plan pagado. Tienes {{count}} días para tomarla desde que la canjeas.",
+    "classAny": "Tienes {{count}} días para tomarla desde que la canjeas.",
+    "classEmpty": "Por ahora no hay clases para canjear. Tus puntos se siguen sumando.",
+    "classNoPlan": "La clase corresponde a tu último plan pagado. Cuando tengas uno, aquí verás cuáles puedes elegir.",
+    "choose": "Puedes elegir:",
+    "missing_one": "Te falta {{count}} punto",
+    "missing_other": "Te faltan {{count}} puntos",
+    "merchOnly": "Como parte del equipo ya tienes clases gratis, así que tus puntos son para merch.",
+    "merch": "Merch",
+    "merchEmpty": "Pronto habrá productos para canjear.",
+    "pickup": "Lo recoges en recepción.",
+    "available": "Disponible",
+    "soldOut": "Agotado por ahora",
+    "redeemFor": "Canjear por {{count}} puntos"
+  },
+  "confirm": {
+    "title": "¿Canjear {{count}} puntos?",
+    "class": "Recibes una clase para usar en los próximos {{count}} días. Este canje no se puede deshacer.",
+    "merch": "{{name}}. Lo recoges en recepción y puedes cancelar el canje mientras no lo hayas recogido.",
+    "after_one": "Te quedará {{count}} punto.",
+    "after_other": "Te quedarán {{count}} puntos.",
+    "accept": "Canjear",
+    "back": "Volver",
+    "processing": "Canjeando..."
+  },
+  "redeemed": {
+    "class": "¡Listo! Ya puedes reservar tu clase.",
+    "merch": "¡Listo! Te esperamos en recepción."
+  },
+  "history": {
+    "redemptions": "Mis canjes",
+    "noRedemptions": "Aún no has canjeado puntos.",
+    "movements": "Historial de puntos",
+    "noMovements": "Aquí verás cada punto que ganes o canjees.",
+    "loadFailed": "No pudimos cargar esta lista.",
+    "book": "Reservar clase",
+    "cancel": "Cancelar canje",
+    "cancelTitle": "¿Cancelar este canje?",
+    "cancelText_one": "{{name}}. Te devolvemos {{count}} punto.",
+    "cancelText_other": "{{name}}. Te devolvemos {{count}} puntos.",
+    "cancelling": "Cancelando...",
+    "cancelled": "Canje cancelado. Tus puntos volvieron."
+  },
+  "item": { "class": "Una clase" },
+  "cost_one": "{{count}} punto",
+  "cost_other": "{{count}} puntos",
+  "status": {
+    "available": "Úsala antes de que termine el {{date}}",
+    "booked": "Reservada para el {{date}}",
+    "used": "La usaste el {{date}}",
+    "usedNoDate": "Usada",
+    "expired": "Venció el {{date}}",
+    "pending_pickup": "Por recoger en recepción",
+    "delivered": "Entregado el {{date}}",
+    "cancelled": "Cancelado. Te devolvimos los puntos."
+  },
+  "movement": {
+    "class_attended": "Asististe a {{detail}}",
+    "class_attendedFor": "{{name}} asistió a {{detail}}",
+    "streak": "{{detail}} semanas seguidas",
+    "streakFor": "{{name}}: {{detail}} semanas seguidas",
+    "early_renewal": "Renovaste antes del vencimiento",
+    "late_cancel": "Avisaste que no venías a {{detail}}",
+    "late_cancelFor": "Avisaste que {{name}} no venía a {{detail}}",
+    "class_taught": "Dictaste {{detail}}",
+    "same_day_attendance": "Marcaste la asistencia el mismo día",
+    "reversal": "Corrección: {{label}}",
+    "refund": "Canje cancelado: {{item}}",
+    "expiry": "Vencieron tus puntos de {{year}}"
+  },
+  "errors": {
+    "unconfirmed": "No pudimos confirmar el canje. Intenta de nuevo: tus puntos no se descuentan dos veces.",
+    "generic": "No pudimos hacer el canje. Intenta de nuevo.",
+    "cancel": "No pudimos cancelar el canje. Intenta de nuevo."
+  },
+  "roster": { "milestone": "Clase {{count}} hoy" },
+  "admin": {
+    "title": "Puntos y canjes",
+    "tabs": { "redemptions": "Canjes", "lostRhythm": "Perdieron el ritmo", "settings": "Configuración" },
+    "loadFailed": "No pudimos cargar la información.",
+    "search": "Buscar persona",
+    "searchPlaceholder": "Nombre o correo",
+    "show": "Mostrar",
+    "filter": { "pending_pickup": "Merch por recoger", "all": "Todos los canjes" },
+    "empty": "No hay canjes con esta búsqueda.",
+    "columns": {
+      "person": "Persona",
+      "item": "Canje",
+      "points": "Puntos",
+      "date": "Fecha",
+      "status": "Estado",
+      "movement": "Movimiento",
+      "actions": "Acciones"
+    },
+    "movementText": {
+      "class_attended": "Asistió a {{detail}}",
+      "class_attendedFor": "{{name}} asistió a {{detail}}",
+      "streak": "{{detail}} semanas seguidas",
+      "streakFor": "{{name}}: {{detail}} semanas seguidas",
+      "early_renewal": "Renovó antes del vencimiento",
+      "late_cancel": "Avisó que no venía a {{detail}}",
+      "late_cancelFor": "Avisó que {{name}} no venía a {{detail}}",
+      "class_taught": "Dictó {{detail}}",
+      "same_day_attendance": "Marcó la asistencia el mismo día",
+      "reversal": "Corrección: {{label}}",
+      "refund": "Canje cancelado: {{item}}",
+      "expiry": "Vencieron los puntos de {{year}}"
+    },
+    "status": {
+      "available": "Disponible hasta el {{date}}",
+      "booked": "Reservada para el {{date}}",
+      "used": "Usada el {{date}}",
+      "usedNoDate": "Usada",
+      "expired": "Venció el {{date}}",
+      "pending_pickup": "Por recoger",
+      "delivered": "Entregado el {{date}}",
+      "cancelled": "Cancelado el {{date}}"
+    },
+    "deliver": "Entregar",
+    "deliverTitle": "¿Entregar este producto?",
+    "deliverText": "{{item}} para {{name}}. Después de entregarlo ya no se puede cancelar.",
+    "delivered": "Entrega registrada.",
+    "cancel": "Cancelar",
+    "cancelTitle": "¿Cancelar este canje?",
+    "cancelText": "{{item}} de {{name}}. Los puntos vuelven a la persona y la unidad al inventario.",
+    "cancelAccept": "Cancelar canje",
+    "back": "Volver",
+    "processing": "Guardando...",
+    "cancelled": "Canje cancelado. Los puntos volvieron a la persona.",
+    "actionFailed": "No pudimos guardar el cambio. Intenta de nuevo.",
+    "lost": {
+      "intro": "Venían cada semana y llevan {{count}} días o más sin asistir ni reservar. Es un buen momento para escribirles.",
+      "empty": "Nadie ha perdido el ritmo por ahora.",
+      "columns": {
+        "lastClass": "Última clase",
+        "streak": "Racha que tenía",
+        "remaining": "Clases por usar",
+        "expires": "Vence el plan"
+      },
+      "unlimited": "Ilimitadas",
+      "expired": "Venció el {{date}}",
+      "whatsapp": "WhatsApp",
+      "message": "Hola, {{name}}. ¡Te extrañamos en Dansship! ¿Te ayudamos a reservar tu próxima clase?",
+      "messageFor": "Hola, {{name}}. ¡Extrañamos a {{student}} en Dansship! ¿Te ayudamos a reservar su próxima clase?"
+    },
+    "settings": {
+      "intro": "Los cambios aplican desde que guardas. Los puntos ya ganados no cambian.",
+      "sections": {
+        "student": "Puntos de estudiantes",
+        "instructor": "Puntos de instructores",
+        "redeem": "Canje y racha"
+      },
+      "fields": {
+        "points_class_attended": "Clase asistida",
+        "points_streak": "Cada {{count}} semanas de racha",
+        "points_early_renewal": "Renovar antes del vencimiento",
+        "points_late_cancel": "Cancelar tarde, pero avisando",
+        "late_cancel_min_notice_minutes": "Aviso mínimo para ganar esos puntos (minutos)",
+        "points_class_taught": "Clase dictada",
+        "points_same_day_attendance": "Marcar la asistencia el mismo día",
+        "class_points_cost": "Puntos por una clase",
+        "class_validity_days": "Días para usar la clase canjeada",
+        "streak_protection_weeks": "Semanas de protección al año"
+      },
+      "range": "Escribe un número entero entre {{min}} y {{max}}.",
+      "classesTitle": "Clases que se pueden canjear",
+      "classesHint": "Marca los tipos de clase. Cada persona solo ve los que cubre su último plan pagado.",
+      "productsHint": "Los puntos que cuesta cada producto se definen al crearlo o editarlo, en Productos.",
+      "save": "Guardar cambios",
+      "saving": "Guardando...",
+      "saved": "Cambios guardados.",
+      "saveFailed": "No pudimos guardar los cambios. Intenta de nuevo."
+    },
+    "user": {
+      "balance": "Puntos disponibles",
+      "balanceMinor": "En la cuenta del acudiente",
+      "streak": "Racha",
+      "classes": "Clases en {{year}}",
+      "taught": "Clases dictadas en {{year}}",
+      "medals": "Medallas",
+      "noMedals": "Aún no tiene medallas.",
+      "awardedOn": "La logró el {{date}}",
+      "redemptions": "Canjes",
+      "noRedemptions": "Aún no ha canjeado puntos.",
+      "noMovements": "Aún no tiene movimientos."
+    }
+  }
+}

@@ -49,12 +49,14 @@ export function ProductList() {
     isReactivating,
   } = useProducts();
 
-  const { response: products, isLoading } = usePromise(() =>
-    DansshipAPI.merchAdmin.getProducts({
-      is_active: isActive,
-      category,
-    }),
-  );
+  const {
+    response: products,
+    isLoading,
+    reFetch,
+  } = usePromise(() => DansshipAPI.merchAdmin.getProducts({ is_active: isActive, category }), true, [
+    isActive,
+    category,
+  ]);
 
   const categories = useMemo(() => {
     const allCategories = products?.data?.map(item => item.category).filter((value): value is string => Boolean(value));
@@ -146,6 +148,7 @@ export function ProductList() {
     }
 
     closeFormModal();
+    await reFetch();
   };
 
   const handleConfirmToggle = async () => {
@@ -158,9 +161,10 @@ export function ProductList() {
     }
 
     setProductToToggle(null);
+    await reFetch();
   };
 
-  if (isLoading) {
+  if (isLoading && !products) {
     return (
       <div className='flex justify-center py-8'>
         <SpinnerLoader />
@@ -218,6 +222,7 @@ export function ProductList() {
               <TableHead>{t('merch:productName')}</TableHead>
               <TableHead>{t('merch:productCategory')}</TableHead>
               <TableHead>{t('merch:productPrice')}</TableHead>
+              <TableHead>{t('merch:points')}</TableHead>
               <TableHead>{t('merch:productStock')}</TableHead>
               <TableHead>{t('merch:productSku')}</TableHead>
               <TableHead>{t('common:status')}</TableHead>
@@ -227,7 +232,7 @@ export function ProductList() {
           <TableBody>
             {sortedProducts.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className='py-8 text-center text-gray-500'>
+                <TableCell colSpan={9} className='py-8 text-center text-gray-500'>
                   {t('common:noData')}
                 </TableCell>
               </TableRow>
@@ -250,6 +255,7 @@ export function ProductList() {
                   <TableCell className='font-medium'>{product.name}</TableCell>
                   <TableCell>{product.category ?? '-'}</TableCell>
                   <TableCell>{formatMerchPrice(product.price)}</TableCell>
+                  <TableCell>{product.points_cost ?? '-'}</TableCell>
                   <TableCell>{product.stock}</TableCell>
                   <TableCell>{product.sku ?? '-'}</TableCell>
                   <TableCell>
@@ -302,9 +308,10 @@ export function ProductList() {
         title={productToToggle?.is_active ? t('common:deactivate') : t('common:reactivate')}
         description={
           productToToggle?.is_active
-            ? `${t('common:deactivate')} ${productToToggle?.name}?`
-            : `${t('common:reactivate')} ${productToToggle?.name}?`
+            ? `¿${t('common:deactivate')} ${productToToggle?.name}?`
+            : `¿${t('common:reactivate')} ${productToToggle?.name}?`
         }
+        cancelLabel={t('common:cancel')}
         confirmLabel={productToToggle?.is_active ? t('common:deactivate') : t('common:reactivate')}
         confirmVariant={productToToggle?.is_active ? 'destructive' : 'default'}
         isLoading={isDeactivating || isReactivating}

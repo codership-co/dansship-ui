@@ -19,6 +19,7 @@ import {
   UserSubscriptionsTab,
   UserWalletTab,
   UserRecoveriesTab,
+  UserRewardsTab,
   UserEventsTab,
   UserRegistrationActions,
   UserFamilyTab,
@@ -44,6 +45,7 @@ const INSTRUCTOR_CSAT_TAB = 'instructor-csat';
 const STUDENT_CSAT_TAB = 'student-csat';
 const FAMILY_TAB = 'family';
 const RECOVERIES_TAB = 'recoveries';
+const REWARDS_TAB = 'rewards';
 
 function UserDetailsPage() {
   const { t } = useTranslation();
@@ -60,6 +62,7 @@ function UserDetailsPage() {
   const canManageEventos = useOrPermissions(AdminPermissions.eventos);
   const canReadBenefits = useOrPermissions(AdminPermissions.benefits);
   const canManageWallet = useOrPermissions(AdminPermissions.wallet);
+  const canManageRewards = useOrPermissions(AdminPermissions.rewards);
   const canManageUserContext = useOrPermissions(AdminPermissions.userContext);
   const canManageSchedule = useOrPermissions([PERMISSION.SCHEDULE_MANAGE]);
   const canReadPaymentDocuments = useOrPermissions([PERMISSION.INSTRUCTOR_PAYMENT_DOCUMENT_READ]);
@@ -98,6 +101,7 @@ function UserDetailsPage() {
     ...(showInstructorCsat ? [INSTRUCTOR_CSAT_TAB] : []),
     ...(canReadClassFeedback ? [STUDENT_CSAT_TAB] : []),
     ...(showFamily ? [FAMILY_TAB] : []),
+    ...(canManageRewards ? [REWARDS_TAB] : []),
   ];
   const activeTab = availableTabs.includes(requestedTab) ? requestedTab : PROFILE_TAB;
 
@@ -189,6 +193,7 @@ function UserDetailsPage() {
                 <TabsTrigger value={STUDENT_CSAT_TAB}>{t('admin:users.details.tabs.studentCsat')}</TabsTrigger>
               ) : null}
               {showFamily ? <TabsTrigger value={FAMILY_TAB}>{t('admin:users.details.tabs.family')}</TabsTrigger> : null}
+              {canManageRewards ? <TabsTrigger value={REWARDS_TAB}>{t('rewards:nav')}</TabsTrigger> : null}
             </TabsList>
 
             <TabsContent value={PROFILE_TAB}>
@@ -293,6 +298,12 @@ function UserDetailsPage() {
             {showFamily ? (
               <TabsContent value={FAMILY_TAB}>
                 {activeTab === FAMILY_TAB && userId ? <UserFamilyTab userId={userId} /> : null}
+              </TabsContent>
+            ) : null}
+
+            {canManageRewards ? (
+              <TabsContent value={REWARDS_TAB}>
+                {activeTab === REWARDS_TAB && userId ? <UserRewardsTab userId={userId} /> : null}
               </TabsContent>
             ) : null}
           </Tabs>
