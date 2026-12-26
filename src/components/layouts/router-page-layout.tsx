@@ -31,7 +31,7 @@ export const RouterPageLayout = () => {
         <Navbar />
         <CampaignHoldProvider>
           <EntryPopups />
-          <section className='relative z-10 min-h-[60dvh]'>
+          <section className='relative z-10 min-h-[60dvh] min-w-0'>
             <SecurityOutlet />
           </section>
         </CampaignHoldProvider>

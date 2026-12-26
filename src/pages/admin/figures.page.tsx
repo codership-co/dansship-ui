@@ -253,12 +253,7 @@ function AdminFiguresPage() {
 
   return (
     <div className='mx-auto max-w-7xl px-4 py-8 pt-20'>
-      <SectionHeading
-        title={t('figures.admin.title', { defaultValue: 'Figure Management' })}
-        subtitle={t('figures.admin.subtitle', {
-          defaultValue: 'Import draft figures in bulk or manage each figure before approval.',
-        })}
-      />
+      <SectionHeading title={t('admin:figures.title')} subtitle={t('admin:figures.subtitle')} />
 
       <Tabs
         value={activeTab}
@@ -277,62 +272,56 @@ function AdminFiguresPage() {
         }}
       >
         <TabsList className='mb-4 border border-gray-200 bg-white shadow-sm'>
-          <TabsTrigger value='crud'>{t('figures.admin.tabs.crud', { defaultValue: 'CRUD' })}</TabsTrigger>
-          <TabsTrigger value='bulk'>{t('figures.admin.tabs.bulk', { defaultValue: 'Bulk Import' })}</TabsTrigger>
+          <TabsTrigger value='crud'>{t('admin:figures.tabs.crud')}</TabsTrigger>
+          <TabsTrigger value='bulk'>{t('admin:figures.tabs.bulk')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value='crud' className='rounded-lg border border-gray-100 bg-white p-6 shadow-sm'>
           <div className='mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between'>
             <div>
-              <p className='mb-2 text-sm text-gray-600'>
-                {t('figures.admin.filters.status', { defaultValue: 'Status' })}
-              </p>
+              <p className='mb-2 text-sm text-gray-600'>{t('admin:figures.filters.status')}</p>
               <Select value={statusFilter} onValueChange={value => setStatusFilter(value as FigureAdminStatusFilter)}>
                 <SelectTrigger className='w-55'>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value='all'>{t('common.all', { defaultValue: 'All' })}</SelectItem>
-                  <SelectItem value='draft'>{t('figures.admin.status.draft', { defaultValue: 'Draft' })}</SelectItem>
-                  <SelectItem value='approved'>
-                    {t('figures.admin.status.approved', { defaultValue: 'Approved' })}
-                  </SelectItem>
+                  <SelectItem value='all'>{t('common:all')}</SelectItem>
+                  <SelectItem value='draft'>{t('admin:figures.status.draft')}</SelectItem>
+                  <SelectItem value='approved'>{t('admin:figures.status.approved')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <Button color='primary' variant='solid' onClick={openCreate}>
-              {t('figures.admin.actions.create', { defaultValue: 'New Figure' })}
+              {t('admin:figures.actions.create')}
             </Button>
           </div>
 
-          <div className='mb-3 text-sm text-gray-600'>
-            {t('figures.admin.total', { defaultValue: 'Total: {{count}}', count: total })}
-          </div>
+          <div className='mb-3 text-sm text-gray-600'>{t('admin:figures.total', { count: total })}</div>
 
           <div className='rounded-md border'>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>{t('figures.admin.table.name', { defaultValue: 'Name' })}</TableHead>
-                  <TableHead>{t('figures.admin.table.status', { defaultValue: 'Status' })}</TableHead>
-                  <TableHead>{t('figures.admin.table.difficulty', { defaultValue: 'Difficulty' })}</TableHead>
-                  <TableHead>{t('figures.admin.table.type', { defaultValue: 'Type' })}</TableHead>
-                  <TableHead>{t('figures.admin.table.ipsf', { defaultValue: 'IPSF' })}</TableHead>
-                  <TableHead className='text-right'>{t('common.actions', { defaultValue: 'Actions' })}</TableHead>
+                  <TableHead>{t('admin:figures.table.name')}</TableHead>
+                  <TableHead>{t('admin:figures.table.status')}</TableHead>
+                  <TableHead>{t('admin:figures.table.difficulty')}</TableHead>
+                  <TableHead>{t('admin:figures.table.type')}</TableHead>
+                  <TableHead>{t('admin:figures.table.ipsf')}</TableHead>
+                  <TableHead className='text-right'>{t('common:actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {isLoading ? (
                   <TableRow>
                     <TableCell colSpan={6} className='py-8 text-center text-gray-500'>
-                      {t('common.loading', { defaultValue: 'Loading...' })}
+                      {t('common:loading')}
                     </TableCell>
                   </TableRow>
                 ) : figures.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={6} className='py-8 text-center text-gray-500'>
-                      {t('common.noData', { defaultValue: 'No data available.' })}
+                      {t('common:noData')}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -346,8 +335,8 @@ function AdminFiguresPage() {
                           }`}
                         >
                           {figure.status === 'approved'
-                            ? t('figures.admin.status.approved', { defaultValue: 'Approved' })
-                            : t('figures.admin.status.draft', { defaultValue: 'Draft' })}
+                            ? t('admin:figures.status.approved')
+                            : t('admin:figures.status.draft')}
                         </span>
                       </TableCell>
                       <TableCell>{figure.difficulty}</TableCell>
@@ -356,7 +345,7 @@ function AdminFiguresPage() {
                       <TableCell>
                         <div className='flex justify-end gap-2'>
                           <Button color='primary' variant='outlined' size='small' onClick={() => openEdit(figure)}>
-                            {t('common.edit', { defaultValue: 'Edit' })}
+                            {t('common:edit')}
                           </Button>
                           {figure.status === 'draft' ? (
                             <Button
@@ -366,7 +355,7 @@ function AdminFiguresPage() {
                               onClick={() => handleApprove(figure)}
                               disabled={isApproving}
                             >
-                              {t('figures.admin.actions.approve', { defaultValue: 'Approve' })}
+                              {t('admin:figures.actions.approve')}
                             </Button>
                           ) : null}
                           <Button
@@ -376,7 +365,7 @@ function AdminFiguresPage() {
                             onClick={() => handleDelete(figure)}
                             disabled={isDeleting}
                           >
-                            {t('common.delete', { defaultValue: 'Delete' })}
+                            {t('common:delete')}
                           </Button>
                         </div>
                       </TableCell>
@@ -391,9 +380,7 @@ function AdminFiguresPage() {
         <TabsContent value='bulk' className='rounded-lg border border-gray-100 bg-white p-6 shadow-sm'>
           <div className='space-y-4'>
             <div className='space-y-2'>
-              <Label htmlFor='figures-csv-upload'>
-                {t('figures.admin.bulk.fileLabel', { defaultValue: 'CSV file' })}
-              </Label>
+              <Label htmlFor='figures-csv-upload'>{t('admin:figures.bulk.fileLabel')}</Label>
               <Input
                 id='figures-csv-upload'
                 type='file'
@@ -405,17 +392,14 @@ function AdminFiguresPage() {
             </div>
 
             <Button color='primary' variant='solid' onClick={handleImport} disabled={!csvFile || isImporting}>
-              {isImporting
-                ? t('figures.admin.bulk.importing', { defaultValue: 'Importing...' })
-                : t('figures.admin.bulk.importAction', { defaultValue: 'Import CSV' })}
+              {isImporting ? t('admin:figures.bulk.importing') : t('admin:figures.bulk.importAction')}
             </Button>
 
             {importResult ? (
               <div className='space-y-3'>
                 <div className='rounded-md border bg-gray-50 p-3 text-sm'>
                   <p>
-                    {t('figures.admin.bulk.summary', {
-                      defaultValue: 'Rows: {{rows}} | Created: {{created}} | Skipped: {{skipped}}',
+                    {t('admin:figures.bulk.summary', {
                       rows: importResult.total_rows,
                       created: importResult.created,
                       skipped: importResult.skipped,
@@ -427,19 +411,17 @@ function AdminFiguresPage() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>{t('figures.admin.bulk.errors.row', { defaultValue: 'Row' })}</TableHead>
-                        <TableHead>{t('figures.admin.bulk.errors.id', { defaultValue: 'ID' })}</TableHead>
-                        <TableHead>{t('figures.admin.bulk.errors.name', { defaultValue: 'Name' })}</TableHead>
-                        <TableHead>{t('figures.admin.bulk.errors.reason', { defaultValue: 'Reason' })}</TableHead>
+                        <TableHead>{t('admin:figures.bulk.errors.row')}</TableHead>
+                        <TableHead>{t('admin:figures.bulk.errors.id')}</TableHead>
+                        <TableHead>{t('admin:figures.bulk.errors.name')}</TableHead>
+                        <TableHead>{t('admin:figures.bulk.errors.reason')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {importResult.errors.length === 0 ? (
                         <TableRow>
                           <TableCell colSpan={4} className='py-6 text-center text-gray-500'>
-                            {t('figures.admin.bulk.noErrors', {
-                              defaultValue: 'No row errors.',
-                            })}
+                            {t('admin:figures.bulk.noErrors')}
                           </TableCell>
                         </TableRow>
                       ) : (
@@ -474,21 +456,15 @@ function AdminFiguresPage() {
         <DialogContent className='flex max-h-[90vh] max-w-2xl flex-col gap-0 overflow-hidden p-0'>
           <DialogHeader className='border-b px-6 py-4'>
             <DialogTitle>
-              {editingFigure
-                ? t('figures.admin.form.editTitle', { defaultValue: 'Edit Figure' })
-                : t('figures.admin.form.createTitle', { defaultValue: 'Create Figure' })}
+              {editingFigure ? t('admin:figures.form.editTitle') : t('admin:figures.form.createTitle')}
             </DialogTitle>
-            <DialogDescription className='sr-only'>
-              {t('figures.admin.form.dialogDescription', {
-                defaultValue: 'Edit figure fields, images, and prerequisites.',
-              })}
-            </DialogDescription>
+            <DialogDescription className='sr-only'>{t('admin:figures.form.dialogDescription')}</DialogDescription>
           </DialogHeader>
 
           <div className='flex-1 overflow-y-auto px-6 py-4'>
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               <div className='space-y-2 md:col-span-2'>
-                <Label htmlFor='figure-name'>{t('figures.admin.form.name', { defaultValue: 'Name' })}</Label>
+                <Label htmlFor='figure-name'>{t('admin:figures.form.name')}</Label>
                 <Input
                   id='figure-name'
                   value={formState.name}
@@ -497,9 +473,7 @@ function AdminFiguresPage() {
               </div>
 
               <div className='space-y-2 md:col-span-2'>
-                <Label htmlFor='figure-description'>
-                  {t('figures.admin.form.description', { defaultValue: 'Description' })}
-                </Label>
+                <Label htmlFor='figure-description'>{t('admin:figures.form.description')}</Label>
                 <Textarea
                   id='figure-description'
                   rows={4}
@@ -509,7 +483,7 @@ function AdminFiguresPage() {
               </div>
 
               <div className='space-y-2'>
-                <Label>{t('figures.admin.form.difficulty', { defaultValue: 'Difficulty' })}</Label>
+                <Label>{t('admin:figures.form.difficulty')}</Label>
                 <Select
                   value={formState.difficulty}
                   onValueChange={value =>
@@ -532,7 +506,7 @@ function AdminFiguresPage() {
               </div>
 
               <div className='space-y-2'>
-                <Label>{t('figures.admin.form.type', { defaultValue: 'Type' })}</Label>
+                <Label>{t('admin:figures.form.type')}</Label>
                 <Select
                   value={formState.type}
                   onValueChange={value =>
@@ -556,7 +530,7 @@ function AdminFiguresPage() {
               </div>
 
               <div className='space-y-2'>
-                <Label htmlFor='figure-ipsf'>{t('figures.admin.form.ipsf', { defaultValue: 'IPSF Code' })}</Label>
+                <Label htmlFor='figure-ipsf'>{t('admin:figures.form.ipsf')}</Label>
                 <Input
                   id='figure-ipsf'
                   value={formState.ipsf_code}
@@ -565,7 +539,7 @@ function AdminFiguresPage() {
               </div>
 
               <div className='space-y-2'>
-                <Label htmlFor='figure-aliases'>{t('figures.admin.form.aliases', { defaultValue: 'Aliases' })}</Label>
+                <Label htmlFor='figure-aliases'>{t('admin:figures.form.aliases')}</Label>
                 <Input
                   id='figure-aliases'
                   value={formState.aliases}
@@ -574,14 +548,10 @@ function AdminFiguresPage() {
               </div>
 
               <div className='space-y-2 md:col-span-2'>
-                <Label>{t('figures.admin.form.images', { defaultValue: 'Images' })}</Label>
+                <Label>{t('admin:figures.form.images')}</Label>
                 {editingFigure ? (
                   <>
-                    <p className='text-xs text-gray-500'>
-                      {t('figures.admin.form.imagesHelp', {
-                        defaultValue: 'Upload one or more images. Remove any image to replace it.',
-                      })}
-                    </p>
+                    <p className='text-xs text-gray-500'>{t('admin:figures.form.imagesHelp')}</p>
                     <Input
                       type='file'
                       accept={PaymentProofContentTypesList.join(',')}
@@ -615,7 +585,7 @@ function AdminFiguresPage() {
                         <div key={`${image.id}-${image.file_key}`} className='space-y-2 rounded-md border p-2'>
                           <img
                             src={image.url}
-                            alt={t('figures.admin.form.imageAlt', { defaultValue: 'Figure image' })}
+                            alt={t('admin:figures.form.imageAlt')}
                             className='h-28 w-full rounded object-cover'
                           />
                           <Button
@@ -629,54 +599,36 @@ function AdminFiguresPage() {
                               void handleImageRemove(image.file_key);
                             }}
                           >
-                            {t('figures.admin.form.removeImage', { defaultValue: 'Remove' })}
+                            {t('admin:figures.form.removeImage')}
                           </Button>
                         </div>
                       ))}
                       {!editingFigure.images?.length && !editingFigure.image_url ? (
                         <div className='col-span-full rounded-md border border-dashed p-3 text-sm text-gray-500'>
-                          {t('figures.admin.form.noImages', { defaultValue: 'No images uploaded yet.' })}
+                          {t('admin:figures.form.noImages')}
                         </div>
                       ) : null}
                     </div>
                   </>
                 ) : (
-                  <p className='text-xs text-gray-500'>
-                    {t('figures.admin.form.imagesCreateHint', {
-                      defaultValue: 'Create the figure first, then edit it to upload images.',
-                    })}
-                  </p>
+                  <p className='text-xs text-gray-500'>{t('admin:figures.form.imagesCreateHint')}</p>
                 )}
               </div>
 
               <div className='space-y-2 md:col-span-2'>
-                <Label>{t('figures.admin.form.prerequisites', { defaultValue: 'Prerequisites' })}</Label>
-                <p className='text-xs text-gray-500'>
-                  {t('figures.admin.form.prerequisitesHelp', {
-                    defaultValue: 'Select prerequisite figures required before this figure.',
-                  })}
-                </p>
+                <Label>{t('admin:figures.form.prerequisites')}</Label>
+                <p className='text-xs text-gray-500'>{t('admin:figures.form.prerequisitesHelp')}</p>
                 <Input
                   id='figure-prerequisites-search'
                   value={prerequisiteSearch}
                   onChange={event => setPrerequisiteSearch(event.target.value)}
-                  placeholder={t('figures.admin.form.prerequisitesSearchPlaceholder', {
-                    defaultValue: 'Filter by name or IPSF code',
-                  })}
+                  placeholder={t('admin:figures.form.prerequisitesSearchPlaceholder')}
                 />
                 <div className='max-h-44 space-y-2 overflow-y-auto rounded-md border px-3 py-2'>
                   {prerequisiteOptions.length === 0 ? (
-                    <p className='text-sm text-gray-500'>
-                      {t('figures.admin.form.noPrerequisitesOptions', {
-                        defaultValue: 'No figures available to assign as prerequisites.',
-                      })}
-                    </p>
+                    <p className='text-sm text-gray-500'>{t('admin:figures.form.noPrerequisitesOptions')}</p>
                   ) : filteredPrerequisiteOptions.length === 0 ? (
-                    <p className='text-sm text-gray-500'>
-                      {t('figures.admin.form.noPrerequisitesMatches', {
-                        defaultValue: 'No prerequisite matches your filter.',
-                      })}
-                    </p>
+                    <p className='text-sm text-gray-500'>{t('admin:figures.form.noPrerequisitesMatches')}</p>
                   ) : (
                     filteredPrerequisiteOptions.map(figure => {
                       const checked = formState.prerequisites_ids.includes(figure.id);
@@ -702,12 +654,7 @@ function AdminFiguresPage() {
                   )}
                 </div>
                 {editingFigure && !prerequisitesDirty ? (
-                  <p className='text-xs text-gray-500'>
-                    {t('figures.admin.form.prerequisitesEditHint', {
-                      defaultValue:
-                        'Changing prerequisites here will replace existing prerequisite links for this figure.',
-                    })}
-                  </p>
+                  <p className='text-xs text-gray-500'>{t('admin:figures.form.prerequisitesEditHint')}</p>
                 ) : null}
               </div>
             </div>
@@ -723,7 +670,7 @@ function AdminFiguresPage() {
                   resetForm();
                 }}
               >
-                {t('common.cancel', { defaultValue: 'Cancel' })}
+                {t('common:cancel')}
               </Button>
               <Button
                 color='primary'
@@ -731,9 +678,7 @@ function AdminFiguresPage() {
                 onClick={handleSubmit}
                 disabled={isSubmitting || !formState.name.trim()}
               >
-                {editingFigure
-                  ? t('common.save', { defaultValue: 'Save' })
-                  : t('common.create', { defaultValue: 'Create' })}
+                {editingFigure ? t('common:save') : t('admin:figures.form.create')}
               </Button>
             </div>
           </div>
@@ -748,13 +693,12 @@ function AdminFiguresPage() {
           }
         }}
         onConfirm={handleConfirmDelete}
-        title={t('figures.admin.deleteTitle', { defaultValue: 'Delete Figure' })}
-        description={t('figures.admin.confirmDelete', {
-          defaultValue: 'Delete figure "{{name}}"?',
+        title={t('admin:figures.deleteTitle')}
+        description={t('admin:figures.confirmDelete', {
           name: figureToDelete?.name ?? '',
         })}
-        confirmLabel={t('common.delete', { defaultValue: 'Delete' })}
-        cancelLabel={t('common.cancel', { defaultValue: 'Cancel' })}
+        confirmLabel={t('common:delete')}
+        cancelLabel={t('common:cancel')}
         confirmVariant='destructive'
         isLoading={isDeleting}
       />

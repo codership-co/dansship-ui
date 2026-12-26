@@ -54,7 +54,14 @@ export function CreatePersonAction({ subject, onCreated }: CreatePersonActionPro
   return (
     <>
       <div>
-        <Button type='button' color='primary' variant='text' size='small' onClick={() => setIsOpen(true)}>
+        <Button
+          type='button'
+          color='primary'
+          variant='text'
+          size='small'
+          className='px-0'
+          onClick={() => setIsOpen(true)}
+        >
           {t('event.createPerson')}
         </Button>
       </div>

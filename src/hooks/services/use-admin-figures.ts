@@ -46,9 +46,9 @@ export const useAdminFigures = (filters: GetAdminFiguresParams) => {
       const { ok, data } = await createAdminFigurePromise(payload);
 
       if (ok) {
-        toast.success(t('figures.admin.createSuccess', { defaultValue: 'Figure created.' }));
+        toast.success(t('admin:figures.createSuccess'));
       } else {
-        toast.error('Unable to create figure.');
+        toast.error(t('admin:figures.errors.create'));
       }
 
       return data;
@@ -61,9 +61,9 @@ export const useAdminFigures = (filters: GetAdminFiguresParams) => {
       const { ok, data } = await updateAdminFigurePromise(id, payload);
 
       if (ok) {
-        toast.success(t('figures.admin.updateSuccess', { defaultValue: 'Figure updated.' }));
+        toast.success(t('admin:figures.updateSuccess'));
       } else {
-        toast.error('Unable to update figure.');
+        toast.error(t('admin:figures.errors.update'));
       }
 
       return data;
@@ -76,9 +76,9 @@ export const useAdminFigures = (filters: GetAdminFiguresParams) => {
       const { ok, data } = await approveAdminFigurePromise(id);
 
       if (ok) {
-        toast.success(t('figures.admin.approveSuccess', { defaultValue: 'Figure approved.' }));
+        toast.success(t('admin:figures.approveSuccess'));
       } else {
-        toast.error('Unable to approve figure.');
+        toast.error(t('admin:figures.errors.approve'));
       }
 
       return data;
@@ -91,9 +91,9 @@ export const useAdminFigures = (filters: GetAdminFiguresParams) => {
       const { ok, data } = await deleteAdminFigurePromise(id);
 
       if (ok) {
-        toast.success(t('figures.admin.deleteSuccess', { defaultValue: 'Figure deleted.' }));
+        toast.success(t('admin:figures.deleteSuccess'));
       } else {
-        toast.error('Unable to delete figure.');
+        toast.error(t('admin:figures.errors.delete'));
       }
 
       return data;
@@ -107,13 +107,12 @@ export const useAdminFigures = (filters: GetAdminFiguresParams) => {
 
       if (ok) {
         toast.success(
-          t('figures.admin.importSuccess', {
-            defaultValue: 'Import completed: {{count}} created.',
+          t('admin:figures.importSuccess', {
             count: data.created,
           }),
         );
       } else {
-        toast.error('Unable to import figures CSV.');
+        toast.error(t('admin:figures.errors.import'));
       }
 
       return data;
@@ -126,9 +125,9 @@ export const useAdminFigures = (filters: GetAdminFiguresParams) => {
       const { ok, data } = (await uploadAdminFigureImagePromise(id, file)) ?? {};
 
       if (ok) {
-        toast.success(t('figures.admin.imageUploadSuccess', { defaultValue: 'Image uploaded.' }));
+        toast.success(t('admin:figures.imageUploadSuccess'));
       } else {
-        toast.error('Unable to upload image.');
+        toast.error(t('admin:figures.errors.imageUpload'));
       }
 
       return data;
@@ -141,9 +140,9 @@ export const useAdminFigures = (filters: GetAdminFiguresParams) => {
       const { ok, data } = await deleteAdminFigureImagePromise(id, fileKey);
 
       if (ok) {
-        toast.success(t('figures.admin.imageRemoveSuccess', { defaultValue: 'Image removed.' }));
+        toast.success(t('admin:figures.imageRemoveSuccess'));
       } else {
-        toast.error('Unable to remove image.');
+        toast.error(t('admin:figures.errors.imageRemove'));
       }
 
       return data;
