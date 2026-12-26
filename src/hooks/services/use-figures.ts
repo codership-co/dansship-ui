@@ -25,6 +25,8 @@ export const useFigures = () => {
   );
   const [figures, setFigures] = useState<Array<Figure>>([]);
   const [total, setTotal] = useState<number | undefined>(undefined);
+  /** `undefined` until the first answer. Only a list without filters can tell. */
+  const [isLibraryEmpty, setIsLibraryEmpty] = useState<boolean | undefined>(undefined);
   const latestRequestRef = useRef(0);
   const isFetchingRef = useRef(false);
 
@@ -46,7 +48,14 @@ export const useFigures = () => {
       try {
         const { data } = await call({ ...query, offset, limit: PAGE_SIZE });
 
-        if (request !== latestRequestRef.current || !data) {
+        if (request !== latestRequestRef.current) {
+          return;
+        }
+
+        const hasFilters = Boolean(query.difficulty || query.type || query.search);
+        setIsLibraryEmpty(previous => (data && !hasFilters ? data.total === 0 : (previous ?? false)));
+
+        if (!data) {
           return;
         }
 
@@ -88,6 +97,7 @@ export const useFigures = () => {
     isLoading,
     hasMore,
     total,
+    isLibraryEmpty,
     loadNextPage,
   };
 };
