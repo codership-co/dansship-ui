@@ -22,6 +22,7 @@ describe('isSeriesScheduleComplete', () => {
 
   it.each([
     ['the times are inverted', { end_time: '08:00:00' }],
+    ['a time was cleared', { end_time: ':00' }],
     ['the end is before the start', { series_end_date: '2026-12-01' }],
     ['there is no start', { series_start_date: '' }],
     ['the end date was cleared', { series_end_date: '', occurrence_count: null }],

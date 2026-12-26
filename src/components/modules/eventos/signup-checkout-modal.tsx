@@ -126,7 +126,8 @@ function SignupCheckoutContent({
   const totals = repaying ? (repayDetail?.totals ?? null) : (quote?.totals ?? null);
   const total = quote?.total ?? totals?.final_price ?? 0;
   const payNow = totals?.amount_to_charge ?? total;
-  const balance = totals?.balance_amount ?? null;
+  // A plan with every installment already due leaves nothing for later.
+  const balance = totals?.balance_amount || null;
   const isWalletCovered = Boolean(totals && totals.amount_to_charge === 0 && totals.wallet_amount_applied > 0);
 
   useEffect(() => {

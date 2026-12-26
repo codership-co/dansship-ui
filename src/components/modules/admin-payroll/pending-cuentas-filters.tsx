@@ -153,7 +153,15 @@ export function PendingCuentasFilters({ periods, values, onChange }: PendingCuen
 
           {hasChanges ? (
             <div>
-              <Button color='primary' variant='text' type='button' onClick={() => onChange(DEFAULT_PENDING_FILTERS)}>
+              <Button
+                color='primary'
+                variant='text'
+                type='button'
+                onClick={() => {
+                  setSearch('');
+                  onChange(DEFAULT_PENDING_FILTERS);
+                }}
+              >
                 {t('admin:payroll.pending.filters.reset')}
               </Button>
             </div>

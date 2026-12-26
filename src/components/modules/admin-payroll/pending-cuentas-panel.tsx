@@ -9,7 +9,7 @@ import { PendingCuentasCards, PendingCuentasTable } from './pending-cuentas-tabl
 import { SectionEmpty } from '@components/containers';
 import { SpinnerLoader } from '@components/loaders';
 import { DansshipAPI } from '@core/api';
-import { formatPrice } from '@helpers';
+import { cn, formatPrice } from '@helpers';
 import { usePromise } from '@hooks';
 
 /** Who should have generated a cuenta de cobro and has not, to write to them. Read only. */
@@ -45,28 +45,31 @@ export function PendingCuentasPanel() {
       ) : (
         <>
           <PendingCuentasFilters periods={data.periods} values={filters} onChange={setFilters} />
-          <div className='grid grid-cols-2 gap-3'>
-            <Tile
-              label={t('admin:payroll.pending.summary.count')}
-              value={String(visible.length)}
-              detail={t('admin:payroll.pending.summary.people', {
-                count: people,
-              })}
-            />
-            <Tile
-              label={t('admin:payroll.pending.summary.amount')}
-              value={formatPrice(data.total_estimated_amount, 'COP')}
-              detail={t('admin:payroll.pending.summary.amountDetail')}
-            />
+          {/* The figures of the previous filters stay dimmed until the new ones arrive. */}
+          <div aria-busy={isLoading} className={cn('grid gap-4 transition-opacity', isLoading && 'opacity-50')}>
+            <div className='grid grid-cols-2 gap-3'>
+              <Tile
+                label={t('admin:payroll.pending.summary.count')}
+                value={String(visible.length)}
+                detail={t('admin:payroll.pending.summary.people', {
+                  count: people,
+                })}
+              />
+              <Tile
+                label={t('admin:payroll.pending.summary.amount')}
+                value={formatPrice(data.total_estimated_amount, 'COP')}
+                detail={t('admin:payroll.pending.summary.amountDetail')}
+              />
+            </div>
+            {visible.length === 0 ? (
+              <SectionEmpty message={t('admin:payroll.pending.emptyFiltered')} />
+            ) : (
+              <>
+                <PendingCuentasTable items={visible} />
+                <PendingCuentasCards items={visible} />
+              </>
+            )}
           </div>
-          {visible.length === 0 ? (
-            <SectionEmpty message={t('admin:payroll.pending.emptyFiltered')} />
-          ) : (
-            <>
-              <PendingCuentasTable items={visible} />
-              <PendingCuentasCards items={visible} />
-            </>
-          )}
         </>
       )}
     </div>

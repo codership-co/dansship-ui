@@ -32,7 +32,11 @@ export function selectionToIso(selection: StudioRentalHourRange): { start_time: 
 
 /** A weekly schedule the API can price; while the form is half filled there is nothing to ask. */
 export function isSeriesScheduleComplete(schedule: RentalSeriesSchedule): boolean {
-  if (!schedule.series_start_date || schedule.end_time <= schedule.start_time) return false;
+  const isTime = (value: string) => /^\d{2}:\d{2}/.test(value);
+
+  if (!schedule.series_start_date || !isTime(schedule.start_time) || !isTime(schedule.end_time)) return false;
+
+  if (schedule.end_time <= schedule.start_time) return false;
 
   return schedule.series_end_date
     ? schedule.series_end_date >= schedule.series_start_date

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -175,6 +175,19 @@ describe('PendingCuentasPanel', () => {
       target: { value: 'nadie' },
     });
     expect(await screen.findByText('No hay cuentas por generar con estos filtros.')).toBeTruthy();
+  });
+
+  it('clears a search still being typed when the filters are reset', async () => {
+    await renderPanel([cuenta()]);
+    fireEvent.click(await screen.findByRole('button', { name: 'Mostrar u ocultar filtros' }));
+    fireEvent.change(screen.getByLabelText('Persona'), { target: { value: 'eva' } });
+    await waitFor(() => expect(list).toHaveBeenLastCalledWith({ q: 'eva' }));
+
+    fireEvent.change(screen.getByLabelText('Persona'), { target: { value: 'eva r' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Restablecer filtros' }));
+
+    await waitFor(() => expect(list).toHaveBeenLastCalledWith({}));
+    expect(screen.getByLabelText('Persona')).toHaveValue('');
   });
 
   it('says when every cuenta is generated', async () => {

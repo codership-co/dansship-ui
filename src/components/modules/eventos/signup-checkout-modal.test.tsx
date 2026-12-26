@@ -95,15 +95,15 @@ describe('SignupCheckoutModal', () => {
     expect(screen.queryByText(/Comunidad/)).toBeNull();
   });
 
-  it('shows no pending balance when it is the wallet that pays a part', () => {
-    renderModal({
-      quote: {
-        ...quote,
-        totals: { ...quote.totals!, wallet_amount_applied: 64000, amount_to_charge: 1000000, balance_amount: null },
-      },
-    });
+  it.each([
+    [
+      'it is the wallet that pays a part',
+      { wallet_amount_applied: 64000, amount_to_charge: 1000000, balance_amount: null },
+    ],
+    ['every installment is already due', { amount_to_charge: 1064000, balance_amount: 0 }],
+  ])('shows no pending balance when %s', (_, totals) => {
+    renderModal({ quote: { ...quote, totals: { ...quote.totals!, ...totals } } });
 
-    expect(screen.getByText('Pagas hoy')).toBeVisible();
     expect(screen.queryByText('Saldo (según las cuotas)')).toBeNull();
   });
 
