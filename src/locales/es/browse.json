@@ -33,6 +33,11 @@
     },
     "resultsFound": "{{count}} figuras encontradas",
     "loadingMore": "Cargando más figuras...",
-    "cardDescriptionFallback": "Un movimiento clave para desarrollar control, fuerza y expresión."
+    "cardDescriptionFallback": "Un movimiento clave para desarrollar control, fuerza y expresión.",
+    "emptyLibrary": {
+      "title": "Estamos preparando la biblioteca de figuras",
+      "message": "Muy pronto vas a encontrar aquí figuras organizadas por nivel, para guardar tus favoritas y seguir tus avances.",
+      "cta": "Agendar una clase"
+    }
   }
 }
