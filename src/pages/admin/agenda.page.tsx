@@ -11,6 +11,7 @@ import { FEATURE_FLAG, SecurityGuard } from '@contexts';
 import { AgendaEventType, buildAgendaConflicts, DansshipAPI } from '@core/api';
 import { PageURLS } from '@core/constants';
 import { AdminPermissions } from '@core/permissions';
+import { formatDateTime } from '@helpers';
 import { usePromise } from '@hooks';
 
 const AGENDA_EVENT_TYPES: Array<AgendaEventType> = [
@@ -86,6 +87,16 @@ function AdminAgendaPage() {
         .filter(event => eventTypeFilter === 'all' || event.event_type === eventTypeFilter)
         .sort((left, right) => new Date(left.start_time).getTime() - new Date(right.start_time).getTime()),
     [events, eventTypeFilter],
+  );
+
+  // The grid falls back to the raw event type when an event has no title.
+  const gridEvents = useMemo<Array<GridEvent>>(
+    () =>
+      filteredEvents.map(event => ({
+        ...event,
+        metadata: { ...event.metadata, title: event.metadata?.title || t(`admin:agenda.types.${event.event_type}`) },
+      })),
+    [filteredEvents, t],
   );
 
   useEffect(() => {
@@ -237,7 +248,7 @@ function AdminAgendaPage() {
               <div className='overflow-x-auto'>
                 <ScheduleGrid
                   weekDate={startDate}
-                  events={filteredEvents as Array<GridEvent>}
+                  events={gridEvents}
                   onClassClick={event => {
                     if ('source_id' in event) {
                       setSelectedEventId(eventKey(event.source_id, event.start_time));
@@ -267,7 +278,9 @@ function AdminAgendaPage() {
               </p>
               <p>
                 <span className='font-semibold text-primary'>{t('admin:agenda.inspector.status')}:</span>{' '}
-                {selectedEvent.status ?? t('admin:agenda.inspector.none')}
+                {selectedEvent.status
+                  ? t(`admin:agenda.statuses.${selectedEvent.status}`, { defaultValue: selectedEvent.status })
+                  : t('admin:agenda.inspector.none')}
               </p>
               <p>
                 <span className='font-semibold text-primary'>{t('admin:agenda.inspector.sourceId')}:</span>{' '}
@@ -275,8 +288,7 @@ function AdminAgendaPage() {
               </p>
               <p>
                 <span className='font-semibold text-primary'>{t('admin:agenda.inspector.time')}:</span>{' '}
-                {new Date(selectedEvent.start_time).toLocaleString()} -{' '}
-                {new Date(selectedEvent.end_time).toLocaleString()}
+                {formatDateTime(selectedEvent.start_time, 'es')} - {formatDateTime(selectedEvent.end_time, 'es')}
               </p>
 
               {Object.entries(selectedEvent.metadata ?? {}).length > 0 ? (

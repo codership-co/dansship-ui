@@ -1195,6 +1195,15 @@
       "internal_reserved_use": "Uso interno reservado",
       "blocked_space": "Espacio bloqueado",
       "workshop": "Evento"
+    },
+    "statuses": {
+      "draft": "Borrador",
+      "published": "Publicado",
+      "archived": "Archivado",
+      "pending_payment": "Pago pendiente",
+      "on_hold": "En reserva (saldo pendiente)",
+      "confirmed": "Confirmada",
+      "cancelled": "Cancelada"
     }
   },
   "conflicts": {

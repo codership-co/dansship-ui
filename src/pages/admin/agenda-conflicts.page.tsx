@@ -10,6 +10,7 @@ import { FEATURE_FLAG, SecurityGuard } from '@contexts';
 import { buildAgendaConflicts, DansshipAPI } from '@core/api';
 import { PageURLS } from '@core/constants';
 import { AdminPermissions } from '@core/permissions';
+import { formatDateTime } from '@helpers';
 import { usePromise } from '@hooks';
 
 function formatDateInput(date: Date): string {
@@ -270,8 +271,7 @@ function AdminAgendaConflictsPage() {
                     </p>
                     <p className='text-sm font-semibold'>{roomNameById[conflict.roomId] ?? conflict.roomId}</p>
                     <p className='text-xs'>
-                      {new Date(conflict.overlapStart).toLocaleString()} -{' '}
-                      {new Date(conflict.overlapEnd).toLocaleString()}
+                      {formatDateTime(conflict.overlapStart, 'es')} - {formatDateTime(conflict.overlapEnd, 'es')}
                     </p>
                   </button>
                 );
@@ -294,8 +294,8 @@ function AdminAgendaConflictsPage() {
                 </p>
                 <p>
                   <span className='font-semibold text-primary'>{t('admin:conflicts.detail.overlap')}:</span>{' '}
-                  {new Date(selectedConflict.overlapStart).toLocaleString()} -{' '}
-                  {new Date(selectedConflict.overlapEnd).toLocaleString()}
+                  {formatDateTime(selectedConflict.overlapStart, 'es')} -{' '}
+                  {formatDateTime(selectedConflict.overlapEnd, 'es')}
                 </p>
                 <p>
                   <span className='font-semibold text-primary'>{t('admin:conflicts.detail.severity')}:</span>{' '}
@@ -309,7 +309,7 @@ function AdminAgendaConflictsPage() {
                     <p className='font-semibold text-primary'>{t(`admin:agenda.types.${event.event_type}`)}</p>
                     <p className='text-xs text-muted-foreground'>{event.source_id}</p>
                     <p className='text-xs text-muted-foreground'>
-                      {new Date(event.start_time).toLocaleString()} - {new Date(event.end_time).toLocaleString()}
+                      {formatDateTime(event.start_time, 'es')} - {formatDateTime(event.end_time, 'es')}
                     </p>
                   </div>
                 ))}
