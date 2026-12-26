@@ -100,6 +100,35 @@ describe('captureUnexpectedException transport policy', () => {
   });
 });
 
+async function rejectRequest(method: string, path: string, status: number, code: DANSSHIP_ERROR_CODE) {
+  const error = new DansshipAPIError(
+    {
+      category: DANSSHIP_ERROR_CATEGORY.VALIDATION_ERROR,
+      error_code: code,
+      message: code,
+      status,
+      timestamp: new Date(0).toISOString(),
+      path,
+      details: { next_action: '', resend_verification_endpoint: '' },
+      request_id: null,
+      trace_id: null,
+    },
+    status,
+    code,
+  );
+
+  await logger({
+    apiName: 'DANSSHIP',
+    buildURL: new URL(`https://api.dansship.com${path}`),
+    request: { method },
+    urlParams: { url: undefined, baseURL: 'https://api.dansship.com', path, params: undefined },
+    state: RequestState.REJECTED,
+    response: { status, error },
+  });
+
+  return error;
+}
+
 describe('logger fingerprints', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -179,6 +208,31 @@ describe('logger fingerprints', () => {
       state: RequestState.REJECTED,
       response: { status: 422, error },
     });
+
+    expect(sentry.captureException).toHaveBeenCalledWith(error);
+  });
+
+  it.each([
+    ['an ended event', 'GET', '/events/participant-types/1/form', 409, DANSSHIP_ERROR_CODE.EVENT_FINISHED],
+    [
+      'overlapping payment dates',
+      'POST',
+      '/admin/payment-assignments',
+      422,
+      DANSSHIP_ERROR_CODE.PAYMENT_ASSIGNMENT_OVERLAP,
+    ],
+    ['a registered email', 'POST', '/auth/signup', 400, DANSSHIP_ERROR_CODE.BAD_REQUEST],
+  ])('keeps %s as a breadcrumb', async (_case, method, path, status, code) => {
+    await rejectRequest(method, path, status, code);
+
+    expect(sentry.captureException).not.toHaveBeenCalled();
+    expect(sentry.addBreadcrumb).toHaveBeenCalledWith(
+      expect.objectContaining({ category: 'api.expected_error', message: code }),
+    );
+  });
+
+  it('still reports a bad request on any other endpoint', async () => {
+    const error = await rejectRequest('POST', '/payments/intents', 400, DANSSHIP_ERROR_CODE.BAD_REQUEST);
 
     expect(sentry.captureException).toHaveBeenCalledWith(error);
   });

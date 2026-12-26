@@ -57,7 +57,8 @@ function EventForm({ person, initialEventId }: { person: PersonSearchResult; ini
   // The list marks events configured by participant types with `type: "configured"` (they enroll; legacy events pay).
   const configured = event?.type === 'configured';
   const payment = useManualInstallmentPayment({
-    eventId: configured || !canRegisterPayment ? '' : eventId,
+    // Until the list says which kind of event it is, nothing is quoted: a preselected event may enroll instead.
+    eventId: !event || configured || !canRegisterPayment ? '' : eventId,
     userId: person.id,
     onRegistered: () => {
       setRegistered(true);

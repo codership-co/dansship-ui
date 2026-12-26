@@ -128,6 +128,7 @@ export enum DANSSHIP_ERROR_CODE {
   PAYMENT_PROOF_UPLOAD_FAILED = 'PAYMENT_PROOF_UPLOAD_FAILED', // SYSTEM_ERROR = File upload to storage service failed |
   INSTRUCTOR_PAYMENT_DOCUMENT_NOT_CONFIRMED = 'INSTRUCTOR_PAYMENT_DOCUMENT_NOT_CONFIRMED', // BUSINESS_RULE_VIOLATION = Only a confirmed cuenta de cobro can be marked paid |
   INSTRUCTOR_PAYMENT_NO_NEW_CLASSES = 'INSTRUCTOR_PAYMENT_NO_NEW_CLASSES', // BUSINESS_RULE_VIOLATION = No new already-started classes remain for this cuenta de cobro |
+  PAYMENT_ASSIGNMENT_OVERLAP = 'PAYMENT_ASSIGNMENT_OVERLAP', // VALIDATION_ERROR = The dates overlap another payment assignment of the person |
   INSTRUCTOR_PAYMENT_MONTH_NOT_CLOSED = 'INSTRUCTOR_PAYMENT_MONTH_NOT_CLOSED', // VALIDATION_ERROR = A regular instructor cannot generate a cuenta de cobro for the current or future month |
   INSTRUCTOR_PAYMENT_PREVIOUS_CUT_NOT_CONFIRMED = 'INSTRUCTOR_PAYMENT_PREVIOUS_CUT_NOT_CONFIRMED', // VALIDATION_ERROR = An earlier cut of the month has a cuenta de cobro that is not confirmed yet |
   PAYMENT_MONTH_CUTS_INVALID = 'PAYMENT_MONTH_CUTS_INVALID', // VALIDATION_ERROR = The cuts leave a gap, overlap, or open out of order |
@@ -280,6 +281,7 @@ export enum DANSSHIP_ERROR_CODE {
   PARTNER_SELF_REFERENCE = 'PARTNER_SELF_REFERENCE', // events redesign |
   EVENT_SIGNUP_NOT_PAYABLE = 'EVENT_SIGNUP_NOT_PAYABLE', // events redesign |
   EVENT_SIGNUP_NOT_REFUNDABLE = 'EVENT_SIGNUP_NOT_REFUNDABLE', // events redesign |
+  EVENT_FINISHED = 'EVENT_FINISHED', // CONFLICT = The event already happened: no online signups |
   EVENT_USE_ENROLLMENT = 'EVENT_USE_ENROLLMENT', // events redesign |
   EVENT_ENROLLMENT_INVALID = 'EVENT_ENROLLMENT_INVALID', // events redesign |
   EVENT_PROOF_KEY_INVALID = 'EVENT_PROOF_KEY_INVALID', // events redesign |
@@ -530,6 +532,7 @@ const SKIP_API_ERROR_CODES = new Set<DANSSHIP_ERROR_CODE>([
   DANSSHIP_ERROR_CODE.EVENT_PARTICIPANT_TYPE_CLOSED,
   DANSSHIP_ERROR_CODE.EVENT_PARTICIPANT_TYPE_NOT_DELETABLE,
   DANSSHIP_ERROR_CODE.EVENT_SALES_CLOSED,
+  DANSSHIP_ERROR_CODE.EVENT_FINISHED,
   DANSSHIP_ERROR_CODE.EVENT_SIGNUP_ALREADY_EXISTS,
   DANSSHIP_ERROR_CODE.EVENT_SIGNUP_NOT_FOUND,
   DANSSHIP_ERROR_CODE.EVENT_SIGNUP_NOT_EDITABLE,
@@ -579,11 +582,26 @@ const SKIP_API_ERROR_CODES = new Set<DANSSHIP_ERROR_CODE>([
   DANSSHIP_ERROR_CODE.INSTRUCTOR_PAYMENT_NO_NEW_CLASSES,
   DANSSHIP_ERROR_CODE.INSTRUCTOR_PAYMENT_MONTH_NOT_CLOSED,
   DANSSHIP_ERROR_CODE.INSTRUCTOR_PAYMENT_PREVIOUS_CUT_NOT_CONFIRMED,
+  DANSSHIP_ERROR_CODE.PAYMENT_ASSIGNMENT_OVERLAP,
   DANSSHIP_ERROR_CODE.PAYMENT_MONTH_CUTS_INVALID,
   DANSSHIP_ERROR_CODE.PAYMENT_MONTH_CUTS_IN_USE,
   DANSSHIP_ERROR_CODE.INSTRUCTOR_PAYMENT_NO_PENDING_EXTRAS,
   DANSSHIP_ERROR_CODE.SOCIAL_SECURITY_PROOF_NOT_REQUESTED,
 ]);
+
+/** Generic codes that are an expected answer only on one endpoint: `METHOD path` → codes. */
+const EXPECTED_ENDPOINT_ERROR_CODES: Record<string, ReadonlySet<DANSSHIP_ERROR_CODE>> = {
+  // The only 400 of the signup is an email that already has an account; the form explains it.
+  'POST /auth/signup': new Set([DANSSHIP_ERROR_CODE.BAD_REQUEST]),
+};
+
+function isExpectedApiError(error: DansshipAPIError, method: string, pathTemplate: string): boolean {
+  const code = error.body.error_code;
+
+  return (
+    SKIP_API_ERROR_CODES.has(code) || Boolean(EXPECTED_ENDPOINT_ERROR_CODES[`${method} ${pathTemplate}`]?.has(code))
+  );
+}
 
 export async function logger({ state, response, request, urlParams, buildURL }: LoggerParams) {
   if (state !== RequestState.REJECTED) {
@@ -597,7 +615,10 @@ export async function logger({ state, response, request, urlParams, buildURL }: 
   const error = rejected?.error;
   const status = rejected?.status ?? (error instanceof DansshipAPIError ? error.status : undefined);
 
-  if (error instanceof DansshipAPIError && SKIP_API_ERROR_CODES.has(error.body.error_code)) {
+  const method = (request.method ?? 'GET').toUpperCase();
+  const pathTemplate = toPathTemplate(urlParams.path || buildURL.pathname);
+
+  if (error instanceof DansshipAPIError && isExpectedApiError(error, method, pathTemplate)) {
     addBreadcrumb({
       category: 'api.expected_error',
       message: error.body.error_code,
@@ -608,8 +629,6 @@ export async function logger({ state, response, request, urlParams, buildURL }: 
     return;
   }
 
-  const method = (request.method ?? 'GET').toUpperCase();
-  const pathTemplate = toPathTemplate(urlParams.path || buildURL.pathname);
   const errorCode = error instanceof DansshipAPIError ? error.body.error_code : 'unknown';
 
   withScope(scope => {

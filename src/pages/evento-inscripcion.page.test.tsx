@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SignedOutSignupRedirect } from './evento-inscripcion.page';
 
 import { artistForm, landingType } from '@components/modules/event-participation/participation.fixtures';
-import { DansshipAPI, type EventLanding, type LandingParticipantType } from '@core/api';
+import { DansshipAPI, DansshipAPIError, type EventLanding, type LandingParticipantType } from '@core/api';
 import { PageURLS } from '@core/constants';
 import '@core/i18n';
 
@@ -119,5 +119,21 @@ describe('SignedOutSignupRedirect', () => {
     renderDirectLink('guests');
 
     expect(await screen.findByText(/^login:/)).toBeInTheDocument();
+  });
+
+  it('says that the event already happened instead of not finding it', async () => {
+    vi.mocked(DansshipAPI.eventos.getBySlug).mockResolvedValue(
+      landingWith([landingType({ id: 'guests', requires_account: false })]),
+    );
+    vi.mocked(DansshipAPI.guestCheckout.getForm).mockResolvedValue({
+      ok: false,
+      data: null,
+      status: 409,
+      error: new DansshipAPIError({ error_code: 'EVENT_FINISHED' } as never, 409, 'This event already happened'),
+    } as never);
+
+    renderDirectLink('guests');
+
+    expect(await screen.findByText('Este evento ya pasó y no recibe más inscripciones.')).toBeInTheDocument();
   });
 });
