@@ -1,4 +1,4 @@
-import type { PromotionPreview } from '../payments/payments.models';
+import type { OutrankedCode, PromotionPreview } from '../payments/payments.models';
 
 export interface UsersSearchParams {
   search?: string;
@@ -59,6 +59,7 @@ export interface InPersonPlanPreview {
   base_amount: string | number;
   rejection_reason: string | null;
   promotion?: PromotionPreview | null;
+  outranked_codes?: Array<OutrankedCode>;
 }
 
 export interface InPersonPlanPurchasePayload {

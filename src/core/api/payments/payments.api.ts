@@ -128,6 +128,7 @@ export class PaymentsAPI {
         bonus_benefit_name: data.bonus_benefit_name ?? null,
         discount_benefit_code: data.discount_benefit_code ?? null,
         applied_discounts: mapAppliedDiscounts(data.applied_discounts),
+        outranked_codes: data.outranked_codes ?? [],
         promotion: mapPromotionPreview(data.promotion),
         gift_claim: data.gift_claim ?? null,
         plan_expires_on: data.plan_expires_on ?? null,

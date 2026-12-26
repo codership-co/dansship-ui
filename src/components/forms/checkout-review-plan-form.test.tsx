@@ -158,3 +158,42 @@ describe('CheckoutPayForm with a promotion', () => {
     expect(screen.getAllByRole('checkbox')).toHaveLength(1);
   });
 });
+
+describe('CheckoutPayForm with a code that lost to a larger discount', () => {
+  beforeAll(() => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+  });
+
+  afterEach(cleanup);
+
+  const payment: PaymentData = { ...promotionPayment, promotion: null };
+
+  it('says the referrer still gets the free class when the referral code lost', () => {
+    render(<Harness paymentData={{ ...payment, outrankedCodes: ['referral_code'] }} />);
+
+    expect(
+      screen.getByText(
+        'Tu código es válido, pero ya tienes un descuento mayor. Quien te refirió recibe su clase gratis.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('does not mention a referrer when a discount code lost', () => {
+    render(<Harness paymentData={{ ...payment, outrankedCodes: ['discount_code'] }} />);
+
+    expect(screen.getByText('Tu código es válido, pero ya tienes un descuento mayor.')).toBeInTheDocument();
+  });
+
+  it('shows no note when no code lost', () => {
+    render(<Harness paymentData={payment} />);
+
+    expect(screen.queryByText(/Tu código es válido/)).not.toBeInTheDocument();
+  });
+});

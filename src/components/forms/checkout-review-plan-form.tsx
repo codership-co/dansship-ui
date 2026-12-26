@@ -2,9 +2,10 @@ import { TFunction } from 'i18next';
 import { Button, Checkbox } from 'polpo/components';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { LuArrowLeft, LuArrowRight } from 'react-icons/lu';
+import { LuArrowLeft, LuArrowRight, LuInfo } from 'react-icons/lu';
 import { z } from 'zod';
 
+import { CheckoutNote } from '@components/modules/payments/checkout-note';
 import { PaymentMethodSelector } from '@components/modules/payments/payment-method-selector';
 import { PromotionTermsLink } from '@components/modules/payments/promotion-terms-link';
 import {
@@ -12,6 +13,7 @@ import {
   PublicPlan,
   type AppliedDiscountMapped,
   type GiftClaimPolicyPreview,
+  type OutrankedCode,
   type PromotionPreviewMapped,
 } from '@core/api';
 import { acceptedTermsVersion, formatPrice } from '@helpers';
@@ -94,6 +96,8 @@ export interface PaymentData {
   discountCode: string;
   discountBenefitCode: string | null;
   appliedDiscounts: Array<AppliedDiscountMapped>;
+  /** Valid codes that lost to a larger discount, from the server. */
+  outrankedCodes: Array<OutrankedCode>;
   taxContext: string;
   discountContext: string;
   error: string;
@@ -121,6 +125,7 @@ export const DefaultPaymentData: PaymentData = {
   discountCode: '',
   discountBenefitCode: null,
   appliedDiscounts: [],
+  outrankedCodes: [],
   error: '',
   isValid: false,
   discountValue: 0,
@@ -277,6 +282,18 @@ export function CheckoutPayForm({
                 <span className='shrink-0 font-medium'>{discountLineAmount(discount, plan.currency)}</span>
               </div>
             ))}
+
+          {paymentData.outrankedCodes.length > 0 && (
+            <div className='mb-2'>
+              <CheckoutNote Icon={LuInfo}>
+                {t(
+                  paymentData.outrankedCodes.includes('referral_code')
+                    ? 'subscriptions:referralCodeOutranked'
+                    : 'subscriptions:discountCodeOutranked',
+                )}
+              </CheckoutNote>
+            </div>
+          )}
 
           {!isDuo && paymentData.bonusClassesGranted !== null && paymentData.bonusClassesGranted > 0 && (
             <div className='mb-2 rounded-md border border-primary/20 bg-primary/5 px-3 py-2 text-sm text-primary'>

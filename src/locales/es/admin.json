@@ -203,7 +203,9 @@
       "assist": "Dar atención",
       "promotionTermsAccepted": "El cliente aceptó en persona los <LinkTerms>términos de esta promoción</LinkTerms>",
       "promotionTermsTitle": "Términos de la promoción",
-      "promotionCodesIgnored": "Los códigos no se aplican: la promoción es exclusiva y no se combina con otros descuentos."
+      "promotionCodesIgnored": "Los códigos no se aplican: la promoción es exclusiva y no se combina con otros descuentos.",
+      "discountCodeOutranked": "El código es válido, pero ya aplica un descuento mayor.",
+      "referralCodeOutranked": "El código es válido, pero ya aplica un descuento mayor. Quien refirió recibe su clase gratis."
     },
     "details": {
       "title": "Detalle de Usuario",
