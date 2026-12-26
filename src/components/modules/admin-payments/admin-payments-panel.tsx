@@ -145,6 +145,9 @@ function Status({ item }: { item: AdminPaymentRow }) {
   return <PaymentStatusBadge status={item.status} />;
 }
 
+// One signup may have two outside refunds, each on its own day.
+const rowKey = (item: AdminPaymentRow) => `${item.id}-${item.effective_at}`;
+
 const billingOf = (item: AdminPaymentRow) => (item.kind === 'outside_refund' ? null : item.billing);
 
 /**
@@ -476,7 +479,7 @@ export function AdminPaymentsPanel() {
               </TableHeader>
               <TableBody>
                 {items.map(item => (
-                  <TableRow key={item.id}>
+                  <TableRow key={rowKey(item)}>
                     <TableCell>
                       <Person item={item} withDocument={canInvoice} />
                     </TableCell>
@@ -507,7 +510,7 @@ export function AdminPaymentsPanel() {
 
           <div className='grid gap-3 @4xl:hidden'>
             {items.map(item => (
-              <Card key={item.id} className='gap-3 border-border bg-background-paper p-4'>
+              <Card key={rowKey(item)} className='gap-3 border-border bg-background-paper p-4'>
                 <div className='flex items-start justify-between gap-3'>
                   <Person item={item} withDocument={canInvoice} />
                   <span className='font-semibold'>{formatPrice(item.amount, 'COP')}</span>

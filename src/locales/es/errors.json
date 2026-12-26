@@ -105,6 +105,7 @@
     "EVENT_PUBLISH_NO_ACTIVE_TYPE": "Para publicar, activa al menos un tipo de participante.",
     "EVENT_SCHEDULE_REQUIRED": "Ponle fecha a las sesiones del evento antes de publicarlo.",
     "EVENT_FIELDS_LOCKED": "Este evento ya tiene inscripciones: las fechas y el aforo no se pueden cambiar.",
+    "EVENT_COLLABORATION_WALLET_PAYMENTS": "Este evento ya tiene pagos con billetera, así que no puede pasar a ser en colaboración.",
     "EVENT_REGISTRATION_OPTION_INVALID": "Revisa «¿Quién se inscribe?»: marca al menos una opción y completa sus datos.",
     "EVENT_REGISTRATION_OPTION_REQUIRED": "Elige cómo te inscribes.",
     "EVENT_REGISTRATION_OPTION_IN_USE": "Este tipo ya tiene inscripciones: no puedes quitar una forma de inscribirse que ya se usa.",
