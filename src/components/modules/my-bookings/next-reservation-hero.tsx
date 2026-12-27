@@ -195,46 +195,7 @@ export function NextReservationHero({ item, isCancelDisabled, onCancelClass, onE
     );
   }
 
-  if (item.kind === 'rental') {
-    const request = item.request;
-    const start = new Date(item.startsAt);
-    const lastSlot = [...request.slots].sort((left, right) => left.end_time.localeCompare(right.end_time)).at(-1);
-
-    return (
-      <GenericHero
-        item={item}
-        title={reservationDisplayTitle(item, t)}
-        start={start}
-        endLabel={
-          lastSlot
-            ? `${format(start, 'HH:mm')} – ${format(new Date(lastSlot.end_time), 'HH:mm')}`
-            : format(start, 'HH:mm')
-        }
-        roomLabel={item.roomName || t('bookings:unknown')}
-        statusLabel={t(`studioRental:status.${rentalStatusI18nKey(request.status)}`)}
-        actions={
-          <Button
-            color='primary'
-            variant='outlined'
-            size='large'
-            type='button'
-            className='h-11 max-w-full border-white/80 bg-transparent text-white hover:bg-white/10 hover:text-white'
-            onClick={() =>
-              navigate(
-                request.payment_intent_id
-                  ? `${PageURLS.studioRentalResult}?intentId=${request.payment_intent_id}`
-                  : PageURLS.studioRentalRequests,
-              )
-            }
-          >
-            {t('bookings:viewRental')}
-          </Button>
-        }
-      />
-    );
-  }
-
-  const series = item.series;
+  const { rental, date } = item;
   const start = new Date(item.startsAt);
 
   return (
@@ -242,10 +203,9 @@ export function NextReservationHero({ item, isCancelDisabled, onCancelClass, onE
       item={item}
       title={reservationDisplayTitle(item, t)}
       start={start}
-      endLabel={`${series.start_time.slice(0, 5)} – ${series.end_time.slice(0, 5)}`}
-      roomLabel={item.roomName || t('bookings:unknown')}
-      statusLabel={t(`studioRental:status.${rentalStatusI18nKey(series.status)}`)}
-      detail={t(`common:days.${series.day_of_week}`)}
+      endLabel={`${format(start, 'HH:mm')}${date ? ` – ${format(new Date(date.end_time), 'HH:mm')}` : ''}`}
+      roomLabel={rental.space.name}
+      statusLabel={t(`studioRental:status.${rentalStatusI18nKey(rental.status)}`)}
       actions={
         <Button
           color='primary'
@@ -253,13 +213,7 @@ export function NextReservationHero({ item, isCancelDisabled, onCancelClass, onE
           size='large'
           type='button'
           className='h-11 max-w-full border-white/80 bg-transparent text-white hover:bg-white/10 hover:text-white'
-          onClick={() =>
-            navigate(
-              series.payment_intent_id
-                ? `${PageURLS.studioRentalResult}?intentId=${series.payment_intent_id}`
-                : PageURLS.studioRentalRequests,
-            )
-          }
+          onClick={() => navigate(PageURLS.studioRentalDetail(rental.id))}
         >
           {t('bookings:viewRental')}
         </Button>

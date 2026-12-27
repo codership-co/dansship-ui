@@ -1,7 +1,6 @@
 import type { BillablePayment, BillingStatus } from '../electronic-invoices/electronic-invoices.models';
 import type { IncomeChannel } from '../finance/finance.models';
 import type { AdminGiftDelivery } from '../gifts/gifts.models';
-import type { RentalSeriesSchedule } from '../studio-rental/studio-rental.models';
 
 export enum PaymentMethod {
   TRANSFER = 'transfer',
@@ -262,14 +261,6 @@ export interface PaymentPreviewRequest {
   is_quarterly?: boolean;
   /** Plan start the buyer picked (ISO). Only used to preview `plan_expires_on`; the server ignores it when it owns the start. */
   start_date?: string;
-  room_id?: string;
-  resource_id?: string | null;
-  start_time?: string;
-  end_time?: string;
-  duration_hours?: number | string;
-  payment_option?: 'full' | 'fifty_fifty';
-  /** Weekly rental: the API counts the dates and prices them all. */
-  series?: RentalSeriesSchedule;
   event_slug?: string;
 }
 

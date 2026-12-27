@@ -21,7 +21,6 @@ import type {
   RenewalChurnReport,
   RevenueIndicatorsReport,
   StudioRentalFunnelReport,
-  StudioRentalMixReport,
   StudioRentalUtilizationReport,
   SubscriptionUsageReport,
   TaxCollectedReport,
@@ -298,15 +297,6 @@ export class ReportsAdminAPI {
   async getStudioRentalFunnel(startDate?: string, endDate?: string) {
     return this.httpClient.callNoError<StudioRentalFunnelReport>({
       path: '/admin/reports/studio-rentals/funnel',
-      method: 'GET',
-      timeoutMs: REPORT_GET_TIMEOUT_MS,
-      params: this.dateParams(startDate, endDate),
-    });
-  }
-
-  async getStudioRentalMix(startDate?: string, endDate?: string) {
-    return this.httpClient.callNoError<StudioRentalMixReport>({
-      path: '/admin/reports/studio-rentals/mix',
       method: 'GET',
       timeoutMs: REPORT_GET_TIMEOUT_MS,
       params: this.dateParams(startDate, endDate),

@@ -298,19 +298,7 @@ export interface StudioRentalFunnelCounts {
 
 export interface StudioRentalFunnelReport {
   requests: StudioRentalFunnelCounts;
-  series: StudioRentalFunnelCounts;
   request_confirmation_rate: number;
-  series_confirmation_rate: number;
-}
-
-export interface StudioRentalMixItem {
-  kind: string;
-  count: number;
-  total_price: string;
-}
-
-export interface StudioRentalMixReport {
-  items: Array<StudioRentalMixItem>;
 }
 
 export interface EventRevenueByOfferingItem extends MoneyTotals {
