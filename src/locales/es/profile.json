@@ -57,6 +57,7 @@
     "nav": "Documentos de pago",
     "title": "Documentos de pago",
     "subtitle": "Carga tus documentos de pago y genera tus cuentas de cobro.",
+    "payeeSubtitle": "Revisa y cambia los datos con los que te pagamos.",
     "loading": "Cargando documentos de pago...",
     "documentsTitle": "Documentos",
     "cuentasTitle": "Cuentas de cobro",

@@ -128,6 +128,8 @@ export function PaymentFileCard({
 
 type PaymentDocumentFilesProps = {
   profile: PaymentProfile;
+  /** The saved signature is only for the cuentas de cobro of payroll. */
+  hasSignature?: boolean;
   isUploading: boolean;
   isOpeningFile: boolean;
   onUpload: (kind: PaymentProfileFileKind, file: File) => void;
@@ -136,13 +138,14 @@ type PaymentDocumentFilesProps = {
 
 export function PaymentDocumentFiles({
   profile,
+  hasSignature = true,
   isUploading,
   isOpeningFile,
   onUpload,
   onView,
 }: PaymentDocumentFilesProps) {
   const { t } = useTranslation();
-  const cards: Array<{
+  const allCards: Array<{
     kind: PaymentProfileFileKind;
     label: string;
     hint: string;
@@ -176,6 +179,7 @@ export function PaymentDocumentFiles({
     },
   ];
 
+  const cards = allCards.filter(card => hasSignature || card.kind !== 'signature');
   const uploadedCount = cards.filter(card => card.uploaded).length;
 
   return (
