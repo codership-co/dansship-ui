@@ -45,6 +45,8 @@ export function RentalWeekPicker({
   const shownDay = withHours.find(day => day === activeDay) ?? withHours[0];
   const sameMonth = firstDay.slice(0, 7) === lastDay.slice(0, 7);
 
+  // eslint-disable-next-line quotes
+  const dayAndMonth = (day: string) => format(parseISO(day), "d 'de' MMMM", { locale });
   const weekday = (day: string) => format(parseISO(day), 'EEE', { locale }).replace('.', '');
 
   const hourButton = (day: string, hour: number) => {
@@ -86,8 +88,7 @@ export function RentalWeekPicker({
           <LuArrowLeft aria-hidden className='mx-auto' />
         </Button>
         <strong className='text-center text-[15px] font-semibold' aria-live='polite'>
-          {format(parseISO(firstDay), sameMonth ? 'd' : 'd MMMM', { locale })} –{' '}
-          {format(parseISO(lastDay), 'd MMMM', { locale })}
+          {sameMonth ? Number(firstDay.slice(8)) : dayAndMonth(firstDay)} – {dayAndMonth(lastDay)}
         </strong>
         <Button
           type='button'

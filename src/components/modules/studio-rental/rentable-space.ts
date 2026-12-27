@@ -29,7 +29,7 @@ export function toSelection(space: RentableSpace, items: Array<RentalItemQuantit
 
 /** The lowest price a room can be rented for, with its price from several dates. */
 export function cheapestPrice(room: RentalSpaceRoom) {
-  return [...(room.price ? [room.price] : []), ...room.items].sort(
+  return [...(room.price ? [room.price] : []), ...room.items.map(item => item.price)].sort(
     (left, right) => Number(left.price) - Number(right.price),
   )[0];
 }

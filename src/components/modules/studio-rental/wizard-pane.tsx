@@ -94,7 +94,7 @@ export function OptionCard({ label, hint, price, isSelected, onSelect }: OptionC
       aria-pressed={isSelected}
       onClick={onSelect}
       className={cn(
-        'flex min-h-14 w-full cursor-pointer items-center justify-between gap-3.5 rounded-xl border px-4 py-3.5 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+        'flex min-h-14 w-full cursor-pointer flex-col justify-between gap-x-3.5 gap-y-1 rounded-xl border px-4 py-3.5 text-left text-sm sm:flex-row sm:items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
         isSelected ? 'border-primary bg-tertiary-100 ring-1 ring-primary ring-inset' : 'border-border bg-white',
       )}
     >

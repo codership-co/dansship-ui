@@ -1,13 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
-import { datesSummary, formatDay, formatMoment, spaceTitle } from './rental-view';
+import { datesSummary, formatDay, formatDeadline, spaceTitle } from './rental-view';
 import { PANE_BODY, PANE_FOOTER, PaneHeading } from './wizard-pane';
 
 import { CheckoutPaymentProofForm } from '@components/forms/checkout-payment-proof-form';
 import { DansshipAPI, PaymentMethod, type RentalBooking, type RentalBookingPayment } from '@core/api';
 import { captureUnexpectedException } from '@core/sentry';
-import { formatPrice } from '@helpers';
+import { cn, formatPrice } from '@helpers';
 import { useDateLocale } from '@hooks';
 
 interface RentalPaymentFormProps {
@@ -43,7 +43,7 @@ export function RentalPaymentForm({ rental, payment, leaveLabel, onLeave, onSent
     isBalance && rental.balance_due_date
       ? t('studioRental:payment.balanceUntil', { date: formatDay(rental.balance_due_date, locale) })
       : payment.expires_at
-        ? t('studioRental:payment.heldUntil', { date: formatMoment(payment.expires_at, locale) })
+        ? t('studioRental:payment.heldUntil', { date: formatDeadline(payment.expires_at, locale) })
         : t('studioRental:payment.sendProof');
 
   return (
@@ -57,7 +57,7 @@ export function RentalPaymentForm({ rental, payment, leaveLabel, onLeave, onSent
       confirmLabel={t('studioRental:payment.submit')}
       backLabel={leaveLabel}
       bodyClassName={PANE_BODY}
-      footerClassName={PANE_FOOTER}
+      footerClassName={cn('flex-nowrap [&>button]:min-h-11 [&>button]:flex-1 [&>button]:justify-center [&>button]:px-3 md:[&>button]:flex-none', PANE_FOOTER)}
       topSlot={
         <div className='grid gap-4'>
           <PaneHeading

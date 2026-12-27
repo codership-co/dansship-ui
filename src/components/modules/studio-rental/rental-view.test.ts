@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   cancellationText,
   datesSummary,
+  formatDeadline,
   isPastRental,
   payablePayment,
   paymentOfPhase,
@@ -113,6 +114,10 @@ describe('rental view', () => {
     expect(rentalNextStep(rental({ status: 'on_hold', balance_due_date: '2026-10-19' }), t, es)).toContain(
       'a más tardar el lunes 19 de octubre',
     );
+  });
+
+  it('tells a midnight deadline as the end of the day before', () => {
+    expect(formatDeadline('2026-12-29T05:00:00Z', es)).toBe('lunes 28 de diciembre, 11:59 p.m.');
   });
 
   it('translates the reasons of the API and keeps what an admin wrote', () => {

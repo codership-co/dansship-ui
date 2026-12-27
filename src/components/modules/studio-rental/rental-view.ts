@@ -11,7 +11,13 @@ import {
   type RentalItemQuantity,
   type RentalTimeRange,
 } from '@core/api';
-import { formatColombiaTime, formatColombiaTimeRange, formatPrice, toColombiaDateKey } from '@helpers';
+import {
+  colombiaDayStartUtc,
+  formatColombiaTime,
+  formatColombiaTimeRange,
+  formatPrice,
+  toColombiaDateKey,
+} from '@helpers';
 
 import type { Translate } from '@core/translate.types';
 
@@ -101,9 +107,15 @@ export function formatShortDay(day: string, locale: Locale): string {
   return format(parseISO(day), 'EEE d MMM', { locale }).replaceAll('.', '');
 }
 
-/** «miércoles 14 de octubre, 3:00 p.m.» in Bogotá. */
-export function formatMoment(value: string, locale: Locale): string {
-  return `${formatDay(toColombiaDateKey(value), locale)}, ${formatColombiaTime(value)}`;
+/**
+ * A deadline in Bogotá: «miércoles 14 de octubre, 3:00 p.m.». The midnight that
+ * ends a day is told as the last minute of that day, not as the next one.
+ */
+export function formatDeadline(value: string, locale: Locale): string {
+  const isMidnight = colombiaDayStartUtc(toColombiaDateKey(value)) === new Date(value).toISOString();
+  const moment = isMidnight ? new Date(new Date(value).getTime() - 60_000) : new Date(value);
+
+  return `${formatDay(toColombiaDateKey(moment), locale)}, ${formatColombiaTime(moment)}`;
 }
 
 function itemsLabel(items: Array<RentalItemQuantity>, t: Translate, language: string): string {
@@ -161,7 +173,7 @@ export function rentalNextStep(rental: RentalBooking, t: Translate, locale: Loca
       return cancellationText(rental.cancellation_reason, t);
     case 'pending':
       return payment?.expires_at
-        ? t('studioRental:next.pending', { date: formatMoment(payment.expires_at, locale) })
+        ? t('studioRental:next.pending', { date: formatDeadline(payment.expires_at, locale) })
         : t('studioRental:next.pendingNoDate');
     case 'balance': {
       const amount = formatPrice(Number(payment?.amount ?? rental.pending_amount), rental.currency);

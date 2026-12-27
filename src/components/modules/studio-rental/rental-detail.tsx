@@ -86,7 +86,7 @@ export function RentalDetail({ rental, onChanged }: RentalDetailProps) {
           color='primary'
           variant='text'
           size='small'
-          className='flex min-h-11 items-center gap-1.5'
+          className='flex min-h-11 items-center gap-1.5 px-0'
           onClick={() => navigate(PageURLS.studioRentalRequests, { viewTransition: true })}
         >
           <LuArrowLeft aria-hidden />

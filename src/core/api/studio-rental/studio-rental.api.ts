@@ -160,7 +160,7 @@ export class StudioRentalAPI {
     );
   }
 
-  async cancelRequest(id: string, payload?: CancelRequestPayload) {
+  async cancelRequest(id: string, payload: CancelRequestPayload = {}) {
     return this.httpClient.callNoError<RentalRequest | RentalSeries, CancelRequestPayload>({
       path: `/studio-rentals/requests/${id}/cancel`,
       method: 'POST',
@@ -168,7 +168,7 @@ export class StudioRentalAPI {
     });
   }
 
-  async cancelSeries(id: string, payload?: CancelRequestPayload) {
+  async cancelSeries(id: string, payload: CancelRequestPayload = {}) {
     return this.httpClient.callNoError<RentalSeries, CancelRequestPayload>({
       path: `/studio-rentals/series/${id}/cancel`,
       method: 'POST',

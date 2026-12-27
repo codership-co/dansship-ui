@@ -597,7 +597,7 @@ export function CheckoutPaymentProofForm({
   }
 
   return (
-    <div className='grid grid-rows-[1fr_auto] h-full' data-sentry-mask>
+    <div className='grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[1fr_auto]' data-sentry-mask>
       <section className={cn('grid gap-8 content-start', bodyClassName)}>
         {topSlot}
         {!hideSummary || isWalletMethod || isCardMethod ? (

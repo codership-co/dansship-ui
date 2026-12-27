@@ -226,7 +226,7 @@ describe('StudioRentalBookingWizard', () => {
   });
 
   it('rents equipment by type and never more than the room has', async () => {
-    open({ ...ROOM, items: [{ resource_type: 'lyra', quantity: 2, ...{ price: '25000', bulk_price: '20000' } }] });
+    open({ ...ROOM, items: [{ resource_type: 'lyra', quantity: 2, price: { price: '25000', bulk_price: '20000' } }] });
     fireEvent.click(button(/Solo elementos/));
     fireEvent.click(button('Agregar Lira'));
 

@@ -20,9 +20,10 @@ export interface RentalPrice {
   bulk_price: string;
 }
 
-export interface RentalSpaceItem extends RentalPrice {
+export interface RentalSpaceItem {
   resource_type: RoomResourceType;
   quantity: number;
+  price: RentalPrice;
 }
 
 export interface RentalSpaceRoom {

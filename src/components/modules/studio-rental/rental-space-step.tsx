@@ -19,7 +19,7 @@ interface RentalSpaceStepProps {
 /** The whole room, or how many of each type of equipment; never which unit. */
 export function RentalSpaceStep({ room, rateHours, items, onChange }: RentalSpaceStepProps) {
   const { t } = useTranslation();
-  const cheapest = [...room.items].sort((left, right) => Number(left.price) - Number(right.price))[0];
+  const cheapest = [...room.items].sort((left, right) => Number(left.price.price) - Number(right.price.price))[0];
   const priceText = (price: string) =>
     t('studioRental:wizard.price', { price: formatPrice(Number(price), 'COP'), hours: rateHours });
   const quantityOf = (item: RentalSpaceItem) =>
@@ -54,7 +54,7 @@ export function RentalSpaceStep({ room, rateHours, items, onChange }: RentalSpac
           label={t('studioRental:wizard.space.items')}
           hint={t('studioRental:wizard.space.itemsHint')}
           price={t('studioRental:wizard.priceFrom', {
-            price: formatPrice(Number(cheapest.price), 'COP'),
+            price: formatPrice(Number(cheapest.price.price), 'COP'),
             hours: rateHours,
           })}
           isSelected={Boolean(items)}
@@ -77,7 +77,7 @@ export function RentalSpaceStep({ room, rateHours, items, onChange }: RentalSpac
               >
                 <span>
                   <strong className='block text-[15px]'>{name}</strong>
-                  {priceText(item.price)}
+                  {priceText(item.price.price)}
                 </span>
                 <QuantityStepper
                   label={t('studioRental:wizard.space.quantity', { name })}

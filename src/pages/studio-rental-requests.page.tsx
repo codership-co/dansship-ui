@@ -33,7 +33,7 @@ function StudioRentalRequestsPage() {
   const goToRooms = () => navigate(PageURLS.studioRentalBrowse, { viewTransition: true });
 
   return (
-    <div className='mx-auto max-w-5xl px-4 py-8 pt-20'>
+    <div className='mx-auto max-w-5xl px-4 pt-28 pb-10'>
       <div className='mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3'>
         <SectionHeading
           className='mb-0'
