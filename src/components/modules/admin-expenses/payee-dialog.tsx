@@ -3,9 +3,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
+import { BankAccountFields } from './bank-account-fields';
 import { expenseErrorMessage } from './expense-errors';
 import { ExpenseFileField } from './expense-file-field';
-import { accountTypeLabel } from './payee-format';
 
 import { Checkbox } from '@components/form-fields';
 import { TermsLabel } from '@components/forms/simple-person-fields';
@@ -24,11 +24,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@components/ui';
-import { DansshipAPI, type BankAccount, type PayeeAccountType, type Payee, type PersonPayeeData } from '@core/api';
+import { DansshipAPI, type BankAccount, type Payee, type PersonPayeeData } from '@core/api';
 
 const FORM_ID = 'payee-form';
 const DOCUMENT_TYPES = ['CC', 'CE', 'PA'];
-const ACCOUNT_TYPES: Array<PayeeAccountType> = ['savings', 'checking', 'bre_b'];
 
 interface PayeeDialogProps {
   /** Empty to create one. */
@@ -46,23 +45,27 @@ export function PayeeDialog({ payee, initialName, onClose, onSaved }: PayeeDialo
   const [email, setEmail] = useState(payee?.email ?? '');
   const [documentType, setDocumentType] = useState(payee?.document_type ?? 'CC');
   const [documentNumber, setDocumentNumber] = useState(payee?.document_number ?? '');
-  const [accountType, setAccountType] = useState<PayeeAccountType>(payee?.account_type ?? 'savings');
-  const [bankName, setBankName] = useState(payee?.bank_name ?? '');
-  const [accountNumber, setAccountNumber] = useState(payee?.account_number ?? '');
+  const [account, setAccount] = useState<BankAccount>({
+    account_type: payee?.account_type ?? 'savings',
+    account_number: payee?.account_number ?? '',
+    bank_name: payee?.bank_name ?? '',
+  });
   const [rut, setRut] = useState<File | null>(null);
   const [certificate, setCertificate] = useState<File | null>(null);
   const [accepted, setAccepted] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   const isPerson = kind === 'person';
-  const isKey = accountType === 'bre_b';
+  const isKey = account.account_type === 'bre_b';
+  const accountNumber = account.account_number.trim();
+  const bankName = (account.bank_name ?? '').trim();
   // Their own account: what they saved is changed by them, in their profile.
   const isOwned = Boolean(payee && !payee.is_editable);
   const isLocked = (saved?: string | null) => isOwned && Boolean(saved);
   const canAddFile = (saved?: boolean) => !(isOwned && saved);
-  const hasAccount = Boolean(accountNumber.trim() && (isKey || bankName.trim()));
+  const hasAccount = Boolean(accountNumber && (isKey || bankName));
   // A company may have no account; half an account is never saved.
-  const isAccountReady = hasAccount || (!isPerson && !accountNumber.trim() && !bankName.trim());
+  const isAccountReady = hasAccount || (!isPerson && !accountNumber && !bankName);
   const canSave =
     Boolean(name.trim() && documentNumber.trim()) &&
     isAccountReady &&
@@ -71,12 +74,12 @@ export function PayeeDialog({ payee, initialName, onClose, onSaved }: PayeeDialo
 
   const upload = (file: File | null) => (file ? DansshipAPI.expensesAdmin.uploadFile(file) : undefined);
 
-  const savePerson = async (account: BankAccount) => {
+  const savePerson = async (bankAccount: BankAccount) => {
     const data: PersonPayeeData = {
       full_name: name.trim(),
       document_type: documentType,
       document_number: documentNumber.trim(),
-      bank_account: account,
+      bank_account: bankAccount,
       rut_file_key: await upload(rut),
       bank_certificate_file_key: await upload(isKey ? null : certificate),
     };
@@ -99,20 +102,20 @@ export function PayeeDialog({ payee, initialName, onClose, onSaved }: PayeeDialo
   const save = async () => {
     setIsSaving(true);
 
-    const account: BankAccount = {
-      account_type: accountType,
-      account_number: accountNumber.trim(),
-      bank_name: isKey ? null : bankName.trim(),
+    const bankAccount: BankAccount = {
+      account_type: account.account_type,
+      account_number: accountNumber,
+      bank_name: isKey ? null : bankName,
     };
     const company = {
       name: name.trim(),
       nit: documentNumber.trim(),
-      bank_account: hasAccount ? account : null,
+      bank_account: hasAccount ? bankAccount : null,
     };
 
     try {
       const result = isPerson
-        ? await savePerson(account)
+        ? await savePerson(bankAccount)
         : payee
           ? await DansshipAPI.expensesAdmin.updateCompany(payee.id, company)
           : await DansshipAPI.expensesAdmin.createCompany(company);
@@ -239,49 +242,15 @@ export function PayeeDialog({ payee, initialName, onClose, onSaved }: PayeeDialo
           <p className='m-0 font-semibold'>
             {t(`payments:admin.expenses.payee.${isPerson ? 'accountTitle' : 'accountTitleOptional'}`)}
           </p>
-          <div className='grid grid-cols-2 gap-3'>
-            <div className='grid content-start gap-1.5'>
-              <Label htmlFor='payee-account-type'>{t('profile:paymentDocuments.accountType')}</Label>
-              <Select
-                value={accountType}
-                onValueChange={value => setAccountType(value as PayeeAccountType)}
-                disabled={isLocked(payee?.account_type)}
-              >
-                <SelectTrigger id='payee-account-type'>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {ACCOUNT_TYPES.map(value => (
-                    <SelectItem key={value} value={value}>
-                      {accountTypeLabel(t, value)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            {isKey ? null : (
-              <div className='grid content-start gap-1.5'>
-                <Label htmlFor='payee-bank'>{t('profile:paymentDocuments.bankName')}</Label>
-                <Input
-                  id='payee-bank'
-                  maxLength={255}
-                  disabled={isLocked(payee?.bank_name)}
-                  value={bankName}
-                  onChange={event => setBankName(event.target.value)}
-                />
-              </div>
-            )}
-          </div>
-          <div className='grid gap-1.5'>
-            <Label htmlFor='payee-account'>{t(`profile:paymentDocuments.${isKey ? 'llave' : 'accountNumber'}`)}</Label>
-            <Input
-              id='payee-account'
-              maxLength={64}
-              disabled={isLocked(payee?.account_number)}
-              value={accountNumber}
-              onChange={event => setAccountNumber(event.target.value)}
-            />
-          </div>
+          <BankAccountFields
+            account={account}
+            onChange={setAccount}
+            locked={{
+              account_type: isLocked(payee?.account_type),
+              bank_name: isLocked(payee?.bank_name),
+              account_number: isLocked(payee?.account_number),
+            }}
+          />
           {isPerson ? (
             <>
               <div className='grid gap-3 sm:grid-cols-2'>

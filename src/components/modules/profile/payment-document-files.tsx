@@ -15,6 +15,7 @@ export type PaymentFileCardProps = {
   isUploading: boolean;
   isOpeningFile: boolean;
   onFile: (file: File) => void;
+  /** Without it the file cannot be opened, only replaced. */
   onView?: () => void;
 };
 
@@ -57,19 +58,21 @@ export function PaymentFileCard({
             <span className='truncate text-[13px] font-semibold'>{label}</span>
           </div>
           <div className='flex shrink-0 gap-1'>
-            <Button
-              color='primary'
-              variant='text'
-              size='small'
-              forIcon
-              type='button'
-              aria-label={t('profile:paymentDocuments.viewFile')}
-              title={t('profile:paymentDocuments.viewFile')}
-              disabled={isUploading || isOpeningFile}
-              onClick={onView}
-            >
-              <LuEye />
-            </Button>
+            {onView ? (
+              <Button
+                color='primary'
+                variant='text'
+                size='small'
+                forIcon
+                type='button'
+                aria-label={t('profile:paymentDocuments.viewFile')}
+                title={t('profile:paymentDocuments.viewFile')}
+                disabled={isUploading || isOpeningFile}
+                onClick={onView}
+              >
+                <LuEye />
+              </Button>
+            ) : null}
             <Button
               color='primary'
               variant='outlined'

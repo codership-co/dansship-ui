@@ -42,6 +42,8 @@ export interface Payee {
   has_bank_certificate: boolean;
   /** False when the person has their own account: only what is missing can be added. */
   is_editable: boolean;
+  /** Their account was changed from a link and finance has not confirmed it with them. */
+  account_change_id: string | null;
 }
 
 export interface PersonPayeeData {
@@ -106,6 +108,8 @@ export interface ExpenseItem {
   /** Days are Bogotá calendar days (YYYY-MM-DD). */
   listed_on: string;
   due_on: string | null;
+  /** Something is owed and the account changed without being confirmed. */
+  has_account_change: boolean;
 }
 
 /** Money paid in Nómina, read-only. */
@@ -151,11 +155,30 @@ export interface ExpensePayment {
   void_reason: string | null;
 }
 
+export type CuentaState = 'sent' | 'expired' | 'locked' | 'signed' | 'disagreed';
+
+/** The last link sent to sign the cuenta de cobro of an expense. */
+export interface ExpenseCuenta {
+  id: string;
+  state: CuentaState;
+  expires_at: string;
+  closed_at: string | null;
+  disagree_reason: string | null;
+}
+
+export interface CuentaLink {
+  /** Only when it is not emailed, and only this once. */
+  url: string | null;
+  sent_to: string | null;
+  expires_at: string;
+}
+
 export interface ExpenseDetail extends ExpenseItem {
   payee: Payee;
   remaining: number;
   void_reason: string | null;
   payments: Array<ExpensePayment>;
+  cuenta: ExpenseCuenta | null;
 }
 
 export interface ExpenseQuery {

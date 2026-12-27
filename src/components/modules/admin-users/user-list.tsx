@@ -146,7 +146,16 @@ export function UserList() {
             columns={[
               {
                 header: t('admin:users.columns.fullName'),
-                render: row => <label>{row.full_name}</label>,
+                render: row => (
+                  <span className='flex flex-wrap items-center gap-2'>
+                    <label>{row.full_name}</label>
+                    {row.is_payee ? (
+                      <Badge variant='outline' size='small'>
+                        {t('admin:users.payee')}
+                      </Badge>
+                    ) : null}
+                  </span>
+                ),
                 sortBy: 'full_name',
               },
               {

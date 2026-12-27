@@ -8,6 +8,7 @@ import { MoneyTypesDialog } from '../admin-payments/money-types-dialog';
 
 import { expenseErrorMessage } from './expense-errors';
 import { ExpenseFileField } from './expense-file-field';
+import { payeeAccount } from './payee-format';
 import { PayeePicker } from './payee-picker';
 import {
   canPayToday,
@@ -57,6 +58,7 @@ export function RegisterExpenseDialog({ options, onOptionsChanged, onClose, onSa
   const [eventId, setEventId] = useState(NO_EVENT);
   const [amount, setAmount] = useState('');
   const [support, setSupport] = useState<File | null>(null);
+  const [sendsLink, setSendsLink] = useState(true);
   const [isPaid, setIsPaid] = useState(false);
   const [payment, setPayment] = useState<PaymentDraft>(() => newPaymentDraft(options));
   // Until it is typed, what was paid is the whole expense.
@@ -69,7 +71,11 @@ export function RegisterExpenseDialog({ options, onOptionsChanged, onClose, onSa
   const selectedTypeId = activeTypes.some(type => type.id === typeId) ? typeId : '';
   const draft = isPartial ? payment : { ...payment, amount };
   const isOwed = !isPaid || Number(draft.amount) < Number(amount);
+  const usesLink = payee?.kind === 'person' && sendsLink;
+  // Their document opens the link. Who has their own account fills the bank data there, not on the link.
+  const needsData = usesLink && (!payee.document_number || (!payee.is_editable && !payeeAccount(t, payee)));
   const canSave =
+    !needsData &&
     Boolean(payee && selectedTypeId && description.trim()) &&
     Number(amount) > 0 &&
     (!isPaid || (canPayToday(options) && isPaymentReady(draft, options, Number(amount)))) &&
@@ -81,7 +87,7 @@ export function RegisterExpenseDialog({ options, onOptionsChanged, onClose, onSa
     setIsSaving(true);
 
     try {
-      const supportKey = support ? await DansshipAPI.expensesAdmin.uploadFile(support) : undefined;
+      const supportKey = support && !usesLink ? await DansshipAPI.expensesAdmin.uploadFile(support) : undefined;
       const receiptKey = isPaid && draft.receipt ? await DansshipAPI.expensesAdmin.uploadFile(draft.receipt) : null;
       const result = await DansshipAPI.expensesAdmin.register({
         idempotency_key: keys.expense,
@@ -102,7 +108,14 @@ export function RegisterExpenseDialog({ options, onOptionsChanged, onClose, onSa
         return;
       }
 
-      toast.success(t('payments:admin.expenses.form.success'));
+      const link =
+        usesLink && result.data ? await DansshipAPI.expensesAdmin.createCuentaLink(result.data.id, true) : null;
+
+      if (link && !link.ok) toast.warning(t('payments:admin.expenses.cuenta.notSent'));
+      else if (link)
+        toast.success(t('payments:admin.expenses.cuenta.registeredAndSent', { email: link.data?.sent_to }));
+      else toast.success(t('payments:admin.expenses.form.success'));
+
       onSaved();
     } catch {
       toast.error(t('payments:admin.expenses.uploadFailed'));
@@ -119,7 +132,7 @@ export function RegisterExpenseDialog({ options, onOptionsChanged, onClose, onSa
         </DialogHeader>
 
         {/* Outside the form: it opens its own form. */}
-        <PayeePicker payee={payee} onSelect={setPayee} />
+        <PayeePicker payee={payee} onSelect={setPayee} needsData={needsData} />
 
         <form
           id={FORM_ID}
@@ -198,7 +211,21 @@ export function RegisterExpenseDialog({ options, onOptionsChanged, onClose, onSa
               onChange={event => setAmount(event.target.value)}
             />
           </div>
-          {payee ? (
+          {payee?.kind === 'person' ? (
+            <div className='grid gap-1.5'>
+              <Label htmlFor='expense-cuenta'>{t('payments:admin.expenses.cuenta.title')}</Label>
+              <Select value={sendsLink ? 'link' : 'file'} onValueChange={value => setSendsLink(value === 'link')}>
+                <SelectTrigger id='expense-cuenta'>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value='link'>{t('payments:admin.expenses.cuenta.byLink')}</SelectItem>
+                  <SelectItem value='file'>{t('payments:admin.expenses.cuenta.byFile')}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          ) : null}
+          {payee && !usesLink ? (
             <ExpenseFileField
               label={t(`payments:admin.expenses.support.${payee.kind}Optional`)}
               value={support}

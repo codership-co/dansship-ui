@@ -2,6 +2,7 @@ import { Button } from 'polpo/components';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { AccountChangeNotice } from './account-change-notice';
 import { PayeeDialog } from './payee-dialog';
 import { payeeDocument } from './payee-format';
 
@@ -14,10 +15,12 @@ const SEARCH_DEBOUNCE_MS = 300;
 interface PayeePickerProps {
   payee: Payee | null;
   onSelect: (payee: Payee | null) => void;
+  /** Their document or account is missing to send the link. */
+  needsData?: boolean;
 }
 
 /** Finds who is paid, a person or a company, or creates them. Keep it outside other forms. */
-export function PayeePicker({ payee, onSelect }: PayeePickerProps) {
+export function PayeePicker({ payee, onSelect, needsData = false }: PayeePickerProps) {
   const { t } = useTranslation();
   const [input, setInput] = useState('');
   const [query, setQuery] = useState('');
@@ -64,6 +67,12 @@ export function PayeePicker({ payee, onSelect }: PayeePickerProps) {
             {t('payments:admin.expenses.payee.edit')}
           </Button>
         </div>
+        <AccountChangeNotice payee={payee} onConfirmed={() => onSelect({ ...payee, account_change_id: null })} />
+        {needsData ? (
+          <p role='status' className='m-0 rounded-md border border-warning bg-warning/10 p-3 text-sm'>
+            {t('payments:admin.expenses.cuenta.missingData')}
+          </p>
+        ) : null}
         {dialog}
       </div>
     );

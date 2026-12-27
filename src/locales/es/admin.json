@@ -568,7 +568,8 @@
       "all": "Todas",
       "light": "Cuentas livianas"
     },
-    "lightAccount": "Cuenta liviana (sin contraseña)"
+    "lightAccount": "Cuenta liviana (sin contraseña)",
+    "payee": "Externo"
   },
   "roster": {
     "title": "Lista de clase",
