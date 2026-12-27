@@ -57,7 +57,10 @@ export function RentalPaymentForm({ rental, payment, leaveLabel, onLeave, onSent
       confirmLabel={t('studioRental:payment.submit')}
       backLabel={leaveLabel}
       bodyClassName={PANE_BODY}
-      footerClassName={cn('flex-nowrap [&>button]:min-h-11 [&>button]:flex-1 [&>button]:justify-center [&>button]:px-3 md:[&>button]:flex-none', PANE_FOOTER)}
+      footerClassName={cn(
+        'flex-nowrap [&>button]:min-h-11 [&>button]:flex-1 [&>button]:justify-center [&>button]:px-3 md:[&>button]:flex-none',
+        PANE_FOOTER,
+      )}
       topSlot={
         <div className='grid gap-4'>
           <PaneHeading
