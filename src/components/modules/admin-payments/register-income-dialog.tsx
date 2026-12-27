@@ -9,7 +9,7 @@ import { PersonPicker } from '../admin-assisted/person-picker';
 import { useInvoicingDates } from '../admin-invoicing';
 
 import { incomeErrorMessage } from './income-errors';
-import { IncomeTypesDialog } from './income-types-dialog';
+import { MoneyTypesDialog } from './money-types-dialog';
 
 import { OptionalFileUpload } from '@components/forms/optional-file-upload';
 import { SpinnerLoader } from '@components/loaders';
@@ -363,7 +363,16 @@ export function RegisterIncomeDialog({ onClose, onSaved }: RegisterIncomeDialogP
         ) : null}
 
         {isManagingTypes ? (
-          <IncomeTypesDialog types={types} onClose={() => setIsManagingTypes(false)} onChanged={reloadTypes} />
+          <MoneyTypesDialog
+            title={t('payments:admin.income.types.title')}
+            description={t('payments:admin.income.types.description')}
+            types={types}
+            onCreate={name => DansshipAPI.financeAdmin.createIncomeType({ name, is_invoiceable: false })}
+            onUpdate={(id, change) => DansshipAPI.financeAdmin.updateIncomeType(id, change)}
+            errorMessage={error => incomeErrorMessage(t, error)}
+            onClose={() => setIsManagingTypes(false)}
+            onChanged={reloadTypes}
+          />
         ) : null}
       </DialogContent>
     </Dialog>
