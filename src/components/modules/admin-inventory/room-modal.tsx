@@ -18,6 +18,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Textarea,
 } from '@components/ui';
 import { PaymentProofContentType, Room } from '@core/api';
 
@@ -28,6 +29,7 @@ const roomSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   capacity: z.coerce.number().min(1, 'Capacity must be at least 1'),
   room_type: z.string().optional(),
+  description: z.string().optional(),
 });
 
 type RoomFormValues = z.infer<typeof roomSchema>;
@@ -59,6 +61,7 @@ export function RoomModal({ isOpen, onClose, onSubmit, initialData, isLoading }:
       name: '',
       capacity: 1,
       room_type: '',
+      description: '',
     },
   });
 
@@ -71,6 +74,7 @@ export function RoomModal({ isOpen, onClose, onSubmit, initialData, isLoading }:
           name: initialData.name,
           capacity: initialData.capacity,
           room_type: initialData.room_type || '',
+          description: initialData.description || '',
         });
         setPreviewUrl(initialData.image_url || null);
       } else {
@@ -78,6 +82,7 @@ export function RoomModal({ isOpen, onClose, onSubmit, initialData, isLoading }:
           name: '',
           capacity: 1,
           room_type: '',
+          description: '',
         });
         setPreviewUrl(null);
       }
@@ -134,6 +139,15 @@ export function RoomModal({ isOpen, onClose, onSubmit, initialData, isLoading }:
               </SelectContent>
             </Select>
             {errors.room_type && <p className='text-sm text-alert-500'>{errors.room_type.message}</p>}
+          </div>
+
+          <div className='space-y-2'>
+            <Label htmlFor='room_description'>{t('inventory:rooms.description')}</Label>
+            <Textarea
+              id='room_description'
+              {...register('description')}
+              placeholder={t('inventory:rooms.descriptionPlaceholder')}
+            />
           </div>
 
           <OptionalFileUpload
