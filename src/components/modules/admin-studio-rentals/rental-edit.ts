@@ -19,18 +19,23 @@ export function hasBalanceTerm(rental: AdminRental): boolean {
 export function toEditForm(rental: AdminRental): RentalEditForm {
   return {
     dates: rental.dates.map(toRentalDate),
-    total: String(Number(rental.total_price)),
+    total: String(Math.round(Number(rental.total_price))),
     term: rental.balance_term,
     dueDate: rental.balance_due_date ?? '',
     always: false,
   };
 }
 
-/** Locale key of what is wrong in the form, before asking the API. */
-export function editProblem(form: RentalEditForm): string | null {
-  if (form.dates.some(date => !date.day || date.end <= date.start)) return 'invalidHours';
+const datesChanged = (form: RentalEditForm, before: RentalEditForm) =>
+  JSON.stringify(form.dates) !== JSON.stringify(before.dates);
 
-  if (new Set(form.dates.map(date => date.day)).size !== form.dates.length) return 'invalidDates';
+/** Locale key of what is wrong in the form, before asking the API. Dates that didn't change are fine as they are. */
+export function editProblem(rental: AdminRental, form: RentalEditForm): string | null {
+  const hasNewDates = datesChanged(form, toEditForm(rental));
+
+  if (hasNewDates && form.dates.some(date => !date.day || date.end <= date.start)) return 'invalidHours';
+
+  if (hasNewDates && new Set(form.dates.map(date => date.day)).size !== form.dates.length) return 'invalidDates';
 
   if (!(Number(form.total) > 0)) return 'missingTotal';
 
@@ -42,7 +47,7 @@ export function toEditPayload(rental: AdminRental, form: RentalEditForm): Rental
   const before = toEditForm(rental);
   const payload: RentalEditPayload = {};
 
-  if (JSON.stringify(form.dates) !== JSON.stringify(before.dates)) payload.dates = form.dates.map(toTimeRange);
+  if (datesChanged(form, before)) payload.dates = form.dates.map(toTimeRange);
 
   if (rental.can_edit_total && Number(form.total) !== Number(before.total)) payload.total_price = form.total;
 

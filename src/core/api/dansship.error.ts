@@ -160,6 +160,8 @@ export enum DANSSHIP_ERROR_CODE {
   STUDIO_RENTAL_OUTSIDE_AVAILABILITY = 'STUDIO_RENTAL_OUTSIDE_AVAILABILITY', // CONFLICT = Selected time is outside configured rental availability windows |
   STUDIO_RENTAL_PAYMENT_CONFLICT = 'STUDIO_RENTAL_PAYMENT_CONFLICT', // CONFLICT = Payment issue prevents rental confirmation |
   STUDIO_RENTAL_INVALID_STATE_TRANSITION = 'STUDIO_RENTAL_INVALID_STATE_TRANSITION', // CONFLICT = Rental state transition is invalid (e.g., cannot cancel after payment is submitted) |
+  STUDIO_RENTAL_INVALID_AVAILABILITY_BLOCK = 'STUDIO_RENTAL_INVALID_AVAILABILITY_BLOCK', // VALIDATION_ERROR = Weekly availability block is invalid |
+  STUDIO_RENTAL_AVAILABILITY_BLOCK_NOT_FOUND = 'STUDIO_RENTAL_AVAILABILITY_BLOCK_NOT_FOUND', // RESOURCE_NOT_FOUND = Weekly availability block does not exist |
   STUDIO_RENTAL_SPACE_NOT_FOUND = 'STUDIO_RENTAL_SPACE_NOT_FOUND', // RESOURCE_NOT_FOUND = Room or space group does not exist or is switched off |
   STUDIO_RENTAL_RATE_NOT_CONFIGURED = 'STUDIO_RENTAL_RATE_NOT_CONFIGURED', // CONFLICT = The space or equipment has no active rental price |
   STUDIO_RENTAL_MIXED_TAXES = 'STUDIO_RENTAL_MIXED_TAXES', // CONFLICT = The selected equipment types have different tax types |

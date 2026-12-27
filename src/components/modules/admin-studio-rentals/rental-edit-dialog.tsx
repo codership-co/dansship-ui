@@ -5,7 +5,7 @@ import { type RentalDate } from '../studio-rental/rental-schedule';
 
 import { isFinalError, rentalAdminErrorText } from './rental-admin-errors';
 import { editProblem, hasBalanceTerm, type RentalEditForm, toEditForm, toEditPayload } from './rental-edit';
-import { Field, HourSelect, OptionSelect, RentalDialog, SwitchRow } from './rental-form';
+import { Field, HourSelect, MAX_PRICE_DIGITS, OptionSelect, RentalDialog, SwitchRow } from './rental-form';
 
 import { Input } from '@components/ui';
 import { type AdminRental, DansshipAPI, type RentalBalanceTerm } from '@core/api';
@@ -39,7 +39,7 @@ export function RentalEditDialog({ rental, onClose, onSaved, onOutdated }: Renta
     change({ dates: form.dates.map((date, position) => (position === index ? { ...date, ...changes } : date)) });
 
   const submit = async () => {
-    const problem = editProblem(form);
+    const problem = editProblem(rental, form);
 
     if (problem) {
       setError(t(`studioRental:admin.errors.${problem}`));
@@ -119,6 +119,7 @@ export function RentalEditDialog({ rental, onClose, onSaved, onOutdated }: Renta
           <Input
             id={id}
             inputMode='numeric'
+            maxLength={MAX_PRICE_DIGITS}
             disabled={!rental.can_edit_total}
             value={form.total}
             onChange={event => change({ total: event.target.value.replace(/\D/g, '') })}

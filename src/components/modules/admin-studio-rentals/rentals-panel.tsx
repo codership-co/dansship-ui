@@ -1,5 +1,5 @@
 import { Button } from 'polpo/components';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
@@ -39,6 +39,11 @@ export function RentalsPanel() {
     undefined,
     [stage],
   );
+  // Settling the only rental of the last page leaves it empty: go back to the last one with rentals.
+  useEffect(() => {
+    if (!isLoading && !items.length && total > 0) setPage(Math.ceil(total / pageSize));
+  }, [isLoading, items.length, total, pageSize, setPage]);
+
   const { response: overdue, reFetch: reloadOverdue } = usePromise(() =>
     DansshipAPI.studioRentalAdmin.getRentals({ stage: 'balance_overdue', page: 1, page_size: 1 }),
   );

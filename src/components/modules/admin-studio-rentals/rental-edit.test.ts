@@ -65,10 +65,14 @@ describe('rental edit', () => {
   it('finds what is wrong before saving', () => {
     const form = toEditForm(rental());
 
-    expect(editProblem(form)).toBeNull();
-    expect(editProblem({ ...form, dates: [form.dates[0], form.dates[0]] })).toBe('invalidDates');
-    expect(editProblem({ ...form, dates: [{ day: '2027-01-12', start: 11, end: 11 }] })).toBe('invalidHours');
-    expect(editProblem({ ...form, total: '' })).toBe('missingTotal');
-    expect(editProblem({ ...form, term: 'custom', dueDate: '' })).toBe('missingDueDate');
+    const twice = rental({ dates: [rental().dates[0], rental().dates[0]] });
+
+    expect(editProblem(rental(), form)).toBeNull();
+    // Old rentals may have two schedules on one day.
+    expect(editProblem(twice, toEditForm(twice))).toBeNull();
+    expect(editProblem(rental(), { ...form, dates: [form.dates[0], form.dates[0]] })).toBe('invalidDates');
+    expect(editProblem(rental(), { ...form, dates: [{ day: '2027-01-12', start: 11, end: 11 }] })).toBe('invalidHours');
+    expect(editProblem(rental(), { ...form, total: '' })).toBe('missingTotal');
+    expect(editProblem(rental(), { ...form, term: 'custom', dueDate: '' })).toBe('missingDueDate');
   });
 });

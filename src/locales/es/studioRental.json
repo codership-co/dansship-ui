@@ -460,13 +460,13 @@
       "invalidDates": "Revisa las fechas: debe haber un solo horario por día y no puede ser en el pasado.",
       "invalidHours": "Revisa las horas: la final debe ser después de la inicial.",
       "missingTotal": "Escribe el total.",
-      "totalLocked": "Ya hay un pago, así que el total no se puede cambiar.",
-      "noBalance": "Esta renta no tiene saldo por pagar.",
+      "totalLocked": "Ya hay un pago, así que el total no se puede cambiar. Cierra y abre la renta de nuevo.",
+      "noBalance": "Esta renta ya no tiene saldo por pagar. Cierra y ábrela de nuevo.",
       "missingDueDate": "Elige la fecha límite del saldo.",
       "invalidDueDate": "La fecha límite no puede ser en el pasado.",
       "alreadyCancelled": "Esta renta ya está cancelada.",
       "nothingToPay": "Esta renta ya no tiene pagos pendientes.",
-      "paymentChanged": "El pago de esta renta cambió. Ciérrala y vuelve a abrirla para ver el valor actual.",
+      "paymentChanged": "El pago de esta renta cambió y puede que este ya esté registrado. Abre la renta de nuevo y revisa el anticipo y el saldo antes de cobrar.",
       "cashConflict": "El horario ya no está libre, así que la renta se canceló y el pago no quedó registrado. Devuelve el efectivo o haz una renta nueva.",
       "underReview": "La persona envió un comprobante. Revísalo primero en Validar pagos.",
       "personNotFound": "No encontramos a esa persona. Búscala de nuevo.",
@@ -481,7 +481,10 @@
       "ruleRange": "«{{label}}» debe estar entre {{min}} y {{max}}.",
       "missingPerson": "Busca y elige a la persona.",
       "missingRoom": "Elige el salón.",
-      "missingDate": "Elige la fecha."
+      "missingDate": "Elige la fecha.",
+      "cashUnknown": "No supimos si el pago quedó registrado. Abre la renta de nuevo y revisa el anticipo y el saldo antes de registrarlo otra vez.",
+      "notFound": "Ya no existe. Recarga la página para ver la lista actual.",
+      "pastHours": "Ese horario ya pasó. Elige otro."
     }
   },
   "resourceTypes": {

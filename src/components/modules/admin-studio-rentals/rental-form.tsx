@@ -19,6 +19,9 @@ import {
 } from '@components/ui';
 import { formatWallTime } from '@helpers';
 
+/** The largest amount the API stores. */
+export const MAX_PRICE_DIGITS = 8;
+
 interface RentalDialogProps {
   title: string;
   description?: string;

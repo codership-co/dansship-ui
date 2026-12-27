@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { rentalAdminErrorText } from './rental-admin-errors';
-import { Field, OptionSelect, RentalDialog, SwitchRow } from './rental-form';
+import { Field, MAX_PRICE_DIGITS, OptionSelect, RentalDialog, SwitchRow } from './rental-form';
 
 import { Input } from '@components/ui';
 import { DansshipAPI, type RentalRate, type RentalRatePayload, type RoomResourceType, type TaxType } from '@core/api';
@@ -40,7 +40,7 @@ export function RateDialog({ target, rateHours, taxTypes, defaultTax, onClose, o
   const [type, setType] = useState(target.resource_type ?? target.newTypes?.[0]);
   const [quantity, setQuantity] = useState(target.quantity ? String(target.quantity) : '');
   const [prices, setPrices] = useState(() =>
-    PRICE_KEYS.map(key => (target.rate ? String(Number(target.rate[key])) : '')),
+    PRICE_KEYS.map(key => (target.rate ? String(Math.round(Number(target.rate[key]))) : '')),
   );
   const [taxTypeId, setTaxTypeId] = useState(target.rate?.tax_type_id ?? defaultTax);
   const [isActive, setIsActive] = useState(target.rate?.is_active ?? true);
@@ -128,6 +128,7 @@ export function RateDialog({ target, rateHours, taxTypes, defaultTax, onClose, o
               <Input
                 id={id}
                 inputMode='numeric'
+                maxLength={MAX_PRICE_DIGITS}
                 value={prices[index]}
                 onChange={event => {
                   const next = digits(event.target.value);

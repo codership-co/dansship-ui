@@ -14,7 +14,7 @@ import {
   spaceTitle,
 } from '../studio-rental/rental-view';
 
-import { isFinalError, rentalAdminErrorText } from './rental-admin-errors';
+import { isFinalError, isUnknownResult, rentalAdminErrorText } from './rental-admin-errors';
 import { Field, RentalDialog } from './rental-form';
 
 import { Textarea } from '@components/ui';
@@ -173,6 +173,8 @@ export function RentalCashDialog({ rental, onClose, onDone, onOutdated }: Rental
   // The list may be read again under this dialog: the payment stays the one the admin saw.
   const [payment] = useState(() => openPayment(rental));
   const [error, setError] = useState<unknown>(null);
+  // Trying again after a lost answer could register the next payment, so it never does.
+  const isClosed = error !== null && (isFinalError(error) || isUnknownResult(error));
   const { call: register, isLoading } = useCallablePromise((paymentId: string) =>
     DansshipAPI.studioRentalAdmin.registerCash(rental.id, paymentId),
   );
@@ -190,7 +192,7 @@ export function RentalCashDialog({ rental, onClose, onDone, onOutdated }: Rental
 
     setError(result.error ?? new Error('cash'));
 
-    if (isFinalError(result.error)) onOutdated();
+    onOutdated();
   };
 
   return (
@@ -204,9 +206,15 @@ export function RentalCashDialog({ rental, onClose, onDone, onOutdated }: Rental
             })
           : undefined
       }
-      error={error ? rentalAdminErrorText(error, t) : null}
+      error={
+        error
+          ? isUnknownResult(error)
+            ? t('studioRental:admin.errors.cashUnknown')
+            : rentalAdminErrorText(error, t)
+          : null
+      }
       isSaving={isLoading}
-      canSave={Boolean(payment) && !isFinalError(error)}
+      canSave={Boolean(payment) && !isClosed}
       saveLabel={t('studioRental:admin.cash.action')}
       onSave={() => void submit()}
       onClose={onClose}

@@ -302,7 +302,7 @@ function BlockDialog({ roomId, block, blocks, onClose, onSaved }: BlockDialogPro
         </Field>
       </div>
       <Field label={t('studioRental:admin.hours.notes')}>
-        {id => <Input id={id} value={notes} onChange={event => setNotes(event.target.value)} />}
+        {id => <Input id={id} maxLength={255} value={notes} onChange={event => setNotes(event.target.value)} />}
       </Field>
       <SwitchRow label={t('studioRental:admin.hours.active')} checked={isActive} onChange={setIsActive} />
     </RentalDialog>

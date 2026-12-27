@@ -101,6 +101,21 @@ describe('RentalsPanel', () => {
     expect(button('Registrar pago').disabled).toBe(true);
   });
 
+  it('never registers again after a lost answer', async () => {
+    const register = vi
+      .spyOn(DansshipAPI.studioRentalAdmin, 'registerCash')
+      .mockResolvedValue({ ok: false, data: null, error: new Error('network'), status: 0 } as never);
+    const reads = vi.mocked(DansshipAPI.studioRentalAdmin.getRentals).mock.calls.length;
+
+    fireEvent.click(button('Registrar pago en efectivo'));
+    fireEvent.click(button('Registrar pago'));
+
+    await screen.findByText(/No supimos si el pago quedó registrado/);
+    expect(button('Registrar pago').disabled).toBe(true);
+    expect(register).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(DansshipAPI.studioRentalAdmin.getRentals).mock.calls.length).toBeGreaterThan(reads);
+  });
+
   it('asks why before cancelling and says the refund is apart', async () => {
     const cancel = vi.spyOn(DansshipAPI.studioRentalAdmin, 'cancelRental').mockResolvedValue(ok(RENTAL));
 
@@ -112,6 +127,56 @@ describe('RentalsPanel', () => {
     fireEvent.click(button('Cancelar renta'));
 
     await waitFor(() => expect(cancel).toHaveBeenCalledWith('r1', 'El salón está en obra'));
+  });
+});
+
+describe('RentalsPanel list', () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it('sends a receipt in review to Validar pagos, without cash or cancel', async () => {
+    access.payments = true;
+    vi.spyOn(DansshipAPI.studioRentalAdmin, 'getRentals').mockResolvedValue(
+      ok({
+        items: [{ ...RENTAL, stage: 'payment_review', can_register_cash: false }],
+        total: 1,
+        page: 1,
+        page_size: 20,
+      }),
+    );
+    render(<RentalsPanel />, { wrapper: MemoryRouter });
+    fireEvent.click(await screen.findByRole('button', { name: /Ver detalle de Salón Nova/ }));
+
+    expect(button('Ir a Validar pagos')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Cancelar renta' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Registrar pago en efectivo' })).toBeNull();
+  });
+
+  it('goes back when the last page runs out of rentals', async () => {
+    let total = 21;
+    const read = vi
+      .spyOn(DansshipAPI.studioRentalAdmin, 'getRentals')
+      .mockImplementation(async ({ page = 1 }) =>
+        ok({ items: page === 1 || total > 20 ? [RENTAL] : [], total, page, page_size: 20 }),
+      );
+    vi.spyOn(DansshipAPI.studioRentalAdmin, 'cancelRental').mockImplementation(async () => {
+      total = 20;
+
+      return ok(RENTAL);
+    });
+    render(<RentalsPanel />, { wrapper: MemoryRouter });
+    await screen.findByText('21 rentas');
+    fireEvent.click(screen.getByRole('button', { name: /siguiente/i }));
+    await waitFor(() => expect(read).toHaveBeenCalledWith(expect.objectContaining({ page: 2 })));
+    fireEvent.click(await screen.findByRole('button', { name: /Ver detalle de Salón Nova/ }));
+    fireEvent.click(button('Cancelar renta'));
+    fireEvent.change(screen.getByLabelText('Motivo'), { target: { value: 'Prueba' } });
+    fireEvent.click(button('Cancelar renta'));
+
+    await screen.findByText('20 rentas');
+    expect(await screen.findByRole('button', { name: /Ver detalle de Salón Nova/ })).toBeTruthy();
   });
 });
 
