@@ -55,7 +55,8 @@ interface CheckoutPaymentProofFormProps {
   /** Hides the back button when the form is not a step of a longer flow. */
   onBack?: () => void;
   checkoutData?: CheckoutFormValues;
-  onSubmit: (intentId: string) => void;
+  /** `proofFailed`: the payment was stored but its receipt was not; the next screen must let it be uploaded again. */
+  onSubmit: (intentId: string, result: { proofFailed: boolean }) => void;
   summaryTitle?: string;
   hideSummary?: boolean;
   currency?: string;
@@ -267,12 +268,15 @@ export function CheckoutPaymentProofForm({
           return;
         }
 
+        let proofFailed = false;
+
         if (requiresProof && selectedProofFile) {
           try {
             await withSentrySpan('checkout.proofUpload', 'ui.action', { intent_id: intentId }, () =>
               (uploadProofForIntent ?? uploadProof)(intentId, selectedProofFile),
             );
           } catch (uploadError) {
+            proofFailed = true;
             toast.error(t('payments:proofUploadFailedCheckout'));
             captureUnexpectedException(uploadError, {
               tags: { flow: 'checkout.proofUpload', intent_id: intentId },
@@ -280,7 +284,7 @@ export function CheckoutPaymentProofForm({
           }
         }
 
-        onSubmit(intentId);
+        onSubmit(intentId, { proofFailed });
       } finally {
         setIsCreatingLinked(false);
       }
@@ -400,12 +404,15 @@ export function CheckoutPaymentProofForm({
       return;
     }
 
+    let proofFailed = false;
+
     if (requiresProof && selectedProofFile) {
       try {
         await withSentrySpan('checkout.proofUpload', 'ui.action', { plan_id: plan.id, intent_id: intent.id }, () =>
           uploadProof(intent.id, selectedProofFile),
         );
       } catch (uploadError) {
+        proofFailed = true;
         toast.error(t('payments:proofUploadFailedCheckout'));
         captureUnexpectedException(uploadError, {
           tags: { flow: 'checkout.proofUpload', plan_id: plan.id, intent_id: intent.id },
@@ -413,7 +420,7 @@ export function CheckoutPaymentProofForm({
       }
     }
 
-    onSubmit(intent.id);
+    onSubmit(intent.id, { proofFailed });
   };
 
   const acceptProofFile = (file: File) => {

@@ -5,7 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { CheckoutPurchaseModeForm } from './checkout-purchase-mode-form';
 import { defaultCheckoutFormValues } from './checkout-review-plan-form';
 
-import { DansshipAPI, type PublicPlan } from '@core/api';
+import { DansshipAPI, DansshipAPIError, type PublicPlan } from '@core/api';
 import '@core/i18n';
 
 const basePlan: PublicPlan = {
@@ -192,6 +192,26 @@ describe('CheckoutPurchaseModeForm inside a promotion', () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(preview.mock.calls[0][0].start_date).toBeUndefined();
     expect(onSubmit.mock.calls[0][1].planExpiresOn).toBe('2027-01-31');
+    preview.mockRestore();
+  });
+
+  it('shows our own copy, never the message of the API, when a gift cannot be quoted', async () => {
+    const preview = vi.spyOn(DansshipAPI.payments, 'previewPayment').mockResolvedValue({
+      ok: false,
+      data: null,
+      status: 400,
+      error: new DansshipAPIError({ error_code: 'UNKNOWN_CODE', message: 'Recipient is not eligible' } as never, 400),
+    } as never);
+    renderForm(basePlan);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Regalo' }));
+    fireEvent.change(screen.getByLabelText(i18n.t('gifts:recipientEmail'), { exact: false }), {
+      target: { value: 'ana@example.com' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Siguiente/ }));
+
+    expect(await screen.findByText(i18n.t('gifts:giftEligibilityFailed'))).toBeInTheDocument();
+    expect(screen.queryByText('Recipient is not eligible')).not.toBeInTheDocument();
     preview.mockRestore();
   });
 

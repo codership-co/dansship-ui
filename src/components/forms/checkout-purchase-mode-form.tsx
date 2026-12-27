@@ -270,6 +270,12 @@ export function CheckoutPurchaseModeForm({
         nextData.start_date = new Date();
       }
 
+      // The API's own message is in English: show the copy of its code, or the fallback.
+      const previewErrorMessage = (error: unknown, fallback: string) =>
+        error instanceof DansshipAPIError
+          ? t(`errors:codes.${error.body.error_code}`, { defaultValue: fallback })
+          : fallback;
+
       const nextPaymentData = await withSentrySpan('checkout.preview', 'ui.action', { plan_id: plan.id }, async () => {
         const previewPayload: PaymentPreviewRequest = { plan_id: plan.id };
         const nextDiscountCode = nextData.discount_code.trim();
@@ -299,18 +305,14 @@ export function CheckoutPurchaseModeForm({
 
         if (!ok) {
           if (mode === 'gift') {
-            setGiftEligibilityError(
-              error instanceof DansshipAPIError
-                ? error.body.message || t('gifts:giftEligibilityFailed')
-                : t('gifts:giftEligibilityFailed'),
-            );
+            setGiftEligibilityError(previewErrorMessage(error, t('gifts:giftEligibilityFailed')));
           } else {
             setGiftEligibilityError(null);
           }
 
           if (mode === 'duo') {
             const mapped = duoPreviewErrorKey(error);
-            setDuoPartnerError(mapped ? t(mapped) : error instanceof DansshipAPIError ? error.body.message : null);
+            setDuoPartnerError(mapped ? t(mapped) : previewErrorMessage(error, t('common:error')));
           } else {
             setDuoPartnerError(null);
           }
