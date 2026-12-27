@@ -11,6 +11,7 @@ import {
   Error404Page,
   SecureHalloweenPage,
   TuEntradaPage,
+  CuentaDeCobroPage,
   HomePage,
   LocationPage,
   PaymentsResultsLoader,
@@ -125,6 +126,7 @@ const routes: Array<RouteObject> = [
       },
       { path: 'halloween', Component: SecureHalloweenPage },
       { path: 'tu-entrada/:token', Component: TuEntradaPage },
+      { path: 'cuenta-de-cobro', Component: CuentaDeCobroPage },
       {
         Component: RouterPageLayout,
         children: [

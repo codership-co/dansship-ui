@@ -104,6 +104,8 @@ export interface UserResponse {
   onboarding_completed?: boolean;
   /** Created by a simple registration and not claimed yet (ADR-062). */
   is_light_account?: boolean;
+  /** Dansship has an expense in their name (ADR-089). */
+  is_payee?: boolean;
   has_instructor_profile?: boolean;
   email: string;
   created_at?: string;

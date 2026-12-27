@@ -152,6 +152,11 @@ export function ExpensesPanel() {
             {t('payments:admin.income.missingSupport')}
           </Badge>
         ) : null}
+        {row.kind === 'expense' && row.has_account_change ? (
+          <Badge variant='outlineWarning' size='small'>
+            {t('payments:admin.expenses.accountChange.tag')}
+          </Badge>
+        ) : null}
       </span>
     </div>
   );

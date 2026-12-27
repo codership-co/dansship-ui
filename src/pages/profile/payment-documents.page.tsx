@@ -63,7 +63,9 @@ function generationErrorMessage(code: string | undefined, hasCuts: boolean, t: (
 function PaymentDocumentsPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const canOpenPaymentDocuments = user?.cuentaDeCobroEnabled === true;
+  // Who is paid outside payroll only manages their data: they sign each cuenta de cobro from its link.
+  const isInPayroll = user?.cuentaDeCobroEnabled === true;
+  const canOpenPaymentDocuments = isInPayroll || user?.isPayee === true;
   const { response, isLoading, error, reFetch } = usePromise(
     () => DansshipAPI.instructorPayments.listPaymentDocuments(),
     canOpenPaymentDocuments,
@@ -321,7 +323,10 @@ function PaymentDocumentsPage() {
 
   return (
     <Section navbarPadding className='grid gap-8 pb-8'>
-      <SectionHeading title={t('profile:paymentDocuments.title')} subtitle={t('profile:paymentDocuments.subtitle')} />
+      <SectionHeading
+        title={t('profile:paymentDocuments.title')}
+        subtitle={t(`profile:paymentDocuments.${isInPayroll ? 'subtitle' : 'payeeSubtitle'}`)}
+      />
 
       {isLoading && !list ? (
         <div className='grid place-content-center py-12'>
@@ -337,6 +342,7 @@ function PaymentDocumentsPage() {
             {profile ? (
               <PaymentDocumentFiles
                 profile={profile}
+                hasSignature={isInPayroll}
                 isUploading={isUploading}
                 isOpeningFile={isOpeningFile}
                 onUpload={(kind, file) => void handleUpload(kind, file)}
@@ -407,28 +413,30 @@ function PaymentDocumentsPage() {
             onView={request => void handleOpenProof(request)}
           />
 
-          <section className='grid min-w-0 gap-4'>
-            <h3 className='text-lg font-semibold'>{t('profile:paymentDocuments.cuentasTitle')}</h3>
-            {!list?.months.length ? (
-              <p className='py-8 text-center text-sm text-muted-foreground'>
-                {t('profile:paymentDocuments.emptyMonths')}
-              </p>
-            ) : (
-              <PaymentMonthsList
-                months={list.months}
-                isGenerating={isGenerating}
-                isConfirming={isConfirming}
-                isOpeningDocument={isOpeningDocument}
-                onGenerate={month => void handleGenerate(month)}
-                onConfirm={setConfirmTargetId}
-                onDispute={documentId => {
-                  setDisputeTargetId(documentId);
-                  setDisputeReason('');
-                }}
-                onDownload={documentId => void handleOpenDocument(documentId)}
-              />
-            )}
-          </section>
+          {isInPayroll ? (
+            <section className='grid min-w-0 gap-4'>
+              <h3 className='text-lg font-semibold'>{t('profile:paymentDocuments.cuentasTitle')}</h3>
+              {!list?.months.length ? (
+                <p className='py-8 text-center text-sm text-muted-foreground'>
+                  {t('profile:paymentDocuments.emptyMonths')}
+                </p>
+              ) : (
+                <PaymentMonthsList
+                  months={list.months}
+                  isGenerating={isGenerating}
+                  isConfirming={isConfirming}
+                  isOpeningDocument={isOpeningDocument}
+                  onGenerate={month => void handleGenerate(month)}
+                  onConfirm={setConfirmTargetId}
+                  onDispute={documentId => {
+                    setDisputeTargetId(documentId);
+                    setDisputeReason('');
+                  }}
+                  onDownload={documentId => void handleOpenDocument(documentId)}
+                />
+              )}
+            </section>
+          ) : null}
         </>
       )}
 

@@ -39,6 +39,7 @@ const MATEO = {
   has_rut: false,
   has_bank_certificate: false,
   is_editable: true,
+  account_change_id: null as string | null,
 };
 const EXPENSE = {
   kind: 'expense',
@@ -81,6 +82,7 @@ const DETAIL = {
   remaining: 60000,
   void_reason: null,
   payments: [PAYMENT],
+  cuenta: null as object | null,
 };
 
 const api = DansshipAPI.expensesAdmin;
@@ -192,7 +194,19 @@ describe('RegisterExpenseDialog', () => {
     type('Valor', '100000');
   };
 
+  it('needs the document of who gets the link', async () => {
+    vi.spyOn(api, 'searchPayees').mockResolvedValue(ok([{ ...MATEO, document_number: null }]));
+    await open();
+    expect(screen.getByText(/Faltan su documento o su cuenta/)).toBeTruthy();
+    expect(button('Registrar').disabled).toBe(true);
+    await choose('Cuenta de cobro', 'Subir una ya firmada');
+    expect(button('Registrar').disabled).toBe(false);
+  });
+
   it('registers what is still owed', async () => {
+    const createLink = vi
+      .spyOn(api, 'createCuentaLink')
+      .mockResolvedValue(ok({ url: null, sent_to: 'mateo@example.com', expires_at: '2027-01-27T15:00:00Z' }));
     const register = vi.spyOn(api, 'register').mockResolvedValue(ok({ id: 'exp-1' }));
 
     await open();
@@ -206,6 +220,8 @@ describe('RegisterExpenseDialog', () => {
       due_on: '2027-02-01',
       payment: undefined,
     });
+    // By default the person gets the link to sign.
+    await waitFor(() => expect(createLink).toHaveBeenCalledWith('exp-1', true));
   });
 
   it('asks for the receipt of what was already paid and keeps its keys when it is sent again', async () => {
@@ -304,8 +320,46 @@ describe('ExpenseDetailDialog', () => {
     const dialog = await open();
 
     expect(await within(dialog).findByText('Bancolombia · Ahorros · 123')).toBeTruthy();
-    attach('Cuenta de cobro firmada');
+    attach('O sube una ya firmada');
     await waitFor(() => expect(save).toHaveBeenCalledWith('exp-1', 'file-key'));
+  });
+
+  it('copies a new link and shows it', async () => {
+    const url = 'https://dansship.com/cuenta-de-cobro#secreto';
+    const createLink = vi.spyOn(api, 'createCuentaLink').mockResolvedValue(ok({ url, sent_to: null, expires_at: '' }));
+
+    await open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Copiar enlace nuevo' }));
+    expect(((await screen.findByLabelText('Enlace de la cuenta de cobro')) as HTMLInputElement).value).toBe(url);
+    expect(createLink).toHaveBeenCalledWith('exp-1', false);
+  });
+
+  it('shows why the person disagreed and what was signed', async () => {
+    const cuenta = { id: 'c-1', expires_at: '2027-01-27T15:00:00Z', closed_at: null };
+    const get = vi.spyOn(api, 'get');
+
+    get.mockResolvedValue(ok({ ...DETAIL, cuenta: { ...cuenta, state: 'disagreed', disagree_reason: 'No es' } }));
+    await open();
+    expect(await screen.findByText('En desacuerdo')).toBeTruthy();
+    expect(screen.getByText('No es')).toBeTruthy();
+    cleanup();
+
+    get.mockResolvedValue(
+      ok({ ...DETAIL, missing_support: false, cuenta: { ...cuenta, state: 'signed', disagree_reason: null } }),
+    );
+    await open();
+    expect(await screen.findByRole('button', { name: 'Ver cuenta de cobro' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Enviar enlace/ })).toBeNull();
+  });
+
+  it('pays nothing until a changed account is confirmed', async () => {
+    const confirm = vi.spyOn(api, 'confirmAccountChange').mockResolvedValue(ok(null));
+
+    vi.spyOn(api, 'get').mockResolvedValue(ok({ ...DETAIL, payee: { ...MATEO, account_change_id: 'change-1' } }));
+    await open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Ya la confirmé con la persona' }));
+    expect(screen.queryByRole('button', { name: 'Registrar egreso' })).toBeNull();
+    await waitFor(() => expect(confirm).toHaveBeenCalledWith('change-1'));
   });
 
   it('reimburses who paid, always the same amount', async () => {

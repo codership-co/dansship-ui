@@ -7,6 +7,7 @@ import { DansshipAPIError, type PresignedUrlResponse } from '@core/api';
 
 import type {
   CompanyPayeeInput,
+  CuentaLink,
   ExpenseDetail,
   ExpenseOptions,
   ExpensePage,
@@ -160,6 +161,26 @@ export class ExpensesAdminAPI {
       method: 'PUT',
       data: { file_key: fileKey },
     });
+  }
+
+  /** A new link to sign the cuenta de cobro; the previous one stops working. */
+  async createCuentaLink(id: string, sendEmail: boolean) {
+    return this.httpClient.callNoError<CuentaLink, { send_email: boolean }>({
+      path: `${BASE}/expenses/${id}/cuenta-link`,
+      method: 'POST',
+      data: { send_email: sendEmail },
+    });
+  }
+
+  async confirmAccountChange(changeId: string) {
+    return this.httpClient.callNoError<void>({
+      path: `${BASE}/payees/account-changes/${changeId}/confirm`,
+      method: 'POST',
+    });
+  }
+
+  async getRutUrl(userId: string) {
+    return this.httpClient.callNoError<ViewUrl>({ path: `${BASE}/payees/people/${userId}/files/rut`, method: 'GET' });
   }
 
   async voidExpense(id: string, reason: string) {

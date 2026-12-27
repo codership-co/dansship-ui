@@ -5,6 +5,8 @@ import { toast } from 'sonner';
 
 import { TextPromptDialog, useInvoicingDates } from '../admin-invoicing';
 
+import { AccountChangeNotice } from './account-change-notice';
+import { CuentaCard } from './cuenta-card';
 import { expenseErrorMessage } from './expense-errors';
 import { ExpenseFileField } from './expense-file-field';
 import { ExpenseStateBadge } from './expense-state-badge';
@@ -146,18 +148,29 @@ export function ExpenseDetailDialog({ expenseId, options, onClose, onChanged }: 
           )}
         </dl>
 
-        {isLive ? (
+        {isLive && isOwed ? <AccountChangeNotice payee={expense.payee} onConfirmed={refresh} /> : null}
+
+        {isLive && expense.payee.kind === 'person' ? (
+          <CuentaCard
+            expense={expense}
+            isUploading={isUploading}
+            onUpload={file => void attachSupport(file)}
+            onViewSupport={() => void open(DansshipAPI.expensesAdmin.getSupportUrl(expense.id))}
+            onViewRut={() => void open(DansshipAPI.expensesAdmin.getRutUrl(expense.payee.id))}
+            onChanged={refresh}
+          />
+        ) : isLive ? (
           <section className='grid gap-2 rounded-md border border-border p-4'>
             {expense.missing_support ? (
               <ExpenseFileField
-                label={t(`payments:admin.expenses.support.${expense.payee.kind}`)}
+                label={t('payments:admin.expenses.support.company')}
                 value={null}
                 onChange={file => void attachSupport(file)}
                 disabled={isUploading}
               />
             ) : (
               <div className='flex flex-wrap items-center justify-between gap-2'>
-                <span className='font-semibold'>{t(`payments:admin.expenses.support.${expense.payee.kind}`)}</span>
+                <span className='font-semibold'>{t('payments:admin.expenses.support.company')}</span>
                 <Button
                   color='primary'
                   variant='outlined'
@@ -260,7 +273,7 @@ export function ExpenseDetailDialog({ expenseId, options, onClose, onChanged }: 
               {t('payments:admin.expenses.void.title')}
             </Button>
           ) : null}
-          {isLive && isOwed ? (
+          {isLive && isOwed && !expense.payee.account_change_id ? (
             <Button color='primary' variant='solid' type='button' onClick={() => setAction({ type: 'pay' })}>
               {t('payments:admin.expenses.payment.title')}
             </Button>

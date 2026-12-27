@@ -29,6 +29,7 @@ export interface AuthUser {
   has_google?: boolean;
   must_change_password?: boolean;
   cuenta_de_cobro_enabled?: boolean | null;
+  is_payee?: boolean;
   profile_completion_percent?: number;
   referral_code?: string | null;
   is_managed?: boolean;
@@ -94,6 +95,8 @@ export interface User {
   hasGoogle?: boolean;
   mustChangePassword?: boolean;
   cuentaDeCobroEnabled?: boolean | null;
+  /** Dansship has an expense in their name (ADR-089). */
+  isPayee?: boolean;
   profileCompletionPercent?: number;
   referralCode?: string | null;
   isManaged?: boolean;
