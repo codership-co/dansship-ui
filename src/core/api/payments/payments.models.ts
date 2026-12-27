@@ -1,4 +1,5 @@
 import type { BillablePayment, BillingStatus } from '../electronic-invoices/electronic-invoices.models';
+import type { IncomeChannel } from '../finance/finance.models';
 import type { AdminGiftDelivery } from '../gifts/gifts.models';
 import type { RentalSeriesSchedule } from '../studio-rental/studio-rental.models';
 
@@ -26,6 +27,7 @@ export type PurchaseType =
   | 'private_class'
   | 'studio_rental'
   | 'class_recovery'
+  | 'other_income'
   | (string & {});
 
 export enum PaymentProofContentType {
@@ -107,7 +109,8 @@ export interface PaymentEntityReference {
 
 export interface PaymentIntent {
   id: string;
-  user_id: string;
+  /** Null only for an other income of someone without an account. */
+  user_id: string | null;
   amount: number;
   wallet_amount_applied?: number;
   currency: string;
@@ -175,18 +178,57 @@ export interface ProofViewUrlResponse {
   expires_in: number;
 }
 
+export interface AdminPaymentPerson {
+  full_name: string;
+  document_type: string | null;
+  document_number: string | null;
+}
+
+/** What an other income (money received outside the app) adds to its payment. */
+export interface OtherIncomeInfo {
+  income_type_name: string;
+  description: string;
+  channel: IncomeChannel;
+  bold_reference: string | null;
+  missing_support: boolean;
+  registered_by: string | null;
+  void_reason: string | null;
+}
+
 export interface AdminPaymentItem extends PaymentIntent {
-  person: { full_name: string; document_type: string | null; document_number: string | null };
+  kind: 'payment';
+  person: AdminPaymentPerson;
+  other_income?: OtherIncomeInfo | null;
   /** Approval time of approved payments; creation time of the others. */
   effective_at: string;
   /** Only for approved payments, and with `manage:electronic_invoice`. */
   billing: BillablePayment | null;
 }
 
+/** Event money returned outside the app. Read-only: it is marked in the event. */
+export interface OutsideRefundItem {
+  kind: 'outside_refund';
+  /** The event signup. */
+  id: string;
+  user_id: string | null;
+  event_id: string;
+  event_name: string;
+  person: AdminPaymentPerson;
+  email: string | null;
+  /** Negative. */
+  amount: number;
+  effective_at: string;
+}
+
+export type AdminPaymentRow = AdminPaymentItem | OutsideRefundItem;
+
+/** A purchase type, or one of the two rows that are not a type of purchase. */
+export type AdminPaymentType = PurchaseType | 'outside_refund' | 'collaboration';
+
 export interface AdminPaymentsQuery {
   q?: string;
   status?: PaymentStatus;
-  purchase_type?: PurchaseType;
+  purchase_type?: AdminPaymentType;
   billing_status?: BillingStatus;
   user_id?: string;
   /** YYYY-MM */
@@ -194,7 +236,7 @@ export interface AdminPaymentsQuery {
 }
 
 export interface AdminPaymentsPage {
-  items: Array<AdminPaymentItem>;
+  items: Array<AdminPaymentRow>;
   total: number;
   page: number;
   page_size: number;
@@ -203,6 +245,8 @@ export interface AdminPaymentsPage {
     review_amount: number;
     pending_invoice_count: number | null;
     pending_invoice_amount: number | null;
+    /** Null without `manage:finance` and for events in collaboration. */
+    income: number | null;
   };
 }
 

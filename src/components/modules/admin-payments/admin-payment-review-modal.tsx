@@ -223,13 +223,17 @@ export function AdminPaymentReviewModal({
                 </p>
                 <p>
                   <span className='font-medium'>{t('payments:userLabel')}:</span>{' '}
-                  <Link
-                    to={PageURLS.admin.userDetails(current.user_id)}
-                    viewTransition
-                    className='text-primary underline'
-                  >
-                    {userEmail}
-                  </Link>
+                  {current.user_id ? (
+                    <Link
+                      to={PageURLS.admin.userDetails(current.user_id)}
+                      viewTransition
+                      className='text-primary underline'
+                    >
+                      {userEmail}
+                    </Link>
+                  ) : (
+                    userEmail
+                  )}
                 </p>
                 <p className='flex items-center gap-2'>
                   <span className='font-medium'>{t('common:status')}:</span>{' '}

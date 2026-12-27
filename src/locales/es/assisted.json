@@ -385,7 +385,8 @@
       "help": {
         "event": "La inscripción quedará en esa cuenta. Confirma que es la persona antes de seguir.",
         "companion": "El acompañante quedará en esa cuenta. Confirma que es la persona antes de seguir.",
-        "class": "La clase quedará en esa cuenta. Confirma que es la persona antes de seguir."
+        "class": "La clase quedará en esa cuenta. Confirma que es la persona antes de seguir.",
+        "income": "El ingreso quedará en esa cuenta. Confirma que es la persona antes de seguir."
       },
       "use": "Usar esa cuenta"
     },

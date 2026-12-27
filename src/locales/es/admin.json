@@ -737,7 +737,8 @@
     },
     "exclusionKinds": {
       "collaboration": "Taller en colaboración",
-      "zero_amount": "Pago en $0"
+      "zero_amount": "Pago en $0",
+      "not_a_sale": "No es una venta"
     },
     "purchaseTypes": {
       "plan": "Plan",
@@ -745,7 +746,8 @@
       "event_installment": "Cuota de evento",
       "merch": "Merch",
       "studio_rental": "Alquiler de estudio",
-      "class_recovery": "Recuperación de clases"
+      "class_recovery": "Recuperación de clases",
+      "other_income": "Otro ingreso"
     },
     "filters": {
       "person": "Persona",

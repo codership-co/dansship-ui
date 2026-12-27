@@ -18,7 +18,10 @@ import { buildMonthKeys, formatMonthLabel, parseMonthKey } from '../admin-payrol
 import { Tile } from '../admin-payroll/payroll-summary';
 
 import { AdminPaymentReviewModal } from './admin-payment-review-modal';
-import { PURCHASE_TYPE_OPTIONS, STATUS_OPTIONS } from './payment-filter-options';
+import { incomeErrorMessage } from './income-errors';
+import { MoneyRowDialog } from './money-row-dialog';
+import { adminPaymentTypeOptions, COLLABORATION_TYPE, STATUS_OPTIONS } from './payment-filter-options';
+import { RegisterIncomeDialog } from './register-income-dialog';
 
 import { SectionEmpty } from '@components/containers';
 import { SpinnerLoader } from '@components/loaders';
@@ -29,16 +32,17 @@ import { usePermissions } from '@contexts';
 import {
   DansshipAPI,
   PaymentStatus,
-  type AdminPaymentItem,
   type AdminPaymentReviewPayload,
+  type AdminPaymentRow,
+  type AdminPaymentType,
   type BillablePayment,
   type BillingStatus,
   type PaymentIntent,
-  type PurchaseType,
 } from '@core/api';
 import { PageURLS } from '@core/constants';
 import { PERMISSION } from '@core/permissions';
 import {
+  cn,
   formatPrice,
   paymentMethodLabelKey,
   paymentPurchaseLabel,
@@ -51,34 +55,59 @@ const PAGE_SIZE = 20;
 const ALL = 'all';
 const BILLING_STATUSES: Array<BillingStatus> = ['pending', 'invoiced', 'excluded'];
 
-function Person({ item, withDocument }: { item: AdminPaymentItem; withDocument: boolean }) {
+function Person({ item, withDocument }: { item: AdminPaymentRow; withDocument: boolean }) {
   const { t } = useTranslation();
   const { full_name, document_type, document_number } = item.person;
 
   return (
     <div className='grid gap-0.5'>
-      <Link to={PageURLS.admin.userDetails(item.user_id)} viewTransition className='text-primary underline'>
-        {full_name}
-      </Link>
+      {item.user_id ? (
+        <Link to={PageURLS.admin.userDetails(item.user_id)} viewTransition className='text-primary underline'>
+          {full_name}
+        </Link>
+      ) : (
+        <span>{full_name}</span>
+      )}
       <span className='text-sm text-muted-foreground'>
-        {!withDocument
-          ? item.user?.human_identifier
-          : document_number
-            ? `${document_type ?? ''} ${document_number}`.trim()
-            : t('admin:invoicing.noDocument')}
+        {!item.user_id
+          ? t('payments:admin.income.noAccount')
+          : !withDocument
+            ? item.kind === 'outside_refund'
+              ? item.email
+              : item.user?.human_identifier
+            : document_number
+              ? `${document_type ?? ''} ${document_number}`.trim()
+              : t('admin:invoicing.noDocument')}
       </span>
     </div>
   );
 }
 
-function Purchase({ item }: { item: AdminPaymentItem }) {
+function Purchase({ item }: { item: AdminPaymentRow }) {
   const { t } = useTranslation();
+
+  if (item.kind === 'outside_refund') {
+    return (
+      <div className='grid gap-0.5'>
+        <span>{item.event_name}</span>
+        <span className='text-sm text-muted-foreground'>{t('payments:purchaseType.outside_refund')}</span>
+      </div>
+    );
+  }
+
+  const { other_income: income } = item;
+  const type = t(purchaseTypeLabelKey(item.purchase_type), { defaultValue: purchaseTypeLabel(item.purchase_type) });
 
   return (
     <div className='grid gap-0.5'>
-      <span>{item.billing?.concept ?? paymentPurchaseLabel(item)}</span>
+      <span>{income?.description ?? item.billing?.concept ?? paymentPurchaseLabel(item)}</span>
       <span className='flex flex-wrap items-center gap-2 text-sm text-muted-foreground'>
-        {t(purchaseTypeLabelKey(item.purchase_type), { defaultValue: purchaseTypeLabel(item.purchase_type) })}
+        {income ? `${type} · ${income.income_type_name}` : type}
+        {income?.missing_support ? (
+          <Badge variant='outlineTertiary' size='small'>
+            {t('payments:admin.income.missingSupport')}
+          </Badge>
+        ) : null}
         {item.is_gift ? (
           <Badge variant='outlineTertiary' size='small'>
             {t('payments:admin.giftBadge')}
@@ -94,12 +123,43 @@ function Purchase({ item }: { item: AdminPaymentItem }) {
   );
 }
 
-/** Payments with their review and invoicing state. Invoicing needs its own permission. */
+function Method({ item }: { item: AdminPaymentRow }) {
+  const { t } = useTranslation();
+
+  if (item.kind === 'outside_refund') return t('payments:admin.income.outsideApp');
+
+  return item.other_income
+    ? t(`payments:admin.income.channel.${item.other_income.channel}`)
+    : t(paymentMethodLabelKey(item.payment_method_type));
+}
+
+function Status({ item }: { item: AdminPaymentRow }) {
+  const { t } = useTranslation();
+
+  if (item.kind === 'outside_refund') return <Badge variant='secondary'>{t('payments:admin.income.returned')}</Badge>;
+
+  if (item.other_income && item.status === PaymentStatus.CANCELLED) {
+    return <Badge variant='destructive'>{t('payments:admin.income.voided')}</Badge>;
+  }
+
+  return <PaymentStatusBadge status={item.status} />;
+}
+
+// One signup may have two outside refunds, each on its own day.
+const rowKey = (item: AdminPaymentRow) => `${item.id}-${item.effective_at}`;
+
+const billingOf = (item: AdminPaymentRow) => (item.kind === 'outside_refund' ? null : item.billing);
+
+/**
+ * Payments with their review and invoicing state, other income and outside refunds.
+ * Invoicing and finance need their own permissions.
+ */
 export function AdminPaymentsPanel() {
   const { t } = useTranslation();
   const locale = useDateLocale();
   const dates = useInvoicingDates();
   const canInvoice = usePermissions({ andPermissions: [PERMISSION.ELECTRONIC_INVOICE_MANAGE] });
+  const canManageFinance = usePermissions({ andPermissions: [PERMISSION.FINANCE_MANAGE] });
   const [q, setQ] = useState('');
   const [status, setStatus] = useState<string>(ALL);
   const [billingStatus, setBillingStatus] = useState<string>(ALL);
@@ -109,6 +169,11 @@ export function AdminPaymentsPanel() {
   const [selected, setSelected] = useState<{ intent: PaymentIntent; billing: BillablePayment | null } | null>(null);
   const [toRegister, setToRegister] = useState<BillablePayment | null>(null);
   const [toExclude, setToExclude] = useState<BillablePayment | null>(null);
+  const [moneyRow, setMoneyRow] = useState<AdminPaymentRow | null>(null);
+  const [toVoid, setToVoid] = useState<AdminPaymentRow | null>(null);
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const isCollaboration = type === COLLABORATION_TYPE;
   // A row the admin already opened wins over a linked payment that loads later.
   const { clearLinkedPayment } = useLinkedPaymentReview(payment =>
     setSelected(current => current ?? { intent: payment, billing: payment.billing ?? null }),
@@ -120,7 +185,7 @@ export function AdminPaymentsPanel() {
         {
           q: q.trim() || undefined,
           status: status === ALL ? undefined : (status as PaymentStatus),
-          purchase_type: type === ALL ? undefined : (type as PurchaseType),
+          purchase_type: type === ALL ? undefined : (type as AdminPaymentType),
           billing_status: billingStatus === ALL ? undefined : (billingStatus as BillingStatus),
           month: month === ALL ? undefined : month,
         },
@@ -197,31 +262,138 @@ export function AdminPaymentsPanel() {
     void reFetch();
   };
 
-  const open = (item: AdminPaymentItem) => setSelected({ intent: item, billing: item.billing });
-  const openLabel = (item: AdminPaymentItem) =>
-    item.status === PaymentStatus.PENDING_MANUAL_REVIEW ? t('payments:admin.review') : t('payments:admin.view');
+  const voidIncome = async (values: Record<string, string>) => {
+    if (!toVoid) return;
+
+    const result = await DansshipAPI.financeAdmin.voidOtherIncome(toVoid.id, values.reason);
+
+    if (!result.ok) {
+      toast.error(incomeErrorMessage(t, result.error));
+
+      return;
+    }
+
+    toast.success(t('payments:admin.income.void.success'));
+    setToVoid(null);
+    void reFetch();
+  };
+
+  const download = async () => {
+    setIsDownloading(true);
+
+    try {
+      await DansshipAPI.financeAdmin.downloadIncome({
+        q: q.trim() || undefined,
+        purchase_type: type === ALL ? undefined : type,
+        month: month === ALL ? undefined : month,
+      });
+    } catch {
+      toast.error(t('payments:admin.income.downloadFailed'));
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
+  const changeType = (value: string) => {
+    // The money of a collaborator is never invoiced: its filter is hidden.
+    if (value === COLLABORATION_TYPE) setBillingStatus(ALL);
+
+    filterBy(setType)(value);
+  };
+
+  const open = (item: AdminPaymentRow) =>
+    item.kind === 'outside_refund' || item.other_income
+      ? setMoneyRow(item)
+      : setSelected({ intent: item, billing: item.billing });
+  const openLabel = (item: AdminPaymentRow) =>
+    item.kind !== 'outside_refund' && item.status === PaymentStatus.PENDING_MANUAL_REVIEW
+      ? t('payments:admin.review')
+      : t('payments:admin.view');
   const all = { value: ALL, label: t('admin:invoicing.filters.all') };
   const summary = data?.summary;
   const billing = canInvoice ? selected?.billing : null;
+  const moneyBilling = canInvoice && moneyRow ? billingOf(moneyRow) : null;
+  const canVoid =
+    moneyRow?.kind === 'payment' &&
+    moneyRow.status === PaymentStatus.APPROVED &&
+    moneyRow.billing?.billing_status !== 'invoiced';
+  const monthLabel = (value: string) => {
+    const parsed = parseMonthKey(value);
+
+    return formatMonthLabel(parsed.year, parsed.month, locale);
+  };
+  const billingSection = (payment: BillablePayment, close: () => void) => (
+    <PaymentBillingSection
+      billing={payment}
+      onRegister={() => {
+        close();
+        setToRegister(payment);
+      }}
+      onExclude={() => {
+        close();
+        setToExclude(payment);
+      }}
+      onInclude={() => {
+        close();
+        void include(payment);
+      }}
+    />
+  );
 
   return (
     <div className='@container grid gap-4'>
-      <div className='grid gap-3 @3xl:grid-cols-2'>
-        <Tile
-          label={t('payments:admin.summary.review')}
-          value={summary ? t('admin:invoicing.paymentsCount', { count: summary.review_count }) : '—'}
-          detail={summary ? formatPrice(summary.review_amount, 'COP') : undefined}
-        />
-        {canInvoice ? (
+      {isCollaboration ? (
+        <p role='status' className='m-0 rounded-md border border-warning bg-warning/10 px-4 py-3 text-sm'>
+          {t('payments:admin.income.collaborationNotice')}
+        </p>
+      ) : (
+        <div className={cn('grid gap-3 @3xl:grid-cols-2', canInvoice && canManageFinance && '@4xl:grid-cols-3')}>
           <Tile
-            label={t('admin:invoicing.summary.pending')}
-            value={summary ? formatPrice(summary.pending_invoice_amount ?? 0, 'COP') : '—'}
-            detail={
-              summary ? t('admin:invoicing.paymentsCount', { count: summary.pending_invoice_count ?? 0 }) : undefined
-            }
+            label={t('payments:admin.summary.review')}
+            value={summary ? t('admin:invoicing.paymentsCount', { count: summary.review_count }) : '—'}
+            detail={summary ? formatPrice(summary.review_amount, 'COP') : undefined}
           />
-        ) : null}
-      </div>
+          {canInvoice ? (
+            <Tile
+              label={t('admin:invoicing.summary.pending')}
+              value={summary ? formatPrice(summary.pending_invoice_amount ?? 0, 'COP') : '—'}
+              detail={
+                summary ? t('admin:invoicing.paymentsCount', { count: summary.pending_invoice_count ?? 0 }) : undefined
+              }
+            />
+          ) : null}
+          {canManageFinance ? (
+            <Tile
+              label={
+                month === ALL
+                  ? t('payments:admin.income.summary')
+                  : t('payments:admin.income.summaryMonth', { month: monthLabel(month) })
+              }
+              value={summary ? formatPrice(summary.income ?? 0, 'COP') : '—'}
+            >
+              <Button
+                color='primary'
+                variant='outlined'
+                size='small'
+                type='button'
+                className='mt-2 justify-self-start self-start'
+                disabled={isDownloading || !summary}
+                onClick={() => void download()}
+              >
+                {t('payments:admin.income.download')}
+              </Button>
+            </Tile>
+          ) : null}
+        </div>
+      )}
+
+      {canManageFinance ? (
+        <div className='flex justify-end'>
+          <Button color='primary' variant='solid' type='button' onClick={() => setIsRegistering(true)}>
+            {t('payments:admin.income.register')}
+          </Button>
+        </div>
+      ) : null}
 
       <ListFilters
         searchId='payments-search'
@@ -237,7 +409,7 @@ export function AdminPaymentsPanel() {
             options: STATUS_OPTIONS.map(option => ({ value: option.value, label: t(option.labelKey) })),
             onChange: filterBy(setStatus),
           },
-          ...(canInvoice
+          ...(canInvoice && !isCollaboration
             ? [
                 {
                   name: 'billing',
@@ -255,8 +427,11 @@ export function AdminPaymentsPanel() {
             name: 'type',
             label: t('payments:admin.filter.type'),
             value: type,
-            options: PURCHASE_TYPE_OPTIONS.map(option => ({ value: option.value, label: t(option.labelKey) })),
-            onChange: filterBy(setType),
+            options: adminPaymentTypeOptions(canManageFinance).map(option => ({
+              value: option.value,
+              label: t(option.labelKey),
+            })),
+            onChange: changeType,
           },
           {
             name: 'month',
@@ -267,11 +442,7 @@ export function AdminPaymentsPanel() {
               ...buildMonthKeys()
                 // Nothing is paid in a future month.
                 .slice(1)
-                .map(value => {
-                  const parsed = parseMonthKey(value);
-
-                  return { value, label: formatMonthLabel(parsed.year, parsed.month, locale) };
-                }),
+                .map(value => ({ value, label: monthLabel(value) })),
             ],
             onChange: filterBy(setMonth),
           },
@@ -308,7 +479,7 @@ export function AdminPaymentsPanel() {
               </TableHeader>
               <TableBody>
                 {items.map(item => (
-                  <TableRow key={item.id}>
+                  <TableRow key={rowKey(item)}>
                     <TableCell>
                       <Person item={item} withDocument={canInvoice} />
                     </TableCell>
@@ -316,13 +487,15 @@ export function AdminPaymentsPanel() {
                       <Purchase item={item} />
                     </TableCell>
                     <TableCell>{dates.instant(item.effective_at)}</TableCell>
-                    <TableCell>{t(paymentMethodLabelKey(item.payment_method_type))}</TableCell>
-                    <TableCell>{formatPrice(item.amount, item.currency)}</TableCell>
                     <TableCell>
-                      <PaymentStatusBadge status={item.status} />
+                      <Method item={item} />
+                    </TableCell>
+                    <TableCell>{formatPrice(item.amount, 'COP')}</TableCell>
+                    <TableCell>
+                      <Status item={item} />
                     </TableCell>
                     {canInvoice ? (
-                      <TableCell>{item.billing ? <BillingStatusBadge billing={item.billing} /> : '—'}</TableCell>
+                      <TableCell>{billingOf(item) ? <BillingStatusBadge billing={billingOf(item)!} /> : '—'}</TableCell>
                     ) : null}
                     <TableCell>
                       <Button color='primary' variant='outlined' size='small' type='button' onClick={() => open(item)}>
@@ -337,18 +510,18 @@ export function AdminPaymentsPanel() {
 
           <div className='grid gap-3 @4xl:hidden'>
             {items.map(item => (
-              <Card key={item.id} className='gap-3 border-border bg-background-paper p-4'>
+              <Card key={rowKey(item)} className='gap-3 border-border bg-background-paper p-4'>
                 <div className='flex items-start justify-between gap-3'>
                   <Person item={item} withDocument={canInvoice} />
-                  <span className='font-semibold'>{formatPrice(item.amount, item.currency)}</span>
+                  <span className='font-semibold'>{formatPrice(item.amount, 'COP')}</span>
                 </div>
                 <div className='flex items-end justify-between gap-3 text-sm'>
                   <Purchase item={item} />
                   <span className='text-muted-foreground'>{dates.instant(item.effective_at)}</span>
                 </div>
                 <div className='flex flex-wrap items-start gap-2'>
-                  <PaymentStatusBadge status={item.status} />
-                  {canInvoice && item.billing ? <BillingStatusBadge billing={item.billing} /> : null}
+                  <Status item={item} />
+                  {canInvoice && billingOf(item) ? <BillingStatusBadge billing={billingOf(item)!} /> : null}
                 </div>
                 <Button color='primary' variant='outlined' size='small' type='button' onClick={() => open(item)}>
                   {openLabel(item)}
@@ -371,24 +544,50 @@ export function AdminPaymentsPanel() {
         isReviewing={isReviewing}
         onSynced={() => void reFetch()}
       >
-        {billing ? (
-          <PaymentBillingSection
-            billing={billing}
-            onRegister={() => {
-              closeDetail();
-              setToRegister(billing);
-            }}
-            onExclude={() => {
-              closeDetail();
-              setToExclude(billing);
-            }}
-            onInclude={() => {
-              closeDetail();
-              void include(billing);
-            }}
-          />
-        ) : null}
+        {billing ? billingSection(billing, closeDetail) : null}
       </AdminPaymentReviewModal>
+
+      {moneyRow ? (
+        <MoneyRowDialog
+          row={moneyRow}
+          onClose={() => setMoneyRow(null)}
+          onVoid={
+            canVoid && canManageFinance
+              ? () => {
+                  setMoneyRow(null);
+                  setToVoid(moneyRow);
+                }
+              : undefined
+          }
+        >
+          {moneyBilling ? billingSection(moneyBilling, () => setMoneyRow(null)) : null}
+        </MoneyRowDialog>
+      ) : null}
+
+      {isRegistering ? (
+        <RegisterIncomeDialog
+          onClose={() => setIsRegistering(false)}
+          onSaved={() => {
+            setIsRegistering(false);
+            void reFetch();
+          }}
+        />
+      ) : null}
+
+      {toVoid ? (
+        <TextPromptDialog
+          title={t('payments:admin.income.void.title')}
+          description={t('payments:admin.income.void.description', {
+            name: toVoid.person.full_name,
+            amount: formatPrice(toVoid.amount, 'COP'),
+          })}
+          fields={[{ name: 'reason', label: t('payments:admin.income.void.reason') }]}
+          confirmLabel={t('payments:admin.income.void.confirm')}
+          confirmColor='alert'
+          onClose={() => setToVoid(null)}
+          onConfirm={voidIncome}
+        />
+      ) : null}
 
       {toRegister ? (
         <RegisterInvoiceDialog

@@ -1,3 +1,4 @@
+import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Card } from '@components/ui';
@@ -12,17 +13,21 @@ export function Tile({
   value,
   detail,
   className,
+  children,
 }: {
   label: string;
   value: string;
   detail?: string;
   className?: string;
+  /** Actions under the value. */
+  children?: ReactNode;
 }) {
   return (
     <Card className={`gap-1 ${CARD} p-4 ${className ?? ''}`}>
       <span className='text-sm text-muted-foreground'>{label}</span>
       <span className='text-xl font-semibold text-primary'>{value}</span>
       {detail ? <span className='text-sm text-muted-foreground'>{detail}</span> : null}
+      {children}
     </Card>
   );
 }
