@@ -154,6 +154,132 @@ export interface RentalBooking {
   created_at: string;
 }
 
+/* ---- Admin (ADR-091) ---- */
+
+export type RentalStage =
+  'payment_pending' | 'payment_review' | 'balance_pending' | 'balance_overdue' | 'confirmed' | 'cancelled';
+
+/** When the balance is due. Only the general term cancels the rental by itself. */
+export type RentalBalanceTerm = 'general' | 'first_date' | 'last_date' | 'custom';
+
+export interface RentalPerson {
+  id: string;
+  full_name: string;
+  /** Null for minors under a guardian. */
+  email: string | null;
+}
+
+export interface AdminRental extends RentalBooking {
+  person: RentalPerson;
+  stage: RentalStage;
+  balance_term: RentalBalanceTerm;
+  can_edit_total: boolean;
+  can_register_cash: boolean;
+}
+
+export interface AdminRentalPage {
+  items: Array<AdminRental>;
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export interface AdminRentalsParams {
+  stage?: RentalStage;
+  page: number;
+  page_size: number;
+}
+
+/** Only what is sent changes. `dates` replaces every date, the same number as before. */
+export interface RentalEditPayload {
+  dates?: Array<RentalTimeRange>;
+  total_price?: string;
+  balance_term?: RentalBalanceTerm;
+  /** Only with the `custom` term. */
+  balance_due_date?: string;
+  always_for_person?: boolean;
+}
+
+export interface RentalPersonTerm {
+  person: RentalPerson;
+  balance_term: RentalBalanceTerm;
+}
+
+export interface RentalRate {
+  general_price: string;
+  general_bulk_price: string;
+  community_price: string;
+  community_bulk_price: string;
+  tax_type_id: string;
+  is_active: boolean;
+}
+
+export interface RentalCatalogItem {
+  resource_type: RoomResourceType;
+  quantity: number;
+  rate: RentalRate | null;
+}
+
+export interface RentalCatalogRoom {
+  id: string;
+  name: string;
+  rate: RentalRate | null;
+  items: Array<RentalCatalogItem>;
+}
+
+export interface RentalCatalogGroup {
+  id: string;
+  name: string;
+  description: string | null;
+  is_active: boolean;
+  rooms: Array<{ id: string; name: string }>;
+  rate: RentalRate | null;
+}
+
+export interface RentalCatalog {
+  rate_hours: number;
+  rooms: Array<RentalCatalogRoom>;
+  space_groups: Array<RentalCatalogGroup>;
+}
+
+/** One target: a room, an equipment type of a room (with its `quantity`) or a space group. */
+export interface RentalRatePayload extends RentalRate {
+  room_id?: string;
+  resource_type?: RoomResourceType;
+  space_group_id?: string;
+  quantity?: number;
+}
+
+export interface SpaceGroupPayload {
+  name: string;
+  description: string | null;
+  room_ids: Array<string>;
+  is_active: boolean;
+}
+
+export interface RentalSettings {
+  min_charged_hours: number;
+  bulk_min_dates: number;
+  first_payment_hours: number;
+  balance_due_days_before: number;
+  min_lead_hours: number;
+}
+
+export interface InternalUse extends RentalTimeRange {
+  id: string;
+  room_id: string;
+  room_name: string;
+  /** Null when it is for the academy. */
+  person: RentalPerson | null;
+  reason: string | null;
+}
+
+export interface InternalUsePayload extends RentalTimeRange {
+  room_id: string;
+  user_id?: string;
+  reason?: string;
+}
+
 export interface RentalSlot {
   id: string;
   room_id: string;
@@ -328,24 +454,8 @@ export interface RentalPaymentResult {
   balance_due_date?: string | null;
 }
 
-export interface AdminListRequestsPayload {
-  status?: RentalRequestStatus;
-}
-
-export interface AdminListSeriesPayload {
-  status?: RentalRequestStatus;
-}
-
 export interface ListAvailabilityBlocksParams {
   room_id: string;
-}
-
-export interface InternalReservedUseCreatePayload {
-  slots: Array<RentalSlotCreate>;
-}
-
-export interface AdminListInternalReservedUsesParams {
-  status?: RentalRequestStatus;
 }
 
 export interface RoomResourceOption {
@@ -356,24 +466,6 @@ export interface RoomResourceOption {
   hourly_rental_price: string;
   tax_type_id: string;
   is_active: boolean;
-}
-
-export interface CreateRoomResourcePayload {
-  resource_type: RoomResourceType;
-  label?: string | null;
-  hourly_rental_price: string;
-  tax_type_id: string;
-  is_active?: boolean;
-  position?: number | null;
-}
-
-export interface UpdateRoomResourcePayload {
-  resource_type?: RoomResourceType;
-  label?: string | null;
-  hourly_rental_price?: string;
-  tax_type_id?: string;
-  is_active?: boolean;
-  position?: number | null;
 }
 
 export interface StudioRentalRoomOption {

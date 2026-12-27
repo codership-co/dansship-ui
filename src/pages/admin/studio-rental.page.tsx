@@ -1,88 +1,57 @@
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 
 import { SectionHeading } from '@components/containers';
-import { AvailabilityBlocksPanel, InternalReservedUsePanel, RentalPricingPanel } from '@components/modules';
+import { AvailabilityPanel, InternalUsesPanel, PricesPanel, RentalsPanel } from '@components/modules';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@components/ui';
 import { FEATURE_FLAG, SecurityGuard } from '@contexts';
 import { PageURLS } from '@core/constants';
 import { AdminPermissions } from '@core/permissions';
 
-const TAB_VALUES = ['reserved-use', 'blocks', 'pricing'] as const;
-type StudioRentalTab = (typeof TAB_VALUES)[number];
-
-function isStudioRentalTab(value: string | null): value is StudioRentalTab {
-  return TAB_VALUES.includes((value ?? '') as StudioRentalTab);
-}
+const TABS = [
+  { value: 'rentals', label: 'rentals' },
+  { value: 'blocks', label: 'blocks' },
+  { value: 'pricing', label: 'pricing' },
+  { value: 'reserved-use', label: 'reservedUse' },
+];
 
 function AdminStudioRentalPage() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
+  const tab = TABS.find(({ value }) => value === searchParams.get('tab'))?.value ?? 'rentals';
 
-  const tabParam = searchParams.get('tab');
-  const activeTab: StudioRentalTab =
-    tabParam === 'rules' || tabParam === 'approval'
-      ? tabParam === 'rules'
-        ? 'blocks'
-        : 'pricing'
-      : isStudioRentalTab(tabParam)
-        ? tabParam
-        : 'pricing';
-
-  useEffect(() => {
-    if (tabParam === 'rules') {
-      const next = new URLSearchParams(searchParams);
-      next.set('tab', 'blocks');
-      setSearchParams(next, { replace: true });
-
-      return;
-    }
-
-    if (tabParam === 'approval' || !isStudioRentalTab(tabParam)) {
-      const next = new URLSearchParams(searchParams);
-      next.set('tab', 'pricing');
-      setSearchParams(next, { replace: true });
-    }
-  }, [searchParams, setSearchParams, tabParam]);
-
-  const setActiveTab = (tab: string) => {
-    if (!isStudioRentalTab(tab)) {
-      return;
-    }
-
+  const openTab = (value: string) => {
     const next = new URLSearchParams(searchParams);
-    next.set('tab', tab);
+    next.set('tab', value);
     setSearchParams(next, { replace: true });
   };
 
   return (
-    <div className='mx-auto max-w-7xl space-y-6 px-4 py-8 pt-20'>
-      <SectionHeading title={t('studioRental:admin.title')} subtitle={t('studioRental:admin.subtitle')} />
-
-      <Tabs value={activeTab} onValueChange={setActiveTab} className='w-full'>
-        <TabsList className='mb-4 max-w-full justify-start overflow-x-auto overflow-y-hidden bg-surface-container-low'>
-          <TabsTrigger value='pricing'>{t('studioRental:admin.tabs.pricing')}</TabsTrigger>
-          <TabsTrigger value='blocks'>{t('studioRental:admin.tabs.blocks')}</TabsTrigger>
-          <TabsTrigger value='reserved-use'>{t('studioRental:admin.tabs.reservedUse')}</TabsTrigger>
+    <div className='mx-auto max-w-7xl px-4 pt-28 pb-10'>
+      <SectionHeading
+        className='mb-6'
+        title={t('studioRental:admin.title')}
+        subtitle={t('studioRental:admin.subtitle')}
+      />
+      <Tabs value={tab} onValueChange={openTab} className='w-full'>
+        <TabsList className='mb-4 h-auto! max-w-full justify-start overflow-x-auto overflow-y-hidden'>
+          {TABS.map(({ value, label }) => (
+            <TabsTrigger key={value} value={value} className='min-h-11 flex-none px-3.5'>
+              {t(`studioRental:admin.tabs.${label}`)}
+            </TabsTrigger>
+          ))}
         </TabsList>
-
-        <TabsContent value='reserved-use' className='rounded-[calc(var(--radius)+4px)] bg-surface-container-low p-6'>
-          <InternalReservedUsePanel />
+        <TabsContent value='rentals'>
+          <RentalsPanel />
         </TabsContent>
-
-        <TabsContent
-          value='blocks'
-          className='space-y-4 rounded-[calc(var(--radius)+4px)] bg-surface-container-low p-6'
-        >
-          <AvailabilityBlocksPanel />
+        <TabsContent value='blocks'>
+          <AvailabilityPanel onSeePrices={() => openTab('pricing')} />
         </TabsContent>
-
-        <TabsContent
-          value='pricing'
-          className='space-y-4 rounded-[calc(var(--radius)+4px)] bg-surface-container-low p-6'
-        >
-          <RentalPricingPanel />
+        <TabsContent value='pricing'>
+          <PricesPanel />
+        </TabsContent>
+        <TabsContent value='reserved-use'>
+          <InternalUsesPanel />
         </TabsContent>
       </Tabs>
     </div>

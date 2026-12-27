@@ -738,7 +738,8 @@
     "exclusionKinds": {
       "collaboration": "Taller en colaboración",
       "zero_amount": "Pago en $0",
-      "not_a_sale": "No es una venta"
+      "not_a_sale": "No es una venta",
+      "cash": "Efectivo"
     },
     "purchaseTypes": {
       "plan": "Plan",

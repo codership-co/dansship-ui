@@ -115,3 +115,12 @@ export function isWeekly(days: Array<string>): boolean {
 export function rentalDays(dates: Array<RentalTimeRange>): Array<string> {
   return dates.map(date => toColombiaDateKey(date.start_time));
 }
+
+/** The Bogotá day and hours of a saved schedule. */
+export function toRentalDate({ start_time, end_time }: RentalTimeRange): RentalDate {
+  const day = toColombiaDateKey(start_time);
+  const midnight = new Date(`${day}T00:00:00${BOGOTA_OFFSET}`).getTime();
+  const hourOf = (value: string) => (new Date(value).getTime() - midnight) / HOUR_MS;
+
+  return { day, start: hourOf(start_time), end: hourOf(end_time) };
+}

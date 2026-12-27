@@ -1,3 +1,4 @@
-export * from './internal-reserved-use-panel';
-export * from './availability-blocks-panel';
-export * from './rental-pricing-panel';
+export { AvailabilityPanel } from './availability-panel';
+export { InternalUsesPanel } from './internal-uses-panel';
+export { PricesPanel } from './prices-panel';
+export { RentalsPanel } from './rentals-panel';

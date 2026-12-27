@@ -151,6 +151,7 @@ export enum DANSSHIP_ERROR_CODE {
   BENEFIT_WINDOW_TERMS_NOT_SUPPORTED = 'BENEFIT_WINDOW_TERMS_NOT_SUPPORTED', // RESOURCE_NOT_FOUND = The window is not a promotion |
 
   // Studio Rentals
+  PAYMENT_UNDER_REVIEW = 'PAYMENT_UNDER_REVIEW', // CONFLICT = A receipt was sent: review it before registering cash or cancelling the rental |
   STUDIO_RENTAL_REQUEST_NOT_FOUND = 'STUDIO_RENTAL_REQUEST_NOT_FOUND', // RESOURCE_NOT_FOUND = Studio rental request does not exist |
   STUDIO_RENTAL_INVALID_REQUEST = 'STUDIO_RENTAL_INVALID_REQUEST', // VALIDATION_ERROR = Studio rental request payload is invalid |
   STUDIO_RENTAL_LEAD_TIME_REQUIRED = 'STUDIO_RENTAL_LEAD_TIME_REQUIRED', // VALIDATION_ERROR = Rentals require at least 24h lead time |
@@ -159,12 +160,24 @@ export enum DANSSHIP_ERROR_CODE {
   STUDIO_RENTAL_OUTSIDE_AVAILABILITY = 'STUDIO_RENTAL_OUTSIDE_AVAILABILITY', // CONFLICT = Selected time is outside configured rental availability windows |
   STUDIO_RENTAL_PAYMENT_CONFLICT = 'STUDIO_RENTAL_PAYMENT_CONFLICT', // CONFLICT = Payment issue prevents rental confirmation |
   STUDIO_RENTAL_INVALID_STATE_TRANSITION = 'STUDIO_RENTAL_INVALID_STATE_TRANSITION', // CONFLICT = Rental state transition is invalid (e.g., cannot cancel after payment is submitted) |
+  STUDIO_RENTAL_INVALID_AVAILABILITY_BLOCK = 'STUDIO_RENTAL_INVALID_AVAILABILITY_BLOCK', // VALIDATION_ERROR = Weekly availability block is invalid |
+  STUDIO_RENTAL_AVAILABILITY_BLOCK_NOT_FOUND = 'STUDIO_RENTAL_AVAILABILITY_BLOCK_NOT_FOUND', // RESOURCE_NOT_FOUND = Weekly availability block does not exist |
   STUDIO_RENTAL_SPACE_NOT_FOUND = 'STUDIO_RENTAL_SPACE_NOT_FOUND', // RESOURCE_NOT_FOUND = Room or space group does not exist or is switched off |
   STUDIO_RENTAL_RATE_NOT_CONFIGURED = 'STUDIO_RENTAL_RATE_NOT_CONFIGURED', // CONFLICT = The space or equipment has no active rental price |
   STUDIO_RENTAL_MIXED_TAXES = 'STUDIO_RENTAL_MIXED_TAXES', // CONFLICT = The selected equipment types have different tax types |
   STUDIO_RENTAL_NOT_ENOUGH_UNITS = 'STUDIO_RENTAL_NOT_ENOUGH_UNITS', // VALIDATION_ERROR = More units than the room rents |
   STUDIO_RENTAL_INVALID_DATES = 'STUDIO_RENTAL_INVALID_DATES', // VALIDATION_ERROR = Two schedules on one day, or one not in whole hours |
   STUDIO_RENTAL_SPLIT_NOT_AVAILABLE = 'STUDIO_RENTAL_SPLIT_NOT_AVAILABLE', // VALIDATION_ERROR = Half payment asked when the balance would already be due |
+  STUDIO_RENTAL_INVALID_TAX_TYPE = 'STUDIO_RENTAL_INVALID_TAX_TYPE', // VALIDATION_ERROR = Rate: the tax type does not exist or is inactive |
+  STUDIO_RENTAL_INVALID_SPACE_GROUP = 'STUDIO_RENTAL_INVALID_SPACE_GROUP', // VALIDATION_ERROR = Space group: fewer than two different active rooms |
+  STUDIO_RENTAL_SPACE_GROUP_NAME_TAKEN = 'STUDIO_RENTAL_SPACE_GROUP_NAME_TAKEN', // CONFLICT = Another space group already has this name |
+  STUDIO_RENTAL_DATES_COUNT_CHANGED = 'STUDIO_RENTAL_DATES_COUNT_CHANGED', // VALIDATION_ERROR = An edit sent more or fewer dates than the rental has |
+  STUDIO_RENTAL_TOTAL_LOCKED = 'STUDIO_RENTAL_TOTAL_LOCKED', // CONFLICT = The total changes only while nothing is paid and no receipt was sent |
+  STUDIO_RENTAL_NO_BALANCE = 'STUDIO_RENTAL_NO_BALANCE', // CONFLICT = The rental has no balance to pay |
+  STUDIO_RENTAL_INVALID_DUE_DATE = 'STUDIO_RENTAL_INVALID_DUE_DATE', // VALIDATION_ERROR = The new due date of the balance is in the past |
+  STUDIO_RENTAL_NOTHING_TO_PAY = 'STUDIO_RENTAL_NOTHING_TO_PAY', // CONFLICT = Cash payment: the rental has no pending payment |
+  STUDIO_RENTAL_PAYMENT_CHANGED = 'STUDIO_RENTAL_PAYMENT_CHANGED', // CONFLICT = Cash payment: the rental now waits for another payment |
+  STUDIO_RENTAL_PERSON_NOT_FOUND = 'STUDIO_RENTAL_PERSON_NOT_FOUND', // RESOURCE_NOT_FOUND = The person does not exist or is inactive |
   INTERNAL_RESERVED_USE_INVALID_REQUEST = 'INTERNAL_RESERVED_USE_INVALID_REQUEST', // VALIDATION_ERROR = Internal reserved-use booking request is invalid |
   INTERNAL_RESERVED_USE_NOT_FOUND = 'INTERNAL_RESERVED_USE_NOT_FOUND', // RESOURCE_NOT_FOUND = Internal reserved-use booking does not exist |
 

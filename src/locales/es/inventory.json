@@ -51,6 +51,8 @@
     "roomTypeOptional": "Tipo de Sala (Opcional)",
     "selectRoomType": "Seleccionar tipo de sala",
     "noRoomType": "Sin tipo de sala",
+    "description": "Descripción (opcional)",
+    "descriptionPlaceholder": "La ven las personas al rentar",
     "photo": "Foto",
     "photoHint": "JPEG, PNG o WebP. Se publica en el CDN de Dansship.",
     "imageUploadRetryHint": "La sala se guardó, pero la foto no se pudo subir. Edita la sala e inténtalo de nuevo.",
