@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
-import { datesSummary, formatDay, formatDeadline, spaceTitle } from './rental-view';
+import { balanceDeadline, datesSummary, formatDay, formatDeadline, spaceTitle } from './rental-view';
 import { PANE_BODY, PANE_FOOTER, PaneHeading } from './wizard-pane';
 
 import { CheckoutPaymentProofForm } from '@components/forms/checkout-payment-proof-form';
@@ -39,12 +39,12 @@ export function RentalPaymentForm({ rental, payment, leaveLabel, onLeave, onSent
     onSent();
   };
 
-  const deadline =
-    isBalance && rental.balance_due_date
-      ? t('studioRental:payment.balanceUntil', { date: formatDay(rental.balance_due_date, locale) })
-      : payment.expires_at
-        ? t('studioRental:payment.heldUntil', { date: formatDeadline(payment.expires_at, locale) })
-        : t('studioRental:payment.sendProof');
+  const balanceDay = isBalance ? balanceDeadline(rental) : null;
+  const deadline = balanceDay
+    ? t('studioRental:payment.balanceUntil', { date: formatDay(balanceDay, locale) })
+    : payment.expires_at && !isBalance
+      ? t('studioRental:payment.heldUntil', { date: formatDeadline(payment.expires_at, locale) })
+      : t('studioRental:payment.sendProof');
 
   return (
     <CheckoutPaymentProofForm

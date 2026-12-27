@@ -13,9 +13,11 @@ import {
 } from '@core/api';
 import {
   colombiaDayStartUtc,
+  colombiaToday,
   formatColombiaTime,
   formatColombiaTimeRange,
   formatPrice,
+  toCalendarDay,
   toColombiaDateKey,
 } from '@helpers';
 
@@ -161,6 +163,21 @@ export function cancellationText(reason: string | null, t: Translate): string {
   return key ? t(`studioRental:cancelledBecause.${key}`) : (reason ?? '');
 }
 
+/**
+ * Last day to pay the balance. Null once it went by: the API keeps the rental
+ * payable when the deposit was approved late (ADR-091).
+ */
+export function balanceDeadline(rental: RentalBooking): string | null {
+  const day = rental.balance_due_date;
+
+  return day && day >= toCalendarDay(colombiaToday()) ? day : null;
+}
+
+/** What a payment covers: the transfer plus what the wallet put in. */
+export function coveredAmount(payment: RentalBookingPayment): number {
+  return Number(payment.amount) + Number(payment.wallet_amount_applied);
+}
+
 /** What the person has to do, or what happens next. Empty when there is nothing to say. */
 export function rentalNextStep(rental: RentalBooking, t: Translate, locale: Locale): string {
   const state = rentalState(rental);
@@ -178,8 +195,10 @@ export function rentalNextStep(rental: RentalBooking, t: Translate, locale: Loca
     case 'balance': {
       const amount = formatPrice(Number(payment?.amount ?? rental.pending_amount), rental.currency);
 
-      return rental.balance_due_date
-        ? t('studioRental:next.balance', { amount, date: formatDay(rental.balance_due_date, locale) })
+      const deadline = balanceDeadline(rental);
+
+      return deadline
+        ? t('studioRental:next.balance', { amount, date: formatDay(deadline, locale) })
         : t('studioRental:next.balanceNoDate', { amount });
     }
     default:

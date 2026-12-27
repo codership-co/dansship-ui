@@ -23,7 +23,7 @@ interface WizardPaneProps {
   footTitle: string;
   footText: string;
   isFootWarning?: boolean;
-  back: { label: string; onClick: () => void };
+  back: { label: string; onClick: () => void; disabled?: boolean };
   next: { label: string; onClick: () => void; disabled: boolean; isLoading?: boolean };
 }
 
@@ -57,7 +57,7 @@ export function WizardPane({
             color='primary'
             variant='outlined'
             className='min-h-11 flex-1 md:flex-none'
-            disabled={next.isLoading}
+            disabled={next.isLoading || back.disabled}
             onClick={back.onClick}
           >
             {back.label}

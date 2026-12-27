@@ -207,7 +207,7 @@
     "deposit": "Anticipo",
     "balance": "Saldo",
     "balanceUntil": "Saldo, hasta el {{date}}",
-    "wallet": "Pagado con tu billetera",
+    "wallet": "Incluye de tu billetera",
     "method": "Medio de pago",
     "paymentState": {
       "paid": "pagado",
@@ -222,6 +222,7 @@
     "retry": "Reintentar"
   },
   "errors": {
+    "lostAnswer": "No recibimos respuesta. Toca de nuevo el botón para terminar: tu renta no se duplica.",
     "generic": "No pudimos apartar el horario. Inténtalo de nuevo.",
     "quote": "No pudimos calcular el precio.",
     "leadTime": "Esa fecha está muy cerca. Elige una más adelante.",

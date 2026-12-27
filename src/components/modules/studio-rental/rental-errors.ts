@@ -21,6 +21,11 @@ function errorCode(error: unknown): string {
   return error instanceof DansshipAPIError ? String(error.body?.error_code ?? '') : '';
 }
 
+/** The API never answered: the rental may have been created. */
+export function isLostAnswer(error: unknown): boolean {
+  return !(error instanceof DansshipAPIError);
+}
+
 /** Someone took the schedule between choosing it and booking it. */
 export function isScheduleTaken(error: unknown): boolean {
   return TAKEN_CODES.includes(errorCode(error));

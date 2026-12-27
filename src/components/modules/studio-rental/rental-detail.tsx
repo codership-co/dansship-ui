@@ -5,6 +5,8 @@ import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 
 import {
+  balanceDeadline,
+  coveredAmount,
   datesSummary,
   formatDayTitle,
   formatShortDay,
@@ -45,7 +47,9 @@ export function RentalDetail({ rental, onChanged }: RentalDetailProps) {
   const balance = paymentOfPhase(rental, 'balance');
   const lastPayment = paymentOfPhase(rental, 'full') ?? balance ?? deposit;
   const amountAndState = (payment: NonNullable<typeof deposit>) =>
-    `${money(payment.amount)} · ${t(`studioRental:detail.paymentState.${paymentState(payment)}`)}`;
+    `${formatPrice(coveredAmount(payment), rental.currency)} · ${t(`studioRental:detail.paymentState.${paymentState(payment)}`)}`;
+
+  const balanceDay = balanceDeadline(rental);
 
   const lines = [
     { label: t('studioRental:detail.total'), value: money(rental.total_price) },
@@ -53,15 +57,18 @@ export function RentalDetail({ rental, onChanged }: RentalDetailProps) {
     ...(rental.payment_option === 'fifty_fifty' && state !== 'cancelled'
       ? [
           {
-            label: rental.balance_due_date
-              ? t('studioRental:detail.balanceUntil', { date: formatShortDay(rental.balance_due_date, locale) })
+            label: balanceDay
+              ? t('studioRental:detail.balanceUntil', { date: formatShortDay(balanceDay, locale) })
               : t('studioRental:detail.balance'),
             value: balance ? amountAndState(balance) : t('studioRental:detail.paymentState.pending'),
           },
         ]
       : []),
     ...rental.payments
-      .filter(payment => Number(payment.wallet_amount_applied) > 0 && paymentState(payment) === 'paid')
+      .filter(
+        payment =>
+          Number(payment.wallet_amount_applied) > 0 && ['paid', 'review', 'pending'].includes(paymentState(payment)),
+      )
       .map(payment => ({ label: t('studioRental:detail.wallet'), value: money(payment.wallet_amount_applied) })),
     ...(lastPayment
       ? [{ label: t('studioRental:detail.method'), value: t(`payments:method.${lastPayment.payment_method_type}`) }]

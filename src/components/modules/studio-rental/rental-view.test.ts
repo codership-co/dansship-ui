@@ -111,8 +111,12 @@ describe('rental view', () => {
 
   it('says what comes next in Bogotá time', () => {
     expect(rentalNextStep(rental(), t, es)).toContain('miércoles 14 de octubre, 3:00 p.m.');
-    expect(rentalNextStep(rental({ status: 'on_hold', balance_due_date: '2026-10-19' }), t, es)).toContain(
+    expect(rentalNextStep(rental({ status: 'on_hold', balance_due_date: '2099-10-19' }), t, es)).toContain(
       'a más tardar el lunes 19 de octubre',
+    );
+    // Approved late: still payable, without a day that already went by.
+    expect(rentalNextStep(rental({ status: 'on_hold', balance_due_date: '2020-10-19' }), t, es)).toMatch(
+      /^Paga .* para confirmar tu renta\.$/,
     );
   });
 

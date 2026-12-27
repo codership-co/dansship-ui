@@ -16,6 +16,8 @@ interface RentalSummaryStepProps {
   quote: RentalQuote;
   /** The price of the last change is on its way. */
   isUpdating: boolean;
+  /** The booking was sent: how much to pay can't change. */
+  isLocked: boolean;
   option: RentalPaymentOption;
   onOptionChange: (option: RentalPaymentOption) => void;
   accepted: boolean;
@@ -27,6 +29,7 @@ export function RentalSummaryStep({
   title,
   quote,
   isUpdating,
+  isLocked,
   option,
   onOptionChange,
   accepted,
@@ -95,7 +98,7 @@ export function RentalSummaryStep({
       {quote.can_split && quote.deposit_amount ? (
         <section className='grid gap-2.5'>
           <h4 className='m-0 font-main text-[15px] font-semibold'>{t('studioRental:wizard.summary.howMuch')}</h4>
-          <div className='grid gap-2.5 sm:grid-cols-2'>
+          <fieldset disabled={isLocked} className='m-0 grid min-w-0 gap-2.5 border-0 p-0 sm:grid-cols-2'>
             <OptionCard
               label={t('studioRental:wizard.summary.all', { amount: money(quote.total) })}
               hint={t('studioRental:wizard.summary.allHint')}
@@ -108,7 +111,7 @@ export function RentalSummaryStep({
               isSelected={option === 'fifty_fifty'}
               onSelect={() => onOptionChange('fifty_fifty')}
             />
-          </div>
+          </fieldset>
         </section>
       ) : null}
 

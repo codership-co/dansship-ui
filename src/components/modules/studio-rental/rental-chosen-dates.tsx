@@ -18,6 +18,7 @@ interface RentalChosenDatesProps {
   free: FreeTimes;
   dates: Array<RentalDate>;
   tip: string | null;
+  isRepeating: boolean;
   onChange: (dates: Array<RentalDate>) => void;
   /** Resolves to false when the free hours of the new dates could not be checked. */
   onRepeat: (date: RentalDate, sessions: number) => Promise<boolean>;
@@ -26,20 +27,15 @@ interface RentalChosenDatesProps {
 const LINK =
   'min-h-11 cursor-pointer rounded-lg px-1.5 text-sm font-semibold text-primary underline focus-visible:outline-2 focus-visible:outline-primary';
 
-export function RentalChosenDates({ free, dates, tip, onChange, onRepeat }: RentalChosenDatesProps) {
+export function RentalChosenDates({ free, dates, tip, isRepeating, onChange, onRepeat }: RentalChosenDatesProps) {
   const { t } = useTranslation();
   const locale = useDateLocale();
   const [repeatedDay, setRepeatedDay] = useState<string | null>(null);
   const [sessions, setSessions] = useState(DEFAULT_SESSIONS);
-  const [isRepeating, setIsRepeating] = useState(false);
   const taken = takenDates(free, dates);
 
   const repeat = async (date: RentalDate) => {
-    setIsRepeating(true);
-
     const isAdded = await onRepeat(date, sessions);
-
-    setIsRepeating(false);
 
     if (isAdded) setRepeatedDay(null);
   };

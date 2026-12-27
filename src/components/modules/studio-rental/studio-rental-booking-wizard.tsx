@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 
 import { hasItems, initialItems, type RentableSpace, spaceName, toSelection } from './rentable-space';
 import { RentalChosenDates } from './rental-chosen-dates';
-import { isScheduleTaken, isSplitNotAvailable, rentalErrorText } from './rental-errors';
+import { isLostAnswer, isScheduleTaken, isSplitNotAvailable, rentalErrorText } from './rental-errors';
 import { RentalPaymentForm } from './rental-payment-form';
 import {
   addCalendarDays,
@@ -59,14 +59,18 @@ interface StudioRentalBookingWizardProps {
 export function StudioRentalBookingWizard({ space, rules, isOpen, onClose }: StudioRentalBookingWizardProps) {
   const navigate = useNavigate();
   const [booked, setBooked] = useState<RentalBooking | null>(null);
+  const [isBooking, setIsBooking] = useState(false);
+  const [isUnanswered, setIsUnanswered] = useState(false);
 
   useHoldCampaigns(isOpen);
 
   const leave = () => {
+    if (isBooking) return;
+
     onClose();
 
-    // The schedule is already held: it waits for its payment there.
-    if (booked) navigate(PageURLS.studioRentalRequests, { viewTransition: true });
+    // The schedule is held, or may be: the person finds it there.
+    if (booked || isUnanswered) navigate(PageURLS.studioRentalRequests, { viewTransition: true });
   };
 
   return (
@@ -84,6 +88,10 @@ export function StudioRentalBookingWizard({ space, rules, isOpen, onClose }: Stu
         rules={rules}
         booked={booked}
         onBooked={setBooked}
+        isBooking={isBooking}
+        onBookingChange={setIsBooking}
+        isUnanswered={isUnanswered}
+        onUnansweredChange={setIsUnanswered}
         onClose={leave}
         onDone={onClose}
       />
@@ -96,13 +104,29 @@ interface WizardContentProps {
   rules: RentalRules;
   booked: RentalBooking | null;
   onBooked: (rental: RentalBooking) => void;
+  isBooking: boolean;
+  onBookingChange: (isBooking: boolean) => void;
+  /** The answer to the booking was lost: it may exist, so only the same one can be sent again. */
+  isUnanswered: boolean;
+  onUnansweredChange: (isUnanswered: boolean) => void;
   /** Leaves without finishing. */
   onClose: () => void;
   /** Closes the window; the caller navigates on its own. */
   onDone: () => void;
 }
 
-function WizardContent({ space, rules, booked, onBooked, onClose, onDone }: WizardContentProps) {
+function WizardContent({
+  space,
+  rules,
+  booked,
+  onBooked,
+  isBooking,
+  onBookingChange,
+  isUnanswered,
+  onUnansweredChange,
+  onClose,
+  onDone,
+}: WizardContentProps) {
   const { t, i18n } = useTranslation();
   const locale = useDateLocale();
   const navigate = useNavigate();
@@ -115,7 +139,7 @@ function WizardContent({ space, rules, booked, onBooked, onClose, onDone }: Wiza
   const [dates, setDates] = useState<Array<RentalDate>>([]);
   const [option, setOption] = useState<RentalPaymentOption>('full');
   const [accepted, setAccepted] = useState(false);
-  const [isBooking, setIsBooking] = useState(false);
+  const [isRepeating, setIsRepeating] = useState(false);
   const [wasTaken, setWasTaken] = useState(false);
   // One id per content: retrying the same rental never creates it twice.
   const requestIds = useRef(new Map<string, string>());
@@ -129,6 +153,20 @@ function WizardContent({ space, rules, booked, onBooked, onClose, onDone }: Wiza
   useEffect(() => {
     if (isChoosingDates) void loadWeek();
   }, [isChoosingDates, loadWeek]);
+
+  const chosenDates = useRef(dates);
+
+  useEffect(() => {
+    chosenDates.current = dates;
+  }, [dates]);
+
+  // Dates kept from another space or a failed booking: some may be taken now, in any week.
+  useEffect(() => {
+    const first = chosenDates.current[0];
+    const last = chosenDates.current.at(-1);
+
+    if (isChoosingDates && first && last) void load(first.day, last.day);
+  }, [isChoosingDates, load]);
 
   const taken = takenDates(free, dates);
   const isSpaceReady = items === null || items.length > 0;
@@ -170,7 +208,12 @@ function WizardContent({ space, rules, booked, onBooked, onClose, onDone }: Wiza
 
   const repeat = async (date: RentalDate, sessions: number) => {
     const next = repeatWeekly(dates, date, sessions);
+
+    setIsRepeating(true);
+
     const isLoaded = await load(addCalendarDays(date.day, 7), addCalendarDays(date.day, (sessions - 1) * 7));
+
+    setIsRepeating(false);
 
     if (!isLoaded) {
       toast.error(t('studioRental:wizard.dates.loadError'));
@@ -184,8 +227,11 @@ function WizardContent({ space, rules, booked, onBooked, onClose, onDone }: Wiza
   };
 
   const openDetail = (rental: RentalBooking) => {
+    const [firstPayment] = rental.payments;
+    const intent = firstPayment ? `&intentId=${firstPayment.id}` : '';
+
     onDone();
-    navigate(`${PageURLS.studioRentalDetail(rental.id)}&checkout=1`, { viewTransition: true });
+    navigate(`${PageURLS.studioRentalDetail(rental.id)}${intent}&checkout=1`, { viewTransition: true });
   };
 
   const book = async () => {
@@ -195,7 +241,7 @@ function WizardContent({ space, rules, booked, onBooked, onClose, onDone }: Wiza
     const requestId = requestIds.current.get(key) ?? crypto.randomUUID();
 
     requestIds.current.set(key, requestId);
-    setIsBooking(true);
+    onBookingChange(true);
 
     const { ok, data, error } = await DansshipAPI.studioRental.createBooking({
       ...quotePayload,
@@ -203,11 +249,12 @@ function WizardContent({ space, rules, booked, onBooked, onClose, onDone }: Wiza
       request_id: requestId,
     });
 
-    setIsBooking(false);
+    onBookingChange(false);
+    onUnansweredChange(!ok && isLostAnswer(error));
 
     if (ok) {
-      // The wallet covered what is due now: there is nothing to pay.
-      if (!payablePayment(data)) {
+      // The wallet covered what is due now, even if a balance is left for later.
+      if (data.status !== 'pending_payment' || !payablePayment(data)) {
         openDetail(data);
 
         return;
@@ -223,12 +270,11 @@ function WizardContent({ space, rules, booked, onBooked, onClose, onDone }: Wiza
       reset();
       setWasTaken(true);
       setStep(WizardStep.DATES);
-      void load(dates[0].day, dates[dates.length - 1].day);
 
       return;
     }
 
-    toast.error(rentalErrorText(error, t));
+    toast.error(isLostAnswer(error) ? t('studioRental:errors.lostAnswer') : rentalErrorText(error, t));
   };
 
   const wholePrice = space.kind === 'group' ? space.group.price : space.room.price;
@@ -279,10 +325,10 @@ function WizardContent({ space, rules, booked, onBooked, onClose, onDone }: Wiza
       isFootWarning={taken.length > 0 || Boolean(quoteError)}
       back={
         withSpaceStep
-          ? { label: t('common:back'), onClick: () => setStep(WizardStep.SPACE) }
+          ? { label: t('common:back'), onClick: () => setStep(WizardStep.SPACE), disabled: isRepeating }
           : { label: t('common:cancel'), onClick: onClose }
       }
-      next={{ label: t('common:next'), onClick: () => setStep(WizardStep.SUMMARY), disabled: !quote }}
+      next={{ label: t('common:next'), onClick: () => setStep(WizardStep.SUMMARY), disabled: !quote || isRepeating }}
     >
       {wasTaken ? (
         <p
@@ -292,24 +338,33 @@ function WizardContent({ space, rules, booked, onBooked, onClose, onDone }: Wiza
           {t('studioRental:wizard.dates.conflict')}
         </p>
       ) : null}
-      <RentalWeekPicker
-        firstDay={firstDay}
-        canGoBack={firstDay > today}
-        free={free}
-        hasError={hasFreeError}
-        dates={dates}
-        onMove={days => setFirstDay(addCalendarDays(firstDay, days))}
-        onRetry={() => void loadWeek()}
-        onPick={pick}
-      />
-      {dates.length > 0 ? (
-        <RentalChosenDates free={free} dates={dates} tip={bulkTip()} onChange={changeDates} onRepeat={repeat} />
-      ) : (
-        <div className='grid min-h-36 flex-1 place-content-center justify-items-center gap-2.5 p-6 text-center font-medium text-muted-foreground'>
-          <LuCalendar className='size-9 text-primary' aria-hidden />
-          <span className='max-w-[30ch]'>{t('studioRental:wizard.dates.empty')}</span>
-        </div>
-      )}
+      <fieldset disabled={isRepeating} className='contents'>
+        <RentalWeekPicker
+          firstDay={firstDay}
+          canGoBack={firstDay > today}
+          free={free}
+          hasError={hasFreeError}
+          dates={dates}
+          onMove={days => setFirstDay(addCalendarDays(firstDay, days))}
+          onRetry={() => void loadWeek()}
+          onPick={pick}
+        />
+        {dates.length > 0 ? (
+          <RentalChosenDates
+            free={free}
+            dates={dates}
+            tip={bulkTip()}
+            isRepeating={isRepeating}
+            onChange={changeDates}
+            onRepeat={repeat}
+          />
+        ) : (
+          <div className='grid min-h-36 flex-1 place-content-center justify-items-center gap-2.5 p-6 text-center font-medium text-muted-foreground'>
+            <LuCalendar className='size-9 text-primary' aria-hidden />
+            <span className='max-w-[30ch]'>{t('studioRental:wizard.dates.empty')}</span>
+          </div>
+        )}
+      </fieldset>
     </WizardPane>
   );
 
@@ -334,7 +389,7 @@ function WizardContent({ space, rules, booked, onBooked, onClose, onDone }: Wiza
       footTitle={when}
       footText={footNow()}
       isFootWarning={Boolean(quoteError)}
-      back={{ label: t('common:back'), onClick: () => setStep(WizardStep.DATES) }}
+      back={{ label: t('common:back'), onClick: () => setStep(WizardStep.DATES), disabled: isUnanswered }}
       next={
         quoteError
           ? { label: t('studioRental:wizard.quoteRetry'), onClick: retry, disabled: false }
@@ -351,6 +406,7 @@ function WizardContent({ space, rules, booked, onBooked, onClose, onDone }: Wiza
           title={title}
           quote={shownQuote}
           isUpdating={!quote}
+          isLocked={isBooking || isUnanswered}
           option={option}
           onOptionChange={setOption}
           accepted={accepted}

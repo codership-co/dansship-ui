@@ -169,6 +169,9 @@ describe('StudioRentalBookingWizard', () => {
     fireEvent.click(button('Apartar y pagar'));
     await waitFor(() => expect(book).toHaveBeenCalledTimes(1));
     await enabled('Apartar y pagar');
+    // The rental may exist: changing it would book it twice.
+    expect(button(/La mitad/).closest('fieldset')?.disabled).toBe(true);
+    expect((button('Atrás') as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(button('Apartar y pagar'));
     await screen.findByText('Paga para confirmar');
 
@@ -187,6 +190,38 @@ describe('StudioRentalBookingWizard', () => {
 
     await waitFor(() =>
       expect(screen.getByTestId('where').textContent).toBe('/studio-rental/result?rentalId=rental-1&checkout=1'),
+    );
+  });
+
+  it('has no payment step when the wallet covers the half and the balance is left', async () => {
+    quote.mockImplementation((payload: RentalQuotePayload) =>
+      Promise.resolve(ok(quoteFor(payload, { wallet_amount_applied: '35000', amount_to_charge: '0' }))),
+    );
+
+    const [payment] = booking().payments;
+
+    book.mockResolvedValue(
+      ok(
+        booking({
+          status: 'on_hold',
+          payment_option: 'fifty_fifty',
+          payments: [
+            { ...payment, id: 'deposit', phase: 'deposit', status: 'approved', payment_method_type: 'wallet' },
+            { ...payment, id: 'balance', phase: 'balance' },
+          ],
+        }),
+      ),
+    );
+    open();
+    await goToSummary();
+    fireEvent.click(button(/La mitad/));
+    await enabled('Confirmar renta');
+    fireEvent.click(button('Confirmar renta'));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('where').textContent).toBe(
+        '/studio-rental/result?rentalId=rental-1&intentId=deposit&checkout=1',
+      ),
     );
   });
 
