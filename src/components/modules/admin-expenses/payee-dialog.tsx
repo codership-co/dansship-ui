@@ -189,7 +189,7 @@ export function PayeeDialog({ payee, initialName, onClose, onSaved }: PayeeDialo
                   onChange={event => setEmail(event.target.value)}
                 />
               </div>
-              <div className='grid grid-cols-2 gap-3'>
+              <div className='grid gap-4'>
                 <div className='grid gap-1.5'>
                   <Label htmlFor='payee-document-type'>{t('payments:admin.expenses.payee.document')}</Label>
                   <Select
