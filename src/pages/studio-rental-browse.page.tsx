@@ -1,39 +1,57 @@
+import { Button } from 'polpo/components';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 
-import { SectionHeading } from '@components/containers';
+import { SectionEmpty, SectionHeading } from '@components/containers';
 import { SpinnerLoader } from '@components/loaders';
-import { StudioRentalBookingWizard, StudioRentalRoomGrid } from '@components/modules/studio-rental';
+import { type RentableSpace, RentalSpaces, StudioRentalBookingWizard } from '@components/modules/studio-rental';
 import { FEATURE_FLAG, SecurityGuard } from '@contexts';
-import { DansshipAPI, type StudioRentalRoomOption } from '@core/api';
+import { DansshipAPI } from '@core/api';
 import { PageURLS } from '@core/constants';
 import { usePromise } from '@hooks';
 
 function StudioRentalBrowsePage() {
   const { t } = useTranslation();
-  const [selectedRoom, setSelectedRoom] = useState<StudioRentalRoomOption | null>(null);
-  const {
-    response: rooms,
-    isLoading: isLoadingRooms,
-    error: roomsError,
-  } = usePromise(() => DansshipAPI.studioRental.getRooms());
+  const navigate = useNavigate();
+  const [renting, setRenting] = useState<RentableSpace | null>(null);
+  const { response, isLoading, error } = usePromise(() => DansshipAPI.studioRental.getSpaces());
+  const spaces = response?.data;
+  const isEmpty = spaces?.rooms.length === 0 && spaces.space_groups.length === 0;
 
   return (
-    <div className='mx-auto max-w-6xl space-y-6 px-4 py-8 pt-20'>
-      <SectionHeading title={t('studioRental:browse.title')} subtitle={t('studioRental:browse.subtitle')} />
+    <div className='mx-auto max-w-7xl px-4 pt-28 pb-10'>
+      <div className='mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3'>
+        <SectionHeading
+          className='mb-0'
+          title={t('studioRental:browse.title')}
+          subtitle={t('studioRental:browse.subtitle')}
+        />
+        <Button
+          type='button'
+          color='primary'
+          variant='outlined'
+          className='min-h-11'
+          onClick={() => navigate(PageURLS.studioRentalRequests, { viewTransition: true })}
+        >
+          {t('studioRental:browse.myRentals')}
+        </Button>
+      </div>
 
-      {isLoadingRooms ? (
-        <SpinnerLoader message={t('studioRental:browse.roomsLoading')} />
-      ) : roomsError || rooms?.ok === false ? (
-        <p className='text-sm text-alert'>{t('studioRental:browse.roomsLoadError')}</p>
-      ) : (rooms?.data ?? []).length === 0 ? (
-        <p className='text-sm text-muted-foreground'>{t('studioRental:browse.noRooms')}</p>
+      {isLoading || (!response && !error) ? (
+        <SpinnerLoader message={t('studioRental:browse.loading')} />
+      ) : !spaces ? (
+        <p role='alert' className='text-sm text-alert-800'>
+          {t('studioRental:browse.loadError')}
+        </p>
+      ) : isEmpty ? (
+        <SectionEmpty message={t('studioRental:browse.empty')} />
       ) : (
-        <StudioRentalRoomGrid rooms={rooms?.data ?? []} onSelect={setSelectedRoom} />
+        <RentalSpaces spaces={spaces} onRent={setRenting} />
       )}
 
-      {selectedRoom ? (
-        <StudioRentalBookingWizard room={selectedRoom} isOpen onClose={() => setSelectedRoom(null)} />
+      {renting && spaces ? (
+        <StudioRentalBookingWizard space={renting} rules={spaces} isOpen onClose={() => setRenting(null)} />
       ) : null}
     </div>
   );

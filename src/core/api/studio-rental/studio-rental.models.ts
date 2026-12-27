@@ -13,6 +13,147 @@ export type DayOfWeek = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'frida
 
 export type RoomResourceType = 'pole' | 'lyra' | 'aerial_fabric' | 'pendular_pole';
 
+/* ---- Rentals by space, several dates and one payment (ADR-091). Decimals arrive as text. ---- */
+
+export interface RentalPrice {
+  price: string;
+  bulk_price: string;
+}
+
+export interface RentalSpaceItem {
+  resource_type: RoomResourceType;
+  quantity: number;
+  price: RentalPrice;
+}
+
+export interface RentalSpaceRoom {
+  id: string;
+  name: string;
+  capacity: number;
+  description: string | null;
+  image_url: string | null;
+  /** Null when only its equipment is rented. */
+  price: RentalPrice | null;
+  items: Array<RentalSpaceItem>;
+}
+
+export interface RentalSpaceGroup {
+  id: string;
+  name: string;
+  description: string | null;
+  rooms: Array<{ id: string; name: string }>;
+  price: RentalPrice;
+}
+
+export interface RentalSpaces {
+  /** Hours one price covers. */
+  rate_hours: number;
+  min_charged_hours: number;
+  bulk_min_dates: number;
+  min_lead_hours: number;
+  is_community: boolean;
+  rooms: Array<RentalSpaceRoom>;
+  space_groups: Array<RentalSpaceGroup>;
+}
+
+export interface RentalItemQuantity {
+  resource_type: RoomResourceType;
+  quantity: number;
+}
+
+/** A room, some of its equipment (`items`) or a space group. */
+export interface RentalSpaceSelection {
+  room_id?: string;
+  space_group_id?: string;
+  items?: Array<RentalItemQuantity>;
+}
+
+export interface RentalFreeTimesPayload extends RentalSpaceSelection {
+  from_date: string;
+  to_date: string;
+}
+
+export interface RentalFreeDay {
+  date: string;
+  starts: Array<{ start_time: string; latest_end_time: string }>;
+}
+
+export interface RentalTimeRange {
+  start_time: string;
+  end_time: string;
+}
+
+export interface RentalQuotePayload extends RentalSpaceSelection {
+  dates: Array<RentalTimeRange>;
+  payment_option: RentalPaymentOption;
+}
+
+export interface RentalQuote {
+  is_community: boolean;
+  is_bulk: boolean;
+  unit_price: string;
+  dates: Array<RentalTimeRange & { price: string }>;
+  total: string;
+  base_amount: string;
+  tax_amount: string;
+  tax_type_name: string | null;
+  tax_rate_percentage: string | null;
+  payment_option: RentalPaymentOption;
+  can_split: boolean;
+  deposit_amount: string | null;
+  balance_amount: string | null;
+  balance_due_date: string | null;
+  due_now: string;
+  wallet_amount_applied: string;
+  /** Zero when the wallet covers what is due now: there is no payment step. */
+  amount_to_charge: string;
+}
+
+export interface RentalBookingPayload extends RentalQuotePayload {
+  terms_accepted: true;
+  /** One per confirmation: sending it again returns the same rental. */
+  request_id: string;
+}
+
+export interface RentalBookedSpace {
+  kind: 'room' | 'items' | 'space_group';
+  name: string;
+  room_id: string | null;
+  space_group_id: string | null;
+  items: Array<RentalItemQuantity>;
+}
+
+export interface RentalBookingPayment {
+  id: string;
+  phase: 'full' | 'deposit' | 'balance';
+  status: PaymentStatus;
+  payment_method_type: string;
+  amount: string;
+  wallet_amount_applied: string;
+  has_proof: boolean;
+  expires_at: string | null;
+}
+
+export interface RentalBooking {
+  id: string;
+  status: RentalRequestStatus;
+  space: RentalBookedSpace;
+  dates: Array<RentalTimeRange & { price: string }>;
+  is_community: boolean | null;
+  is_bulk: boolean | null;
+  unit_price: string | null;
+  total_price: string;
+  currency: string;
+  payment_option: RentalPaymentOption | null;
+  balance_due_date: string | null;
+  paid_amount: string;
+  pending_amount: string;
+  payments: Array<RentalBookingPayment>;
+  can_cancel: boolean;
+  cancellation_reason: string | null;
+  created_at: string;
+}
+
 export interface RentalSlot {
   id: string;
   room_id: string;
