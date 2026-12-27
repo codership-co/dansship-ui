@@ -714,8 +714,9 @@
   },
   "invoicing": {
     "tabs": {
-      "payments": "Pagos",
-      "invoices": "Facturas"
+      "payments": "Ingresos",
+      "invoices": "Facturas de venta",
+      "expenses": "Gastos"
     },
     "cancel": "Cancelar",
     "retry": "Reintentar",

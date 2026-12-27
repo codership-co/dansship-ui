@@ -3,7 +3,6 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AdminPaymentsPanel } from './admin-payments-panel';
-import { IncomeTypesDialog } from './income-types-dialog';
 import { RegisterIncomeDialog } from './register-income-dialog';
 
 import { DansshipAPI, DansshipAPIError } from '@core/api';
@@ -333,13 +332,17 @@ describe('RegisterIncomeDialog', () => {
   });
 });
 
-describe('IncomeTypesDialog', () => {
+describe('Income types', () => {
   it('adds a type and marks one as a sale', async () => {
-    const onChanged = vi.fn(async () => undefined);
     const create = vi.spyOn(DansshipAPI.financeAdmin, 'createIncomeType').mockResolvedValue(ok(TYPES[0]));
     const update = vi.spyOn(DansshipAPI.financeAdmin, 'updateIncomeType').mockResolvedValue(ok(TYPES[1]));
 
-    render(<IncomeTypesDialog types={TYPES} onClose={vi.fn()} onChanged={onChanged} />);
+    render(
+      <MemoryRouter>
+        <RegisterIncomeDialog onClose={vi.fn()} onSaved={vi.fn()} />
+      </MemoryRouter>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Administrar tipos de ingreso' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Se factura: Antiguo' }));
     await waitFor(() => expect(update).toHaveBeenCalledWith('type-2', { is_invoiceable: true }));
     fireEvent.click(await screen.findByRole('button', { name: 'Activar' }));

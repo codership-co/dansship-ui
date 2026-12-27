@@ -3,8 +3,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
-import { incomeErrorMessage } from './income-errors';
-
 import {
   Checkbox,
   Dialog,
@@ -16,28 +14,52 @@ import {
   Input,
   Label,
 } from '@components/ui';
-import { DansshipAPI, type IncomeType } from '@core/api';
 
-interface IncomeTypesDialogProps {
-  types: Array<IncomeType>;
+/** A type of income or of expense the admin manages. */
+interface MoneyType {
+  id: string;
+  name: string;
+  is_active: boolean;
+  /** Only income types: a sale. */
+  is_invoiceable?: boolean;
+}
+
+type Result = { ok: boolean; error?: unknown };
+
+interface MoneyTypesDialogProps<T extends MoneyType> {
+  title: string;
+  description: string;
+  types: Array<T>;
+  onCreate: (name: string) => Promise<Result>;
+  onUpdate: (id: string, change: Partial<Pick<MoneyType, 'is_active' | 'is_invoiceable'>>) => Promise<Result>;
+  errorMessage: (error: unknown) => string;
   onClose: () => void;
   onChanged: () => Promise<unknown>;
 }
 
-/** Adds income types, turns them off and says which ones are sales. */
-export function IncomeTypesDialog({ types, onClose, onChanged }: IncomeTypesDialogProps) {
+/** Adds types, turns them off and, for income, says which ones are sales. */
+export function MoneyTypesDialog<T extends MoneyType>({
+  title,
+  description,
+  types,
+  onCreate,
+  onUpdate,
+  errorMessage,
+  onClose,
+  onChanged,
+}: MoneyTypesDialogProps<T>) {
   const { t } = useTranslation();
   const [name, setName] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
-  const run = async (request: () => ReturnType<typeof DansshipAPI.financeAdmin.createIncomeType>) => {
+  const run = async (request: () => Promise<Result>) => {
     setIsSaving(true);
 
     try {
       const result = await request();
 
       if (!result.ok) {
-        toast.error(incomeErrorMessage(t, result.error));
+        toast.error(errorMessage(result.error));
 
         return false;
       }
@@ -49,12 +71,9 @@ export function IncomeTypesDialog({ types, onClose, onChanged }: IncomeTypesDial
       setIsSaving(false);
     }
   };
-  const update = (type: IncomeType, change: Partial<IncomeType>) =>
-    void run(() => DansshipAPI.financeAdmin.updateIncomeType(type.id, change));
+  const update = (type: T, change: Parameters<typeof onUpdate>[1]) => void run(() => onUpdate(type.id, change));
   const add = async () => {
-    const created = await run(() =>
-      DansshipAPI.financeAdmin.createIncomeType({ name: name.trim(), is_invoiceable: false }),
-    );
+    const created = await run(() => onCreate(name.trim()));
 
     if (created) setName('');
   };
@@ -63,8 +82,8 @@ export function IncomeTypesDialog({ types, onClose, onChanged }: IncomeTypesDial
     <Dialog open onOpenChange={open => (open ? undefined : onClose())}>
       <DialogContent className='max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg'>
         <DialogHeader>
-          <DialogTitle>{t('payments:admin.income.types.title')}</DialogTitle>
-          <DialogDescription>{t('payments:admin.income.types.description')}</DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <ul className='m-0 grid list-none p-0'>
           {types.map(type => (
@@ -75,18 +94,20 @@ export function IncomeTypesDialog({ types, onClose, onChanged }: IncomeTypesDial
               <span className='flex-1 basis-28 font-semibold'>
                 {type.is_active ? type.name : t('payments:admin.income.types.inactive', { name: type.name })}
               </span>
-              <span className='flex items-center gap-2'>
-                <Checkbox
-                  id={`income-type-${type.id}`}
-                  checked={type.is_invoiceable}
-                  disabled={isSaving}
-                  aria-label={`${t('payments:admin.income.types.invoiceable')}: ${type.name}`}
-                  onCheckedChange={checked => update(type, { is_invoiceable: checked === true })}
-                />
-                <label htmlFor={`income-type-${type.id}`} className='m-0 text-sm'>
-                  {t('payments:admin.income.types.invoiceable')}
-                </label>
-              </span>
+              {type.is_invoiceable === undefined ? null : (
+                <span className='flex items-center gap-2'>
+                  <Checkbox
+                    id={`money-type-${type.id}`}
+                    checked={type.is_invoiceable}
+                    disabled={isSaving}
+                    aria-label={`${t('payments:admin.income.types.invoiceable')}: ${type.name}`}
+                    onCheckedChange={checked => update(type, { is_invoiceable: checked === true })}
+                  />
+                  <label htmlFor={`money-type-${type.id}`} className='m-0 text-sm'>
+                    {t('payments:admin.income.types.invoiceable')}
+                  </label>
+                </span>
+              )}
               <Button
                 color='primary'
                 variant='text'
@@ -110,8 +131,8 @@ export function IncomeTypesDialog({ types, onClose, onChanged }: IncomeTypesDial
           }}
         >
           <div className='grid gap-1.5'>
-            <Label htmlFor='income-type-name'>{t('payments:admin.income.types.newType')}</Label>
-            <Input id='income-type-name' maxLength={80} value={name} onChange={event => setName(event.target.value)} />
+            <Label htmlFor='money-type-name'>{t('payments:admin.income.types.newType')}</Label>
+            <Input id='money-type-name' maxLength={80} value={name} onChange={event => setName(event.target.value)} />
           </div>
           <DialogFooter>
             <Button color='primary' variant='outlined' type='button' onClick={onClose}>
