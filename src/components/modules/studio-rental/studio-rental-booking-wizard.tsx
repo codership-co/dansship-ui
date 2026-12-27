@@ -1,94 +1,73 @@
-import { addDays, getDay, parseISO, startOfWeek } from 'date-fns';
-import { ActionModal, Button, Checkbox } from 'polpo/components';
-import { useEffect, useMemo, useState } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
-import {
-  LuArrowLeft,
-  LuArrowRight,
-  LuCalendar,
-  LuClock,
-  LuCreditCard,
-  LuLayers,
-  LuList,
-  LuReceipt,
-} from 'react-icons/lu';
+import { ActionModal } from 'polpo/components';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { LuCalendar, LuCreditCard, LuLayers, LuReceipt } from 'react-icons/lu';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 
+import { hasItems, initialItems, type RentableSpace, spaceName, toSelection } from './rentable-space';
+import { RentalChosenDates } from './rental-chosen-dates';
+import { isScheduleTaken, isSplitNotAvailable, rentalErrorText } from './rental-errors';
+import { RentalPaymentForm } from './rental-payment-form';
 import {
-  formatDateInput,
-  isSeriesScheduleComplete,
-  padHour,
-  resolveStudioRentalMutationError,
-  selectionToIso,
-  toBogotaBoundary,
-  WHOLE_ROOM,
-} from './studio-rental-helpers';
-import { StudioRentalPriceSummary } from './studio-rental-price-summary';
+  addCalendarDays,
+  pickHour,
+  type RentalDate,
+  repeatWeekly,
+  setDate,
+  takenDates,
+  toTimeRange,
+} from './rental-schedule';
+import { RentalSpaceStep } from './rental-space-step';
+import { RentalSummaryStep } from './rental-summary-step';
+import { datesSummary, payablePayment, spaceTitle } from './rental-view';
+import { DAYS_PER_VIEW, RentalWeekPicker } from './rental-week-picker';
+import { useFreeTimes } from './use-free-times';
+import { useRentalQuote } from './use-rental-quote';
+import { WizardPane } from './wizard-pane';
 
-import { CheckoutPaymentProofForm } from '@components/forms/checkout-payment-proof-form';
-import { FormStepperLayout } from '@components/layouts';
-import { SpinnerLoader } from '@components/loaders';
-import { PaymentMethodSelector } from '@components/modules/payments/payment-method-selector';
-import { GridEvent, HourRangeSelection, ScheduleGrid } from '@components/modules/schedules/schedule-grid';
-import { Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@components/ui';
+import { FormStepperLayout } from '@components/layouts/form-stepper-layout';
 import { useHoldCampaigns } from '@contexts';
 import {
-  AgendaEvent,
-  CreateRentalRequestPayload,
-  CreateRentalSeriesPayload,
   DansshipAPI,
-  DayOfWeek,
-  GetCalendarParams,
-  PaymentMethod,
-  PaymentPreviewMappedResponse,
-  PaymentPreviewRequest,
+  type RentalBooking,
+  type RentalItemQuantity,
   type RentalPaymentOption,
-  type RentalSeriesSchedule,
-  type StudioRentalRoomOption,
+  type RentalQuotePayload,
+  type RentalSpaces,
 } from '@core/api';
 import { PageURLS } from '@core/constants';
-import { cn, formatPrice } from '@helpers';
-import { useCallablePromise } from '@hooks';
+import { cn, colombiaToday, formatPrice, toCalendarDay } from '@helpers';
+import { useDateLocale } from '@hooks';
 
 enum WizardStep {
-  RESOURCE = 'RESOURCE',
-  CALENDAR = 'CALENDAR',
-  MODE = 'MODE',
-  CONFIG = 'CONFIG',
-  PRICE = 'PRICE',
-  METHOD = 'METHOD',
+  SPACE = 'SPACE',
+  DATES = 'DATES',
+  SUMMARY = 'SUMMARY',
   PAYMENT = 'PAYMENT',
 }
 
-const DAY_OF_WEEK_VALUES: Array<DayOfWeek> = [
-  'sunday',
-  'monday',
-  'tuesday',
-  'wednesday',
-  'thursday',
-  'friday',
-  'saturday',
-];
-
-const SERIES_DAY_OPTIONS: Array<DayOfWeek> = [
-  'monday',
-  'tuesday',
-  'wednesday',
-  'thursday',
-  'friday',
-  'saturday',
-  'sunday',
-];
+type RentalRules = Pick<RentalSpaces, 'rate_hours' | 'min_charged_hours' | 'bulk_min_dates'>;
 
 interface StudioRentalBookingWizardProps {
-  room: StudioRentalRoomOption;
+  space: RentableSpace;
+  rules: RentalRules;
   isOpen: boolean;
   onClose: () => void;
 }
 
-export function StudioRentalBookingWizard({ room, isOpen, onClose }: StudioRentalBookingWizardProps) {
+export function StudioRentalBookingWizard({ space, rules, isOpen, onClose }: StudioRentalBookingWizardProps) {
+  const navigate = useNavigate();
+  const [booked, setBooked] = useState<RentalBooking | null>(null);
+
   useHoldCampaigns(isOpen);
+
+  const leave = () => {
+    onClose();
+
+    // The schedule is already held: it waits for its payment there.
+    if (booked) navigate(PageURLS.studioRentalRequests, { viewTransition: true });
+  };
 
   return (
     <ActionModal
@@ -97,652 +76,358 @@ export function StudioRentalBookingWizard({ room, isOpen, onClose }: StudioRenta
       lineOnTop
       icon={LuCalendar}
       isOpen={isOpen}
-      onClose={onClose}
-      className='w-dvw max-w-[100dvw] overflow-x-clip p-0 rounded-none sm:w-[96dvw] sm:max-w-[96dvw] sm:rounded-xl xl:max-w-7xl'
+      onClose={leave}
+      className='w-dvw max-w-[100dvw] overflow-x-clip rounded-none p-0 sm:w-[96dvw] sm:max-w-[96dvw] sm:rounded-xl xl:max-w-7xl'
     >
-      <WizardContent room={room} onClose={onClose} />
+      <WizardContent
+        space={space}
+        rules={rules}
+        booked={booked}
+        onBooked={setBooked}
+        onClose={leave}
+        onDone={onClose}
+      />
     </ActionModal>
   );
 }
 
-function WizardContent({ room, onClose }: { room: StudioRentalRoomOption; onClose: () => void }) {
-  const { t } = useTranslation();
+interface WizardContentProps {
+  space: RentableSpace;
+  rules: RentalRules;
+  booked: RentalBooking | null;
+  onBooked: (rental: RentalBooking) => void;
+  /** Leaves without finishing. */
+  onClose: () => void;
+  /** Closes the window; the caller navigates on its own. */
+  onDone: () => void;
+}
+
+function WizardContent({ space, rules, booked, onBooked, onClose, onDone }: WizardContentProps) {
+  const { t, i18n } = useTranslation();
+  const locale = useDateLocale();
   const navigate = useNavigate();
-  const today = new Date();
-  const weekStartDefault = startOfWeek(today, { weekStartsOn: 1 });
-  const activeResources = useMemo(
-    () => (room.resources ?? []).filter(resource => resource.is_active),
-    [room.resources],
-  );
-  const hasResources = activeResources.length > 0;
-  const roomPricingConfigured = Boolean(
-    room.hourly_rental_price && Number(room.hourly_rental_price) > 0 && room.tax_type_id,
-  );
+  const withSpaceStep = hasItems(space);
+  const today = useMemo(() => toCalendarDay(colombiaToday()), []);
 
-  const [step, setStep] = useState(hasResources ? WizardStep.RESOURCE : WizardStep.CALENDAR);
-  const [resourceMode, setResourceMode] = useState<string>(
-    roomPricingConfigured || !hasResources ? WHOLE_ROOM : (activeResources[0]?.id ?? WHOLE_ROOM),
-  );
-  const [weekStart, setWeekStart] = useState(formatDateInput(weekStartDefault));
-  const [rangeSelection, setRangeSelection] = useState<HourRangeSelection | null>(null);
-  const [requestMode, setRequestMode] = useState<'one_off' | 'series'>('one_off');
-  const [seriesDayOfWeek, setSeriesDayOfWeek] = useState<DayOfWeek>('monday');
-  const [seriesStartTime, setSeriesStartTime] = useState('09:00');
-  const [seriesEndTime, setSeriesEndTime] = useState('10:00');
-  const [seriesStartDate, setSeriesStartDate] = useState(formatDateInput(today));
-  const [seriesTermination, setSeriesTermination] = useState<'end_date' | 'count'>('end_date');
-  const [seriesEndDate, setSeriesEndDate] = useState(formatDateInput(addDays(today, 28)));
-  const [occurrenceCount, setOccurrenceCount] = useState('4');
-  const [termsAccepted, setTermsAccepted] = useState(false);
-  const [paymentOption, setPaymentOption] = useState<RentalPaymentOption>('full');
-  const [preview, setPreview] = useState<PaymentPreviewMappedResponse | null>(null);
-  const [createdIntentId, setCreatedIntentId] = useState<string | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(null);
+  const [step, setStep] = useState(withSpaceStep ? WizardStep.SPACE : WizardStep.DATES);
+  const [items, setItems] = useState(() => initialItems(space));
+  const [firstDay, setFirstDay] = useState(today);
+  const [dates, setDates] = useState<Array<RentalDate>>([]);
+  const [option, setOption] = useState<RentalPaymentOption>('full');
+  const [accepted, setAccepted] = useState(false);
+  const [isBooking, setIsBooking] = useState(false);
+  const [wasTaken, setWasTaken] = useState(false);
+  // One id per content: retrying the same rental never creates it twice.
+  const requestIds = useRef(new Map<string, string>());
 
-  const resourceId = resourceMode === WHOLE_ROOM ? null : resourceMode;
-  const selectionPricingConfigured = resourceId
-    ? Boolean(activeResources.find(item => item.id === resourceId)?.hourly_rental_price)
-    : roomPricingConfigured;
-  const walletCovered = Boolean(preview && preview.amount_to_charge === 0 && preview.wallet_amount_applied > 0);
+  const selection = useMemo(() => toSelection(space, items), [items, space]);
+  const { free, hasError: hasFreeError, load, reset } = useFreeTimes(selection);
+  const isChoosingDates = step === WizardStep.DATES;
 
-  const weekEnd = useMemo(() => formatDateInput(addDays(parseISO(weekStart), 6)), [weekStart]);
-  const startAt = useMemo(() => toBogotaBoundary(weekStart, false), [weekStart]);
-  const endAt = useMemo(() => toBogotaBoundary(weekEnd, true), [weekEnd]);
-
-  const {
-    call: getCalendar,
-    response: calendar,
-    isLoading: isLoadingCalendar,
-    error: calendarError,
-  } = useCallablePromise((roomId: string, payload: GetCalendarParams) =>
-    DansshipAPI.studioRental.getRoomCalendar(roomId, payload),
-  );
-  const { call: createRental } = useCallablePromise((payload: CreateRentalRequestPayload) =>
-    DansshipAPI.studioRental.createRequest(payload),
-  );
-  const { call: createSeries } = useCallablePromise((payload: CreateRentalSeriesPayload) =>
-    DansshipAPI.studioRental.createSeries(payload),
-  );
-  const { call: previewPayment, isLoading: isLoadingPreview } = useCallablePromise((payload: PaymentPreviewRequest) =>
-    DansshipAPI.payments.previewPayment(payload),
-  );
+  const loadWeek = useCallback(() => load(firstDay, addCalendarDays(firstDay, DAYS_PER_VIEW - 1)), [firstDay, load]);
 
   useEffect(() => {
-    void getCalendar(room.id, { start_at: startAt, end_at: endAt });
-    setRangeSelection(null);
-  }, [endAt, getCalendar, room.id, startAt]);
+    if (isChoosingDates) void loadWeek();
+  }, [isChoosingDates, loadWeek]);
+
+  const taken = takenDates(free, dates);
+  const isSpaceReady = items === null || items.length > 0;
+  const quotePayload: RentalQuotePayload | null =
+    isSpaceReady && dates.length > 0 && taken.length === 0
+      ? { ...selection, dates: dates.map(toTimeRange), payment_option: option }
+      : null;
+  const { quote, latestQuote, error: quoteError, isLoading: isQuoting, retry } = useRentalQuote(quotePayload);
 
   useEffect(() => {
-    if (!rangeSelection) {
+    if (option === 'fifty_fifty' && isSplitNotAvailable(quoteError)) setOption('full');
+  }, [option, quoteError]);
+
+  const name = spaceName(space);
+  const title = items?.length
+    ? spaceTitle({ name, items }, t, i18n.language)
+    : withSpaceStep && !items
+      ? `${name} · ${t('studioRental:browse.wholeRoom')}`
+      : name;
+  const when = datesSummary(dates.map(toTimeRange), t, locale);
+  const money = (amount: string) => formatPrice(Number(amount), 'COP');
+
+  const changeItems = (next: Array<RentalItemQuantity> | null) => {
+    setItems(next);
+    setOption('full');
+  };
+
+  const changeDates = (next: Array<RentalDate>) => {
+    setDates(next);
+    setOption('full');
+    setWasTaken(false);
+  };
+
+  const pick = (day: string, hour: number) => {
+    const current = dates.find(date => date.day === day);
+
+    changeDates(setDate(dates, day, pickHour(free, current, day, hour, rules.min_charged_hours)));
+  };
+
+  const repeat = async (date: RentalDate, sessions: number) => {
+    const next = repeatWeekly(dates, date, sessions);
+    const isLoaded = await load(addCalendarDays(date.day, 7), addCalendarDays(date.day, (sessions - 1) * 7));
+
+    if (!isLoaded) {
+      toast.error(t('studioRental:wizard.dates.loadError'));
+
+      return false;
+    }
+
+    changeDates(next);
+
+    return true;
+  };
+
+  const openDetail = (rental: RentalBooking) => {
+    onDone();
+    navigate(`${PageURLS.studioRentalDetail(rental.id)}&checkout=1`, { viewTransition: true });
+  };
+
+  const book = async () => {
+    if (!quotePayload || !accepted) return;
+
+    const key = JSON.stringify(quotePayload);
+    const requestId = requestIds.current.get(key) ?? crypto.randomUUID();
+
+    requestIds.current.set(key, requestId);
+    setIsBooking(true);
+
+    const { ok, data, error } = await DansshipAPI.studioRental.createBooking({
+      ...quotePayload,
+      terms_accepted: true,
+      request_id: requestId,
+    });
+
+    setIsBooking(false);
+
+    if (ok) {
+      // The wallet covered what is due now: there is nothing to pay.
+      if (!payablePayment(data)) {
+        openDetail(data);
+
+        return;
+      }
+
+      onBooked(data);
+      setStep(WizardStep.PAYMENT);
+
       return;
     }
 
-    setSeriesStartTime(`${padHour(rangeSelection.startHour)}:00`);
-    setSeriesEndTime(`${padHour(rangeSelection.endHour)}:00`);
-    setSeriesStartDate(rangeSelection.date);
-    setSeriesDayOfWeek(DAY_OF_WEEK_VALUES[getDay(parseISO(rangeSelection.date))]);
-  }, [rangeSelection]);
+    if (isScheduleTaken(error)) {
+      reset();
+      setWasTaken(true);
+      setStep(WizardStep.DATES);
+      void load(dates[0].day, dates[dates.length - 1].day);
 
-  // The same schedule is priced and created, so both cover the same dates.
-  const seriesSchedule = useMemo(
-    (): RentalSeriesSchedule => ({
-      day_of_week: seriesDayOfWeek,
-      start_time: `${seriesStartTime}:00`,
-      end_time: `${seriesEndTime}:00`,
-      series_start_date: seriesStartDate,
-      ...(seriesTermination === 'end_date'
-        ? { series_end_date: seriesEndDate, occurrence_count: null }
-        : { occurrence_count: Number(occurrenceCount), series_end_date: null }),
-    }),
-    [
-      occurrenceCount,
-      seriesDayOfWeek,
-      seriesEndDate,
-      seriesEndTime,
-      seriesStartDate,
-      seriesStartTime,
-      seriesTermination,
-    ],
-  );
-
-  const selectedRangeIso = useMemo(() => (rangeSelection ? selectionToIso(rangeSelection) : null), [rangeSelection]);
-
-  useEffect(() => {
-    let isCurrent = true;
-
-    const runPreview = async () => {
-      if (!selectionPricingConfigured) {
-        setPreview(null);
-
-        return;
-      }
-
-      if (requestMode === 'series') {
-        if (!isSeriesScheduleComplete(seriesSchedule)) {
-          setPreview(null);
-
-          return;
-        }
-
-        const { data, ok } = await previewPayment({
-          purchase_type: 'studio_rental',
-          room_id: room.id,
-          resource_id: resourceId,
-          series: seriesSchedule,
-          payment_option: paymentOption,
-        });
-
-        if (!isCurrent) return;
-
-        setPreview(ok && data ? data : null);
-
-        return;
-      }
-
-      if (!selectedRangeIso) {
-        setPreview(null);
-
-        return;
-      }
-
-      const { data, ok } = await previewPayment({
-        purchase_type: 'studio_rental',
-        room_id: room.id,
-        resource_id: resourceId,
-        start_time: selectedRangeIso.start_time,
-        end_time: selectedRangeIso.end_time,
-        payment_option: paymentOption,
-      });
-
-      if (!isCurrent) return;
-
-      setPreview(ok && data ? data : null);
-    };
-
-    void runPreview();
-
-    return () => {
-      isCurrent = false;
-    };
-  }, [
-    paymentOption,
-    previewPayment,
-    requestMode,
-    resourceId,
-    room.id,
-    selectedRangeIso,
-    selectionPricingConfigured,
-    seriesSchedule,
-  ]);
-
-  const calendarEvents = useMemo((): Array<AgendaEvent> => {
-    return (calendar?.data ?? [])
-      .filter(block => block.kind === 'occupied')
-      .map(block => ({
-        event_type: 'blocked_space',
-        source_id: `${block.start_time}-${block.end_time}`,
-        room_id: room.id,
-        start_time: block.start_time,
-        end_time: block.end_time,
-        status: block.kind,
-        metadata: {
-          kind: 'occupied',
-          title: t('studioRental:browse.blockOccupied'),
-        },
-      }));
-  }, [calendar?.data, room.id, t]);
-
-  const submitBooking = async (): Promise<string | null> => {
-    if (createdIntentId) {
-      return createdIntentId;
+      return;
     }
 
-    if (!termsAccepted || !selectionPricingConfigured) {
-      return null;
-    }
-
-    if (requestMode === 'one_off') {
-      if (!selectedRangeIso) {
-        return null;
-      }
-
-      const { data, error } = await createRental({
-        type: 'studio_rental',
-        purpose: 'self_practice',
-        terms_accepted: true,
-        payment_method_type: paymentMethod === PaymentMethod.CARD ? 'card' : 'transfer',
-        payment_option: paymentOption,
-        slots: [
-          {
-            room_id: room.id,
-            resource_id: resourceId,
-            start_time: selectedRangeIso.start_time,
-            end_time: selectedRangeIso.end_time,
-          },
-        ],
-      });
-
-      if (error || !data) {
-        toast.error(resolveStudioRentalMutationError(error, t, 'studioRental:toast.requestFailed'));
-
-        return null;
-      }
-
-      const intentId = data.payment_intent_id ?? null;
-      setCreatedIntentId(intentId);
-
-      return intentId;
-    }
-
-    const payload: CreateRentalSeriesPayload = {
-      room_id: room.id,
-      resource_id: resourceId,
-      ...seriesSchedule,
-      terms_accepted: true,
-      payment_method_type: paymentMethod === PaymentMethod.CARD ? 'card' : 'transfer',
-      payment_option: paymentOption,
-    };
-    const { data, error } = await createSeries(payload);
-
-    if (error || !data) {
-      toast.error(resolveStudioRentalMutationError(error, t, 'studioRental:toast.seriesFailed'));
-
-      return null;
-    }
-
-    const intentId = data.payment_intent_id ?? null;
-    setCreatedIntentId(intentId);
-
-    return intentId;
+    toast.error(rentalErrorText(error, t));
   };
 
-  const footer = (back: WizardStep | null, next: WizardStep | null, nextDisabled: boolean, nextLabel?: string) => (
-    <div className='flex flex-wrap justify-end gap-2 pt-4'>
-      {back ? (
-        <Button color='primary' variant='outlined' type='button' onClick={() => setStep(back)}>
-          {t('common:back')}
-        </Button>
-      ) : (
-        <Button color='primary' variant='outlined' type='button' onClick={onClose}>
-          {t('common:cancel')}
-        </Button>
-      )}
-      {next ? (
-        <Button color='primary' variant='solid' type='button' disabled={nextDisabled} onClick={() => setStep(next)}>
-          {nextLabel ?? t('common:next')}
-        </Button>
-      ) : null}
-    </div>
-  );
+  const wholePrice = space.kind === 'group' ? space.group.price : space.room.price;
+  const perHours = (price: string) => t('studioRental:wizard.price', { price: money(price), hours: rules.rate_hours });
 
-  const resourceForm = (
-    <div className='grid gap-3 content-start'>
-      {roomPricingConfigured ? (
-        <button
-          type='button'
-          className={cn(
-            'rounded-xl border p-4 text-left',
-            resourceMode === WHOLE_ROOM ? 'border-primary bg-primary/5' : 'border-border',
-          )}
-          onClick={() => setResourceMode(WHOLE_ROOM)}
-        >
-          <p className='font-semibold'>{t('studioRental:browse.wholeRoom')}</p>
-          <p className='text-sm text-muted-foreground'>
-            {formatPrice(Number(room.hourly_rental_price), 'COP')} / {t('studioRental:wizard.hour')}
-          </p>
-        </button>
-      ) : null}
-      {activeResources.map(resource => (
-        <button
-          type='button'
-          key={resource.id}
-          className={cn(
-            'rounded-xl border p-4 text-left',
-            resourceMode === resource.id ? 'border-primary bg-primary/5' : 'border-border',
-          )}
-          onClick={() => setResourceMode(resource.id)}
-        >
-          <p className='font-semibold'>
-            {resource.label ||
-              t(`studioRental:resourceTypes.${resource.resource_type}`, { position: resource.position })}
-          </p>
-          <p className='text-sm text-muted-foreground'>
-            {formatPrice(Number(resource.hourly_rental_price), 'COP')} / {t('studioRental:wizard.hour')}
-          </p>
-        </button>
-      ))}
-      {footer(null, WizardStep.CALENDAR, !selectionPricingConfigured)}
-    </div>
-  );
+  const footPrice = () => {
+    if (!isSpaceReady) return t('studioRental:wizard.space.none');
 
-  const calendarForm = (
-    <div className='grid gap-4 content-start'>
-      <div className='flex flex-wrap items-center gap-2'>
-        <Button
-          color='primary'
-          variant='outlined'
-          size='small'
-          type='button'
-          onClick={() => setWeekStart(formatDateInput(addDays(parseISO(weekStart), -7)))}
-        >
-          {t('studioRental:browse.prevWeek')}
-        </Button>
-        <p className='text-sm text-muted-foreground'>
-          {weekStart} – {weekEnd}
-        </p>
-        <Button
-          color='primary'
-          variant='outlined'
-          size='small'
-          type='button'
-          onClick={() => setWeekStart(formatDateInput(addDays(parseISO(weekStart), 7)))}
-        >
-          {t('studioRental:browse.nextWeek')}
-        </Button>
-      </div>
-      {isLoadingCalendar ? (
-        <SpinnerLoader message={t('studioRental:browse.loading')} />
-      ) : calendarError ? (
-        <p className='text-sm text-alert'>{t('studioRental:browse.loadError')}</p>
-      ) : (
-        <ScheduleGrid
-          weekDate={weekStart}
-          events={calendarEvents as Array<GridEvent>}
-          enableRangeSelect
-          rangeSelection={rangeSelection}
-          onRangeSelect={setRangeSelection}
-        />
-      )}
-      {footer(hasResources ? WizardStep.RESOURCE : null, WizardStep.MODE, !rangeSelection)}
-    </div>
-  );
+    if (quoteError) return rentalErrorText(quoteError, t, 'quote');
 
-  const modeForm = (
-    <div className='grid gap-3 content-start'>
-      <button
-        type='button'
-        className={cn(
-          'rounded-xl border p-4 text-left',
-          requestMode === 'one_off' ? 'border-primary bg-primary/5' : 'border-border',
-        )}
-        onClick={() => setRequestMode('one_off')}
+    if (isQuoting) return t('studioRental:wizard.calculating');
+
+    if (quote) return t('studioRental:wizard.total', { amount: money(quote.total) });
+
+    return !items && wholePrice ? perHours(wholePrice.price) : '';
+  };
+
+  const bulkTip = () => {
+    if (dates.length !== rules.bulk_min_dates - 1) return null;
+
+    if (items || !wholePrice) return t('studioRental:wizard.dates.bulkTip');
+
+    return Number(wholePrice.bulk_price) < Number(wholePrice.price)
+      ? t('studioRental:wizard.dates.bulkTipPrice', { price: money(wholePrice.bulk_price), hours: rules.rate_hours })
+      : null;
+  };
+
+  const spaceForm =
+    space.kind === 'room' ? (
+      <WizardPane
+        title={t('studioRental:wizard.space.title')}
+        subtitle={t('studioRental:wizard.space.subtitle')}
+        footTitle={title}
+        footText={footPrice()}
+        back={{ label: t('common:cancel'), onClick: onClose }}
+        next={{ label: t('common:next'), onClick: () => setStep(WizardStep.DATES), disabled: !isSpaceReady }}
       >
-        <p className='font-semibold'>{t('studioRental:browse.oneOff')}</p>
-        <p className='text-sm text-muted-foreground'>{t('studioRental:wizard.oneOffHint')}</p>
-      </button>
-      <button
-        type='button'
-        className={cn(
-          'rounded-xl border p-4 text-left',
-          requestMode === 'series' ? 'border-primary bg-primary/5' : 'border-border',
-        )}
-        onClick={() => setRequestMode('series')}
-      >
-        <p className='font-semibold'>{t('studioRental:browse.series')}</p>
-        <p className='text-sm text-muted-foreground'>{t('studioRental:wizard.seriesHint')}</p>
-      </button>
-      {footer(WizardStep.CALENDAR, WizardStep.CONFIG, false)}
-    </div>
-  );
+        <RentalSpaceStep room={space.room} rateHours={rules.rate_hours} items={items} onChange={changeItems} />
+      </WizardPane>
+    ) : null;
 
-  const configForm = (
-    <div className='grid gap-4 content-start'>
-      {requestMode === 'one_off' ? (
-        <p className='text-sm text-muted-foreground'>
-          {rangeSelection
-            ? t('studioRental:wizard.selectedRange', {
-                date: rangeSelection.date,
-                start: `${padHour(rangeSelection.startHour)}:00`,
-                end: `${padHour(rangeSelection.endHour)}:00`,
-              })
-            : t('studioRental:browse.selectFreeBlock')}
+  const datesForm = (
+    <WizardPane
+      title={t('studioRental:wizard.dates.title')}
+      subtitle={t('studioRental:wizard.dates.subtitle')}
+      footTitle={when || title}
+      footText={taken.length > 0 ? t('studioRental:wizard.dates.footTaken', { count: taken.length }) : footPrice()}
+      isFootWarning={taken.length > 0 || Boolean(quoteError)}
+      back={
+        withSpaceStep
+          ? { label: t('common:back'), onClick: () => setStep(WizardStep.SPACE) }
+          : { label: t('common:cancel'), onClick: onClose }
+      }
+      next={{ label: t('common:next'), onClick: () => setStep(WizardStep.SUMMARY), disabled: !quote }}
+    >
+      {wasTaken ? (
+        <p
+          role='alert'
+          className='m-0 rounded-lg border border-alert-800 bg-alert-100 px-3.5 py-3 text-sm font-medium text-alert-800'
+        >
+          {t('studioRental:wizard.dates.conflict')}
         </p>
-      ) : (
-        <>
-          <div>
-            <Label>{t('studioRental:browse.dayOfWeek')}</Label>
-            <Select value={seriesDayOfWeek} onValueChange={value => setSeriesDayOfWeek(value as DayOfWeek)}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {SERIES_DAY_OPTIONS.map(day => (
-                  <SelectItem key={day} value={day}>
-                    {t(`common:days.${day}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className='grid gap-3 sm:grid-cols-2'>
-            <div>
-              <Label>{t('studioRental:browse.startTime')}</Label>
-              <Input type='time' value={seriesStartTime} onChange={event => setSeriesStartTime(event.target.value)} />
-            </div>
-            <div>
-              <Label>{t('studioRental:browse.endTime')}</Label>
-              <Input type='time' value={seriesEndTime} onChange={event => setSeriesEndTime(event.target.value)} />
-            </div>
-          </div>
-          <div>
-            <Label>{t('studioRental:browse.seriesStartDate')}</Label>
-            <Input type='date' value={seriesStartDate} onChange={event => setSeriesStartDate(event.target.value)} />
-          </div>
-          <div className='flex gap-2'>
-            <Button
-              color='primary'
-              variant={seriesTermination === 'end_date' ? 'solid' : 'outlined'}
-              size='small'
-              type='button'
-              onClick={() => setSeriesTermination('end_date')}
-            >
-              {t('studioRental:browse.byEndDate')}
-            </Button>
-            <Button
-              color='primary'
-              variant={seriesTermination === 'count' ? 'solid' : 'outlined'}
-              size='small'
-              type='button'
-              onClick={() => setSeriesTermination('count')}
-            >
-              {t('studioRental:browse.byCount')}
-            </Button>
-          </div>
-          {seriesTermination === 'end_date' ? (
-            <div>
-              <Label>{t('studioRental:browse.seriesEndDate')}</Label>
-              <Input type='date' value={seriesEndDate} onChange={event => setSeriesEndDate(event.target.value)} />
-            </div>
-          ) : (
-            <div>
-              <Label>{t('studioRental:browse.occurrenceCount')}</Label>
-              <Input value={occurrenceCount} onChange={event => setOccurrenceCount(event.target.value)} />
-            </div>
-          )}
-        </>
-      )}
-      {footer(WizardStep.MODE, WizardStep.PRICE, requestMode === 'one_off' && !rangeSelection)}
-    </div>
-  );
-
-  const priceForm = (
-    <div className='grid gap-4 content-start'>
-      <div className='space-y-2'>
-        <Label>{t('studioRental:browse.paymentOption')}</Label>
-        <div className='flex flex-wrap gap-2'>
-          <Button
-            color='primary'
-            variant={paymentOption === 'full' ? 'solid' : 'outlined'}
-            size='small'
-            type='button'
-            onClick={() => setPaymentOption('full')}
-          >
-            {t('studioRental:browse.paymentOptionFull')}
-          </Button>
-          <Button
-            color='primary'
-            variant={paymentOption === 'fifty_fifty' ? 'solid' : 'outlined'}
-            size='small'
-            type='button'
-            onClick={() => setPaymentOption('fifty_fifty')}
-          >
-            {t('studioRental:browse.paymentOptionFiftyFifty')}
-          </Button>
-        </div>
-        <p className='text-xs text-muted-foreground'>
-          {paymentOption === 'fifty_fifty'
-            ? t('studioRental:browse.paymentOptionFiftyFiftyHint')
-            : t('studioRental:browse.paymentOptionFullHint')}
-        </p>
-      </div>
-      {isLoadingPreview ? (
-        <SpinnerLoader message={t('studioRental:browse.previewLoading')} />
-      ) : preview ? (
-        <StudioRentalPriceSummary preview={preview} paymentOption={paymentOption} />
-      ) : (
-        <p className='text-sm text-muted-foreground'>{t('studioRental:browse.pricingBlocked')}</p>
-      )}
-      <Checkbox
-        name='terms_and_conditions'
-        value={termsAccepted}
-        setValue={() => setTermsAccepted(current => !current)}
-        label={
-          <Trans
-            i18nKey='studioRental:browse.terms'
-            components={{
-              LinkTerms: <a href={PageURLS.legal} className='underline' target='_blank' rel='noreferrer' />,
-            }}
-          />
-        }
+      ) : null}
+      <RentalWeekPicker
+        firstDay={firstDay}
+        canGoBack={firstDay > today}
+        free={free}
+        hasError={hasFreeError}
+        dates={dates}
+        onMove={days => setFirstDay(addCalendarDays(firstDay, days))}
+        onRetry={() => void loadWeek()}
+        onPick={pick}
       />
-      {footer(WizardStep.CONFIG, walletCovered ? WizardStep.PAYMENT : WizardStep.METHOD, !termsAccepted || !preview)}
-    </div>
+      {dates.length > 0 ? (
+        <RentalChosenDates free={free} dates={dates} tip={bulkTip()} onChange={changeDates} onRepeat={repeat} />
+      ) : (
+        <div className='grid min-h-36 flex-1 place-content-center justify-items-center gap-2.5 p-6 text-center font-medium text-muted-foreground'>
+          <LuCalendar className='size-9 text-primary' aria-hidden />
+          <span className='max-w-[30ch]'>{t('studioRental:wizard.dates.empty')}</span>
+        </div>
+      )}
+    </WizardPane>
   );
 
-  const methodForm = (
-    <section className='grid grid-rows-[1fr_auto] h-full'>
-      <PaymentMethodSelector value={paymentMethod} onChange={setPaymentMethod} />
+  const shownQuote = quote ?? latestQuote;
+  const isWalletCovered = Boolean(shownQuote && Number(shownQuote.amount_to_charge) === 0);
+  const footNow = () => {
+    if (quoteError) return rentalErrorText(quoteError, t, 'quote');
 
-      <div className='flex flex-wrap justify-end gap-2 pt-4'>
-        <Button
-          type='button'
-          color='primary'
-          className='flex items-center'
-          variant='outlined'
-          onClick={() => setStep(WizardStep.PRICE)}
-        >
-          <LuArrowLeft />
-          {t('common:back')}
-        </Button>
+    if (!quote) return t('studioRental:wizard.calculating');
 
-        <Button
-          type='button'
-          color='primary'
-          className='flex items-center'
-          disabled={!paymentMethod}
-          onClick={() => setStep(WizardStep.PAYMENT)}
-        >
-          {t('common:next')}
-          <LuArrowRight />
-        </Button>
-      </div>
-    </section>
+    const amount = isWalletCovered
+      ? t('studioRental:wizard.summary.footWallet', { amount: money(quote.wallet_amount_applied) })
+      : t('studioRental:wizard.summary.footNow', { amount: money(quote.amount_to_charge) });
+
+    return accepted ? amount : `${amount} · ${t('studioRental:wizard.summary.footTerms')}`;
+  };
+
+  const summaryForm = (
+    <WizardPane
+      title={t('studioRental:wizard.summary.title')}
+      subtitle={t(`studioRental:wizard.summary.${isWalletCovered ? 'subtitleWallet' : 'subtitle'}`)}
+      footTitle={when}
+      footText={footNow()}
+      isFootWarning={Boolean(quoteError)}
+      back={{ label: t('common:back'), onClick: () => setStep(WizardStep.DATES) }}
+      next={
+        quoteError
+          ? { label: t('studioRental:wizard.quoteRetry'), onClick: retry, disabled: false }
+          : {
+              label: t(`studioRental:wizard.summary.${isWalletCovered ? 'confirm' : 'book'}`),
+              onClick: () => void book(),
+              disabled: !accepted || !quote,
+              isLoading: isBooking,
+            }
+      }
+    >
+      {shownQuote ? (
+        <RentalSummaryStep
+          title={title}
+          quote={shownQuote}
+          isUpdating={!quote}
+          option={option}
+          onOptionChange={setOption}
+          accepted={accepted}
+          onAcceptedChange={setAccepted}
+        />
+      ) : null}
+    </WizardPane>
   );
 
-  const paymentForm = preview ? (
-    <CheckoutPaymentProofForm
-      summaryTitle={room.name}
-      currency='COP'
-      paymentMethod={paymentMethod ?? (walletCovered ? PaymentMethod.WALLET : PaymentMethod.CARD)}
-      finalPrice={preview.final_price}
-      amountToCharge={preview.amount_to_charge}
-      walletAmountApplied={preview.wallet_amount_applied}
-      onClose={onClose}
-      onBack={() => setStep(walletCovered ? WizardStep.PRICE : WizardStep.METHOD)}
-      onCreateIntent={submitBooking}
-      onSubmit={intentId => {
-        onClose();
-        navigate(`${PageURLS.studioRentalResult}?intentId=${intentId}&checkout=1`);
-      }}
-    />
-  ) : (
-    <div className='grid gap-4 content-start'>
-      <p className='text-sm text-muted-foreground'>{t('studioRental:browse.pricingBlocked')}</p>
-      {footer(WizardStep.PRICE, null, true)}
-    </div>
-  );
+  const payment = booked ? payablePayment(booked) : undefined;
+  const paymentForm =
+    booked && payment ? (
+      <RentalPaymentForm
+        rental={booked}
+        payment={payment}
+        leaveLabel={t('studioRental:payment.payLater')}
+        onLeave={onClose}
+        onSent={() => openDetail(booked)}
+      />
+    ) : null;
 
   const steps = [
-    ...(hasResources
+    ...(withSpaceStep
       ? [
           {
-            title: t('studioRental:wizard.steps.resource'),
-            subtitle: t('studioRental:wizard.subtitles.resource'),
-            step: WizardStep.RESOURCE,
+            title: t('studioRental:wizard.steps.space'),
+            subtitle: '',
+            step: WizardStep.SPACE,
             Icon: LuLayers,
-            form: resourceForm,
+            form: spaceForm,
           },
         ]
       : []),
     {
-      title: t('studioRental:wizard.steps.calendar'),
-      subtitle: t('studioRental:wizard.subtitles.calendar'),
-      step: WizardStep.CALENDAR,
+      title: t('studioRental:wizard.steps.dates'),
+      subtitle: '',
+      step: WizardStep.DATES,
       Icon: LuCalendar,
-      form: calendarForm,
+      form: datesForm,
     },
     {
-      title: t('studioRental:wizard.steps.mode'),
-      subtitle: t('studioRental:wizard.subtitles.mode'),
-      step: WizardStep.MODE,
-      Icon: LuList,
-      form: modeForm,
-    },
-    {
-      title: t('studioRental:wizard.steps.config'),
-      subtitle: t('studioRental:wizard.subtitles.config'),
-      step: WizardStep.CONFIG,
-      Icon: LuClock,
-      form: configForm,
-    },
-    {
-      title: t('studioRental:wizard.steps.price'),
-      subtitle: t('studioRental:wizard.subtitles.price'),
-      step: WizardStep.PRICE,
+      title: t('studioRental:wizard.steps.summary'),
+      subtitle: '',
+      step: WizardStep.SUMMARY,
       Icon: LuReceipt,
-      form: priceForm,
+      form: summaryForm,
     },
-    ...(walletCovered
+    ...(isWalletCovered && !booked
       ? []
       : [
           {
-            title: t('payments:selectMethod'),
+            title: t('studioRental:wizard.steps.payment'),
             subtitle: '',
-            step: WizardStep.METHOD,
+            step: WizardStep.PAYMENT,
             Icon: LuCreditCard,
-            form: methodForm,
+            form: paymentForm,
           },
         ]),
-    {
-      title: t('payments:confirmationTitle'),
-      subtitle: '',
-      step: WizardStep.PAYMENT,
-      Icon: LuReceipt,
-      form: paymentForm,
-    },
   ];
 
   return (
-    <section className='m-auto h-auto max-w-[100dvw] w-dvw overflow-x-clip border-0 bg-transparent p-0 shadow-none sm:w-[96dvw] sm:max-w-[96dvw] xl:max-w-7xl'>
+    <section
+      className='m-auto h-auto w-full max-w-full overflow-x-clip border-0 bg-transparent p-0 shadow-none sm:w-[96dvw] sm:max-w-[96dvw] xl:max-w-7xl'
+      aria-label={t('studioRental:browse.rentNamed', { name })}
+      data-sentry-mask
+    >
       <FormStepperLayout
         className={cn(
           'm-auto min-w-0 overflow-x-clip overflow-y-auto rounded-none sm:rounded-xl',
           'w-full max-w-full',
-          'h-dvh md:h-[80dvh]',
+          'h-dvh md:h-[88dvh]',
           'max-h-dvh sm:max-h-[96dvh]',
         )}
         steps={steps}
         currentStep={step}
+        hideStepHeading
+        compactMobileStrip
       />
     </section>
   );
