@@ -28,8 +28,6 @@
   "viewRental": "Ver solicitud",
   "eventNamedTitle": "Evento: {{name}}",
   "rentalNamedTitle": "Renta: {{name}}",
-  "rentalTitle": "Renta de estudio",
-  "rentalSeriesTitle": "Serie de renta",
   "eventStatus": {
     "pending_payment": "Pendiente de pago",
     "confirmed": "Confirmado",

@@ -3,7 +3,6 @@ import { HttpClient } from 'polpo-http-client';
 import { DansshipAPIError } from '@core/api';
 
 import type {
-  AdminCancelInternalReservedUsePayload,
   AdminRental,
   AdminRentalPage,
   AdminRentalsParams,
@@ -15,7 +14,6 @@ import type {
   RentalEditPayload,
   RentalPersonTerm,
   RentalRatePayload,
-  RentalRequest,
   RentalSettings,
   RoomAvailabilityBlock,
   RoomAvailabilityBlockCreatePayload,
@@ -86,11 +84,11 @@ export class StudioRentalAdminAPI {
     });
   }
 
-  async cancelInternalUse(id: string, payload: AdminCancelInternalReservedUsePayload = {}) {
-    return this.httpClient.callNoError<RentalRequest, AdminCancelInternalReservedUsePayload>({
+  async cancelInternalUse(id: string) {
+    return this.httpClient.callNoError<unknown>({
       path: `${BASE}/internal-reserved-uses/${id}/cancel`,
       method: 'POST',
-      data: payload,
+      data: {},
     });
   }
 
