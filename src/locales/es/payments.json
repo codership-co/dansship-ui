@@ -565,12 +565,11 @@
     },
     "review": {
       "title": "Revisa tu cuenta de cobro",
-      "heading": "CUENTA DE COBRO",
-      "date": "Fecha de generación: {{date}}",
+      "heading": "CUENTA DE COBRO:",
+      "date": "Fecha de generación:",
       "owes": "DEBE A:",
       "sum": "La suma de:",
       "concept": "Concepto:",
-      "account": "Para el pago:",
       "regards": "Cordialmente,",
       "signature": "Tu firma",
       "signatureHint": "Imagen de tu firma, máximo 10 MB",
@@ -580,7 +579,18 @@
       "disagree": "No estoy de acuerdo",
       "disagreeHelp": "Cuéntanos qué está mal y lo revisamos.",
       "reason": "Motivo",
-      "send": "Enviar"
+      "send": "Enviar",
+      "payTo": {
+        "savings": "Para el pago de los honorarios, por favor realizarlos al banco <b>{{bank}}</b>, <b>cuenta de ahorros</b> con número: <b>{{number}}</b> a mi nombre.",
+        "checking": "Para el pago de los honorarios, por favor realizarlos al banco <b>{{bank}}</b>, <b>cuenta corriente</b> con número: <b>{{number}}</b> a mi nombre.",
+        "bre_b": "Para el pago de los honorarios, por favor realizarlos mediante <b>llave Bre-B</b>, con la llave: <b>{{number}}</b> a mi nombre."
+      },
+      "company": {
+        "website": "dansship.com",
+        "address": "Cl 25G #74-71 Piso 2 y 3, Bogotá",
+        "phone": "(316) 101 7878",
+        "email": "admin@dansship.com"
+      }
     },
     "signed": {
       "title": "Cuenta de cobro confirmada",

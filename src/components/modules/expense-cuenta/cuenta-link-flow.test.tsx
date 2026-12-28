@@ -90,6 +90,11 @@ describe('CuentaLinkFlow', () => {
     expect(screen.getByText('Bancolombia · Ahorros ••••2222')).toBeTruthy();
     await addSignature();
     expect(screen.getByText('ochocientos mil pesos ($800.000 M/CTE)')).toBeTruthy();
+    // The texts of the payroll cuenta, with the description of the expense as its concept.
+    expect(screen.getByText(/^Concepto: Videos de la clausura\.$/)).toBeTruthy();
+    expect(document.querySelector('article')?.textContent).toContain(
+      'por favor realizarlos al banco Bancolombia, cuenta de ahorros con número: ••••2222 a mi nombre.',
+    );
 
     const sign = vi.spyOn(api, 'sign').mockResolvedValue(ok(undefined));
 
@@ -112,6 +117,9 @@ describe('CuentaLinkFlow', () => {
     type('Banco', 'Nequi');
     type('Número de cuenta', ' 300123 ');
     await addSignature();
+    expect(document.querySelector('article')?.textContent).toContain(
+      'al banco Nequi, cuenta de ahorros con número: 300123',
+    );
 
     const sign = vi.spyOn(api, 'sign').mockResolvedValue(failure('OTHER'));
 

@@ -2,13 +2,14 @@ import { Button } from 'polpo/components';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { accountTypeLabel } from '../admin-expenses/payee-format';
 import { TextPromptDialog } from '../admin-invoicing';
 import { PaymentFileCard } from '../profile/payment-document-files';
 
-import { maskedAccount, type CuentaDraft } from './cuenta-draft';
+import { CuentaSheet } from './cuenta-sheet';
 
 import { PaymentProofContentTypesList, type CuentaLinkView } from '@core/api';
+
+import type { CuentaDraft } from './cuenta-draft';
 
 const SIGNATURE_TYPES = [...PaymentProofContentTypesList];
 
@@ -38,14 +39,6 @@ export function CuentaReviewStep({
   const [isDisagreeing, setIsDisagreeing] = useState(false);
   const [signatureUrl, setSignatureUrl] = useState<string | null>(null);
   const signature = draft.files.signature?.file;
-  const document = [cuenta.document_type, cuenta.document_number].filter(Boolean).join('. ');
-  const account = draft.account
-    ? [draft.account.bank_name, accountTypeLabel(t, draft.account.account_type), draft.account.account_number.trim()]
-        .filter(Boolean)
-        .join(' · ')
-    : cuenta.account
-      ? maskedAccount(t, cuenta.account)
-      : '';
 
   useEffect(() => {
     if (!signature) return undefined;
@@ -60,48 +53,7 @@ export function CuentaReviewStep({
   return (
     <div className='grid gap-5'>
       <h1 className='m-0 text-2xl font-semibold text-primary'>{t('payments:cuentaLink.review.title')}</h1>
-      <article className='grid gap-3 break-words rounded-md border border-border bg-white px-4 py-6 text-center text-sm'>
-        <strong>{t('payments:cuentaLink.review.heading')}</strong>
-        <p className='m-0'>
-          <strong className='text-primary'>{cuenta.company_name}</strong>
-          {cuenta.company_nit ? (
-            <>
-              <br />
-              NIT {cuenta.company_nit}
-            </>
-          ) : null}
-        </p>
-        <p className='m-0'>{t('payments:cuentaLink.review.date', { date: cuenta.generation_date })}</p>
-        <p className='m-0'>
-          {t('payments:cuentaLink.review.owes')} <strong>{draft.name.trim()}</strong>
-          <br />
-          {document}
-        </p>
-        <p className='m-0'>
-          {t('payments:cuentaLink.review.sum')} <strong>{cuenta.amount_clause}</strong>
-        </p>
-        <p className='m-0'>
-          {t('payments:cuentaLink.review.concept')} <strong>{cuenta.concept}</strong>
-        </p>
-        <p className='m-0'>
-          {t('payments:cuentaLink.review.account')} <strong>{account}</strong>
-        </p>
-        <p className='m-0'>{t('payments:cuentaLink.review.regards')}</p>
-        {signature && signatureUrl ? (
-          <img
-            src={signatureUrl}
-            alt={t('payments:cuentaLink.review.signature')}
-            className='mx-auto max-h-24 max-w-48 object-contain'
-          />
-        ) : (
-          <span aria-hidden className='mx-auto mt-6 w-48 border-b border-foreground' />
-        )}
-        <p className='m-0'>
-          <strong>{draft.name.trim()}</strong>
-          <br />
-          {document}
-        </p>
-      </article>
+      <CuentaSheet cuenta={cuenta} draft={draft} signatureUrl={signature ? signatureUrl : null} />
 
       <PaymentFileCard
         label={t('payments:cuentaLink.review.signature')}
