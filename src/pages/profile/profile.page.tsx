@@ -1,125 +1,51 @@
-import { Tabs } from 'polpo/components';
-import { cn } from 'polpo/helpers';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuBookmark } from 'react-icons/lu';
-import { Link } from 'react-router';
 
-import { Container, Section } from '@components/containers';
 import {
-  SavedFigures,
-  AssignedSchedule,
-  AvailabilityForm,
-  ProfileHeader,
-  ProfileAbout,
-  ProfileEdit,
-  FamilyTab,
+  monthAndYear,
+  NextMedalCard,
+  ProfileAccessList,
+  ProfileAccount,
+  ProfileHero,
   ProfileReminder,
 } from '@components/modules';
-import { FEATURE_FLAG, useAuth, SecurityGuard, useOrPermissions } from '@contexts';
+import { FEATURE_FLAG, SecurityGuard, useAuth } from '@contexts';
 import { DansshipAPI } from '@core/api';
 import { PageURLS } from '@core/constants';
-import { InstructorPermissions, PERMISSION } from '@core/permissions';
-import { ageInColombia, parseCalendarDay } from '@helpers';
-import { usePromise } from '@hooks';
-
-enum ProfileTabs {
-  ABOUT = 'ABOUT',
-  FAMILY = 'FAMILY',
-  FIGURES = 'FIGURES',
-  SCHEDULE = 'SCHEDULE',
-  AVAILABILITY = 'AVAILABILITY',
-}
+import { toColombiaDateKey } from '@helpers';
+import { useMyProfile, usePromise } from '@hooks';
 
 function ProfilePage() {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const { response: savedFiguresResponse } = usePromise(() => DansshipAPI.figures.getSavedFigures());
-  const { response: agePolicyResponse } = usePromise(() => DansshipAPI.auth.getAgePolicy());
-  const adultFrom = agePolicyResponse?.data?.guardian_contact_required_before_age ?? 18;
-  const birthDate = parseCalendarDay(user?.birthDate);
-  const age = birthDate ? ageInColombia(birthDate) : null;
-  const showFamily = Boolean(user?.managedUsersEnabled) && !user?.isManaged && age !== null && age >= adultFrom;
-  const hasInstructorPermissions = useOrPermissions([...InstructorPermissions.dashboard, PERMISSION.SCHEDULE_MANAGE]);
-  const savedFigures = savedFiguresResponse?.data ?? [];
-  const [editMode, setEditMode] = useState(false);
+  const { profile, isLoading, reFetch, chooseGoal, isSavingGoal } = useMyProfile();
+  const { response: rewardsResponse, error: rewardsError } = usePromise(() => DansshipAPI.rewards.getSummary());
 
   if (!user) {
     return <div className='text-center py-12'>{t('profile:notFound')}</div>;
   }
 
+  const rewards = rewardsResponse?.data ?? (rewardsResponse || rewardsError ? null : undefined);
+  const teamSince = rewards?.team?.team_since;
+  const since = teamSince
+    ? t('profile:teamSince', { date: monthAndYear(teamSince) })
+    : t('profile:since', { date: monthAndYear(toColombiaDateKey(user.joinDate)) });
+
   return (
-    <main className='min-h-dvh grid gap-8 md:gap-20 content-start'>
-      <ProfileHeader editMode={editMode} onEdit={() => setEditMode(p => !p)} />
-      <Container className='empty:hidden'>
+    <main className='min-h-dvh pb-14'>
+      <ProfileHero
+        since={since}
+        goal={profile ? (profile.goal ?? null) : undefined}
+        isSavingGoal={isSavingGoal}
+        onChooseGoal={chooseGoal}
+      />
+      <div className='relative mx-auto -mt-16 grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-7 px-4'>
+        <NextMedalCard summary={rewards} />
         <ProfileReminder />
-      </Container>
-
-      {editMode ? (
-        <Section>
-          <ProfileEdit showInstructor={user.isCoach || user.isInstructor} />
-        </Section>
-      ) : (
-        <Section className={cn(editMode && 'hidden')}>
-          <Tabs defaultOpenTab={ProfileTabs.ABOUT}>
-            <Tabs.TabList
-              className='overflow-x-auto w-full grid-cols-1 sm:grid-cols-[1fr_1fr] grid-flow-dense md:grid-cols-none md:grid-flow-col'
-              color='primary'
-              variant='ghost'
-              tabs={[
-                { id: ProfileTabs.ABOUT, label: t('profile:profile') },
-                ...(showFamily ? [{ id: ProfileTabs.FAMILY, label: t('family:tab') }] : []),
-                { id: ProfileTabs.FIGURES, label: t('profile:stats.savedFigures') },
-                ...(hasInstructorPermissions
-                  ? [
-                      {
-                        id: ProfileTabs.SCHEDULE,
-                        label: t('instructor:dashboard.tabs.roster'),
-                      },
-                      { id: ProfileTabs.AVAILABILITY, label: t('instructor:dashboard.tabs.availability') },
-                    ]
-                  : []),
-              ]}
-            />
-
-            <section className='pt-8'>
-              <Tabs.TabPanel id={ProfileTabs.ABOUT}>
-                <ProfileAbout />
-              </Tabs.TabPanel>
-
-              <Tabs.TabPanel id={ProfileTabs.FAMILY}>
-                <FamilyTab />
-              </Tabs.TabPanel>
-
-              <Tabs.TabPanel id={ProfileTabs.FIGURES}>
-                <Container>
-                  <section>
-                    <h4>{t('profile:stats.savedFigures')}</h4>
-
-                    <Link
-                      to={PageURLS.figureSaved}
-                      className='flex items-center gap-2 font-medium text-primary hover:text-primary/90'
-                    >
-                      <LuBookmark className='h-4 w-4' />
-                      {t('common:viewDetails')}
-                    </Link>
-                  </section>
-
-                  <SavedFigures figures={savedFigures} />
-                </Container>
-              </Tabs.TabPanel>
-
-              <Tabs.TabPanel id={ProfileTabs.SCHEDULE}>
-                <AssignedSchedule />
-              </Tabs.TabPanel>
-
-              <Tabs.TabPanel id={ProfileTabs.AVAILABILITY}>
-                <AvailabilityForm />
-              </Tabs.TabPanel>
-            </section>
-          </Tabs>
-        </Section>
-      )}
+        <div className='grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2 lg:gap-10'>
+          <ProfileAccessList />
+          <ProfileAccount profile={profile} isLoading={isLoading} onChanged={reFetch} />
+        </div>
+      </div>
     </main>
   );
 }

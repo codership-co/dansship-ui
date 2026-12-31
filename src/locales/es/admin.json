@@ -240,8 +240,13 @@
         "medicalConditions": "Condiciones médicas"
       },
       "preferences": {
+        "goal": "Meta",
+        "previousGoals": "Metas anteriores",
+        "goalSince": "Desde el {{date}}",
+        "goalPeriod": "{{from}} a {{to}}",
+        "ownWords": "texto propio",
+        "registration": "registro",
         "heardAboutUs": "Cómo nos conoció",
-        "goals": "Objetivos",
         "disciplines": "Disciplinas",
         "currentLevel": "Nivel actual",
         "preferredSchedules": "Horarios preferidos"

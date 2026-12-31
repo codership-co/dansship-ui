@@ -72,7 +72,6 @@ export function ClassLevelsSection() {
 
   return (
     <div className='grid gap-6'>
-      <p className='m-0 text-sm text-gray-600'>{t('profile:classLevels.description')}</p>
       {items.map(item => {
         const value = selectedLevel(item);
         const isDirty = value !== '' && value !== (item.level ?? '');

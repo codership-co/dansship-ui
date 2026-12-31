@@ -1,3 +1,5 @@
+import type { GoalPayload } from '../goals/goals.models';
+
 export enum ProfileDataKey {
   PROFILE = 'student_profile',
   HEALTH = 'health_data',
@@ -89,7 +91,8 @@ export interface HealthProfilePayload {
 export interface PreferencesProfilePayload {
   heard_about_us?: string;
   current_level?: string;
-  goals: Array<string>;
+  /** Missing keeps the goal they have (ADR-093). */
+  goal?: GoalPayload;
   disciplines: Array<string>;
   preferred_schedules: Array<string>;
 }

@@ -1,4 +1,4 @@
-import { toCalendarDay } from '@helpers';
+import { toCalendarDay, toGoalPayload } from '@helpers';
 
 import type { BasicProfileFormValues } from '@components/forms/basic-profile-form';
 import type { HealthDataFormValues } from '@components/forms/health-profile-form';
@@ -34,7 +34,7 @@ export function toHealthPayload(values: HealthDataFormValues) {
 export function toPreferencesPayload(values: PreferencesProfileFormValues) {
   return {
     heard_about_us: values.heard_about_us || null,
-    goals: values.goals,
+    goal: toGoalPayload(values.goal),
     disciplines: values.disciplines,
     current_level: values.current_level || null,
     preferred_schedules: values.preferred_schedules,

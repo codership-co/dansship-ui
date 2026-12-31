@@ -1,3 +1,5 @@
+import type { GoalPayload, PersonGoal } from '../goals/goals.models';
+
 export interface AuthUser {
   id: string;
   email: string;
@@ -54,10 +56,11 @@ export interface AuthUser {
   preferences?: {
     heard_about_us?: string | null;
     current_level?: string | null;
-    goals?: Array<string>;
     disciplines?: Array<string>;
     preferred_schedules?: Array<string>;
   } | null;
+  /** Null when they have none, or marked several at registration (ADR-093). */
+  goal?: PersonGoal | null;
   created_at: string;
 }
 
@@ -215,7 +218,7 @@ export interface UpdateProfilePayload {
   preferences?: {
     heard_about_us?: string | null;
     current_level?: string | null;
-    goals?: Array<string>;
+    goal?: GoalPayload;
     disciplines?: Array<string>;
     preferred_schedules?: Array<string>;
   };

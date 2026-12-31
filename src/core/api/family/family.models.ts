@@ -1,3 +1,5 @@
+import type { PersonGoal } from '../goals/goals.models';
+
 export interface AgePolicy {
   own_account_min_age: number;
   managed_min_age: number;
@@ -46,6 +48,8 @@ export interface MinorSummary {
   document_value_masked: string | null;
   health_summary: string | null;
   health?: MinorHealthPayload | null;
+  /** Written by the guardian (ADR-093). */
+  goal?: PersonGoal | null;
   trial_available: boolean;
   trial_used: boolean;
   is_active: boolean;

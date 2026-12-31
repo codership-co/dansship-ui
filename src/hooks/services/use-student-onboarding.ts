@@ -58,7 +58,6 @@ export const useStudentOnboarding = () => {
       track: ProfileTrackKey.STUDENT,
       stepKey: ProfileDataKey.PREFERENCES,
       payload: {
-        goals: [],
         disciplines: [],
         preferred_schedules: [],
       },
