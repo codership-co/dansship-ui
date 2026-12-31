@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { addMinutes, format, parseISO, isValid } from 'date-fns';
+import { addMinutes, format, isValid, parse, parseISO } from 'date-fns';
 import { Button } from 'polpo/components';
 import { useEffect, useState, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
@@ -8,6 +8,7 @@ import { LuCircleCheck, LuOctagonAlert, LuLoaderCircle } from 'react-icons/lu';
 import { z } from 'zod';
 
 import { type CancelClassChoice, CancelClassDialog } from './cancel-class-dialog';
+import { TIME_OPTIONS } from './schedule-days';
 
 import { ConfirmDialog } from '@components/modals';
 import {
@@ -26,14 +27,7 @@ import {
 import { ScheduledClass, AdminInstructorListItem, Room, ClassDefinition, DansshipAPI } from '@core/api';
 import { usePromise } from '@hooks';
 
-const TIME_OPTIONS = Array.from({ length: 24 * 4 }, (_, idx) => {
-  const hours = Math.floor(idx / 4)
-    .toString()
-    .padStart(2, '0');
-  const minutes = ((idx % 4) * 15).toString().padStart(2, '0');
-
-  return `${hours}:${minutes}`;
-});
+import type { TFunction } from 'i18next';
 
 const getOneHourAfter = (time: string): string => {
   const [hours, minutes] = time.split(':').map(Number);
@@ -43,32 +37,31 @@ const getOneHourAfter = (time: string): string => {
   return format(addMinutes(dateObj, 60), 'HH:mm');
 };
 
-const UNASSIGNED_INSTRUCTOR = '__tba__';
+/** The select cannot hold an empty value. */
+export const UNASSIGNED_INSTRUCTOR = '__tba__';
 
-const classSlotSchema = z
-  .object({
-    class_definition_id: z.string().min(1, 'Select a class'),
-    room_id: z.string().min(1, 'Select a room'),
-    instructor_id: z.string().optional().default(''),
-    date: z.string().min(1, 'Date is required'),
-    start_time: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, 'Format HH:MM required'),
-    end_time: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, 'Format HH:MM required'),
-    capacity: z.preprocess(
-      value => (value === '' || value === null || value === undefined ? undefined : Number(value)),
-      z.number().int().min(1, 'Capacity must be at least 1').optional(),
-    ),
-  })
-  .refine(
-    data => {
-      return data.start_time < data.end_time;
-    },
-    {
-      message: 'End time must be after start time',
+const TIME_FORMAT = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+const createClassSlotSchema = (t: TFunction) =>
+  z
+    .object({
+      class_definition_id: z.string().min(1, t('validation:selectClass')),
+      room_id: z.string().min(1, t('validation:selectRoom')),
+      instructor_id: z.string().optional().default(''),
+      date: z.string().min(1, t('validation:dateRequired')),
+      start_time: z.string().regex(TIME_FORMAT, t('validation:timeFormatRequired')),
+      end_time: z.string().regex(TIME_FORMAT, t('validation:timeFormatRequired')),
+      capacity: z.preprocess(
+        value => (value === '' || value === null || value === undefined ? undefined : Number(value)),
+        z.number().int().min(1, t('validation:capacityMinOne')).optional(),
+      ),
+    })
+    .refine(data => data.start_time < data.end_time, {
+      message: t('validation:endTimeAfterStart'),
       path: ['end_time'],
-    },
-  );
+    });
 
-type ClassSlotFormValues = z.infer<typeof classSlotSchema>;
+export type ClassSlotFormValues = z.infer<ReturnType<typeof createClassSlotSchema>>;
 
 interface ClassSlotModalProps {
   isOpen: boolean;
@@ -93,6 +86,14 @@ interface ClassSlotModalProps {
   canSave?: boolean;
   /** The class already happened: fields are read-only and only cancellation is offered */
   isPastClass?: boolean;
+  /** Values of a class that is not saved yet, such as one the draft could not create. */
+  prefill?: Partial<ClassSlotFormValues> | null;
+  /** The days to choose from instead of a date: a template has weekdays (ADR-092). */
+  dayOptions?: Array<{ value: string; label: string }>;
+  /** Days (yyyy-MM-dd) the date can take, both inclusive. */
+  dateRange?: { min: string; max: string };
+  title?: string;
+  deleteDescription?: string;
 }
 
 export function ClassSlotModal({
@@ -113,9 +114,15 @@ export function ClassSlotModal({
   canCancelPublishedClass = false,
   canSave = true,
   isPastClass = false,
+  prefill,
+  dayOptions,
+  dateRange,
+  title,
+  deleteDescription,
 }: ClassSlotModalProps) {
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const { t } = useTranslation();
+  const schema = useMemo(() => createClassSlotSchema(t), [t]);
   const isCancelled = Boolean(initialData?.is_cancelled);
   const {
     register,
@@ -125,7 +132,7 @@ export function ClassSlotModal({
     watch,
     formState: { errors },
   } = useForm<ClassSlotFormValues>({
-    resolver: zodResolver(classSlotSchema) as any, // eslint-disable-line @typescript-eslint/no-explicit-any
+    resolver: zodResolver(schema) as any, // eslint-disable-line @typescript-eslint/no-explicit-any
     defaultValues: {
       class_definition_id: '',
       room_id: '',
@@ -199,30 +206,32 @@ export function ClassSlotModal({
     };
   }, [availabilityData, isDateValid, selectedDateStr, watchStartTime, watchEndTime, t]);
 
-  // Auto-calculate end time when a class definition is selected based on duration
-  useEffect(() => {
-    if (watchClassDefId && watchStartTime) {
-      const selectedDef = classes.find(c => c.id === watchClassDefId);
+  const updateEndTime = (startTime: string, classDefinitionId: string) => {
+    const definition = classes.find(item => item.id === classDefinitionId);
 
-      if (selectedDef) {
-        // Simple time math
-        const [hours, minutes] = watchStartTime.split(':').map(Number);
-        const dateObj = new Date();
-        dateObj.setHours(hours, minutes, 0, 0);
-        const endDate = addMinutes(dateObj, selectedDef.duration_minutes);
-        setValue('end_time', format(endDate, 'HH:mm'), { shouldValidate: true });
-
-        // Auto-select room if default exists
-        if (selectedDef.default_room_type) {
-          const matchRoom = rooms.find(
-            r => r.room_type?.toLowerCase() === selectedDef.default_room_type?.toLowerCase(),
-          );
-
-          if (matchRoom) setValue('room_id', matchRoom.id);
-        }
-      }
+    if (definition && startTime) {
+      const start = parse(startTime, 'HH:mm', new Date());
+      setValue('end_time', format(addMinutes(start, definition.duration_minutes), 'HH:mm'), { shouldValidate: true });
     }
-  }, [watchClassDefId, watchStartTime, classes, rooms, setValue]);
+  };
+
+  /** Choosing a class proposes its duration and room. Only then: opening a saved class must not change it. */
+  const handleClassChange = (classDefinitionId: string) => {
+    setValue('class_definition_id', classDefinitionId, { shouldValidate: true });
+    updateEndTime(watchStartTime, classDefinitionId);
+
+    const roomType = classes.find(item => item.id === classDefinitionId)?.default_room_type?.toLowerCase();
+    const matchRoom = roomType ? rooms.find(room => room.room_type?.toLowerCase() === roomType) : undefined;
+
+    if (matchRoom) {
+      setValue('room_id', matchRoom.id, { shouldValidate: true });
+    }
+  };
+
+  const handleStartChange = (startTime: string) => {
+    setValue('start_time', startTime, { shouldValidate: true });
+    updateEndTime(startTime, watchClassDefId);
+  };
 
   useEffect(() => {
     if (isOpen) {
@@ -249,10 +258,11 @@ export function ClassSlotModal({
           start_time: defaultTime || '09:00',
           end_time: getOneHourAfter(defaultTime || '09:00'),
           capacity: undefined,
+          ...prefill,
         });
       }
     }
-  }, [isOpen, initialData, defaultDate, defaultTime, reset]);
+  }, [isOpen, initialData, defaultDate, defaultTime, prefill, reset]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -281,11 +291,12 @@ export function ClassSlotModal({
       <DialogContent className='flex max-h-[90vh] max-w-md flex-col gap-4 overflow-hidden'>
         <DialogHeader className='shrink-0'>
           <DialogTitle>
-            {isPublishedEdit
-              ? t('schedules:editPublishedClass')
-              : initialData
-                ? t('schedules:editClass')
-                : t('schedules:scheduleNewClass')}
+            {title ??
+              (isPublishedEdit
+                ? t('schedules:editPublishedClass')
+                : initialData
+                  ? t('schedules:editClass')
+                  : t('schedules:scheduleNewClass'))}
           </DialogTitle>
         </DialogHeader>
 
@@ -313,11 +324,7 @@ export function ClassSlotModal({
             <fieldset disabled={isPastClass} className='min-w-0 space-y-4'>
               <div className='space-y-2'>
                 <Label>{t('schedules:class')}</Label>
-                <Select
-                  value={watchClassDefId}
-                  onValueChange={val => setValue('class_definition_id', val, { shouldValidate: true })}
-                  disabled={isPublishedScheduleLocked}
-                >
+                <Select value={watchClassDefId} onValueChange={handleClassChange} disabled={isPublishedScheduleLocked}>
                   <SelectTrigger>
                     <SelectValue placeholder={t('schedules:selectClassCatalog')} />
                   </SelectTrigger>
@@ -336,8 +343,8 @@ export function ClassSlotModal({
                 )}
               </div>
 
-              <div className='grid grid-cols-2 gap-4'>
-                <div className='space-y-2'>
+              <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+                <div className='min-w-0 space-y-2'>
                   <Label>{t('schedules:room')}</Label>
                   <Select
                     value={watch('room_id')}
@@ -408,8 +415,30 @@ export function ClassSlotModal({
               </div>
 
               <div className='space-y-2'>
-                <Label htmlFor='date'>{t('common:date')}</Label>
-                <Input id='date' type='date' {...register('date')} disabled={isPublishedScheduleLocked} />
+                <Label htmlFor='date'>{t(dayOptions ? 'common:day' : 'common:date')}</Label>
+                {dayOptions ? (
+                  <Select value={watchDate} onValueChange={val => setValue('date', val, { shouldValidate: true })}>
+                    <SelectTrigger id='date'>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {dayOptions.map(day => (
+                        <SelectItem key={day.value} value={day.value}>
+                          {day.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <Input
+                    id='date'
+                    type='date'
+                    min={dateRange?.min}
+                    max={dateRange?.max}
+                    {...register('date')}
+                    disabled={isPublishedScheduleLocked}
+                  />
+                )}
                 {errors.date && <p className='text-sm text-alert-500'>{errors.date.message}</p>}
               </div>
 
@@ -418,7 +447,7 @@ export function ClassSlotModal({
                   <Label>{t('schedules:startTime')}</Label>
                   <Select
                     value={watch('start_time')}
-                    onValueChange={val => setValue('start_time', val, { shouldValidate: true })}
+                    onValueChange={handleStartChange}
                     disabled={isPublishedScheduleLocked}
                   >
                     <SelectTrigger>
@@ -507,14 +536,17 @@ export function ClassSlotModal({
                 </p>
                 <p className='text-xs text-gray-500'>{t('schedules:capacityEffectiveHelp')}</p>
               </div>
-
-              {submitError && (
-                <div className='rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive'>
-                  {submitError}
-                </div>
-              )}
             </fieldset>
           </div>
+
+          {submitError ? (
+            <p
+              role='alert'
+              className='m-0 mt-4 shrink-0 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive'
+            >
+              {submitError}
+            </p>
+          ) : null}
 
           <div className='flex shrink-0 flex-wrap items-center justify-between gap-2 border-t pt-4 mt-4'>
             {initialData && !isReadOnlyCancelled && (!isPublishedEdit || canCancelPublishedClass) ? (
@@ -560,7 +592,7 @@ export function ClassSlotModal({
               void handleDelete();
             }}
             title={t('schedules:deleteClassTitle')}
-            description={t('schedules:deleteClassConfirm')}
+            description={deleteDescription ?? t('schedules:deleteClassConfirm')}
             confirmLabel={isDeleting ? t('common:deleting') : t('common:delete')}
             cancelLabel={t('common:keep')}
             confirmVariant='destructive'

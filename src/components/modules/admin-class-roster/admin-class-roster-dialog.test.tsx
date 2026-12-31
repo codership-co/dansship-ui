@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AdminClassRosterDialog } from './admin-class-roster-dialog';
@@ -48,27 +48,41 @@ describe('AdminClassRosterDialog class mode', () => {
     vi.restoreAllMocks();
   });
 
-  it('counts only the bookings that were not cancelled', async () => {
-    const student = (id: string, status: string) => ({
-      id,
+  it('lists the cancelled bookings apart, without who booked again', async () => {
+    const student = (id: string, status: string, extra = {}) => ({
+      id: `${id}-${status}`,
       user_id: id,
       user_full_name: id,
+      user_email: `${id.toLowerCase()}@example.com`,
       status,
       created_at: '',
+      ...extra,
     });
+    const cancelledAt = { cancelled_at: '2026-12-17T13:05:00Z' };
 
     vi.spyOn(DansshipAPI.bookingsAdmin, 'getAdminClassRoster').mockResolvedValue({
       ok: true,
       data: {
         class_id: 'class-1',
         capacity: 1,
-        enrolled: [student('Ana', 'active'), student('Luz', 'cancelled'), student('Eva', 'cancelled')],
+        enrolled: [
+          student('Ana', 'active'),
+          student('Ana', 'cancelled', cancelledAt),
+          student('Luz', 'cancelled', cancelledAt),
+          student('Eva', 'cancelled', cancelledAt),
+        ],
       },
     } as never);
     render(<AdminClassRosterDialog kind='class' id='class-1' title='Pole' open onOpenChange={() => undefined} />);
 
     expect(await screen.findByText('Estudiantes (1/1)')).toBeInTheDocument();
-    expect(screen.getByText('Luz')).toBeInTheDocument();
+    const cancelled = within(screen.getByRole('region', { name: 'Reservas canceladas (2)' }));
+    // Phone cards and desktop table render the same person once each.
+    expect(cancelled.getAllByText('Luz')).toHaveLength(2);
+    expect(cancelled.getAllByText('eva@example.com')).toHaveLength(2);
+    expect(cancelled.queryByText('Ana')).not.toBeInTheDocument();
+    expect(screen.getAllByText('ana@example.com')).toHaveLength(2);
+    expect(screen.queryByText('Registrar asistencia retroactiva')).not.toBeInTheDocument();
   });
 });
 
@@ -89,12 +103,12 @@ describe('AdminClassRosterDialog event mode', () => {
     render(<AdminClassRosterDialog kind='event' id='event-1' title='Salsa 1' open onOpenChange={() => undefined} />);
 
     await waitFor(() => {
-      expect(screen.getByText('Ana Pérez')).toBeInTheDocument();
+      expect(screen.getAllByText('Ana Pérez')).toHaveLength(2);
     });
 
-    expect(screen.getByText('Luis Gómez')).toBeInTheDocument();
-    expect(screen.getByText('Pareja')).toBeInTheDocument();
-    expect(screen.getByText('Combo: Pack salsa')).toBeInTheDocument();
+    expect(screen.getAllByText('Luis Gómez')).toHaveLength(2);
+    expect(screen.getAllByText('Pareja')).toHaveLength(2);
+    expect(screen.getAllByText(/Combo: Pack salsa/)).toHaveLength(2);
     expect(screen.queryByText('Asistió')).not.toBeInTheDocument();
     expect(DansshipAPI.bookingsAdmin.getAdminClassRoster).not.toHaveBeenCalled();
   });

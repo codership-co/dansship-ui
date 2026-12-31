@@ -6,9 +6,8 @@ import type {
   AddClassPayload,
   AgendaEvent,
   CancelPublishedClassPayload,
-  CopyWeekPayload,
-  CopyWeekResult,
   EditPublishedClassPayload,
+  GenerateWeekPayload,
   GetAgendaEventsPayload,
   GetInstructorClassesPayload,
   GetWeeksPayload,
@@ -52,10 +51,12 @@ export class SchedulesAdminAPI {
     });
   }
 
-  async publishWeek(weekId: string) {
+  /** `generatedAt` is the one of the week on screen: the API refuses if the draft was generated again. */
+  async publishWeek(weekId: string, generatedAt: string | null) {
     return this.httpClient.callNoError<ScheduleWeek>({
       path: `/admin/schedules/weeks/${weekId}/publish`,
       method: 'POST',
+      data: { generated_at: generatedAt },
     });
   }
 
@@ -66,11 +67,19 @@ export class SchedulesAdminAPI {
     });
   }
 
-  async copyWeek(payload: CopyWeekPayload) {
-    return this.httpClient.callNoError<CopyWeekResult, CopyWeekPayload>({
-      path: '/admin/schedules/weeks/copy',
+  /** Builds the draft of a future week from a template (ADR-092). */
+  async generateWeek(payload: GenerateWeekPayload) {
+    return this.httpClient.callNoError<ScheduleWeek, GenerateWeekPayload>({
+      path: '/admin/schedules/weeks/generate',
       method: 'POST',
       data: payload,
+    });
+  }
+
+  async dropPendingClass(weekId: string, pendingClassId: string) {
+    return this.httpClient.callNoError({
+      path: `/admin/schedules/weeks/${weekId}/pending-classes/${pendingClassId}`,
+      method: 'DELETE',
     });
   }
 

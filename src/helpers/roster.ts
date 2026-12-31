@@ -19,7 +19,22 @@ export function splitRosterAttendees(enrolled: Array<RosterStudent>) {
   return { students, instructorAttendees };
 }
 
-/** Students with a booking; the list also shows the cancelled ones, which hold no seat. */
+/**
+ * The bookings that hold a seat, and those that were cancelled. Whoever cancelled and booked again
+ * counts only as active, and appears once however many times they cancelled.
+ */
+export function splitCancelledBookings(enrolled: Array<RosterStudent>) {
+  const active = enrolled.filter(booking => booking.status !== 'cancelled');
+  const seen = new Set(active.map(booking => booking.user_id));
+  const cancelled = enrolled
+    .filter(booking => booking.status === 'cancelled')
+    .sort((first, second) => (second.cancelled_at ?? '').localeCompare(first.cancelled_at ?? ''))
+    .filter(booking => !seen.has(booking.user_id) && seen.add(booking.user_id));
+
+  return { active, cancelled };
+}
+
+/** Students with a booking; the API also sends the cancelled ones, which hold no seat. */
 export function countEnrolled(students: Array<RosterStudent>) {
   return students.filter(student => student.status !== 'cancelled').length;
 }

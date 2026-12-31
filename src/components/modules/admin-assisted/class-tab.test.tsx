@@ -59,6 +59,8 @@ describe('ClassPanel', () => {
 
     await waitFor(() => expect(screen.queryByText('Clase cancelada')).not.toBeInTheDocument());
     expect(classes).toHaveBeenCalledTimes(2);
+    // Also the classes of archived weeks (ADR-024, addendum 2026-12-30).
+    expect(classes).toHaveBeenLastCalledWith(expect.any(String), expect.any(String), undefined, true);
     expect(screen.getByText(/1\/10/)).toBeInTheDocument();
   });
 

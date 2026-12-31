@@ -593,7 +593,6 @@
     "attendanceNote": "Los botones de asistencia se activarán una vez que pase la hora de inicio de la clase.",
     "attendanceUpdated": "Asistencia actualizada",
     "updateAttendanceFailed": "Error al actualizar la asistencia",
-    "registerRetroactive": "Registrar asistencia retroactiva",
     "refundCredits": "Reembolsar clase",
     "refundTitle": "¿Reembolsar esta clase?",
     "refundDescription": "Se devolverá 1 crédito a {{count}} alumnos con reserva. El estado de asistencia no cambia.",
@@ -603,10 +602,6 @@
     "refundSubmitting": "Reembolsando...",
     "refundSuccess": "Se devolvieron {{count}} créditos.",
     "refundFailed": "No se pudo reembolsar la clase.",
-    "dialogTitle": "Registrar asistencia retroactiva",
-    "dialogDescription": "Busca a la estudiante por el correo con el que se registró en Dansship. Se debitará un crédito de su plan actual.",
-    "confirm": "Registrar asistencia",
-    "submitting": "Registrando...",
     "success": "Asistencia registrada.",
     "successReactivated": "Asistencia registrada. La clase quedó reactivada.",
     "cuentaWarningTitle": "Esta clase ya está en una cuenta de cobro",
@@ -647,6 +642,11 @@
       "note_other": "{{count}} personas pidieron que les avisemos si se libera un cupo.",
       "guardian": "Acudiente: {{name}}",
       "activeSince": "Aviso activo desde"
+    },
+    "cancelledBookings": {
+      "title": "Reservas canceladas ({{count}})",
+      "note": "Ya no ocupan cupo.",
+      "when": "Cancelada el"
     }
   },
   "reports": {

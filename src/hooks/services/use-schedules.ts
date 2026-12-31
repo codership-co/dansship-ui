@@ -12,8 +12,9 @@ import {
   DansshipAPIError,
   DANSSHIP_ERROR_CODE,
   type CancelPublishedClassPayload,
-  type CopyWeekResult,
   type EditPublishedClassPayload,
+  type GenerateWeekPayload,
+  scheduleErrorKey,
   type UpdateClassPayload,
 } from '@core/api';
 
@@ -47,8 +48,9 @@ export const useSchedules = ({ weekStartDate }: UseSchedulesOptions = {}) => {
   const loadedWeek = weekDetails?.data ?? null;
   const activeWeekDetail = loadedWeek?.id === weekId ? loadedWeek : null;
 
-  const { call: publishWeekPromise, isLoading: isPublishing } = useCallablePromise((targetWeekId: string) =>
-    DansshipAPI.schedulesAdmin.publishWeek(targetWeekId),
+  const { call: publishWeekPromise, isLoading: isPublishing } = useCallablePromise(
+    (targetWeekId: string, generatedAt: string | null) =>
+      DansshipAPI.schedulesAdmin.publishWeek(targetWeekId, generatedAt),
   );
   const { call: addClassPromise, isLoading: isAdding } = useCallablePromise((payload: AddClassPayload) =>
     DansshipAPI.schedulesAdmin.addClass(payload),
@@ -68,8 +70,12 @@ export const useSchedules = ({ weekStartDate }: UseSchedulesOptions = {}) => {
     (targetWeekId: string, classId: string, payload: CancelPublishedClassPayload) =>
       DansshipAPI.schedulesAdmin.cancelPublishedClass(targetWeekId, classId, payload),
   );
-  const { call: copyWeekPromise, isLoading: isCopyingWeek } = useCallablePromise((sourceWeekId: string) =>
-    DansshipAPI.schedulesAdmin.copyWeek({ source_week_id: sourceWeekId }),
+  const { call: generateWeekPromise, isLoading: isGenerating } = useCallablePromise((payload: GenerateWeekPayload) =>
+    DansshipAPI.schedulesAdmin.generateWeek(payload),
+  );
+  const { call: dropPendingPromise, isLoading: isDroppingPending } = useCallablePromise(
+    (targetWeekId: string, pendingClassId: string) =>
+      DansshipAPI.schedulesAdmin.dropPendingClass(targetWeekId, pendingClassId),
   );
 
   const refreshScheduleData = useCallback(async () => {
@@ -81,15 +87,16 @@ export const useSchedules = ({ weekStartDate }: UseSchedulesOptions = {}) => {
   }, [reFetchWeekDetails, reFetchWeeks, weekId]);
 
   const publishWeek = useCallback(
-    async (targetWeekId: string) => {
-      const { ok, data } = await publishWeekPromise(targetWeekId);
+    async (targetWeekId: string, generatedAt: string | null) => {
+      const { ok, data, error } = await publishWeekPromise(targetWeekId, generatedAt);
 
       if (ok) {
         toast.success(t('schedules:publishedSuccess'));
-        await refreshScheduleData();
       } else {
-        toast.error(t('schedules:publishFailed'));
+        toast.error(t(scheduleErrorKey(error, 'schedules:publishFailed')));
       }
+
+      await refreshScheduleData();
 
       return data;
     },
@@ -97,16 +104,16 @@ export const useSchedules = ({ weekStartDate }: UseSchedulesOptions = {}) => {
   );
   const addClass = useCallback(
     async (payload: AddClassPayload) => {
-      const { ok, data } = await addClassPromise(payload);
+      const result = await addClassPromise(payload);
 
-      if (ok) {
+      if (result.ok) {
         toast.success(t('schedules:classAdded'));
         await refreshScheduleData();
       } else {
         toast.error(t('schedules:classAddFailed'));
       }
 
-      return data;
+      return result;
     },
     [t, addClassPromise, refreshScheduleData],
   );
@@ -173,27 +180,33 @@ export const useSchedules = ({ weekStartDate }: UseSchedulesOptions = {}) => {
     },
     [t, cancelPublishedClassPromise, refreshScheduleData],
   );
-  const copyWeekToNext = useCallback(
-    async (sourceWeekId: string) => {
-      const result = await copyWeekPromise(sourceWeekId);
+  const generateWeek = useCallback(
+    async (payload: GenerateWeekPayload) => {
+      const result = await generateWeekPromise(payload);
 
-      if (result.ok && result.data) {
-        if (result.data.skipped_classes.length > 0) {
-          toast.warning(t('schedules:copyWeek.partialSuccess'));
-        } else {
-          toast.success(t('schedules:copyWeek.success'));
-        }
-
-        await reFetchWeeks();
+      if (result.ok) {
+        const hasPending = Boolean(result.data?.pending_classes?.length);
+        toast.success(t(hasPending ? 'schedules:generate.successPending' : 'schedules:generate.success'));
+        await refreshScheduleData();
       }
 
-      return result as {
-        ok: boolean;
-        data: CopyWeekResult | null;
-        error: (typeof result)['error'];
-      };
+      return result;
     },
-    [t, copyWeekPromise, reFetchWeeks],
+    [t, generateWeekPromise, refreshScheduleData],
+  );
+  const dropPendingClass = useCallback(
+    async (targetWeekId: string, pendingClassId: string) => {
+      const { ok, error } = await dropPendingPromise(targetWeekId, pendingClassId);
+
+      if (ok) {
+        toast.success(t('schedules:pending.dropped'));
+      } else {
+        toast.error(t(scheduleErrorKey(error, 'schedules:pending.dropFailed')));
+      }
+
+      await refreshScheduleData();
+    },
+    [t, dropPendingPromise, refreshScheduleData],
   );
 
   return {
@@ -208,14 +221,16 @@ export const useSchedules = ({ weekStartDate }: UseSchedulesOptions = {}) => {
     removeClass,
     editPublishedClass,
     cancelPublishedClass,
-    copyWeekToNext,
+    generateWeek,
+    dropPendingClass,
     isPublishing,
     isCreatingClass: isAdding,
     isUpdatingClass: isUpdating,
     isEditingPublishedClass: isEditing,
     isCancellingPublishedClass: isCanceling,
     isRemovingClass: isRemoving,
-    isCopyingWeek,
+    isGenerating,
+    isDroppingPending,
     reFetchWeeks,
     reFetchWeekDetails,
   };
