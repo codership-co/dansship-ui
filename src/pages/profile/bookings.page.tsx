@@ -27,11 +27,11 @@ import {
   classReservation,
   isUpcomingRental,
   rentalReservation,
-  sortReservationsAscending,
   sortReservationsDescending,
   eventReservation,
   formatPrice,
   participationReservation,
+  upcomingReservations,
 } from '@helpers';
 import { RESUME_REVALIDATE, useMyBookings, useMyBookingsHistory, usePromise } from '@hooks';
 
@@ -184,17 +184,16 @@ function BookingsPage() {
   }, [guardianUpcomingExtras, minors, t, upcomingBookings, user]);
 
   const upcomingItems = useMemo(() => {
-    const classes = upcomingBookings.filter(matchesAttendee).map(classReservation);
-    const events = [
-      ...(eventUpcomingResponse?.data ?? []).map(eventReservation),
-      ...configuredParticipationRows(participationUpcomingResponse?.data).map(participationReservation),
-    ];
-    const upcomingRentals = rentals.filter(rental => isUpcomingRental(rental)).map(rental => rentalReservation(rental));
+    const includesOwn = attendeeFilter === 'all' || attendeeFilter === String(user?.id);
 
-    const others =
-      attendeeFilter === 'all' || attendeeFilter === String(user?.id) ? [...events, ...upcomingRentals] : [];
-
-    return sortReservationsAscending([...classes, ...others]);
+    return upcomingReservations({
+      bookings: upcomingBookings.filter(matchesAttendee),
+      ...(includesOwn && {
+        registrations: eventUpcomingResponse?.data,
+        participations: participationUpcomingResponse?.data,
+        rentals,
+      }),
+    });
   }, [
     upcomingBookings,
     eventUpcomingResponse?.data,

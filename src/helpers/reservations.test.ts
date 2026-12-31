@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { isUpcomingRental, rentalReservation } from './reservations';
+import { isUpcomingRental, rentalReservation, upcomingReservations } from './reservations';
 
-import type { RentalBooking } from '@core/api';
+import type { MyBooking, MyEventRegistration, MyParticipationRow, RentalBooking } from '@core/api';
 
 const NOW = new Date('2026-10-10T12:00:00Z').getTime();
 const past = { start_time: '2026-10-07T15:00:00Z', end_time: '2026-10-07T17:00:00Z', price: '70000' };
@@ -36,5 +36,32 @@ describe('rental reservations', () => {
     expect(isUpcomingRental(rental({}), NOW)).toBe(true);
     expect(isUpcomingRental(rental({ dates: [past] }), NOW)).toBe(false);
     expect(isUpcomingRental(rental({ status: 'cancelled' }), NOW)).toBe(false);
+  });
+});
+
+describe('upcomingReservations', () => {
+  const booking = { id: 'b1', scheduled_class: { start_time: '2026-10-16T22:00:00Z' } } as MyBooking;
+  const registration = { id: 'e1', starts_at: '2026-10-12T22:00:00Z' } as MyEventRegistration;
+  const participation = {
+    id: 'p1',
+    kind: 'ticket',
+    starts_at: '2026-10-13T22:00:00Z',
+  } as unknown as MyParticipationRow;
+
+  it('puts classes, events and rentals in one list, soonest first', () => {
+    const items = upcomingReservations(
+      { bookings: [booking], registrations: [registration], participations: [participation], rentals: [rental({})] },
+      NOW,
+    );
+
+    expect(items.map(({ kind }) => kind)).toEqual(['event', 'participation', 'rental', 'class']);
+  });
+
+  it('leaves out past rentals and the registrations the participation list repeats', () => {
+    const repeated = { ...participation, kind: 'registration' } as MyParticipationRow;
+
+    expect(
+      upcomingReservations({ bookings: [], participations: [repeated], rentals: [rental({ dates: [past] })] }, NOW),
+    ).toEqual([]);
   });
 });
