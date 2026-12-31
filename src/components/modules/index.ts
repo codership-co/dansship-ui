@@ -5,6 +5,7 @@ export * from './schedules';
 export * from './admin-inventory';
 export * from './admin-payment-assignments';
 export * from './admin-merch';
+export * from './admin-expenses';
 export * from './admin-payments';
 export * from './admin-rewards';
 export * from './admin-reports';

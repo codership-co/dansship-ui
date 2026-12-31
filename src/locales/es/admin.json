@@ -568,7 +568,8 @@
       "all": "Todas",
       "light": "Cuentas livianas"
     },
-    "lightAccount": "Cuenta liviana (sin contraseña)"
+    "lightAccount": "Cuenta liviana (sin contraseña)",
+    "payee": "Externo"
   },
   "roster": {
     "title": "Lista de clase",
@@ -714,8 +715,9 @@
   },
   "invoicing": {
     "tabs": {
-      "payments": "Pagos",
-      "invoices": "Facturas"
+      "payments": "Ingresos",
+      "invoices": "Facturas de venta",
+      "expenses": "Gastos"
     },
     "cancel": "Cancelar",
     "retry": "Reintentar",
@@ -738,7 +740,8 @@
     "exclusionKinds": {
       "collaboration": "Taller en colaboración",
       "zero_amount": "Pago en $0",
-      "not_a_sale": "No es una venta"
+      "not_a_sale": "No es una venta",
+      "cash": "Efectivo"
     },
     "purchaseTypes": {
       "plan": "Plan",

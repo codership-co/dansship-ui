@@ -76,6 +76,8 @@ interface CheckoutPaymentProofFormProps {
   allowPdfProof?: boolean;
   variant?: 'default' | 'event';
   confirmLabel?: string;
+  /** Replaces «Atrás» when leaving is not going one step back. */
+  backLabel?: string;
   canConfirm?: boolean;
   topSlot?: ReactNode;
   acceptance?: ReactNode;
@@ -107,6 +109,7 @@ export function CheckoutPaymentProofForm({
   allowPdfProof = false,
   variant = 'default',
   confirmLabel,
+  backLabel,
   canConfirm = true,
   topSlot,
   acceptance,
@@ -601,8 +604,9 @@ export function CheckoutPaymentProofForm({
   }
 
   return (
-    <div className='grid grid-rows-[1fr_auto] h-full' data-sentry-mask>
-      <section className='grid gap-8 content-start'>
+    <div className='grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[1fr_auto]' data-sentry-mask>
+      <section className={cn('grid gap-8 content-start', bodyClassName)}>
+        {topSlot}
         {!hideSummary || isWalletMethod || isCardMethod ? (
           <section className={cn('grid gap-8', isCardMethod && 'lg:grid-cols-2')}>
             {hideSummary ? null : (
@@ -749,10 +753,10 @@ export function CheckoutPaymentProofForm({
         ) : null}
       </section>
 
-      <div className='flex flex-wrap justify-end gap-2 pt-4'>
+      <div className={cn('flex flex-wrap justify-end gap-2 pt-4', footerClassName)}>
         <Button type='button' className='flex items-center' color='primary' variant='outlined' onClick={onBack}>
-          <LuArrowLeft />
-          {t('common:back')}
+          {backLabel ? null : <LuArrowLeft />}
+          {backLabel ?? t('common:back')}
         </Button>
 
         <Button
@@ -766,9 +770,8 @@ export function CheckoutPaymentProofForm({
         >
           {isBusy
             ? t('subscriptions:processing')
-            : isWalletMethod
-              ? t('subscriptions:confirmWalletPurchase')
-              : t('payments:confirmPurchase')}
+            : (confirmLabel ??
+              (isWalletMethod ? t('subscriptions:confirmWalletPurchase') : t('payments:confirmPurchase')))}
           <MdOutlinePayments />
         </Button>
       </div>

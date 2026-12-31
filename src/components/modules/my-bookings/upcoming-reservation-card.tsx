@@ -76,25 +76,17 @@ export function UpcomingReservationCard({
   }
 
   const start = new Date(item.startsAt);
-  const lastRentalSlot =
-    item.kind === 'rental'
-      ? [...item.request.slots].sort((left, right) => left.end_time.localeCompare(right.end_time)).at(-1)
-      : null;
   const title = reservationDisplayTitle(item, t);
   const schedule =
     item.kind === 'event'
       ? `${format(start, 'HH:mm')} – ${format(new Date(item.registration.ends_at), 'HH:mm')} · ${item.registration.room_name ?? t('bookings:unknown')}`
-      : item.kind === 'rental'
-        ? `${format(start, 'HH:mm')}${lastRentalSlot ? ` – ${format(new Date(lastRentalSlot.end_time), 'HH:mm')}` : ''} · ${item.roomName || t('bookings:unknown')}`
-        : `${item.series.start_time.slice(0, 5)} – ${item.series.end_time.slice(0, 5)} · ${item.roomName || t('bookings:unknown')}`;
+      : `${format(start, 'HH:mm')}${item.date ? ` – ${format(new Date(item.date.end_time), 'HH:mm')}` : ''} · ${item.rental.space.name}`;
   const status =
     item.kind === 'event'
       ? item.registration.source === 'combo' && item.registration.combo_name
         ? `${t(`bookings:eventStatus.${item.registration.status}`)} · ${item.registration.combo_name}`
         : t(`bookings:eventStatus.${item.registration.status}`)
-      : t(
-          `studioRental:status.${rentalStatusI18nKey(item.kind === 'rental' ? item.request.status : item.series.status)}`,
-        );
+      : t(`studioRental:status.${rentalStatusI18nKey(item.rental.status)}`);
 
   return (
     <article className='flex min-w-0 items-start gap-[13px] rounded-[14px] border border-primary/20 bg-white px-[13px] py-3'>
@@ -146,14 +138,7 @@ export function UpcomingReservationCard({
               variant='outlined'
               size='small'
               type='button'
-              onClick={() => {
-                const intentId =
-                  item.kind === 'rental' ? item.request.payment_intent_id : item.series.payment_intent_id;
-
-                navigate(
-                  intentId ? `${PageURLS.studioRentalResult}?intentId=${intentId}` : PageURLS.studioRentalRequests,
-                );
-              }}
+              onClick={() => navigate(PageURLS.studioRentalDetail(item.rental.id))}
             >
               {t('bookings:viewRental')}
             </Button>

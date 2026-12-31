@@ -1,6 +1,6 @@
 export type BillingStatus = 'pending' | 'invoiced' | 'excluded';
 export type InvoiceStatus = 'issued' | 'voided';
-export type InvoiceExclusionKind = 'manual' | 'collaboration' | 'zero_amount' | 'not_a_sale';
+export type InvoiceExclusionKind = 'manual' | 'collaboration' | 'zero_amount' | 'not_a_sale' | 'cash';
 
 export interface BillablePayment {
   payment_intent_id: string;

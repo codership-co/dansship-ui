@@ -80,7 +80,8 @@
     "nequi": "Nequi",
     "daviplata": "Daviplata",
     "card": "Tarjeta de crédito o débito",
-    "breb": "Bre-B/Transferencia"
+    "breb": "Bre-B/Transferencia",
+    "wallet": "Billetera"
   },
   "methodDesc": {
     "breb": "Envía tu pago a Bre-B y sube el comprobante",
@@ -142,7 +143,7 @@
     "expired": "Expirado"
   },
   "admin": {
-    "pageTitle": "Pagos",
+    "pageTitle": "Finanzas",
     "pageSubtitle": "Revisa y aprueba los pagos.",
     "title": "Pagos",
     "empty": "No se encontraron intentos de pago.",
@@ -321,6 +322,298 @@
         "OTHER_INCOME_PROOF_NOT_FOUND": "El comprobante no se subió bien. Súbelo de nuevo.",
         "generic": "No pudimos guardar el cambio. Inténtalo de nuevo."
       }
+    },
+    "pageSubtitleFinance": "Revisa los ingresos, las facturas de venta y los gastos en un solo lugar.",
+    "expenses": {
+      "register": "Registrar gasto",
+      "save": "Registrar",
+      "back": "Volver",
+      "view": "Ver",
+      "upload": "Subir",
+      "viewInPayroll": "Ver en Nómina",
+      "dueOn": "Vence {{date}}",
+      "paidSoFar": "Pagado {{amount}}",
+      "count_one": "{{count}} gasto",
+      "count_other": "{{count}} gastos",
+      "overdueCount_one": "{{count}} vencido",
+      "overdueCount_other": "{{count}} vencidos",
+      "empty": "No hay gastos con estos filtros.",
+      "loadFailed": "No pudimos cargar los gastos.",
+      "downloadFailed": "No pudimos descargar los gastos. Inténtalo de nuevo.",
+      "uploadFailed": "No pudimos subir el archivo. Inténtalo de nuevo.",
+      "openFailed": "No pudimos abrir el archivo. Inténtalo de nuevo.",
+      "summary": {
+        "owed": "Por pagar",
+        "toReimburse": "Por reembolsar",
+        "spent": "Gastos",
+        "spentMonth": "Gastos de {{month}}"
+      },
+      "filter": {
+        "state": "Estado",
+        "event": "Evento"
+      },
+      "table": {
+        "payee": "A quién",
+        "expense": "Gasto"
+      },
+      "state": {
+        "owed": "Por pagar",
+        "overdue": "Vencido",
+        "to_reimburse": "Por reembolsar",
+        "paid": "Pagado",
+        "voided": "Anulado"
+      },
+      "payroll": {
+        "type": "Nómina",
+        "team": "Equipo",
+        "advance": "Anticipo",
+        "cuenta": "Cuenta de cobro de {{month}}"
+      },
+      "form": {
+        "type": "Tipo de gasto",
+        "description": "Descripción",
+        "event": "Evento (opcional)",
+        "noEvent": "Ninguno",
+        "amount": "Valor",
+        "payment": "Pago",
+        "owed": "Queda por pagar",
+        "paid": "Ya se pagó",
+        "dueOn": "Fecha límite de pago (opcional)",
+        "success": "Gasto registrado."
+      },
+      "support": {
+        "company": "Factura",
+        "personOptional": "Cuenta de cobro firmada (opcional)",
+        "companyOptional": "Factura (opcional)",
+        "saved": "Soporte guardado."
+      },
+      "payment": {
+        "label": "Egreso",
+        "list": "Egresos",
+        "title": "Registrar egreso",
+        "help": "A {{name}}. Falta {{amount}}.",
+        "payer": "Quién pagó",
+        "dansship": "Dansship",
+        "date": "Fecha",
+        "amount": "Valor",
+        "receipt": "Comprobante de egreso",
+        "overAmount": "Supera el valor del gasto.",
+        "overRemaining": "Supera lo que falta.",
+        "notStarted": "Podrás registrar egresos desde el {{date}}.",
+        "saved": "Egreso registrado.",
+        "reimburse": "Registrar reembolso",
+        "reimburseTitle": "Registrar reembolso",
+        "reimburseHelp": "Dansship le devuelve a {{name}} lo que pagó.",
+        "reimbursed": "Reembolso registrado.",
+        "paidBy": "Pagó {{name}} · {{date}}",
+        "owedTo": "Por reembolsar a {{name}}",
+        "reimbursedOn": "Reembolsado · {{date}}",
+        "voided": "Anulado: {{reason}}",
+        "viewReceipt": "Ver comprobante",
+        "viewReimbursement": "Ver reembolso"
+      },
+      "detail": {
+        "title": "Gasto",
+        "state": "Estado",
+        "payee": "A quién",
+        "document": "Documento",
+        "type": "Tipo de gasto",
+        "event": "Evento",
+        "amount": "Valor",
+        "remaining": "Falta",
+        "dueOn": "Fecha límite",
+        "account": "Cuenta para pagar",
+        "voidReason": "Motivo de anulación"
+      },
+      "void": {
+        "title": "Anular gasto",
+        "help": "{{name}}, {{amount}}. Se anula con todos sus egresos y deja de sumar.",
+        "success": "Gasto anulado. Ya no suma.",
+        "paymentAction": "Anular egreso",
+        "paymentHelp": "{{amount}} del {{date}}. Ese valor vuelve a quedar pendiente.",
+        "paymentSuccess": "Egreso anulado."
+      },
+      "types": {
+        "manage": "Administrar tipos de gasto",
+        "title": "Tipos de gasto",
+        "description": "Un tipo inactivo ya no se puede elegir."
+      },
+      "payee": {
+        "label": "A quién se le paga",
+        "placeholder": "Nombre, documento o correo",
+        "noDocument": "Sin documento",
+        "change": "Cambiar",
+        "edit": "Editar datos",
+        "create": "Crear «{{name}}»",
+        "searchFailed": "No pudimos buscar. Inténtalo de nuevo.",
+        "createTitle": "Crear tercero",
+        "editTitle": "Editar tercero",
+        "kind": "Qué es",
+        "person": "Persona",
+        "company": "Empresa",
+        "personName": "Nombre completo",
+        "companyName": "Nombre de la empresa",
+        "email": "Correo",
+        "document": "Documento",
+        "documentNumber": "Número",
+        "nit": "NIT",
+        "accountTitle": "Dónde se le paga",
+        "accountTitleOptional": "Dónde se le paga (opcional)",
+        "rut": "RUT (opcional)",
+        "rutSaved": "RUT (ya guardado)",
+        "certificate": "Certificado bancario (opcional)",
+        "certificateSaved": "Certificado bancario (ya guardado)",
+        "accountHelp": "Se crea una cuenta liviana. Si el correo ya tiene cuenta, se usa esa.",
+        "owned": "Tiene su propia cuenta. Aquí solo puedes completar lo que falta; lo demás lo cambia en su perfil.",
+        "existing": "Ese correo ya tiene cuenta. Usamos esa.",
+        "save": "Guardar",
+        "saved": "Tercero guardado."
+      },
+      "errors": {
+        "EXPENSE_TYPE_NOT_FOUND": "No encontramos ese tipo de gasto.",
+        "EXPENSE_TYPE_NAME_TAKEN": "Ya hay un tipo con ese nombre.",
+        "EXPENSE_TYPE_INACTIVE": "Ese tipo de gasto está inactivo. Elige otro.",
+        "EVENT_NOT_FOUND": "No encontramos ese evento.",
+        "PAYEE_NOT_FOUND": "No encontramos a esa persona o empresa.",
+        "PAYEE_DATA_OWNED": "Esta persona tiene su propia cuenta y cambia sus datos en su perfil.",
+        "PAYEE_DOCUMENT_TAKEN": "Otra cuenta ya tiene ese documento. Búscala por el documento.",
+        "PAYEE_NIT_TAKEN": "Ya hay una empresa con ese NIT. Búscala por el NIT.",
+        "EXPENSE_NOT_FOUND": "No encontramos ese gasto.",
+        "EXPENSE_VOIDED": "Este gasto está anulado.",
+        "EXPENSE_IDEMPOTENCY_CONFLICT": "Este formulario ya se usó. Ciérralo y ábrelo de nuevo.",
+        "EXPENSE_BEFORE_START": "La fecha es anterior al inicio del registro de gastos.",
+        "EXPENSE_IN_FUTURE": "La fecha no puede ser futura.",
+        "EXPENSE_PAYMENT_NOT_FOUND": "No encontramos ese egreso.",
+        "EXPENSE_PAYMENT_VOIDED": "Ese egreso está anulado.",
+        "EXPENSE_PAYMENT_EXCEEDS_REMAINING": "El valor supera lo que falta por pagar.",
+        "EXPENSE_PAYMENT_NOT_REIMBURSABLE": "Ese egreso ya no está por reembolsar.",
+        "EXPENSE_REIMBURSED_BEFORE_PAYMENT": "El reembolso no puede ser antes del egreso.",
+        "EXPENSE_PAYER_NOT_ALLOWED": "Esa persona no tiene el permiso de finanzas.",
+        "EXPENSE_FILE_NOT_FOUND": "El archivo no se subió bien. Súbelo de nuevo.",
+        "SIMPLE_REGISTRATION_TERMS_REQUIRED": "La persona debe aceptar los términos y la política de datos.",
+        "generic": "No pudimos guardar el cambio. Inténtalo de nuevo.",
+        "PAYEE_EMAIL_OTHER_DOCUMENT": "Ese correo es de una cuenta con otro documento. Revisa los datos.",
+        "EXPENSE_HAS_SUPPORT": "Este gasto ya tiene su cuenta de cobro.",
+        "EXPENSE_CUENTA_ONLY_PEOPLE": "El enlace es solo para personas. A una empresa se le pide factura.",
+        "EXPENSE_CUENTA_SIGNED": "La persona ya firmó esta cuenta de cobro y no se puede reemplazar.",
+        "PAYEE_DOCUMENT_MISSING": "Falta el documento de la persona. Complétalo para enviar el enlace.",
+        "PAYEE_ACCOUNT_MISSING": "Falta la cuenta bancaria de la persona. Complétala para enviar el enlace.",
+        "PAYEE_ACCOUNT_UNCONFIRMED": "Cambió la cuenta bancaria. Confírmala con la persona antes de pagarle.",
+        "PAYEE_ACCOUNT_CHANGE_NOT_FOUND": "No encontramos ese cambio de cuenta."
+      },
+      "cuenta": {
+        "title": "Cuenta de cobro",
+        "byLink": "Enviar enlace a la persona",
+        "byFile": "Subir una ya firmada",
+        "send": "Enviar enlace",
+        "resend": "Enviar enlace nuevo",
+        "copy": "Copiar enlace nuevo",
+        "link": "Enlace de la cuenta de cobro",
+        "copied": "Enlace copiado. El anterior ya no sirve.",
+        "copyByHand": "Copia el enlace que aparece en pantalla. El anterior ya no sirve.",
+        "sent": "Enlace enviado a {{email}}. El anterior ya no sirve.",
+        "registeredAndSent": "Gasto registrado. Enviamos el enlace a {{email}}.",
+        "notSent": "Gasto registrado, pero no pudimos enviar el enlace. Envíalo desde el gasto.",
+        "uploadSigned": "O sube una ya firmada",
+        "view": "Ver cuenta de cobro",
+        "viewRut": "Ver RUT",
+        "expiresOn": "El enlace vence el {{date}}.",
+        "lockedHelp": "Escribieron 5 documentos incorrectos. Envía un enlace nuevo.",
+        "missingData": "Faltan su documento o su cuenta para enviar el enlace. Complétalos en «Editar datos».",
+        "state": {
+          "sent": "Por confirmar",
+          "expired": "Enlace vencido",
+          "locked": "Enlace bloqueado",
+          "signed": "Confirmada",
+          "disagreed": "En desacuerdo"
+        }
+      },
+      "accountChange": {
+        "tag": "Cambió la cuenta",
+        "title": "Cambió la cuenta bancaria",
+        "text": "Ahora es {{account}}. Confírmala con la persona antes de pagarle.",
+        "confirm": "Ya la confirmé con la persona",
+        "confirmed": "Cuenta confirmada. Ya puedes registrar egresos."
+      }
+    }
+  },
+  "cuentaLink": {
+    "access": {
+      "title": "Confirma que eres tú",
+      "text": "Escribe tu número de documento para ver tu cuenta de cobro.",
+      "document": "Número de documento",
+      "continue": "Continuar",
+      "mismatch_one": "Ese documento no coincide. Te queda {{count}} intento.",
+      "mismatch_other": "Ese documento no coincide. Te quedan {{count}} intentos."
+    },
+    "data": {
+      "title": "Hola, {{name}}",
+      "text": "Revisa tus datos y completa lo que falte para generar tu cuenta de cobro.",
+      "yours": "Tus datos",
+      "name": "Nombre completo",
+      "document": "Documento: {{document}}",
+      "account": "Dónde te pagamos",
+      "changeAccount": "Cambiar cuenta",
+      "keepAccount": "Dejar la que tenía",
+      "accountHelp": "Te escribiremos para confirmar el cambio antes de pagarte.",
+      "owned": "Tienes una cuenta en Dansship. Para cambiar tu nombre o tu cuenta bancaria, entra a tu perfil.",
+      "files": "Documentos",
+      "rut": "RUT",
+      "certificate": "Certificado bancario (opcional)",
+      "fileHint": "PDF o imagen, máximo 10 MB",
+      "next": "Ver cuenta de cobro"
+    },
+    "review": {
+      "title": "Revisa tu cuenta de cobro",
+      "heading": "CUENTA DE COBRO:",
+      "date": "Fecha de generación:",
+      "owes": "DEBE A:",
+      "sum": "La suma de:",
+      "concept": "Concepto:",
+      "regards": "Cordialmente,",
+      "signature": "Tu firma",
+      "signatureHint": "Imagen de tu firma, máximo 10 MB",
+      "agreement": "Al confirmar, firmas esta cuenta de cobro por este valor.",
+      "sign": "Firmar y confirmar",
+      "back": "Corregir mis datos",
+      "disagree": "No estoy de acuerdo",
+      "disagreeHelp": "Cuéntanos qué está mal y lo revisamos.",
+      "reason": "Motivo",
+      "send": "Enviar",
+      "payTo": {
+        "savings": "Para el pago de los honorarios, por favor realizarlos al banco <b>{{bank}}</b>, <b>cuenta de ahorros</b> con número: <b>{{number}}</b> a mi nombre.",
+        "checking": "Para el pago de los honorarios, por favor realizarlos al banco <b>{{bank}}</b>, <b>cuenta corriente</b> con número: <b>{{number}}</b> a mi nombre.",
+        "bre_b": "Para el pago de los honorarios, por favor realizarlos mediante <b>llave Bre-B</b>, con la llave: <b>{{number}}</b> a mi nombre."
+      },
+      "company": {
+        "website": "dansship.com",
+        "address": "Cl 25G #74-71 Piso 2 y 3, Bogotá",
+        "phone": "(316) 101 7878",
+        "email": "admin@dansship.com"
+      }
+    },
+    "signed": {
+      "title": "Cuenta de cobro confirmada",
+      "text": "Cuando te paguemos, te enviaremos por correo la cuenta de cobro y el comprobante."
+    },
+    "disagreed": {
+      "title": "Recibimos tu mensaje",
+      "text": "El equipo de Dansship lo revisará y te escribirá."
+    },
+    "closed": {
+      "title": "Este enlace ya no sirve",
+      "text": "Pídele uno nuevo a Dansship."
+    },
+    "errors": {
+      "generic": "No pudimos continuar. Inténtalo de nuevo.",
+      "upload": "No pudimos subir el archivo. Inténtalo de nuevo.",
+      "tooLarge": "El archivo pesa más de 10 MB. Sube uno más liviano.",
+      "TOO_MANY_REQUESTS": "Hiciste muchos intentos seguidos. Espera un minuto y vuelve a intentarlo.",
+      "EXPENSE_CUENTA_SIGNATURE_INVALID": "La firma debe ser una imagen JPG, PNG o WebP. Sube otra.",
+      "EXPENSE_CUENTA_ACCOUNT_REQUIRED": "Falta la cuenta donde te pagamos.",
+      "EXPENSE_CUENTA_RUT_REQUIRED": "Falta tu RUT.",
+      "EXPENSE_FILE_NOT_FOUND": "El archivo no se subió bien. Súbelo de nuevo.",
+      "PAYEE_DATA_OWNED": "Cambia tu cuenta bancaria desde tu perfil."
     }
   }
 }

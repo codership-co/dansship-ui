@@ -60,6 +60,7 @@ export const mapAuthUserToUser = (authUser: AuthUser): User => {
     hasGoogle: authUser.has_google ?? false,
     mustChangePassword: authUser.must_change_password ?? false,
     cuentaDeCobroEnabled: authUser.cuenta_de_cobro_enabled,
+    isPayee: authUser.is_payee ?? false,
     profileCompletionPercent: authUser.profile_completion_percent,
     referralCode: authUser.referral_code ?? null,
     isManaged: authUser.is_managed ?? false,

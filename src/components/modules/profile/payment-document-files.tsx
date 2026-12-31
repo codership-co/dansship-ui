@@ -15,6 +15,7 @@ export type PaymentFileCardProps = {
   isUploading: boolean;
   isOpeningFile: boolean;
   onFile: (file: File) => void;
+  /** Without it the file cannot be opened, only replaced. */
   onView?: () => void;
 };
 
@@ -57,19 +58,21 @@ export function PaymentFileCard({
             <span className='truncate text-[13px] font-semibold'>{label}</span>
           </div>
           <div className='flex shrink-0 gap-1'>
-            <Button
-              color='primary'
-              variant='text'
-              size='small'
-              forIcon
-              type='button'
-              aria-label={t('profile:paymentDocuments.viewFile')}
-              title={t('profile:paymentDocuments.viewFile')}
-              disabled={isUploading || isOpeningFile}
-              onClick={onView}
-            >
-              <LuEye />
-            </Button>
+            {onView ? (
+              <Button
+                color='primary'
+                variant='text'
+                size='small'
+                forIcon
+                type='button'
+                aria-label={t('profile:paymentDocuments.viewFile')}
+                title={t('profile:paymentDocuments.viewFile')}
+                disabled={isUploading || isOpeningFile}
+                onClick={onView}
+              >
+                <LuEye />
+              </Button>
+            ) : null}
             <Button
               color='primary'
               variant='outlined'
@@ -125,6 +128,8 @@ export function PaymentFileCard({
 
 type PaymentDocumentFilesProps = {
   profile: PaymentProfile;
+  /** The saved signature is only for the cuentas de cobro of payroll. */
+  hasSignature?: boolean;
   isUploading: boolean;
   isOpeningFile: boolean;
   onUpload: (kind: PaymentProfileFileKind, file: File) => void;
@@ -133,13 +138,14 @@ type PaymentDocumentFilesProps = {
 
 export function PaymentDocumentFiles({
   profile,
+  hasSignature = true,
   isUploading,
   isOpeningFile,
   onUpload,
   onView,
 }: PaymentDocumentFilesProps) {
   const { t } = useTranslation();
-  const cards: Array<{
+  const allCards: Array<{
     kind: PaymentProfileFileKind;
     label: string;
     hint: string;
@@ -173,6 +179,7 @@ export function PaymentDocumentFiles({
     },
   ];
 
+  const cards = allCards.filter(card => hasSignature || card.kind !== 'signature');
   const uploadedCount = cards.filter(card => card.uploaded).length;
 
   return (
