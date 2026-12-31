@@ -1,0 +1,18 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["YXH4MJ5Y59.co.codership.dansshipUiMobile"],
+        "components": [
+          { "/": "/auth/verify-email", "comment": "Verify the email" },
+          { "/": "/auth/create-password", "comment": "First password of a light account" },
+          { "/": "/gifts/claim", "comment": "Claim a gift" },
+          { "/": "/classes", "comment": "Calendar, or one class with a free seat" },
+          { "/": "/profile", "?": { "section": "emails" }, "comment": "Email preferences" },
+          { "/": "/profile/gifts" },
+          { "/": "/profile/rewards" }
+        ]
+      }
+    ]
+  }
+}
