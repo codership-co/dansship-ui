@@ -591,6 +591,12 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   async function resetPassword(payload: ResetPasswordPayload) {
     try {
       await DansshipAPI.auth.resetPassword(payload);
+
+      // The API revokes every session with the new password: close this one before a request reports it as expired.
+      if (localStorage.getItem(AUTH_SESSION_KEY) === '1') {
+        window.dispatchEvent(new CustomEvent('auth:logout'));
+      }
+
       toast.success(t('auth:resetPasswordSuccess'));
       navigate(PageURLS.auth.login);
     } catch (error) {
