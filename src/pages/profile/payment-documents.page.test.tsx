@@ -8,13 +8,16 @@ import { SecurePaymentDocumentsPage } from './payment-documents.page';
 import { DansshipAPI, DansshipAPIError, type PaymentProfile } from '@core/api';
 import '@core/i18n';
 
+const PAYROLL_USER = { id: 'user-1', cuentaDeCobroEnabled: true as boolean | null, isPayee: false };
+const auth = vi.hoisted(() => ({ user: {} as object }));
+
 vi.mock('@contexts', async importOriginal => {
   const actual = await importOriginal<typeof import('@contexts')>();
 
   return {
     ...actual,
     SecurityGuard: (Component: unknown) => Component,
-    useAuth: () => ({ user: { id: 'user-1', cuentaDeCobroEnabled: true } }),
+    useAuth: () => ({ user: auth.user }),
   };
 });
 
@@ -58,6 +61,7 @@ describe('PaymentDocumentsPage bank fields', () => {
   }
 
   beforeEach(() => {
+    auth.user = PAYROLL_USER;
     updateProfile = vi
       .spyOn(DansshipAPI.instructorPayments, 'updatePaymentProfile')
       .mockResolvedValue(ok(profile()) as never);
@@ -160,6 +164,27 @@ describe('PaymentDocumentsPage bank fields', () => {
         account_number: '0011223344',
       });
     });
+  });
+
+  it('lets who is paid outside payroll manage only their data', async () => {
+    auth.user = { ...PAYROLL_USER, cuentaDeCobroEnabled: null, isPayee: true };
+    mockProfile(profile({ payment_type: null }));
+    renderPage();
+
+    await waitFor(() => expect(screen.getByLabelText('Banco')).toHaveValue('Bancolombia'));
+    expect(screen.getByText('RUT')).toBeInTheDocument();
+    expect(screen.queryByText('Firma')).not.toBeInTheDocument();
+    expect(screen.queryByText('Cuentas de cobro')).not.toBeInTheDocument();
+  });
+
+  it('is closed for everybody else', () => {
+    auth.user = { ...PAYROLL_USER, cuentaDeCobroEnabled: null };
+
+    const list = vi.spyOn(DansshipAPI.instructorPayments, 'listPaymentDocuments');
+
+    renderPage();
+    expect(list).not.toHaveBeenCalled();
+    expect(screen.queryByText('Documentos')).not.toBeInTheDocument();
   });
 
   it('never lists the planilla among the profile documents', async () => {

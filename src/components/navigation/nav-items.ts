@@ -1,6 +1,7 @@
 import { GrSchedules } from 'react-icons/gr';
 import {
   LuBellElectric,
+  LuBookImage,
   LuCalendarClock,
   LuCalendarHeart,
   LuDoorOpen,
@@ -38,6 +39,8 @@ interface PrimaryNavOptions {
   showManagedEvents?: boolean;
   /** Door staff (validate:event_entry without event admin); admins reach it from the event. */
   showEntryValidation?: boolean;
+  /** Side menu only: the top bar has no room for another item. */
+  showFigures?: boolean;
 }
 
 /** Permissions that reveal the hamburger Admin section. */
@@ -75,11 +78,11 @@ export function getScheduleBuilderNavItem(t: Translate): NavItem {
  * Shared primary nav for desktop + mobile.
  * Guest: Classes → Plans → Events
  * Signed-in: Mi Horario (instructor) → Classes → Bookings → Studio rental → Plans→subscription
- * Figuras/Progreso need a session and are omitted from the menu until figures are loaded.
+ * Figuras needs a session and shows only in the side menu.
  */
 export function getPrimaryNavItems(
   t: Translate,
-  { isAuthenticated, showManagedEvents = false, showEntryValidation = false }: PrimaryNavOptions,
+  { isAuthenticated, showManagedEvents = false, showEntryValidation = false, showFigures = false }: PrimaryNavOptions,
 ): Array<NavItem> {
   return !isAuthenticated
     ? [
@@ -144,6 +147,17 @@ export function getPrimaryNavItems(
           featureFlags: [FEATURE_FLAG.isTalleresPageEnabled],
           icon: LuCalendarClock,
         },
+        ...(showFigures
+          ? [
+              {
+                to: PageURLS.figures,
+                label: t('nav:menuFigures'),
+                requireAuthentication: true,
+                featureFlags: [FEATURE_FLAG.isFiguresPageEnabled],
+                icon: LuBookImage,
+              },
+            ]
+          : []),
         ...(showManagedEvents
           ? [
               {

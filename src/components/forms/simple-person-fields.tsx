@@ -31,6 +31,26 @@ interface SimplePersonFieldsProps {
   placeholders?: boolean;
 }
 
+/** Copy with `<LinkTerms>` and `<LinkPrivacy>`, which open the legal documents. */
+export function TermsLabel({ i18nKey }: { i18nKey: string }) {
+  return (
+    // One element, so the label's flex layout doesn't split the sentence.
+    <span>
+      <Trans
+        i18nKey={i18nKey}
+        components={{
+          LinkTerms: (
+            <a target='_blank' href={LEGAL_DOCUMENTS.termsOfService} className='text-info underline' rel='noreferrer' />
+          ),
+          LinkPrivacy: (
+            <a target='_blank' href={LEGAL_DOCUMENTS.privacyPolicy} className='text-info underline' rel='noreferrer' />
+          ),
+        }}
+      />
+    </span>
+  );
+}
+
 /**
  * Name and email plus the terms checkbox: the data every simple registration asks for. No phone since
  * the guest checkout (ADR-062, addendum 2026-12-09): an account is found by email only.
@@ -64,29 +84,7 @@ export function SimplePersonFields({ control, idPrefix, termsI18nKey, placeholde
           <Checkbox
             id={`${idPrefix}-terms`}
             name='terms_accepted'
-            label={
-              <Trans
-                i18nKey={termsI18nKey}
-                components={{
-                  LinkTerms: (
-                    <a
-                      target='_blank'
-                      href={LEGAL_DOCUMENTS.termsOfService}
-                      className='text-info underline'
-                      rel='noreferrer'
-                    />
-                  ),
-                  LinkPrivacy: (
-                    <a
-                      target='_blank'
-                      href={LEGAL_DOCUMENTS.privacyPolicy}
-                      className='text-info underline'
-                      rel='noreferrer'
-                    />
-                  ),
-                }}
-              />
-            }
+            label={<TermsLabel i18nKey={termsI18nKey} />}
             checked={field.value === true}
             onChange={event => field.onChange(event.target.checked)}
           />

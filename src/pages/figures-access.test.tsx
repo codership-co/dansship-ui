@@ -1,10 +1,10 @@
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { createMemoryRouter, MemoryRouter, RouterProvider, useLocation } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getPrimaryNavItems } from '@components/navigation/nav-items';
 import { AuthProvider } from '@contexts';
-import { DansshipAPI, type User } from '@core/api';
+import { DansshipAPI, type Figure, type User } from '@core/api';
 import { AUTH_SESSION_KEY, PageURLS } from '@core/constants';
 import '@core/i18n';
 import { SecureFiguresDetailsPage } from '@pages/figures-details.page';
@@ -20,6 +20,14 @@ function LoginProbe() {
 
   return <p>login, then {(state as { from: { pathname: string } }).from.pathname}</p>;
 }
+
+vi.stubGlobal(
+  'IntersectionObserver',
+  class {
+    observe() {}
+    disconnect() {}
+  },
+);
 
 const student: User = {
   id: 'student-1',
@@ -41,6 +49,8 @@ const student: User = {
 };
 
 describe('figures need a session', () => {
+  afterEach(cleanup);
+
   beforeEach(() => {
     localStorage.clear();
   });
@@ -75,37 +85,50 @@ describe('figures need a session', () => {
     expect(getFigures).not.toHaveBeenCalled();
   });
 
-  it('opens the catalogue with a session', async () => {
-    vi.stubGlobal(
-      'IntersectionObserver',
-      class {
-        observe() {}
-        disconnect() {}
-      },
-    );
-    localStorage.setItem(AUTH_SESSION_KEY, '1');
-    vi.spyOn(DansshipAPI.auth, 'getProfile').mockResolvedValue(student);
-    vi.spyOn(DansshipAPI.figures, 'getFigures').mockResolvedValue({
-      ok: true,
-      data: { figures: [], total: 0 },
-      error: null,
-      status: 200,
-    } as Awaited<ReturnType<typeof DansshipAPI.figures.getFigures>>);
-    render(
-      <MemoryRouter>
-        <AuthProvider>
-          <SecureFiguresPage />
-        </AuthProvider>
-      </MemoryRouter>,
-    );
+  describe('with a session', () => {
+    const openCatalogue = (figures: Array<Figure>) => {
+      localStorage.setItem(AUTH_SESSION_KEY, '1');
+      vi.spyOn(DansshipAPI.auth, 'getProfile').mockResolvedValue(student);
+      vi.spyOn(DansshipAPI.figures, 'getFigures').mockResolvedValue({
+        ok: true,
+        data: { figures, total: figures.length },
+        error: null,
+        status: 200,
+      } as Awaited<ReturnType<typeof DansshipAPI.figures.getFigures>>);
+      render(
+        <MemoryRouter>
+          <AuthProvider>
+            <SecureFiguresPage />
+          </AuthProvider>
+        </MemoryRouter>,
+      );
+    };
 
-    expect(await screen.findByRole('heading', { name: 'Catálogo de Figuras' })).toBeInTheDocument();
+    it('announces the library while no figures are loaded, without filters', async () => {
+      openCatalogue([]);
+
+      expect(
+        await screen.findByRole('heading', { name: 'Estamos preparando la biblioteca de figuras' }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Agendar una clase' })).toHaveAttribute('href', PageURLS.classes);
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    });
+
+    it('shows the catalogue and its filters once there are figures', async () => {
+      openCatalogue([{ id: 1, name: 'Ayesha', type: 'inverts', difficulty: 'advance' } as Figure]);
+
+      expect(await screen.findByRole('heading', { name: 'Ayesha' })).toBeInTheDocument();
+      expect(screen.getAllByRole('textbox').length).toBeGreaterThan(0);
+      expect(screen.queryByText('Estamos preparando la biblioteca de figuras')).not.toBeInTheDocument();
+    });
   });
 
-  it('leaves figures out of the guest menu', () => {
-    const links = getPrimaryNavItems(key => key, { isAuthenticated: false }).map(item => item.to);
+  it('links figures only from the side menu of someone signed in', () => {
+    const links = (options: Parameters<typeof getPrimaryNavItems>[1]) =>
+      getPrimaryNavItems(key => key, options).map(item => item.to);
 
-    expect(links).toContain(PageURLS.classes);
-    expect(links).not.toContain(PageURLS.figures);
+    expect(links({ isAuthenticated: true, showFigures: true })).toContain(PageURLS.figures);
+    expect(links({ isAuthenticated: true })).not.toContain(PageURLS.figures);
+    expect(links({ isAuthenticated: false, showFigures: true })).not.toContain(PageURLS.figures);
   });
 });

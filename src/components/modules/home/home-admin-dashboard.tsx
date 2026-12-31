@@ -46,13 +46,19 @@ export const HomeAdminDashboard = () => {
     isLoading: isAdminListLoading,
     reFetch: adminListRefetch,
     error: adminListError,
-  } = usePromise(
-    () =>
-      DansshipAPI.studioRentalAdmin.adminListRequests({
-        status: 'pending_payment',
-      }),
-    isAuthenticated && canManageStudioRental,
-  );
+  } = usePromise(async () => {
+    const [pending, review] = await Promise.all(
+      (['payment_pending', 'payment_review'] as const).map(stage =>
+        DansshipAPI.studioRentalAdmin.getRentals({ stage, page: 1, page_size: 1 }),
+      ),
+    );
+
+    return {
+      ok: pending.ok && review.ok,
+      error: pending.error ?? review.error,
+      total: (pending.data?.total ?? 0) + (review.data?.total ?? 0),
+    };
+  }, isAuthenticated && canManageStudioRental);
   const {
     response: adminAgendaResponse,
     isLoading: isAdminAgendaLoading,
@@ -80,10 +86,10 @@ export const HomeAdminDashboard = () => {
     },
     {
       id: 'pending-payment',
-      to: `${PageURLS.admin.studioRental}?tab=pricing`,
+      to: `${PageURLS.admin.studioRental}?tab=rentals`,
       label: t('home:admin.cards.pendingPayments'),
       description: t('home:admin.cards.pendingPaymentsDescription'),
-      metric: adminListResponse?.data?.length ?? 0,
+      metric: adminListResponse?.total ?? 0,
       visible: canManageStudioRental,
     },
     {

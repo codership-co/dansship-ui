@@ -66,7 +66,8 @@ export function AdminPaymentList({ userId }: { userId: string }) {
     true,
     [filters, page],
   );
-  const items = payments?.data?.items ?? [];
+  // The payments of one person never include refunds made outside the app.
+  const items = (payments?.data?.items ?? []).filter(item => item.kind !== 'outside_refund');
   const total = payments?.data?.total ?? 0;
   const canGoPrev = page > 1;
   const canGoNext = page * PAGE_SIZE < total;
@@ -156,7 +157,7 @@ export function AdminPaymentList({ userId }: { userId: string }) {
                       <TableRow key={intent.id}>
                         <TableCell>
                           <Link
-                            to={PageURLS.admin.userDetails(intent.user_id)}
+                            to={PageURLS.admin.userDetails(userId)}
                             viewTransition
                             className='text-primary underline'
                           >

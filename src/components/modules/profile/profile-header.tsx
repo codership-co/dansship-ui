@@ -189,7 +189,7 @@ export function ProfileHeader({ editMode, onEdit }: ProfileHeaderProps) {
               </Button>
             </Link>
 
-            {user.cuentaDeCobroEnabled === true ? (
+            {user.cuentaDeCobroEnabled === true || user.isPayee ? (
               <Link to={PageURLS.profile.paymentDocuments}>
                 <Button variant='solid' color='primary' size='small' fullWidth>
                   <LuFileText className='h-4 w-4' />

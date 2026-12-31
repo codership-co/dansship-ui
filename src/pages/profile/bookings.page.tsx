@@ -19,16 +19,14 @@ import {
 import { ProfileReminder } from '@components/modules/onboarding';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@components/ui';
 import { FEATURE_FLAG, SecurityGuard, useAuth, useStudentSession } from '@contexts';
-import { DansshipAPI, MyBooking, configuredParticipationRows, type RentalRequest, type RentalSeries } from '@core/api';
+import { DansshipAPI, MyBooking, configuredParticipationRows } from '@core/api';
 import { PageURLS } from '@core/constants';
 import {
   classFeedbackErrorKey,
   classFeedbackKey,
   classReservation,
   isUpcomingRental,
-  isUpcomingRentalSeries,
   rentalReservation,
-  rentalSeriesReservation,
   sortReservationsAscending,
   sortReservationsDescending,
   eventReservation,
@@ -116,19 +114,12 @@ function BookingsPage() {
     [],
     RESUME_REVALIDATE,
   );
-  const { response: rentalRequestsResponse, isLoading: isLoadingRentalRequests } = usePromise(
-    () => DansshipAPI.studioRental.getMyRequests(),
+  const { response: rentalsResponse, isLoading: isLoadingRentals } = usePromise(
+    () => DansshipAPI.studioRental.getMyBookings(),
     true,
     [],
     RESUME_REVALIDATE,
   );
-  const { response: rentalSeriesResponse, isLoading: isLoadingRentalSeries } = usePromise(
-    () => DansshipAPI.studioRental.getMySeries(),
-    true,
-    [],
-    RESUME_REVALIDATE,
-  );
-  const { response: roomsResponse } = usePromise(() => DansshipAPI.studioRental.getRooms());
   const [bookingToCancel, setBookingToCancel] = useState<MyBooking | null>(null);
   const [bookingToRate, setBookingToRate] = useState<MyBooking | null>(null);
   const [isRefreshingBookings, setIsRefreshingBookings] = useState(false);
@@ -145,24 +136,7 @@ function BookingsPage() {
   // A guardian rates a managed minor's class on the minor's behalf (ADR-035 addendum 2026-11-25).
   const rateForOther = Boolean(bookingToRate && user?.id && bookingToRate.user_id !== String(user.id));
 
-  const roomNameById = useMemo(() => {
-    const dictionary: Record<string, string> = {};
-
-    (roomsResponse?.data ?? []).forEach(room => {
-      dictionary[room.id] = room.name;
-    });
-
-    return dictionary;
-  }, [roomsResponse?.data]);
-
-  const rentalRequests = useMemo(
-    () => (rentalRequestsResponse?.data ?? []) as Array<RentalRequest>,
-    [rentalRequestsResponse?.data],
-  );
-  const rentalSeries = useMemo(
-    () => (rentalSeriesResponse?.data ?? []) as Array<RentalSeries>,
-    [rentalSeriesResponse?.data],
-  );
+  const rentals = useMemo(() => rentalsResponse?.data ?? [], [rentalsResponse?.data]);
 
   const matchesAttendee = useCallback(
     (booking: MyBooking) => attendeeFilter === 'all' || booking.user_id === attendeeFilter,
@@ -173,11 +147,9 @@ function BookingsPage() {
     const events =
       (eventUpcomingResponse?.data ?? []).length +
       configuredParticipationRows(participationUpcomingResponse?.data).length;
-    const rentals = rentalRequests.filter(request => isUpcomingRental(request)).length;
-    const series = rentalSeries.filter(item => isUpcomingRentalSeries(item)).length;
 
-    return events + rentals + series;
-  }, [eventUpcomingResponse?.data, participationUpcomingResponse?.data, rentalRequests, rentalSeries]);
+    return events + rentals.filter(rental => isUpcomingRental(rental)).length;
+  }, [eventUpcomingResponse?.data, participationUpcomingResponse?.data, rentals]);
 
   const attendeeOptions = useMemo(() => {
     if (!user || minors.length === 0) {
@@ -217,24 +189,17 @@ function BookingsPage() {
       ...(eventUpcomingResponse?.data ?? []).map(eventReservation),
       ...configuredParticipationRows(participationUpcomingResponse?.data).map(participationReservation),
     ];
-    const rentals = rentalRequests
-      .filter(request => isUpcomingRental(request))
-      .map(request => rentalReservation(request, roomNameById[request.slots[0]?.room_id] ?? ''));
-    const series = rentalSeries
-      .filter(item => isUpcomingRentalSeries(item))
-      .map(item => rentalSeriesReservation(item, roomNameById[item.room_id] ?? ''));
+    const upcomingRentals = rentals.filter(rental => isUpcomingRental(rental)).map(rental => rentalReservation(rental));
 
     const others =
-      attendeeFilter === 'all' || attendeeFilter === String(user?.id) ? [...events, ...rentals, ...series] : [];
+      attendeeFilter === 'all' || attendeeFilter === String(user?.id) ? [...events, ...upcomingRentals] : [];
 
     return sortReservationsAscending([...classes, ...others]);
   }, [
     upcomingBookings,
     eventUpcomingResponse?.data,
     participationUpcomingResponse?.data,
-    rentalRequests,
-    rentalSeries,
-    roomNameById,
+    rentals,
     attendeeFilter,
     user?.id,
     matchesAttendee,
@@ -245,15 +210,10 @@ function BookingsPage() {
       ...(eventHistoryResponse?.data ?? []).map(eventReservation),
       ...configuredParticipationRows(participationHistoryResponse?.data).map(participationReservation),
     ];
-    const rentals = rentalRequests
-      .filter(request => !isUpcomingRental(request))
-      .map(request => rentalReservation(request, roomNameById[request.slots[0]?.room_id] ?? ''));
-    const series = rentalSeries
-      .filter(item => !isUpcomingRentalSeries(item))
-      .map(item => rentalSeriesReservation(item, roomNameById[item.room_id] ?? ''));
+    const pastRentals = rentals.filter(rental => !isUpcomingRental(rental)).map(rental => rentalReservation(rental));
 
-    return [...events, ...rentals, ...series];
-  }, [eventHistoryResponse?.data, participationHistoryResponse?.data, rentalRequests, rentalSeries, roomNameById]);
+    return [...events, ...pastRentals];
+  }, [eventHistoryResponse?.data, participationHistoryResponse?.data, rentals]);
 
   const historyReservations = useMemo(
     () =>
@@ -324,23 +284,21 @@ function BookingsPage() {
   const isLoadingUpcoming =
     (isLoadingUpcomingClasses && !upcomingResponse) ||
     (isLoadingEventUpcoming && !eventUpcomingResponse) ||
-    (isLoadingRentalRequests && !rentalRequestsResponse) ||
-    (isLoadingRentalSeries && !rentalSeriesResponse);
+    (isLoadingRentals && !rentalsResponse);
   const isLoadingHistory =
     (isLoadingHistoryClasses && historyItems.length === 0) ||
     (isLoadingEventHistory && !eventHistoryResponse) ||
-    (isLoadingRentalRequests && !rentalRequestsResponse) ||
-    (isLoadingRentalSeries && !rentalSeriesResponse);
+    (isLoadingRentals && !rentalsResponse);
   const upcomingFailed =
     upcomingItems.length === 0 &&
     Boolean(upcomingError || upcomingResponse?.error) &&
     Boolean(eventUpcomingResponse && !eventUpcomingResponse.ok) &&
-    Boolean(rentalRequestsResponse && !rentalRequestsResponse.ok);
+    Boolean(rentalsResponse && !rentalsResponse.ok);
   const historyFailed =
     historyReservations.length === 0 &&
     Boolean(historyError) &&
     Boolean(eventHistoryResponse && !eventHistoryResponse.ok) &&
-    Boolean(rentalRequestsResponse && !rentalRequestsResponse.ok);
+    Boolean(rentalsResponse && !rentalsResponse.ok);
 
   const upcomingHeading =
     upcomingItems.length === 1

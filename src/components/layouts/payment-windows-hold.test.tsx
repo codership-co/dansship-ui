@@ -40,7 +40,10 @@ const paymentWindows: Array<[string, (isOpen: boolean) => ReactNode]> = [
       <RecoveryCheckoutModal isOpen={isOpen} onClose={noop} onSubmitted={noop} selection={anything} groups={anything} />
     ),
   ],
-  ['studio rental', isOpen => <StudioRentalBookingWizard isOpen={isOpen} onClose={noop} room={anything} />],
+  [
+    'studio rental',
+    isOpen => <StudioRentalBookingWizard isOpen={isOpen} onClose={noop} space={anything} rules={anything} />,
+  ],
 ];
 
 const paymentForms: Array<[string, ReactNode]> = [

@@ -225,6 +225,7 @@ export const PageURLS = {
   studioRentalBrowse: '/studio-rental/browse',
   studioRentalRequests: '/studio-rental/requests',
   studioRentalResult: '/studio-rental/result',
+  studioRentalDetail: (id: string) => `/studio-rental/result?rentalId=${encodeURIComponent(id)}`,
   eventos: '/eventos',
   eventoLanding: (slug: string) => `/eventos/${slug}`,
   /** A guest purchase's result (no session; ADR-062, addendum 2026-12-09). */

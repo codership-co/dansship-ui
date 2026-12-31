@@ -444,18 +444,20 @@ export function UserPaymentDocumentsTab({
                         defaultValue: document.status,
                       })}
                       {document.dispute_reason ? (
-                        <p className='mt-1 text-xs text-muted-foreground'>{document.dispute_reason}</p>
+                        <p className='mt-1 max-w-xs min-w-48 text-xs break-words whitespace-normal text-muted-foreground'>
+                          {document.dispute_reason}
+                        </p>
                       ) : null}
                     </TableCell>
                     <TableCell>{formatPrice(document.total_amount, 'COP')}</TableCell>
                     <TableCell>{format(parseISO(document.issued_at), 'MMM d, yyyy HH:mm', { locale })}</TableCell>
-                    <TableCell className='max-w-xs'>
+                    <TableCell>
                       {document.void_reason ? (
-                        <span title={document.void_reason}>
+                        <p className='max-w-xs min-w-48 break-words whitespace-normal'>
                           {document.voided_at
                             ? `${format(parseISO(document.voided_at), 'MMM d, yyyy', { locale })} · ${document.void_reason}`
                             : document.void_reason}
-                        </span>
+                        </p>
                       ) : (
                         '—'
                       )}

@@ -1,10 +1,11 @@
 export type BillingStatus = 'pending' | 'invoiced' | 'excluded';
 export type InvoiceStatus = 'issued' | 'voided';
-export type InvoiceExclusionKind = 'manual' | 'collaboration' | 'zero_amount';
+export type InvoiceExclusionKind = 'manual' | 'collaboration' | 'zero_amount' | 'not_a_sale' | 'cash';
 
 export interface BillablePayment {
   payment_intent_id: string;
-  user_id: string;
+  /** Null for an income of someone without an account. */
+  user_id: string | null;
   full_name: string;
   email: string | null;
   document_type: string | null;

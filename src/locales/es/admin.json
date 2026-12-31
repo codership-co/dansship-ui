@@ -568,7 +568,8 @@
       "all": "Todas",
       "light": "Cuentas livianas"
     },
-    "lightAccount": "Cuenta liviana (sin contraseña)"
+    "lightAccount": "Cuenta liviana (sin contraseña)",
+    "payee": "Externo"
   },
   "roster": {
     "title": "Lista de clase",
@@ -714,8 +715,9 @@
   },
   "invoicing": {
     "tabs": {
-      "payments": "Pagos",
-      "invoices": "Facturas"
+      "payments": "Ingresos",
+      "invoices": "Facturas de venta",
+      "expenses": "Gastos"
     },
     "cancel": "Cancelar",
     "retry": "Reintentar",
@@ -737,7 +739,9 @@
     },
     "exclusionKinds": {
       "collaboration": "Taller en colaboración",
-      "zero_amount": "Pago en $0"
+      "zero_amount": "Pago en $0",
+      "not_a_sale": "No es una venta",
+      "cash": "Efectivo"
     },
     "purchaseTypes": {
       "plan": "Plan",
@@ -745,7 +749,8 @@
       "event_installment": "Cuota de evento",
       "merch": "Merch",
       "studio_rental": "Alquiler de estudio",
-      "class_recovery": "Recuperación de clases"
+      "class_recovery": "Recuperación de clases",
+      "other_income": "Otro ingreso"
     },
     "filters": {
       "person": "Persona",

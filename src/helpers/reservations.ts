@@ -1,13 +1,12 @@
-import type { MyBooking, MyEventRegistration, MyParticipationRow, RentalRequest, RentalSeries } from '@core/api';
+import type { MyBooking, MyEventRegistration, MyParticipationRow, RentalBooking, RentalTimeRange } from '@core/api';
 import type { Translate } from '@core/translate.types';
 
-export type ReservationKind = 'class' | 'event' | 'rental' | 'rental_series' | 'participation';
+export type ReservationKind = 'class' | 'event' | 'rental' | 'participation';
 
 export type ReservationItem =
   | { kind: 'class'; id: string; startsAt: string; booking: MyBooking }
   | { kind: 'event'; id: string; startsAt: string; registration: MyEventRegistration }
-  | { kind: 'rental'; id: string; startsAt: string; request: RentalRequest; roomName: string }
-  | { kind: 'rental_series'; id: string; startsAt: string; series: RentalSeries; roomName: string }
+  | { kind: 'rental'; id: string; startsAt: string; rental: RentalBooking; date?: RentalTimeRange }
   | { kind: 'participation'; id: string; startsAt: string; participation: MyParticipationRow };
 
 export function classReservation(booking: MyBooking): ReservationItem {
@@ -38,29 +37,17 @@ export function participationReservation(row: MyParticipationRow): ReservationIt
   };
 }
 
-export function rentalReservation(request: RentalRequest, roomName: string): ReservationItem {
-  const startsAt =
-    [...request.slots].sort((left, right) => left.start_time.localeCompare(right.start_time))[0]?.start_time ??
-    request.created_at;
+/** A rental shows its next date; once they all went by, the first one. */
+export function rentalReservation(rental: RentalBooking, now = Date.now()): ReservationItem {
+  const dates = [...rental.dates].sort((left, right) => left.start_time.localeCompare(right.start_time));
+  const date = dates.find(({ end_time }) => new Date(end_time).getTime() > now) ?? dates[0];
 
   return {
     kind: 'rental',
-    id: `rental-${request.id}`,
-    startsAt,
-    request,
-    roomName,
-  };
-}
-
-export function rentalSeriesReservation(series: RentalSeries, roomName: string): ReservationItem {
-  const slotStarts = series.requests.flatMap(request => request.slots.map(slot => slot.start_time)).sort();
-
-  return {
-    kind: 'rental_series',
-    id: `rental-series-${series.id}`,
-    startsAt: slotStarts[0] ?? `${series.series_start_date}T${series.start_time}`,
-    series,
-    roomName,
+    id: `rental-${rental.id}`,
+    startsAt: date?.start_time ?? rental.created_at,
+    rental,
+    date,
   };
 }
 
@@ -77,11 +64,7 @@ export function reservationDisplayTitle(item: ReservationItem, t: Translate): st
     return item.participation.event_name;
   }
 
-  if (item.roomName) {
-    return t('bookings:rentalNamedTitle', { name: item.roomName });
-  }
-
-  return t('bookings:rentalTitle');
+  return t('bookings:rentalNamedTitle', { name: item.rental.space.name });
 }
 
 export function sortReservationsAscending(items: Array<ReservationItem>): Array<ReservationItem> {
@@ -94,42 +77,10 @@ export function sortReservationsDescending(items: Array<ReservationItem>): Array
 
 const ACTIVE_RENTAL_STATUSES = new Set(['pending_payment', 'on_hold', 'confirmed']);
 
-export function isUpcomingRental(request: RentalRequest, now = Date.now()): boolean {
-  if (!ACTIVE_RENTAL_STATUSES.has(request.status)) {
-    return false;
-  }
-
-  const ends = request.slots.map(slot => new Date(slot.end_time).getTime()).filter(value => !Number.isNaN(value));
-
-  if (ends.length === 0) {
-    return true;
-  }
-
-  return Math.max(...ends) > now;
-}
-
-export function isUpcomingRentalSeries(series: RentalSeries, now = Date.now()): boolean {
-  if (!ACTIVE_RENTAL_STATUSES.has(series.status)) {
-    return false;
-  }
-
-  if (series.series_end_date) {
-    const end = new Date(`${series.series_end_date}T23:59:59`);
-
-    if (!Number.isNaN(end.getTime()) && end.getTime() < now) {
-      return false;
-    }
-  }
-
-  const slotEnds = series.requests
-    .flatMap(request => request.slots.map(slot => new Date(slot.end_time).getTime()))
-    .filter(value => !Number.isNaN(value));
-
-  if (slotEnds.length > 0) {
-    return Math.max(...slotEnds) > now;
-  }
-
-  return true;
+export function isUpcomingRental(rental: RentalBooking, now = Date.now()): boolean {
+  return (
+    ACTIVE_RENTAL_STATUSES.has(rental.status) && rental.dates.some(date => new Date(date.end_time).getTime() > now)
+  );
 }
 
 export function rentalStatusI18nKey(status: string) {

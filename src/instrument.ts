@@ -1,5 +1,10 @@
 import { init, browserTracingIntegration, replayIntegration } from '@sentry/react';
 
+import { hideCuentaLinkToken } from './core/cuenta-link-token';
+
+// Before the SDK starts recording addresses.
+hideCuentaLinkToken();
+
 const dsn = import.meta.env.VITE_SENTRY_DSN?.trim();
 
 /** Third-party browser / crawler noise — not Dansship app failures. */

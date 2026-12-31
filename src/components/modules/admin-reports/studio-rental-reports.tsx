@@ -44,18 +44,10 @@ export function StudioRentalReports() {
     true,
     deps,
   );
-  const { response: mixData, isLoading: mixLoading } = usePromise(
-    () => DansshipAPI.reportsAdmin.getStudioRentalMix(appliedDateRange.start, appliedDateRange.end),
-    true,
-    deps,
-  );
-
-  const isLoading = revenueLoading || utilizationLoading || funnelLoading || mixLoading;
+  const isLoading = revenueLoading || utilizationLoading || funnelLoading;
   const revenue = revenueData?.data;
   const utilization = utilizationData?.data;
   const funnel = funnelData?.data;
-  const mixKindLabel = (kind: string) =>
-    kind === 'one_off' ? t('reports:rentals.oneOff') : t('reports:rentals.series');
 
   return (
     <div className='space-y-8'>
@@ -130,43 +122,8 @@ export function StudioRentalReports() {
             <CardHeader className='border-b border-gray-100 bg-gray-50/50 pb-4'>
               <CardTitle className='text-lg text-gray-800'>{t('reports:rentals.funnelTitle')}</CardTitle>
             </CardHeader>
-            <CardContent className='space-y-4 p-4'>
-              <FunnelTable
-                title={t('reports:rentals.requests')}
-                counts={funnel?.requests}
-                rate={funnel?.request_confirmation_rate}
-              />
-              <FunnelTable
-                title={t('reports:rentals.series')}
-                counts={funnel?.series}
-                rate={funnel?.series_confirmation_rate}
-              />
-            </CardContent>
-          </Card>
-
-          <Card className='border-input shadow-sm'>
-            <CardHeader className='border-b border-gray-100 bg-gray-50/50 pb-4'>
-              <CardTitle className='text-lg text-gray-800'>{t('reports:rentals.mixTitle')}</CardTitle>
-            </CardHeader>
-            <CardContent className='p-0'>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t('reports:rentals.kind')}</TableHead>
-                    <TableHead className='text-right'>{t('reports:gifts.count')}</TableHead>
-                    <TableHead className='text-right'>{t('reports:rentals.listedPrice')}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {(mixData?.data?.items ?? []).map(row => (
-                    <TableRow key={row.kind}>
-                      <TableCell>{mixKindLabel(row.kind)}</TableCell>
-                      <TableCell className='text-right'>{row.count}</TableCell>
-                      <TableCell className='text-right'>{formatMoney(row.total_price)}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+            <CardContent className='p-4'>
+              <FunnelTable counts={funnel?.requests} rate={funnel?.request_confirmation_rate} />
             </CardContent>
           </Card>
         </div>
@@ -176,11 +133,9 @@ export function StudioRentalReports() {
 }
 
 function FunnelTable({
-  title,
   counts,
   rate,
 }: {
-  title: string;
   counts?: {
     pending_payment: number;
     on_hold?: number;
@@ -193,7 +148,6 @@ function FunnelTable({
 
   return (
     <div className='space-y-2'>
-      <h3 className='text-sm font-medium text-gray-800'>{title}</h3>
       <p className='text-sm text-gray-600'>
         {t('reports:rentals.confirmationRate')}: {(rate ?? 0).toFixed(1)}%
       </p>
