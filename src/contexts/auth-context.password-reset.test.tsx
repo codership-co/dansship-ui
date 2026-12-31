@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router';
 import { toast } from 'sonner';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -80,13 +80,16 @@ describe('password reset errors', () => {
 });
 
 describe('password reset with an open session', () => {
+  const signedIn = { id: 'u-1', email: 'a@example.com', roles: [], permissions: [] } as unknown as User;
+
   function Session() {
-    const { sessionStatus } = useAuth();
+    const { sessionStatus, getProfile } = useAuth();
     const { pathname } = useLocation();
 
     return (
       <>
         <p>{`${sessionStatus} ${pathname}`}</p>
+        <button onClick={() => void getProfile()}>refresh</button>
         <Actions />
       </>
     );
@@ -131,6 +134,26 @@ describe('password reset with an open session', () => {
     expect(localStorage.getItem(AUTH_SESSION_KEY)).toBeNull();
     expect(toast.success).toHaveBeenCalledTimes(1);
     expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['arrives', (late: PromiseWithResolvers<User>) => late.resolve(signedIn)],
+    ['fails', (late: PromiseWithResolvers<User>) => late.reject(new Error('network'))],
+  ])('stays signed out when a profile asked before the change %s later', async (_, settle) => {
+    localStorage.setItem(AUTH_SESSION_KEY, '1');
+    vi.spyOn(DansshipAPI.auth, 'resetPassword').mockResolvedValue(undefined as never);
+    renderAt('/profile');
+    await screen.findByText('authenticated /profile');
+
+    const late = Promise.withResolvers<User>();
+    vi.mocked(DansshipAPI.auth.getProfile).mockReturnValue(late.promise);
+    fireEvent.click(screen.getByText('refresh'));
+    fireEvent.click(screen.getByText('reset'));
+    await screen.findByText('anonymous /auth/login');
+
+    await act(async () => settle(late));
+
+    expect(screen.getByText('anonymous /auth/login')).toBeInTheDocument();
   });
 
   it('keeps the session open when the code is wrong', async () => {

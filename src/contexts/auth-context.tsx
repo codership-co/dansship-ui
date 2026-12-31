@@ -141,6 +141,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   }, [user]);
 
   const forgetUser = useCallback(() => {
+    // A profile still on its way belongs to the closed session.
+    profileGeneration.current += 1;
     userRef.current = null;
     setUser(null);
     setStatus('anonymous');
