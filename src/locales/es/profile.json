@@ -1,22 +1,23 @@
 {
-  "memberSince": "Miembro desde",
-  "profile": "Mi perfil",
   "referral": {
-    "title": "Tu código de referido",
-    "help": "Compártelo para que un amigo reciba descuento en su primer plan y tú ganes una clase.",
+    "title": "Invita a tus amigas a bailar",
+    "help": "Comparte tu código. Tu amiga recibe un descuento en su primer plan y tú ganas una clase.",
+    "code": "Tu código",
     "copy": "Copiar",
     "copied": "Código copiado",
     "copyFailed": "No se pudo copiar el código"
   },
   "loginMethods": {
-    "title": "Métodos de acceso",
-    "subtitle": "Administra cómo inicias sesión en Dansship",
+    "title": "Contraseña y acceso",
     "password": "Contraseña",
-    "google": "Google"
+    "google": "Google",
+    "googleLinked": "Google vinculado",
+    "changeHint": "Te enviamos un código a {{email}} para que elijas una contraseña nueva. Después de cambiarla, inicias sesión otra vez.",
+    "sendCode": "Enviarme el código",
+    "codeSent": "Te enviamos un código de 6 dígitos a {{email}}.",
+    "codeFailed": "No pudimos enviarte el código. Intenta de nuevo."
   },
   "emailPreferences": {
-    "title": "Correos que recibes",
-    "subtitle": "Los correos de tus reservas, tus pagos y el código de la puerta te llegan siempre.",
     "turnedOn": "Listo, te escribiremos cuando haya horario nuevo.",
     "turnedOff": "Listo, ya no recibirás este correo.",
     "saveFailed": "No pudimos guardar el cambio. Intenta de nuevo.",
@@ -25,15 +26,11 @@
     "types": {
       "schedule_published": {
         "title": "Horario nuevo",
-        "description": "Te escribimos cuando publicamos el horario de la semana.",
+        "description": "Cuando publicamos el horario de la semana.",
         "label": "Recibir el correo de horario nuevo"
       }
     }
   },
-  "subscription": "Mis Suscripciones",
-  "subscriptions": "Mis Suscripciones",
-  "bookings": "Mis reservas",
-  "rentalRequests": "Mis solicitudes de renta",
   "wallet": {
     "nav": "Mi billetera",
     "title": "Mi billetera",
@@ -200,125 +197,117 @@
     "emptyReceived": "Aún no has recibido regalos.",
     "emptySent": "Aún no has enviado regalos."
   },
-  "stats": {
-    "savedFigures": "Figuras Guardadas",
-    "completed": "Completadas",
-    "trainingPlans": "Planes de Entrenamiento",
-    "achievements": "Logros"
-  },
-  "sportBackground": {
-    "title": "Experiencia Deportiva",
-    "experience": "Nivel de Experiencia",
-    "frequency": "Frecuencia de Entrenamiento",
-    "styles": "Estilos Preferidos",
-    "competition": "Experiencia en Competición",
-    "hasCompeted": "Sí",
-    "hasNotCompeted": "Aún no"
-  },
-  "coaching": {
-    "title": "Perfil de Instructor",
-    "experience": "Experiencia en Enseñanza",
-    "years": "años",
-    "certifications": "Certificaciones",
-    "specializations": "Especializaciones",
-    "locations": "Lugares de Enseñanza"
-  },
   "certificationsSaveSuccess": "Certificaciones guardadas correctamente",
   "certificationsSaveFailed": "No se pudieron guardar las certificaciones",
   "saveSuccess": "Cambios guardados correctamente",
   "saveFailed": "No se pudieron guardar los cambios",
-  "achievements": {
-    "title": "Logros",
-    "types": {
-      "competition": "Competición",
-      "certification": "Certificación",
-      "teaching": "Enseñanza"
-    }
-  },
-  "edit": {
-    "title": "Editar Perfil",
-    "preview": "Vista Previa",
-    "save": "Guardar Cambios",
-    "cancel": "Cancelar",
-    "basicInfo": {
-      "title": "Información Básica",
-      "changePhoto": "Cambiar Foto",
-      "name": "Nombre",
-      "email": "Correo Electrónico",
-      "bio": "Biografía",
-      "isCoach": "Soy instructor de Dansship"
-    },
-    "sportBackground": {
-      "title": "Experiencia Deportiva",
-      "yearsExperience": "Años de Experiencia",
-      "frequency": "Frecuencia de Entrenamiento",
-      "styles": "Estilos Preferidos",
-      "competition": "He participado en competiciones de pole sport",
-      "frequencies": {
-        "1to2": "1-2 veces por semana",
-        "3to4": "3-4 veces por semana",
-        "5plus": "5+ veces por semana"
-      },
-      "styleOptions": {
-        "contemporary": "Contemporáneo",
-        "athletic": "Atlético",
-        "exotic": "Exótico",
-        "russianExotic": "Exótico Ruso",
-        "artistic": "Artístico"
-      }
-    },
-    "achievements": {
-      "title": "Logros",
-      "add": "Añadir Logro",
-      "remove": "Eliminar",
-      "fields": {
-        "title": "Título",
-        "type": "Tipo",
-        "position": "Posición",
-        "date": "Fecha"
-      }
-    },
-    "coaching": {
-      "title": "Perfil de Instructor",
-      "yearsTeaching": "Años de Experiencia en Enseñanza",
-      "certifications": "Certificaciones",
-      "specializations": "Especializaciones",
-      "locations": "Lugares de Enseñanza",
-      "add": "Añadir",
-      "placeholders": {
-        "certification": "p. ej., IPSF Nivel 1",
-        "specialization": "p. ej., Entrenamiento de Flexibilidad",
-        "location": "p. ej., Nombre del Estudio"
-      }
-    },
-    "previewTitle": "Vista Previa del Perfil"
-  },
-  "identityTitle": "Identidad",
-  "identityDescription": "El nombre completo es obligatorio. El nombre público se puede personalizar.",
-  "displayName": "Nombre público",
-  "displayNamePlaceholder": "Cómo se mostrará tu nombre público",
-  "noEditableInstructorFields": "No hay campos específicos de instructor disponibles para tus roles actuales.",
   "fetchFailed": "Error al obtener el perfil",
-  "completion": "Completitud del perfil",
-  "about": "Acerca de",
-  "accountScope": "Información de identidad y de cuenta compartida entre todos tus roles.",
-  "noBio": "Aún no hay una biografía disponible.",
-  "lastUpdated": "Última actualización",
-  "studentSectionTitle": "Perfil de estudiante",
-  "studentSectionDescription": "Actividad de aprendizaje y suscripciones asociadas a tu cuenta.",
   "classLevels": {
-    "description": "Tu nivel percibido en cada tipo de clase que has tomado. Puedes actualizarlo cuando quieras.",
+    "description": "Cómo te sientes en cada tipo de clase que has tomado.",
     "empty": "Aún no has tomado ninguna clase. Tu nivel aparecerá aquí después de tu primera reserva.",
     "placeholder": "Selecciona tu nivel",
     "selectRequired": "Selecciona un nivel para guardar.",
     "saveSuccess": "Nivel actualizado.",
     "saveFailed": "No se pudo guardar el nivel. Inténtalo de nuevo.",
-    "loadFailed": "No se pudieron cargar tus niveles de clase."
+    "loadFailed": "No se pudieron cargar tus niveles de clase.",
+    "title": "Tu nivel en cada clase"
   },
-  "instructorSectionDescription": "Información pública de enseñanza mostrada a los estudiantes.",
-  "notSet": "Sin configurar",
-  "adminSectionTitle": "Acceso de administrador",
-  "adminSectionDescription": "Las capacidades administrativas se gestionan mediante roles y permisos.",
-  "permissionsCount": "permisos asignados",
-  "notFound": "No encontramos este perfil."
+  "notFound": "No encontramos este perfil.",
+  "changePhoto": "Cambiar foto",
+  "since": "En Dansship desde {{date}}",
+  "teamSince": "En el equipo desde {{date}}",
+  "goal": {
+    "question": "¿Qué te trajo a bailar?",
+    "sentence": "Vine a {{goal}}",
+    "change": "Cambiar mi meta",
+    "title": "Tu meta en Dansship",
+    "subtitle": "Elige la que más se parezca a ti o escribe la tuya.",
+    "own": "Vine a…",
+    "ownPlaceholder": "volver a sentirme yo",
+    "ownRequired": "Escribe tu meta.",
+    "count": "{{count}} de {{max}}",
+    "saved": "Listo, esta es tu meta.",
+    "saveFailed": "No pudimos guardar tu meta. Intenta de nuevo."
+  },
+  "nextMedal": {
+    "title": "Lo que sigue",
+    "first_one": "Te falta {{count}} clase para tu primera medalla",
+    "first_other": "Te faltan {{count}} clases para tu primera medalla",
+    "classes_one": "Te falta {{count}} clase para tu medalla de {{target}}",
+    "classes_other": "Te faltan {{count}} clases para tu medalla de {{target}}",
+    "other": "Tu próxima medalla: {{name}}",
+    "points_one": "Ver mi punto",
+    "points_other": "Ver mis {{count}} puntos",
+    "earn": "Ver cómo gano puntos"
+  },
+  "access": {
+    "title": "Accesos",
+    "rentals": "Mis rentas",
+    "figures": "Figuras guardadas",
+    "toOpen": "{{count}} por abrir",
+    "toConfirm": "{{count}} por confirmar",
+    "noGifts": "Ninguno",
+    "noRentals": "Ninguna",
+    "addFamily": "Agregar"
+  },
+  "account": {
+    "title": "Tu cuenta",
+    "change": "Cambiar",
+    "editSection": "Editar {{section}}",
+    "changeSection": "Cambiar {{section}}",
+    "profileSubtitle": "Mantén tus datos al día.",
+    "healthSubtitle": "Tu contacto de emergencia y tu información médica.",
+    "preferencesSubtitle": "Cuéntanos qué buscas para darte la mejor experiencia.",
+    "operationalSubtitle": "Tu disponibilidad y las disciplinas que enseñas.",
+    "certificationsSubtitle": "Agrega tus certificaciones si las tienes. Es opcional.",
+    "emergencyContact": "Contacto de emergencia: {{name}}",
+    "availableDays_one": "{{count}} día disponible",
+    "availableDays_other": "{{count}} días disponibles"
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "subtitle": "Todo lo que te escribimos.",
+    "choose": "Tú decides",
+    "always": "Te llegan siempre",
+    "all": "Las recibes todas",
+    "turnedOff": "Apagaste: {{names}}",
+    "groups": {
+      "taughtClasses": {
+        "title": "Las clases que dictas",
+        "description": "Clases que te asignan y tu agenda del día por WhatsApp."
+      },
+      "paymentDocuments": {
+        "title": "Documentos de pago",
+        "description": "Cuando están listos, confirmados o pagados."
+      },
+      "bookings": {
+        "title": "Tus reservas",
+        "description": "Confirmaciones, cancelaciones, recordatorios y cupos que se liberan."
+      },
+      "plans": {
+        "title": "Tus planes y pagos",
+        "description": "Pagos aprobados o rechazados, vencimientos y congelamientos."
+      },
+      "wallet": {
+        "title": "Billetera, regalos y puntos",
+        "description": "Movimientos de tu saldo, regalos que recibes y puntos por vencer."
+      },
+      "events": {
+        "title": "Eventos",
+        "description": "Inscripciones, cuotas y cambios de fecha."
+      },
+      "rentals": {
+        "title": "Rentas",
+        "description": "Confirmación, cambios y saldo pendiente."
+      },
+      "family": {
+        "title": "Tu familia",
+        "description": "Avisos de las personas a tu cargo."
+      },
+      "doorCode": {
+        "title": "Código de la puerta",
+        "description": "Cuando cambia el código para entrar."
+      }
+    }
+  }
 }

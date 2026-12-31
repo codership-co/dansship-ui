@@ -5,7 +5,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { LuBell, LuCalendar, LuGift, LuHeart, LuIdCard, LuShield, LuTicket, LuUser } from 'react-icons/lu';
 import { useNavigate } from 'react-router';
 
-import { DateField, PhoneField, SelectField, TextareaField, TextField } from '@components/form-fields';
+import { DateField, GoalField, PhoneField, SelectField, TextareaField, TextField } from '@components/form-fields';
 import { FormStepperLayout } from '@components/layouts/form-stepper-layout';
 import { Badge, Input, Label } from '@components/ui';
 import { useAuth } from '@contexts';
@@ -13,11 +13,21 @@ import {
   DANSSHIP_ERROR_CODE,
   DansshipAPI,
   DansshipAPIError,
+  type GoalPayload,
   type MinorHealthPayload,
   type MinorSummary,
 } from '@core/api';
 import { PageURLS } from '@core/constants';
-import { ageInColombia, buildStudioWhatsAppLink, cn, parseCalendarDay, toCalendarDay } from '@helpers';
+import {
+  ageInColombia,
+  buildStudioWhatsAppLink,
+  cn,
+  isGoalIncomplete,
+  isSameGoal,
+  parseCalendarDay,
+  toCalendarDay,
+  toGoalPayload,
+} from '@helpers';
 
 const RELATIONSHIPS = ['mother', 'father', 'guardian', 'grandparent', 'aunt_uncle', 'sibling', 'other'] as const;
 const DOCUMENT_TYPES = ['RC', 'TI', 'CE', 'PA'] as const;
@@ -133,6 +143,7 @@ export function FamilyRegistrationModal({ minor, onClose, onSaved }: FamilyRegis
       relationship: '',
     },
   });
+  const [goal, setGoal] = useState<GoalPayload | null>(minor?.goal ?? null);
   const savedHealth = minor?.health;
   const health = useForm<HealthValues>({
     defaultValues: {
@@ -155,7 +166,7 @@ export function FamilyRegistrationModal({ minor, onClose, onSaved }: FamilyRegis
   const age = birthDate instanceof Date && !Number.isNaN(birthDate.getTime()) ? ageInColombia(birthDate) : null;
   const ageInRange = age !== null && age >= 3 && age <= 17;
   const identityReady = editing
-    ? Boolean(givenName.trim() && familyName.trim())
+    ? Boolean(givenName.trim() && familyName.trim()) && !isGoalIncomplete(goal)
     : Boolean(
         givenName.trim() && familyName.trim() && ageInRange && documentType && documentValue.trim() && relationship,
       );
@@ -192,10 +203,12 @@ export function FamilyRegistrationModal({ minor, onClose, onSaved }: FamilyRegis
       family_name: names.family_name,
       health: toHealthPayload(health.getValues()),
     });
+    const newGoal = isSameGoal(goal, minor.goal) ? undefined : toGoalPayload(goal);
+    const saved = result.ok && (!newGoal || (await DansshipAPI.family.chooseMinorGoal(minor.user_id, newGoal)).ok);
 
     setSaving(false);
 
-    if (!result.ok) {
+    if (!saved) {
       setError(t('family:saveError'));
 
       return;
@@ -336,6 +349,7 @@ export function FamilyRegistrationModal({ minor, onClose, onSaved }: FamilyRegis
         <p className='m-0 text-sm text-muted-foreground'>{t('family:wizard.documentLegend')}</p>
         {editing ? <p className='m-0 text-sm text-muted-foreground'>{t('family:readOnlyIdentity')}</p> : null}
       </div>
+      {editing ? <GoalField forMinor label={t('family:goal.label')} value={goal} onChange={setGoal} /> : null}
       <StepFooter
         backLabel={t('common:cancel')}
         nextLabel={t('family:continue')}

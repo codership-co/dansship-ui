@@ -3,11 +3,14 @@ import { Button } from 'polpo/components';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import { z } from 'zod';
 
 import { PasswordFieldset } from '@components/form-fields';
+import { ResetPasswordForm } from '@components/forms';
 import { GoogleSignInButton, isGoogleSignInConfigured } from '@components/forms/google-sign-in-button';
 import { useAuth } from '@contexts';
+import { DANSSHIP_ERROR_CODE, DansshipAPI, DansshipAPIError } from '@core/api';
 
 const createSetPasswordSchema = (t: (key: string) => string) =>
   z
@@ -60,16 +63,11 @@ export function LoginMethodsSection() {
   };
 
   return (
-    <section className='grid gap-4 max-w-[70ch]' data-sentry-mask>
-      <div>
-        <h3 className='m-0 text-lg font-medium'>{t('profile:loginMethods.title')}</h3>
-        <p className='m-0 text-sm text-muted-foreground'>{t('profile:loginMethods.subtitle')}</p>
-      </div>
-
+    <section className='grid gap-6' data-sentry-mask>
       <div className='grid gap-2'>
         <p className='m-0 font-medium'>{t('profile:loginMethods.password')}</p>
         {user.hasPassword ? (
-          <p className='m-0 text-sm text-muted-foreground'>{t('auth:setPassword.hasPassword')}</p>
+          <ChangePassword email={user.email} />
         ) : (
           <form onSubmit={handleSubmit(onSubmitPassword)} className='grid gap-4'>
             <PasswordFieldset
@@ -103,12 +101,55 @@ export function LoginMethodsSection() {
             text='continue_with'
             disabled={isLinkingGoogle}
             onCredential={onLinkGoogle}
-            className='w-fit'
+            className='max-w-xs'
           />
         ) : (
           <p className='m-0 text-sm text-muted-foreground'>{t('auth:google.notConfigured')}</p>
         )}
       </div>
     </section>
+  );
+}
+
+/** Changes the password with the code of «¿Olvidaste tu contraseña?», without signing out first. */
+function ChangePassword({ email }: { email: string }) {
+  const { t } = useTranslation();
+  const [isSending, setIsSending] = useState(false);
+  const [isCodeSent, setIsCodeSent] = useState(false);
+
+  const sendCode = async () => {
+    setIsSending(true);
+
+    try {
+      await DansshipAPI.auth.forgotPassword({ email });
+      setIsCodeSent(true);
+    } catch (error) {
+      const isLimited =
+        error instanceof DansshipAPIError && error.body.error_code === DANSSHIP_ERROR_CODE.TOO_MANY_REQUESTS;
+
+      toast.error(t(isLimited ? 'errors:codes.TOO_MANY_REQUESTS' : 'profile:loginMethods.codeFailed'));
+    }
+
+    setIsSending(false);
+  };
+
+  if (isCodeSent) {
+    return (
+      <div className='grid gap-4'>
+        <p role='status' className='m-0 text-sm text-muted-foreground'>
+          {t('profile:loginMethods.codeSent', { email })}
+        </p>
+        <ResetPasswordForm email={email} />
+      </div>
+    );
+  }
+
+  return (
+    <div className='grid justify-items-start gap-3'>
+      <p className='m-0 text-sm text-muted-foreground'>{t('profile:loginMethods.changeHint', { email })}</p>
+      <Button color='primary' size='small' isLoading={isSending} onClick={() => void sendCode()}>
+        {t('profile:loginMethods.sendCode')}
+      </Button>
+    </div>
   );
 }

@@ -58,10 +58,11 @@ export const DISCOVERY_OPTIONS = [
   { value: 'other', label: 'auth:onboarding.discoveryOptions.other' },
 ];
 export const GOALS_OPTIONS = [
-  { value: 'buildBody', label: 'auth:onboarding.goalsOptions.buildBody' },
-  { value: 'reduceStress', label: 'auth:onboarding.goalsOptions.reduceStress' },
   { value: 'personalChallenge', label: 'auth:onboarding.goalsOptions.personalChallenge' },
+  { value: 'reduceStress', label: 'auth:onboarding.goalsOptions.reduceStress' },
+  { value: 'buildBody', label: 'auth:onboarding.goalsOptions.buildBody' },
   { value: 'joinCommunity', label: 'auth:onboarding.goalsOptions.joinCommunity' },
+  { value: 'other', label: 'auth:onboarding.goalsOptions.other' },
 ];
 export const DISCIPLINES_OPTIONS = [
   { value: 'poleDance', label: 'auth:onboarding.disciplineOptions.poleDance' },
@@ -153,6 +154,9 @@ export const PageURLS = {
     signupEdit: (id: string) => `/profile/bookings/inscripciones/${id}/editar`,
     entry: (personId: string) => `/profile/bookings/entradas/${personId}`,
     recoverClasses: '/profile/bookings/recover',
+    /** Opens «Notificaciones», like the link in the emails that can be turned off. */
+    emails: '/profile?section=emails',
+    family: '/profile/family',
     wallet: '/profile/wallet',
     paymentDocuments: '/profile/payment-documents',
     gifts: '/profile/gifts',

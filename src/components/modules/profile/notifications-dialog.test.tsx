@@ -1,12 +1,12 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
 import { toast } from 'sonner';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { EmailPreferencesSection } from './email-preferences-section';
+import { NotificationsDialog } from './notifications-dialog';
 
 import { DansshipAPI } from '@core/api';
 import '@core/i18n';
+import { useNotificationPreferences } from '@hooks';
 
 const SCHEDULE = 'schedule_published';
 const SWITCH = { name: 'Recibir el correo de horario nuevo' };
@@ -16,20 +16,18 @@ const getPreferences = vi.spyOn(DansshipAPI.notifications, 'getMyPreferences');
 const updatePreference = vi.spyOn(DansshipAPI.notifications, 'updateMyPreference');
 const toastSuccess = vi.spyOn(toast, 'success');
 const toastError = vi.spyOn(toast, 'error');
-const scrollIntoView = vi.fn();
 
-function renderAt(path = '/profile') {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <EmailPreferencesSection />
-    </MemoryRouter>,
-  );
+const onClose = vi.fn();
+
+function Host({ isTeam }: { isTeam: boolean }) {
+  return <NotificationsDialog notifications={useNotificationPreferences()} isTeam={isTeam} onClose={onClose} />;
 }
 
-describe('EmailPreferencesSection', () => {
+const renderDialog = (isTeam = false) => render(<Host isTeam={isTeam} />);
+
+describe('NotificationsDialog', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    Element.prototype.scrollIntoView = scrollIntoView;
     getPreferences.mockResolvedValue(answer(true, [{ type: SCHEDULE, enabled: true }]));
   });
 
@@ -42,7 +40,7 @@ describe('EmailPreferencesSection', () => {
         finish = resolve;
       }),
     );
-    renderAt();
+    renderDialog();
 
     const toggle = await screen.findByRole('switch', SWITCH);
     expect(toggle).toBeChecked();
@@ -61,7 +59,7 @@ describe('EmailPreferencesSection', () => {
   it('confirms turning it on with its own message', async () => {
     getPreferences.mockResolvedValue(answer(true, [{ type: SCHEDULE, enabled: false }]));
     updatePreference.mockResolvedValue(answer(true));
-    renderAt();
+    renderDialog();
 
     fireEvent.click(await screen.findByRole('switch', SWITCH));
 
@@ -73,7 +71,7 @@ describe('EmailPreferencesSection', () => {
     ['there is no connection', () => updatePreference.mockRejectedValue(new Error('network'))],
   ])('goes back to the previous choice when %s', async (_case, fail) => {
     fail();
-    renderAt();
+    renderDialog();
 
     const toggle = await screen.findByRole('switch', SWITCH);
     fireEvent.click(toggle);
@@ -84,7 +82,7 @@ describe('EmailPreferencesSection', () => {
   });
 
   it('does not show the error while the list loads', async () => {
-    renderAt();
+    renderDialog();
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     await screen.findByRole('switch', SWITCH);
@@ -95,7 +93,7 @@ describe('EmailPreferencesSection', () => {
     ['there is no connection', () => getPreferences.mockRejectedValueOnce(new Error('network'))],
   ])('offers a retry when %s on load', async (_case, fail) => {
     fail();
-    renderAt();
+    renderDialog();
 
     expect(await screen.findByText('No pudimos cargar tus correos.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
@@ -110,19 +108,19 @@ describe('EmailPreferencesSection', () => {
         { type: SCHEDULE, enabled: true },
       ]),
     );
-    renderAt();
+    renderDialog();
 
     await screen.findByRole('switch', SWITCH);
     expect(screen.getAllByRole('switch')).toHaveLength(1);
   });
 
-  it('opens on this section only when the email link asks for it', async () => {
-    const { unmount } = renderAt();
-    await screen.findByRole('switch', SWITCH);
-    expect(scrollIntoView).not.toHaveBeenCalled();
-    unmount();
+  it('lists what always arrives, with the team notices only for the team', () => {
+    renderDialog();
+    expect(screen.getByText('Tus reservas')).toBeInTheDocument();
+    expect(screen.queryByText('Las clases que dictas')).not.toBeInTheDocument();
+    cleanup();
 
-    renderAt('/profile?section=emails');
-    await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
+    renderDialog(true);
+    expect(screen.getByText('Las clases que dictas')).toBeInTheDocument();
   });
 });

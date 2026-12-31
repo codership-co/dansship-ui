@@ -27,6 +27,7 @@ import { ExpenseCuentasAPI } from './finance/expense-cuentas.api';
 import { ExpensesAdminAPI } from './finance/expenses.admin.api';
 import { FinanceAdminAPI } from './finance/finance.admin.api';
 import { GiftsAPI } from './gifts/gifts.api';
+import { GoalsAPI } from './goals/goals.api';
 import { HalloweenAdminAPI } from './halloween/halloween.admin.api';
 import { InstructorConfirmationAdminAPI } from './instructor-confirmation/instructor-confirmation.admin.api';
 import { InstructorPaymentsAdminAPI, InstructorPaymentsAPI } from './instructor-payments/instructor-payments.api';
@@ -105,6 +106,7 @@ export class DansshipAPI {
   static payments = new PaymentsAPI(this.httpClient);
   static paymentsAdmin = new PaymentsAdminAPI(this.httpClient);
   static reportsAdmin = new ReportsAdminAPI(this.httpClient);
+  static goals = new GoalsAPI(this.httpClient);
   static rewards = new RewardsAPI(this.httpClient);
   static rewardsAdmin = new RewardsAdminAPI(this.httpClient);
   static schedules = new SchedulesAPI(this.httpClient);

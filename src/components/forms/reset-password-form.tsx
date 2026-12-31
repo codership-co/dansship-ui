@@ -95,10 +95,15 @@ const useResetPasswordForm = (email: string) => {
   };
 };
 
-export function ResetPasswordForm() {
+interface ResetPasswordFormProps {
+  /** A signed-in person changing their own password; without it, the email of the recovery page. */
+  email?: string;
+}
+
+export function ResetPasswordForm({ email: ownEmail }: ResetPasswordFormProps) {
   const { t } = useTranslation();
   const { state } = useLocation();
-  const email: string = state?.email ?? '';
+  const email: string = ownEmail ?? state?.email ?? '';
   const { isActive, isSubmitting, isSendingCode, formattedTime, onSubmit, resendCodeOTP, control } =
     useResetPasswordForm(email);
 
@@ -167,12 +172,14 @@ export function ResetPasswordForm() {
           </Button>
         )}
 
-        <Link to={PageURLS.auth.login} viewTransition>
-          <Button variant='text' color='primary' fullWidth>
-            <LuArrowLeft className='w-4 h-4' />
-            {t('auth:resetPassword.backToLogin')}
-          </Button>
-        </Link>
+        {ownEmail ? null : (
+          <Link to={PageURLS.auth.login} viewTransition>
+            <Button variant='text' color='primary' fullWidth>
+              <LuArrowLeft className='w-4 h-4' />
+              {t('auth:resetPassword.backToLogin')}
+            </Button>
+          </Link>
+        )}
       </section>
     </form>
   );

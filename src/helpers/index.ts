@@ -25,3 +25,4 @@ export * from './my-bookings';
 export * from './reservations';
 export * from './chunk-load';
 export * from './view-transition';
+export * from './goal';

@@ -20,6 +20,7 @@ export * from './finance/expense-cuentas.models';
 export * from './finance/expenses.models';
 export * from './finance/finance.models';
 export * from './gifts/gifts.models';
+export * from './goals/goals.models';
 export * from './halloween/halloween.models';
 export * from './electronic-invoices/electronic-invoices.models';
 export * from './instructor-payments/instructor-payments.models';

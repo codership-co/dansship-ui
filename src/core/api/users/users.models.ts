@@ -1,3 +1,4 @@
+import type { GoalHistoryItem, PersonGoal } from '../goals/goals.models';
 import type { OutrankedCode, PromotionPreview } from '../payments/payments.models';
 
 export interface UsersSearchParams {
@@ -124,7 +125,6 @@ export interface AdminUserHealthProfile {
 
 export interface AdminUserPreferences {
   heard_about_us: string | null;
-  goals: Array<string>;
   disciplines: Array<string>;
   current_level: string | null;
   preferred_schedules: Array<string>;
@@ -169,6 +169,9 @@ export interface AdminUserInstructorProfile {
 }
 
 export interface AdminUserDetailsResponse {
+  goal: PersonGoal | null;
+  /** Newest first, the current one included (ADR-093). */
+  goal_history: Array<GoalHistoryItem>;
   id: string;
   email: string;
   full_name: string;

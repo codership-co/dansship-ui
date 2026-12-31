@@ -35,7 +35,7 @@ function documentLabel(minor: MinorSummary, shortType: string) {
   return [shortType, minor.document_value_masked].filter(Boolean).join(' ');
 }
 
-export function FamilyTab() {
+export function FamilySection() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { response, reFetch } = usePromise(() => DansshipAPI.family.listMine());
@@ -103,6 +103,13 @@ export function FamilyTab() {
                     </div>
                     {details.length > 0 ? (
                       <p className='m-0 text-sm text-muted-foreground'>{details.join(' · ')}</p>
+                    ) : null}
+                    {minor.goal ? (
+                      <p className='m-0 text-sm font-medium wrap-anywhere'>
+                        {t('family:goal.current', {
+                          goal: minor.goal.custom_text ?? t(`family:goal.options.${minor.goal.option}`),
+                        })}
+                      </p>
                     ) : null}
                   </div>
                 </div>
