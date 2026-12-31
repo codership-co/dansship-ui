@@ -1,5 +1,6 @@
 {
   "codes": {
+    "MANAGED_ACCOUNT_RESTRICTED": "Una cuenta de menor no puede hacer esto.",
     "REWARDS_INSUFFICIENT_POINTS": "Tus puntos ya no alcanzan para este canje.",
     "REWARDS_COST_CHANGED": "El costo en puntos cambió. Revísalo y canjea de nuevo.",
     "REWARDS_NOT_AVAILABLE": "Esto ya no está disponible para canjear.",

@@ -55,7 +55,7 @@ export async function PaymentsResultsLoader({ url }: LoaderFunctionArgs): Promis
   };
 }
 
-function PaymentsResultPage() {
+export function PaymentsResultPage() {
   const { t, i18n } = useTranslation();
   const revalidator = useRevalidator();
   const { intent, intentId } = useLoaderData<PaymentsResultsLoaderData>();
@@ -125,9 +125,7 @@ function PaymentsResultPage() {
   };
 
   const canUploadProof =
-    intent?.payment_method_type === PaymentMethod.TRANSFER &&
-    intent.status !== PaymentStatus.APPROVED &&
-    intent.status !== PaymentStatus.REJECTED;
+    intent?.payment_method_type === PaymentMethod.TRANSFER && intent.status === PaymentStatus.PENDING_MANUAL_REVIEW;
 
   return (
     <section className='grid gap-20' data-sentry-mask>

@@ -120,6 +120,7 @@ interface CheckoutBodyProps extends Pick<RecoveryCheckoutModalProps, 'groups' | 
 
 function RecoveryCheckoutBody({ preview, groups, selection, onClose, onSubmitted }: CheckoutBodyProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [step, setStep] = useState<CheckoutStep>(CheckoutStep.REVIEW);
   const [accepted, setAccepted] = useState(false);
   // Kept until the proof upload finishes; the result view replaces the form after.
@@ -237,7 +238,15 @@ function RecoveryCheckoutBody({ preview, groups, selection, onClose, onSubmitted
 
           return result.data.payment_intent_id;
         }}
-        onSubmit={async () => {
+        onSubmit={async (intentId, { proofFailed }) => {
+          // The payment page is where a receipt can be uploaded again.
+          if (proofFailed) {
+            onSubmitted(null);
+            navigate(`${PageURLS.paymentsResult}?intentId=${intentId}`, { viewTransition: true });
+
+            return;
+          }
+
           const recoveryId = created.current?.id;
           const latest = recoveryId ? await DansshipAPI.classRecovery.get(recoveryId) : null;
 
