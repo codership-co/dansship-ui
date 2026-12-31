@@ -45,7 +45,7 @@ function ModeSelect({
 
   return (
     <Select value={value} disabled={disabled} onValueChange={mode => onChange(mode as ScheduleDayMode)}>
-      <SelectTrigger id={id} aria-label={label} className='min-h-11 min-w-48 flex-1 sm:flex-none'>
+      <SelectTrigger id={id} aria-label={label} className='min-h-11 flex-1 sm:w-52 sm:flex-none'>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

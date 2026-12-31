@@ -109,7 +109,10 @@ export function ScheduleDayView({
         }}
       >
         <span
-          className={cn('w-full font-semibold', isTight ? 'line-clamp-3 break-words hyphens-auto' : 'truncate text-sm')}
+          className={cn(
+            'w-full font-semibold',
+            isTight ? 'line-clamp-2 shrink-0 break-words hyphens-auto' : 'truncate text-sm',
+          )}
         >
           {details.name}
         </span>
@@ -119,7 +122,7 @@ export function ScheduleDayView({
         {isTight ? (
           <>
             <span className={cn('w-full', line)}>{details.room}</span>
-            <span className={cn('w-full', line)}>{details.instructorName}</span>
+            <span className='w-full truncate'>{details.instructorName}</span>
           </>
         ) : (
           <span className={cn('w-full', line)}>

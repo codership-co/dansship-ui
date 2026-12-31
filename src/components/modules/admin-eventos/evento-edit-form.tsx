@@ -299,7 +299,7 @@ export function EventoEditForm({ event, onCancelled }: EventoEditFormProps) {
   }
 
   return (
-    <form className='grid gap-6' onSubmit={save}>
+    <form className='grid grid-cols-1 gap-6' onSubmit={save}>
       <div className='flex flex-wrap items-start justify-between gap-4'>
         <div className='grid gap-1'>
           <Link className='text-sm font-semibold text-primary' to={PageURLS.admin.eventos}>
@@ -344,7 +344,7 @@ export function EventoEditForm({ event, onCancelled }: EventoEditFormProps) {
       <EventLifecycleNote event={event} />
 
       {/* A cancelled event is read-only. */}
-      <fieldset disabled={cancelled} className='m-0 grid min-w-0 gap-6 border-0 p-0'>
+      <fieldset disabled={cancelled} className='m-0 grid min-w-0 grid-cols-1 gap-6 border-0 p-0'>
         {locked ? (
           <p className='rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm'>{t('eventos:admin.lockBanner')}</p>
         ) : null}

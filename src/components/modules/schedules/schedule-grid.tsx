@@ -19,6 +19,7 @@ import {
   type RosterTarget,
 } from './schedule-layout';
 
+import { cn } from '@helpers';
 import { useDateLocale } from '@hooks';
 
 import type { ScheduledClass, ScheduleSpecialDay, ScheduleStatus } from '@core/api';
@@ -412,7 +413,8 @@ export function ScheduleGrid({
                   const leftPercent = columnWidthPercent * column;
                   const isVeryShort = height < 46;
                   const isCompact = height < 72;
-                  const isTight = hasClassButtons && isCrowded(placed);
+                  // Two buttons leave no room for the text beside them.
+                  const isTight = hasClassButtons && columnsCount > 1;
                   const classStart = new Date(cls.start_time);
                   const classEnd = new Date(cls.end_time);
                   const classDate = format(classStart, 'yyyy-MM-dd');
@@ -493,7 +495,7 @@ export function ScheduleGrid({
                         </button>
                       )}
                       <div
-                        className={`overflow-hidden flex flex-col ${isTight ? 'pt-5' : showRosterIcon ? 'pl-6' : ''}`}
+                        className={`overflow-hidden flex flex-col ${isTight ? 'pt-5' : cn(showRosterIcon && 'pl-6', onAddAtTime && !isMuted && 'pr-6')}`}
                       >
                         <span className='text-xs font-semibold truncate leading-tight'>{className}</span>
                         {isClassCancelled && (

@@ -536,14 +536,17 @@ export function ClassSlotModal({
                 </p>
                 <p className='text-xs text-gray-500'>{t('schedules:capacityEffectiveHelp')}</p>
               </div>
-
-              {submitError && (
-                <div className='rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive'>
-                  {submitError}
-                </div>
-              )}
             </fieldset>
           </div>
+
+          {submitError ? (
+            <p
+              role='alert'
+              className='m-0 mt-4 shrink-0 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive'
+            >
+              {submitError}
+            </p>
+          ) : null}
 
           <div className='flex shrink-0 flex-wrap items-center justify-between gap-2 border-t pt-4 mt-4'>
             {initialData && !isReadOnlyCancelled && (!isPublishedEdit || canCancelPublishedClass) ? (

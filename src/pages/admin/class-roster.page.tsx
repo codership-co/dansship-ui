@@ -31,6 +31,7 @@ function AdminClassRosterPage() {
 
   return (
     <AdminPageLayout
+      className='max-sm:[&>header>div]:flex-wrap'
       title={t('admin:roster.title')}
       dataComponent='AdminClassRosterPage'
       actions={

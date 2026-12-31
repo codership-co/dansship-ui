@@ -469,7 +469,7 @@ export function WeekNavigator({ week, onWeekChange, isPhone = false, status }: W
       >
         <LuChevronLeft className='h-4 w-4' />
       </Button>
-      <div className={isPhone ? 'grid justify-items-center gap-1' : 'w-48'}>
+      <div className={isPhone ? 'grid justify-items-center gap-1' : 'min-w-60'}>
         <p className='m-0 text-center text-lg font-medium'>{label}</p>
         {status}
       </div>
