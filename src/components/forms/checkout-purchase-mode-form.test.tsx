@@ -215,6 +215,28 @@ describe('CheckoutPurchaseModeForm inside a promotion', () => {
     preview.mockRestore();
   });
 
+  it('says why a managed account cannot receive a gift', async () => {
+    const preview = vi.spyOn(DansshipAPI.payments, 'previewPayment').mockResolvedValue({
+      ok: false,
+      data: null,
+      status: 403,
+      error: new DansshipAPIError(
+        { error_code: 'MANAGED_ACCOUNT_RESTRICTED', message: 'A managed account cannot do that' } as never,
+        403,
+      ),
+    } as never);
+    renderForm(basePlan);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Regalo' }));
+    fireEvent.change(screen.getByLabelText(i18n.t('gifts:recipientEmail'), { exact: false }), {
+      target: { value: 'menor@example.com' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Siguiente/ }));
+
+    expect(await screen.findByText('Una cuenta de menor no puede hacer esto.')).toBeInTheDocument();
+    preview.mockRestore();
+  });
+
   it('does not invent a claim policy the server did not send', () => {
     renderForm({ ...basePlan, gift_claim: undefined });
 
