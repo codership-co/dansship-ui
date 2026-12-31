@@ -110,6 +110,8 @@ export function StudentReports() {
   }
 
   const activeList = activeListData?.data?.items ?? [];
+  // A minor has no session: the guardian is who opens the app.
+  const canSignIn = activeList.filter(row => row.uses_app !== null);
 
   async function exportActiveStudents() {
     setIsExportingActiveStudents(true);
@@ -239,6 +241,14 @@ export function StudentReports() {
             </CardHeader>
             <CardContent className='space-y-3 p-0'>
               <p className='px-4 pt-4 text-sm text-gray-600'>{t('reports:students.activeListDescription')}</p>
+              {canSignIn.length > 0 ? (
+                <p className='px-4 text-sm font-semibold text-gray-800'>
+                  {t('reports:students.appUsage', {
+                    users: canSignIn.filter(row => row.uses_app).length,
+                    total: canSignIn.length,
+                  })}
+                </p>
+              ) : null}
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -246,12 +256,13 @@ export function StudentReports() {
                     <TableHead>{t('reports:students.email')}</TableHead>
                     <TableHead>{t('reports:students.phone')}</TableHead>
                     <TableHead>{t('reports:students.plans')}</TableHead>
+                    <TableHead>{t('reports:students.app')}</TableHead>
                     <TableHead />
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {activeList.length === 0 ? (
-                    <EmptyRow cols={5} />
+                    <EmptyRow cols={6} />
                   ) : (
                     activeList.map(row => (
                       <TableRow key={row.user_id}>
@@ -259,6 +270,9 @@ export function StudentReports() {
                         <TableCell>{row.email || t('reports:students.noEmail')}</TableCell>
                         <TableCell>{row.phone}</TableCell>
                         <TableCell>{row.plan}</TableCell>
+                        <TableCell>
+                          {row.uses_app === null ? '-' : t(`reports:students.${row.uses_app ? 'usesApp' : 'noApp'}`)}
+                        </TableCell>
                         <TableCell className='text-right'>
                           <Link to={PageURLS.admin.userDetails(row.user_id)} viewTransition>
                             <Button color='primary' size='small' variant='flat' className='whitespace-nowrap'>

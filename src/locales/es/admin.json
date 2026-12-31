@@ -230,6 +230,7 @@
         "profile": "Perfil y cuenta",
         "health": "Datos de salud",
         "preferences": "Preferencias",
+        "app": "App móvil",
         "instructorOnboarding": "Onboarding de instructor"
       },
       "health": {
@@ -238,6 +239,23 @@
         "emergencyContactPhone": "Teléfono de emergencia",
         "eps": "EPS",
         "medicalConditions": "Condiciones médicas"
+      },
+      "app": {
+        "usage": "Uso",
+        "active": "Usa la app",
+        "inactive": "No la abre hace más de {{days}} días",
+        "never": "No ha usado la app",
+        "phone": "Teléfono",
+        "version": "App {{version}}",
+        "lastUse": "Último uso: {{date}}",
+        "firstUse": "Primer uso: {{date}}",
+        "notifications": "Notificaciones: {{status}}",
+        "permission": {
+          "not_determined": "sin preguntar",
+          "denied": "no permitidas",
+          "authorized": "permitidas",
+          "provisional": "permitidas en silencio"
+        }
       },
       "preferences": {
         "goal": "Meta",

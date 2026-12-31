@@ -8,7 +8,7 @@ import { InstructorConfirmationCard } from '../admin-instructor-confirmation';
 import { SpinnerLoader } from '@components/loaders';
 import { ProfilePicture, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@components/ui';
 import { useOrPermissions } from '@contexts';
-import { type AdminUserDetailsResponse, type AdminUserHealthProfile } from '@core/api';
+import { type AdminUserDetailsResponse, type AdminUserHealthProfile, type AppUsage } from '@core/api';
 import {
   DISCIPLINES_OPTIONS,
   DISCOVERY_OPTIONS,
@@ -213,6 +213,46 @@ function GoalFields({ user }: { user: AdminUserDetailsResponse }) {
   );
 }
 
+function AppFields({ usage }: { usage: AppUsage }) {
+  const { t, i18n } = useTranslation();
+  const day = (instant: string) => formatCalendarDay(toColombiaDateKey(instant), i18n.language);
+  const status = usage.uses_app ? 'active' : usage.devices.length > 0 ? 'inactive' : 'never';
+
+  return (
+    <>
+      <DetailField
+        label={t('admin:users.details.app.usage')}
+        value={t(`admin:users.details.app.${status}`, { days: usage.active_window_days })}
+      />
+      {usage.devices.map(device => (
+        <DetailField
+          key={`${device.first_seen_at}-${device.model}`}
+          label={t('admin:users.details.app.phone')}
+          value={
+            <>
+              <strong className='font-semibold'>
+                {device.model} · {device.platform === 'ios' ? 'iOS' : 'Android'} {device.os_version}
+              </strong>
+              {[
+                t('admin:users.details.app.version', { version: device.app_version }),
+                t('admin:users.details.app.lastUse', { date: day(device.last_seen_at) }),
+                t('admin:users.details.app.firstUse', { date: day(device.first_seen_at) }),
+                t('admin:users.details.app.notifications', {
+                  status: t(`admin:users.details.app.permission.${device.notification_permission}`),
+                }),
+              ].map(line => (
+                <span key={line} className='block text-muted-foreground'>
+                  {line}
+                </span>
+              ))}
+            </>
+          }
+        />
+      ))}
+    </>
+  );
+}
+
 function PreferenceFields({ user }: { user: AdminUserDetailsResponse }) {
   const { t } = useTranslation();
   const { preferences } = user;
@@ -373,6 +413,12 @@ export function UserDetails({ user, isLoading, hasError }: UserDetailsProps) {
       <DetailSection title={t('admin:users.details.sections.preferences')}>
         <PreferenceFields user={user} />
       </DetailSection>
+
+      {user.app_usage ? (
+        <DetailSection title={t('admin:users.details.sections.app')}>
+          <AppFields usage={user.app_usage} />
+        </DetailSection>
+      ) : null}
 
       {user.has_instructor_profile ? (
         <section className='grid grid-cols-1 gap-4'>

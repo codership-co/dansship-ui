@@ -168,7 +168,30 @@ export interface AdminUserInstructorProfile {
   certifications?: Array<AdminInstructorCertification>;
 }
 
+export type AppNotificationPermission = 'not_determined' | 'denied' | 'authorized' | 'provisional';
+
+/** A phone where the person uses the mobile app (ADR-094). */
+export interface AppDevice {
+  platform: 'ios' | 'android';
+  model: string;
+  os_version: string;
+  app_version: string;
+  notification_permission: AppNotificationPermission;
+  first_seen_at: string;
+  last_seen_at: string;
+}
+
+export interface AppUsage {
+  /** Opened it signed in within the last `active_window_days`. */
+  uses_app: boolean;
+  active_window_days: number;
+  /** Last used first. */
+  devices: Array<AppDevice>;
+}
+
 export interface AdminUserDetailsResponse {
+  /** Null for a minor in someone's care: the guardian is who signs in. */
+  app_usage: AppUsage | null;
   goal: PersonGoal | null;
   /** Newest first, the current one included (ADR-093). */
   goal_history: Array<GoalHistoryItem>;
