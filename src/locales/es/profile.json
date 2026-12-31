@@ -247,6 +247,7 @@
     "toOpen": "{{count}} por abrir",
     "toConfirm": "{{count}} por confirmar",
     "noGifts": "Ninguno",
+    "noBookings": "Ninguna",
     "noRentals": "Ninguna",
     "addFamily": "Agregar"
   },

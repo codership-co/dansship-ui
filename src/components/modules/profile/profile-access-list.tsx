@@ -1,17 +1,17 @@
 import { Button } from 'polpo/components';
 import { useTranslation } from 'react-i18next';
 import { type IconType } from 'react-icons';
-import { LuBookmark, LuDoorOpen, LuFileText, LuGift, LuUsers, LuWallet } from 'react-icons/lu';
+import { LuBookmark, LuCalendarHeart, LuDoorOpen, LuFileText, LuGift, LuUsers, LuWallet } from 'react-icons/lu';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 
 import { dayAndMonth } from '../rewards/reward-text';
 import { isPastRental, sortByFirstDate } from '../studio-rental/rental-view';
 
-import { FEATURE_FLAG, useAuth, useEnabledFeatureFlag } from '@contexts';
+import { FEATURE_FLAG, useAuth, useEnabledFeatureFlag, useStudentSession } from '@contexts';
 import { DansshipAPI } from '@core/api';
 import { PageURLS } from '@core/constants';
-import { cn, formatPrice, toColombiaDateKey } from '@helpers';
+import { cn, formatPrice, toColombiaDateKey, upcomingReservations } from '@helpers';
 import { useCanHaveFamily, usePromise } from '@hooks';
 
 interface Access {
@@ -24,7 +24,7 @@ interface Access {
   isPending?: boolean;
 }
 
-/** What is not in the menu, one data point per row, and the code to invite friends (ADR-093). */
+/** «Mis Reservas» and what is not in the menu, one data point per row, and the code to invite friends (ADR-093). */
 export function ProfileAccessList() {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -67,6 +67,10 @@ function useProfileAccesses(): Array<Access> {
   const { user } = useAuth();
   const { canHaveFamily } = useCanHaveFamily();
   const hasPaymentDocuments = user?.cuentaDeCobroEnabled === true || user?.isPayee === true;
+  const hasBookings = useEnabledFeatureFlag([
+    FEATURE_FLAG.areUserPagesEnabled,
+    FEATURE_FLAG.isMyAccountBookingsPageEnabled,
+  ]);
   const hasRentals = useEnabledFeatureFlag([
     FEATURE_FLAG.areUserPagesEnabled,
     FEATURE_FLAG.isStudioRentalRequestsPageEnabled,
@@ -74,6 +78,9 @@ function useProfileAccesses(): Array<Access> {
   const hasFigures = useEnabledFeatureFlag([FEATURE_FLAG.areUserPagesEnabled, FEATURE_FLAG.isFigureSavedPageEnabled]);
 
   const documents = usePromise(() => DansshipAPI.instructorPayments.listPaymentDocuments(), hasPaymentDocuments);
+  const { bookings, bookingsResponse } = useStudentSession();
+  const registrations = usePromise(() => DansshipAPI.eventos.listMyRegistrations({ scope: 'upcoming' }), hasBookings);
+  const participations = usePromise(() => DansshipAPI.participation.listMine('upcoming'), hasBookings);
   const gifts = usePromise(() => DansshipAPI.gifts.listReceived());
   const wallet = usePromise(() => DansshipAPI.wallets.getMine());
   const rentals = usePromise(() => DansshipAPI.studioRental.getMyBookings(), hasRentals);
@@ -88,6 +95,17 @@ function useProfileAccesses(): Array<Access> {
     .flatMap(rental => rental.dates.map(date => date.start_time))
     .filter(start => new Date(start).getTime() > now)
     .sort((left, right) => new Date(left).getTime() - new Date(right).getTime())[0];
+  const hasLoadedBookings =
+    bookingsResponse?.data &&
+    registrations.response?.data &&
+    participations.response?.data &&
+    (!hasRentals || rentals.response?.data);
+  const nextReservation = upcomingReservations({
+    bookings,
+    registrations: registrations.response?.data,
+    participations: participations.response?.data,
+    rentals: rentals.response?.data,
+  })[0];
   const minors = family.response?.data?.minors.filter(minor => minor.is_active !== false);
 
   return [
@@ -97,6 +115,16 @@ function useProfileAccesses(): Array<Access> {
       icon: LuFileText,
       value: toConfirm ? t('profile:access.toConfirm', { count: toConfirm }) : undefined,
       isPending: toConfirm > 0,
+    },
+    hasBookings && {
+      label: t('nav:menuBookings'),
+      to: PageURLS.profile.bookings,
+      icon: LuCalendarHeart,
+      value: hasLoadedBookings
+        ? nextReservation
+          ? dayAndMonth(toColombiaDateKey(nextReservation.startsAt))
+          : t('profile:access.noBookings')
+        : undefined,
     },
     {
       label: t('profile:gifts.nav'),

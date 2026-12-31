@@ -1,4 +1,12 @@
-import type { MyBooking, MyEventRegistration, MyParticipationRow, RentalBooking, RentalTimeRange } from '@core/api';
+import {
+  configuredParticipationRows,
+  type MyBooking,
+  type MyEventRegistration,
+  type MyParticipationRow,
+  type RentalBooking,
+  type RentalTimeRange,
+} from '@core/api';
+
 import type { Translate } from '@core/translate.types';
 
 export type ReservationKind = 'class' | 'event' | 'rental' | 'participation';
@@ -81,6 +89,26 @@ export function isUpcomingRental(rental: RentalBooking, now = Date.now()): boole
   return (
     ACTIVE_RENTAL_STATUSES.has(rental.status) && rental.dates.some(date => new Date(date.end_time).getTime() > now)
   );
+}
+
+interface UpcomingReservationSources {
+  bookings: Array<MyBooking>;
+  registrations?: Array<MyEventRegistration> | null;
+  participations?: Array<MyParticipationRow> | null;
+  rentals?: Array<RentalBooking> | null;
+}
+
+/** Everything ahead, soonest first: the order of «Mis reservas». */
+export function upcomingReservations(
+  { bookings, registrations, participations, rentals }: UpcomingReservationSources,
+  now = Date.now(),
+): Array<ReservationItem> {
+  return sortReservationsAscending([
+    ...bookings.map(classReservation),
+    ...(registrations ?? []).map(eventReservation),
+    ...configuredParticipationRows(participations).map(participationReservation),
+    ...(rentals ?? []).filter(rental => isUpcomingRental(rental, now)).map(rental => rentalReservation(rental, now)),
+  ]);
 }
 
 export function rentalStatusI18nKey(status: string) {
