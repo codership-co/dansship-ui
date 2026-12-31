@@ -158,7 +158,21 @@
     "EVENT_SCHEDULE_ACT_NOT_APPROVED": "Solo puedes agregar números aprobados.",
     "EVENT_SCHEDULE_PROGRESS_CHANGED": "Alguien más movió el avance. Ya te mostramos en dónde va.",
     "EVENT_SCHEDULE_PROGRESS_INVALID": "Eso ya no aplica. Ya te mostramos en dónde va la muestra.",
-    "EVENT_PERSON_HAS_TICKET": "Esta persona ya tiene entrada de invitada para este evento. Para inscribirla como artista o integrante, primero hay que devolver esa entrada."
+    "EVENT_PERSON_HAS_TICKET": "Esta persona ya tiene entrada de invitada para este evento. Para inscribirla como artista o integrante, primero hay que devolver esa entrada.",
+    "SCHEDULE_TEMPLATE_NOT_FOUND": "Esa plantilla ya no existe. Recarga la página.",
+    "SCHEDULE_TEMPLATE_NAME_TAKEN": "Ya hay una plantilla con ese nombre.",
+    "SCHEDULE_TEMPLATE_ACTIVE": "La plantilla activa no se puede eliminar. Activa otra primero.",
+    "SCHEDULE_TEMPLATE_ACTIVATION_CONFLICT": "Alguien más activó otra plantilla al mismo tiempo. Revisa la lista e inténtalo de nuevo.",
+    "SCHEDULE_TEMPLATE_CLASS_NOT_FOUND": "Esa clase ya no está en la plantilla. Recarga la página.",
+    "SCHEDULE_TEMPLATE_CLASS_INVALID": "La clase, la sala o el instructor ya no están activos. Elige otro.",
+    "SCHEDULE_TEMPLATE_EMPTY": "La plantilla no tiene clases para esa semana. No se creó nada.",
+    "SCHEDULE_WEEK_NOT_FUTURE": "Solo se puede generar una semana que aún no empieza.",
+    "SCHEDULE_WEEK_DRAFT_NOT_EMPTY": "Esta semana ya tiene un borrador. Recarga la página y revísalo antes de reemplazarlo.",
+    "SCHEDULE_WEEK_ALREADY_PUBLISHED": "Esta semana ya está publicada. No se puede generar de nuevo.",
+    "SCHEDULE_WEEK_CHANGED": "El borrador se volvió a generar mientras lo revisabas. Ya te mostramos el nuevo: revísalo antes de publicarlo.",
+    "SCHEDULE_PENDING_CLASS_NOT_FOUND": "Alguien más ya resolvió esta clase.",
+    "SCHEDULE_SPECIAL_DATE_PAST": "Esa fecha ya pasó.",
+    "SCHEDULE_HOLIDAY_RULE_INVALID": "La nueva hora debe ser antes de la hora de corte."
   },
   "combo": {
     "addFigureFailed": "Error al agregar la figura al combo",

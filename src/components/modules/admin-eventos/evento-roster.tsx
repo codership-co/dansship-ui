@@ -96,33 +96,88 @@ export function EventoRoster({ rows, eventId, canWithdraw = false, onWithdrawn }
     return <p className='text-sm text-muted-foreground'>{t('eventos:admin.rosterEmpty')}</p>;
   }
 
+  const memberInstallments = (member: EventRosterEntry) =>
+    (member.installments ?? []).map(installment => (
+      <p key={installment.sequence} className='m-0 text-xs'>
+        {t('eventos:admin.installmentQuoteLine', {
+          sequence: installment.sequence,
+          amount: formatPrice(Number(installment.amount), 'COP'),
+          due: installment.due_date,
+          status: installmentStatusLabel(installment.status, t),
+        })}
+        {paidByLabel(installment, t) ? ` · ${paidByLabel(installment, t)}` : ''}
+      </p>
+    ));
+  const memberStatus = (member: EventRosterEntry) =>
+    t(`eventos:admin.rosterStatus.${member.status}`, { defaultValue: member.status });
+  const pairLabel = (
+    <p className='m-0 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase'>
+      {t('eventos:admin.rosterPair')}
+    </p>
+  );
+  const withdrawButton = (member: EventRosterEntry) =>
+    member.status === 'confirmed' ? (
+      <Button
+        color='primary'
+        variant='outlined'
+        size='small'
+        key={member.id}
+        type='button'
+        onClick={() => setPending(member)}
+      >
+        {t('eventos:admin.withdraw')}
+      </Button>
+    ) : null;
+  const registeredLabel = (members: Array<EventRosterEntry>) => {
+    const registeredAt = members.map(member => member.created_at).sort()[0];
+
+    return registeredAt ? format(new Date(registeredAt), 'PPp', { locale }) : '—';
+  };
+
   return (
     <>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{t('eventos:admin.name')}</TableHead>
-            <TableHead>Email</TableHead>
-            <TableHead>{t('eventos:admin.columns.status')}</TableHead>
-            {showInstallments ? <TableHead>{t('eventos:admin.installments')}</TableHead> : null}
-            <TableHead>{t('eventos:admin.rosterOrigin')}</TableHead>
-            <TableHead>{t('eventos:admin.rosterRegisteredAt')}</TableHead>
-            {canWithdraw ? <TableHead /> : null}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {groups.map(group => {
-            const registeredAt = group.members.map(member => member.created_at).sort()[0];
-
-            return (
+      <div className='grid grid-cols-1 gap-3 md:hidden'>
+        {groups.map(group => (
+          <article
+            key={group.purchaseId}
+            className='grid grid-cols-1 gap-3 rounded-xl border border-gray-200 bg-white p-4 text-sm'
+          >
+            {group.members.length > 1 ? pairLabel : null}
+            {group.members.map(member => (
+              <div key={member.id} className='grid min-w-0 gap-1'>
+                <p className='m-0 font-semibold break-words'>{member.display_name}</p>
+                <p className='m-0 break-words text-muted-foreground'>{member.email}</p>
+                <p className='m-0 text-muted-foreground'>{memberStatus(member)}</p>
+                {memberInstallments(member)}
+                {canWithdraw ? <div className='empty:hidden'>{withdrawButton(member)}</div> : null}
+              </div>
+            ))}
+            <p className='m-0 text-muted-foreground'>
+              {sourceLabel(group.members, t)} · {t('eventos:admin.rosterRegisteredAt')}:{' '}
+              {registeredLabel(group.members)}
+            </p>
+          </article>
+        ))}
+      </div>
+      <div className='hidden md:block'>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t('eventos:admin.name')}</TableHead>
+              <TableHead>Email</TableHead>
+              <TableHead>{t('eventos:admin.columns.status')}</TableHead>
+              {showInstallments ? <TableHead>{t('eventos:admin.installments')}</TableHead> : null}
+              <TableHead>{t('eventos:admin.rosterOrigin')}</TableHead>
+              <TableHead>{t('eventos:admin.rosterRegisteredAt')}</TableHead>
+              {canWithdraw ? <TableHead /> : null}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {groups.map(group => (
               <TableRow key={group.purchaseId}>
                 <TableCell>
                   <div className='grid gap-1'>
-                    {group.members.length > 1 ? (
-                      <p className='m-0 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase'>
-                        {t('eventos:admin.rosterPair')}
-                      </p>
-                    ) : null}
+                    {group.members.length > 1 ? pairLabel : null}
                     {group.members.map(member => (
                       <p key={member.id} className='m-0 font-medium'>
                         {member.display_name}
@@ -143,7 +198,7 @@ export function EventoRoster({ rows, eventId, canWithdraw = false, onWithdrawn }
                   <div className='grid gap-1'>
                     {group.members.map(member => (
                       <p key={member.id} className='m-0'>
-                        {t(`eventos:admin.rosterStatus.${member.status}`, { defaultValue: member.status })}
+                        {memberStatus(member)}
                       </p>
                     ))}
                   </div>
@@ -153,49 +208,24 @@ export function EventoRoster({ rows, eventId, canWithdraw = false, onWithdrawn }
                     <div className='grid gap-2'>
                       {group.members.map(member => (
                         <div key={member.id} className='grid gap-1'>
-                          {(member.installments ?? []).map(installment => (
-                            <p key={installment.sequence} className='m-0 text-xs'>
-                              {t('eventos:admin.installmentQuoteLine', {
-                                sequence: installment.sequence,
-                                amount: formatPrice(Number(installment.amount), 'COP'),
-                                due: installment.due_date,
-                                status: installmentStatusLabel(installment.status, t),
-                              })}
-                              {paidByLabel(installment, t) ? ` · ${paidByLabel(installment, t)}` : ''}
-                            </p>
-                          ))}
+                          {memberInstallments(member)}
                         </div>
                       ))}
                     </div>
                   </TableCell>
                 ) : null}
                 <TableCell>{sourceLabel(group.members, t)}</TableCell>
-                <TableCell>{registeredAt ? format(new Date(registeredAt), 'PPp', { locale }) : '—'}</TableCell>
+                <TableCell>{registeredLabel(group.members)}</TableCell>
                 {canWithdraw ? (
                   <TableCell>
-                    <div className='grid gap-1'>
-                      {group.members
-                        .filter(member => member.status === 'confirmed')
-                        .map(member => (
-                          <Button
-                            color='primary'
-                            variant='outlined'
-                            size='small'
-                            key={member.id}
-                            type='button'
-                            onClick={() => setPending(member)}
-                          >
-                            {t('eventos:admin.withdraw')}
-                          </Button>
-                        ))}
-                    </div>
+                    <div className='grid gap-1'>{group.members.map(withdrawButton)}</div>
                   </TableCell>
                 ) : null}
               </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
       <Dialog open={pending !== null} onOpenChange={open => !withdrawing && !open && setPending(null)}>
         <DialogContent>
           <DialogHeader>

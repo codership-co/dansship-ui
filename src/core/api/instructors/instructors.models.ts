@@ -93,6 +93,8 @@ export interface RosterStudent {
   class_level?: 'beginner' | 'intermediate' | 'advanced' | null;
   status: 'active' | 'attended' | 'no_show' | 'cancelled';
   created_at: string;
+  /** Admin roster only. */
+  cancelled_at?: string | null;
   is_instructor_benefit?: boolean;
   is_two_for_one?: boolean;
   /** Celebrates on the class's Bogotá day (ADR-075). The birth date itself is never sent. */
@@ -106,7 +108,6 @@ export interface ClassRosterResponse {
   enrolled: Array<RosterStudent>;
   capacity: number;
   start_time?: string;
-  can_register_retroactive_attendance?: boolean;
   /** Registering attendance will reactivate this cancelled class, whoever cancelled it (ADR-024). */
   will_reopen_cancelled_class?: boolean;
   /** Current cancellation of the class; null when it is not cancelled. Admin roster only. */

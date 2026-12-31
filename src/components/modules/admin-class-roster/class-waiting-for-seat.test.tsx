@@ -40,10 +40,10 @@ describe('ClassWaitingForSeatSection', () => {
 
     expect(screen.getByText('Esperan cupo (2)')).toBeTruthy();
     expect(screen.getByText('2 personas pidieron que les avisemos si se libera un cupo.')).toBeTruthy();
-    expect(screen.getByText('ana@example.com')).toBeTruthy();
-    expect(screen.getByText('Acudiente: Laura Prueba')).toBeTruthy();
-    expect(screen.getByText('Sin nivel')).toBeTruthy();
-    expect(screen.getAllByText(/17 dic 2026, 8:05/)).toHaveLength(2);
+    expect(screen.getAllByText('ana@example.com')).toHaveLength(2);
+    expect(screen.getAllByText('Acudiente: Laura Prueba')).toHaveLength(2);
+    expect(screen.getAllByText('Sin nivel')).toHaveLength(2);
+    expect(screen.getAllByText(/17 dic 2026, 8:05/)).toHaveLength(4);
   });
 
   it('speaks of one person in singular', () => {

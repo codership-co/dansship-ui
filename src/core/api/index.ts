@@ -35,6 +35,7 @@ export * from './payments/payments.helpers';
 export * from './rbac/rbac.models';
 export * from './reports/reports.models';
 export * from './rewards/rewards.models';
+export * from './schedules/schedule-templates.models';
 export * from './schedules/schedules.models';
 export * from './schedules/schedules.helpers';
 export * from './studio-rental/studio-rental.models';

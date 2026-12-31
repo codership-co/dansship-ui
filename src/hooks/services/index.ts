@@ -4,6 +4,7 @@ export * from './use-figures';
 export * from './use-instructor-roster';
 export * from './use-admin-roster';
 export * from './use-admin-figures';
+export * from './use-schedule-templates';
 export * from './use-schedules';
 export * from './use-plans';
 export * from './use-rooms';

@@ -81,11 +81,11 @@ export function ClassPanel({ person }: { person: PersonSearchResult }) {
     response,
     isLoading: isLoadingClasses,
     error: classesError,
-  } = usePromise(() => DansshipAPI.schedules.getPublishedClassesByRange(startAt, endAt), Boolean(day), [
-    startAt,
-    endAt,
-    refreshKey,
-  ]);
+  } = usePromise(
+    () => DansshipAPI.schedules.getPublishedClassesByRange(startAt, endAt, undefined, true),
+    Boolean(day),
+    [startAt, endAt, refreshKey],
+  );
   // Tagged with its day: the hook keeps the previous day's response until the new one arrives.
   const {
     response: dayBookings,

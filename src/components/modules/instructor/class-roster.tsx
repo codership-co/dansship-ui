@@ -2,27 +2,19 @@ import { format } from 'date-fns';
 import { Button } from 'polpo/components';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuCircleCheck, LuSearch, LuCircleX } from 'react-icons/lu';
+import { LuSearch } from 'react-icons/lu';
 import { Link } from 'react-router';
 
-import { SpinnerLoader, Spinner } from '@components/loaders';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  Input,
-  Badge,
-  BirthdayCake,
-} from '@components/ui';
+import { RosterAttendeeList, TwoForOneTag, type AttendanceStatus } from '../roster';
+
+import { SpinnerLoader } from '@components/loaders';
+import { Badge, BirthdayCake, Input } from '@components/ui';
 import { useOrPermissions } from '@contexts';
 import { DansshipAPI, InstructorUserSearchResult, RosterStudent } from '@core/api';
 import { PageURLS } from '@core/constants';
 import { InstructorPermissions } from '@core/permissions';
 import { captureUnexpectedException } from '@core/sentry';
-import { classLevelLabelKey, rosterStudentName, splitRosterAttendees } from '@helpers';
+import { rosterStudentName, splitRosterAttendees } from '@helpers';
 import { useDateLocale, usePromise, useInstructorRoster } from '@hooks';
 
 interface ClassRosterProps {
@@ -35,21 +27,11 @@ function studentDisplayName(student: RosterStudent) {
   return rosterStudentName(student, student.user_id);
 }
 
-function studentClassLevelLabel(student: RosterStudent, t: (key: string) => string) {
-  const key = classLevelLabelKey(student.class_level);
-
-  return key ? t(key) : t('instructor:roster.noLevel');
-}
-
 function StudentName({ classId, student }: { classId: string; student: RosterStudent }) {
   const { t } = useTranslation();
   const canViewProfile = useOrPermissions(InstructorPermissions.studentProfile);
   const name = studentDisplayName(student);
-  const tag = student.is_two_for_one ? (
-    <Badge variant='outlineTertiary' size='small'>
-      {t('instructor:roster.twoForOneTag')}
-    </Badge>
-  ) : null;
+  const tag = student.is_two_for_one ? <TwoForOneTag /> : null;
 
   const milestone = student.class_milestone ? (
     <Badge variant='outlineTertiary' size='small' className='bg-tertiary-100 text-tertiary-800'>
@@ -80,148 +62,6 @@ function StudentName({ classId, student }: { classId: string; student: RosterStu
       {milestone}
       {tag}
     </span>
-  );
-}
-
-interface AttendanceActionsProps {
-  student: RosterStudent;
-  isPastStartTime: boolean;
-  isUpdating: boolean;
-  isDisabled: boolean;
-  onAttendance: (bookingId: string, status: 'attended' | 'no_show') => void;
-  stacked?: boolean;
-}
-
-function AttendanceActions({
-  student,
-  isPastStartTime,
-  isUpdating,
-  isDisabled,
-  onAttendance,
-  stacked = false,
-}: AttendanceActionsProps) {
-  const { t } = useTranslation();
-
-  return (
-    <div className={`relative ${stacked ? 'grid grid-cols-2 gap-2 w-full' : 'inline-flex gap-2 justify-end'}`}>
-      <Button
-        color='primary'
-        variant={student.status === 'attended' ? 'solid' : 'outlined'}
-        size='small'
-        onClick={() => onAttendance(student.id, 'attended')}
-        disabled={!isPastStartTime || isDisabled}
-        className={`${stacked ? 'w-full' : ''} ${student.status === 'attended' ? 'bg-active-600 hover:bg-active-700' : ''}`}
-        title={!isPastStartTime ? t('instructor:roster.cannotMarkBeforeStart') : ''}
-      >
-        <LuCircleCheck className='h-4 w-4 mr-1' /> {t('instructor:roster.attended')}
-      </Button>
-      <Button
-        color={student.status === 'no_show' ? 'alert' : 'primary'}
-        variant={student.status === 'no_show' ? 'solid' : 'outlined'}
-        size='small'
-        onClick={() => onAttendance(student.id, 'no_show')}
-        disabled={!isPastStartTime || isDisabled}
-        className={stacked ? 'w-full' : ''}
-        title={!isPastStartTime ? t('instructor:roster.cannotMarkBeforeStart') : ''}
-      >
-        <LuCircleX className='h-4 w-4 mr-1' /> {t('instructor:roster.noShow')}
-      </Button>
-      {isUpdating ? (
-        <div className='absolute inset-0 flex items-center justify-center rounded-md bg-white/70'>
-          <Spinner size='sm' />
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-interface RosterAttendeeListProps {
-  classId: string;
-  attendees: Array<RosterStudent>;
-  emptyLabel: string;
-  isPastStartTime: boolean;
-  updatingBookingId: string | null;
-  isAttendanceBusy: boolean;
-  onAttendance: (bookingId: string, status: 'attended' | 'no_show') => void;
-}
-
-function RosterAttendeeList({
-  classId,
-  attendees,
-  emptyLabel,
-  isPastStartTime,
-  updatingBookingId,
-  isAttendanceBusy,
-  onAttendance,
-}: RosterAttendeeListProps) {
-  const { t } = useTranslation();
-
-  return (
-    <>
-      <div className='lg:hidden space-y-3'>
-        {attendees.length === 0 ? (
-          <p className='text-center py-6 text-gray-500 text-sm'>{emptyLabel}</p>
-        ) : (
-          attendees.map(student => (
-            <article key={student.id} className='rounded-xl border border-gray-200 bg-white p-4 grid gap-3'>
-              <div className='grid gap-1 min-w-0'>
-                <p className='m-0 font-semibold text-gray-900 truncate'>
-                  <StudentName classId={classId} student={student} />
-                </p>
-                <p className='m-0 text-sm text-gray-500 truncate'>{studentClassLevelLabel(student, t)}</p>
-              </div>
-              <AttendanceActions
-                student={student}
-                isPastStartTime={isPastStartTime}
-                isUpdating={updatingBookingId === student.id}
-                isDisabled={isAttendanceBusy}
-                onAttendance={onAttendance}
-                stacked
-              />
-            </article>
-          ))
-        )}
-      </div>
-
-      <div className='hidden lg:block border rounded-md bg-white'>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t('instructor:roster.studentName')}</TableHead>
-              <TableHead>{t('common:level')}</TableHead>
-              <TableHead className='text-right'>{t('instructor:roster.attendance')}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {attendees.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={3} className='text-center py-6 text-gray-500'>
-                  {emptyLabel}
-                </TableCell>
-              </TableRow>
-            ) : (
-              attendees.map(student => (
-                <TableRow key={student.id}>
-                  <TableCell className='font-medium'>
-                    <StudentName classId={classId} student={student} />
-                  </TableCell>
-                  <TableCell>{studentClassLevelLabel(student, t)}</TableCell>
-                  <TableCell className='text-right'>
-                    <AttendanceActions
-                      student={student}
-                      isPastStartTime={isPastStartTime}
-                      isUpdating={updatingBookingId === student.id}
-                      isDisabled={isAttendanceBusy}
-                      onAttendance={onAttendance}
-                    />
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
-    </>
   );
 }
 
@@ -279,7 +119,7 @@ export function ClassRoster({ classId, className, startTime }: ClassRosterProps)
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleAttendance = async (bookingId: string, status: 'attended' | 'no_show') => {
+  const handleAttendance = async (bookingId: string, status: AttendanceStatus) => {
     setUpdatingBookingId(bookingId);
 
     try {
@@ -319,7 +159,6 @@ export function ClassRoster({ classId, className, startTime }: ClassRosterProps)
   };
 
   const isPastStartTime = new Date(startTime) < new Date();
-  const isAttendanceBusy = updatingBookingId !== null;
 
   if (isLoading && !roster) {
     return (
@@ -399,12 +238,11 @@ export function ClassRoster({ classId, className, startTime }: ClassRosterProps)
         </div>
 
         <RosterAttendeeList
-          classId={classId}
+          renderName={student => <StudentName classId={classId} student={student} />}
           attendees={students}
           emptyLabel={t('instructor:roster.noStudents')}
           isPastStartTime={isPastStartTime}
           updatingBookingId={updatingBookingId}
-          isAttendanceBusy={isAttendanceBusy}
           onAttendance={handleAttendance}
         />
       </div>
@@ -413,12 +251,11 @@ export function ClassRoster({ classId, className, startTime }: ClassRosterProps)
         <div className='space-y-4'>
           <h3 className='text-lg font-semibold text-gray-800 m-0'>{t('instructor:roster.instructorAttendees')}</h3>
           <RosterAttendeeList
-            classId={classId}
+            renderName={student => <StudentName classId={classId} student={student} />}
             attendees={instructorAttendees}
             emptyLabel={t('instructor:roster.noStudents')}
             isPastStartTime={isPastStartTime}
             updatingBookingId={updatingBookingId}
-            isAttendanceBusy={isAttendanceBusy}
             onAttendance={handleAttendance}
           />
         </div>

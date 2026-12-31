@@ -3,13 +3,25 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuClipboardList } from 'react-icons/lu';
 
+import { dayTag } from './schedule-days';
+import {
+  CLASS_TONE,
+  describeGridEvent,
+  eventMinutes,
+  gridEventTone,
+  groupEventsByDay,
+  isAgendaEvent,
+  isCrowded,
+  placeDayEvents,
+  type GridEvent,
+  type PlacedEvent,
+  type RoomNames,
+  type RosterTarget,
+} from './schedule-layout';
+
 import { useDateLocale } from '@hooks';
 
-import type { ScheduledClass, AgendaEvent, ScheduleStatus } from '@core/api';
-
-export type GridEvent = ScheduledClass | AgendaEvent;
-
-export type RosterTarget = { kind: 'class' | 'event'; id: string };
+import type { ScheduledClass, ScheduleSpecialDay, ScheduleStatus } from '@core/api';
 
 export type HourRangeSelection = {
   date: string;
@@ -41,6 +53,11 @@ interface ScheduleGridProps {
   enableRangeSelect?: boolean;
   rangeSelection?: HourRangeSelection | null;
   onRangeSelect?: (selection: HourRangeSelection) => void;
+  /** A template has weekdays but no dates, so nothing in it is past (ADR-092). */
+  hideDates?: boolean;
+  /** Holidays and marked dates of the week, shown under the day. */
+  specialDays?: Array<ScheduleSpecialDay>;
+  roomNames?: RoomNames;
 }
 
 // 6 AM to 9 PM
@@ -49,142 +66,26 @@ const HOUR_HEIGHT_PX = 64;
 const GRID_START_HOUR = 6;
 const GRID_END_HOUR = 22;
 
-interface ClassLayout {
-  top: number;
-  height: number;
-  column: number;
-  columnsCount: number;
-}
+/** Each simultaneous class needs this width so that its two buttons do not overlap. */
+const CROWDED_COLUMN_WIDTH_PX = 88;
+const MIN_EVENT_HEIGHT_PX = 28;
 
-interface ClassWithLayout {
-  cls: GridEvent;
-  layout: ClassLayout;
-}
-
-function toMinutesFromDayStart(date: Date): number {
-  return date.getHours() * 60 + date.getMinutes();
-}
-
-// Helpers for unified access
-function getStartTime(ev: GridEvent): string {
-  return ev.start_time;
-}
-function getEndTime(ev: GridEvent): string {
-  return ev.end_time;
-}
-function getId(ev: GridEvent): string {
-  return 'id' in ev ? ev.id : `${ev.source_id}-${ev.start_time}`;
-}
-
-function buildDayLayout(dayClasses: Array<GridEvent>): Array<ClassWithLayout> {
-  if (dayClasses.length === 0) {
-    return [];
-  }
-
-  const sorted = [...dayClasses].sort((first, second) => {
-    const firstStart = toMinutesFromDayStart(new Date(getStartTime(first)));
-    const secondStart = toMinutesFromDayStart(new Date(getStartTime(second)));
-
-    if (firstStart !== secondStart) {
-      return firstStart - secondStart;
-    }
-
-    const firstEnd = toMinutesFromDayStart(new Date(getEndTime(first)));
-    const secondEnd = toMinutesFromDayStart(new Date(getEndTime(second)));
-
-    return firstEnd - secondEnd;
-  });
-
-  const groups: Array<Array<GridEvent>> = [];
-  let currentGroup: Array<GridEvent> = [];
-  let currentGroupEnd = -1;
-
-  for (const cls of sorted) {
-    const startMinutes = toMinutesFromDayStart(new Date(getStartTime(cls)));
-    const endMinutes = toMinutesFromDayStart(new Date(getEndTime(cls)));
-
-    if (currentGroup.length === 0 || startMinutes < currentGroupEnd) {
-      currentGroup.push(cls);
-      currentGroupEnd = Math.max(currentGroupEnd, endMinutes);
-
-      continue;
-    }
-
-    groups.push(currentGroup);
-    currentGroup = [cls];
-    currentGroupEnd = endMinutes;
-  }
-
-  if (currentGroup.length > 0) {
-    groups.push(currentGroup);
-  }
-
-  const result: Array<ClassWithLayout> = [];
-
-  for (const group of groups) {
-    const activeColumns: Array<{ endMinutes: number; column: number }> = [];
-    const freeColumns: Array<number> = [];
-    let nextColumn = 0;
-    let columnsCount = 0;
-
-    const layoutById: Record<string, ClassLayout> = {};
-
-    for (const cls of group) {
-      const startMinutes = toMinutesFromDayStart(new Date(getStartTime(cls)));
-      const endMinutes = toMinutesFromDayStart(new Date(getEndTime(cls)));
-
-      for (let index = activeColumns.length - 1; index >= 0; index -= 1) {
-        if (activeColumns[index].endMinutes <= startMinutes) {
-          freeColumns.push(activeColumns[index].column);
-          activeColumns.splice(index, 1);
-        }
-      }
-
-      freeColumns.sort((first, second) => first - second);
-
-      const column = freeColumns.length > 0 ? freeColumns.shift()! : nextColumn++;
-      columnsCount = Math.max(columnsCount, column + 1);
-
-      activeColumns.push({ endMinutes, column });
-
-      const startHour = startMinutes / 60;
-      const endHour = endMinutes / 60;
-      const top = (startHour - 6) * HOUR_HEIGHT_PX;
-      const height = Math.max((endHour - startHour) * HOUR_HEIGHT_PX, 28);
-
-      layoutById[getId(cls)] = {
-        top,
-        height,
-        column,
-        columnsCount,
-      };
-    }
-
-    for (const cls of group) {
-      const layout = layoutById[getId(cls)];
-      result.push({ cls, layout: { ...layout, columnsCount } });
-    }
-  }
-
-  return result;
+function eventBox({ start, end }: PlacedEvent) {
+  return {
+    top: (start / 60 - GRID_START_HOUR) * HOUR_HEIGHT_PX,
+    height: Math.max(((end - start) / 60) * HOUR_HEIGHT_PX, MIN_EVENT_HEIGHT_PX),
+  };
 }
 
 function hourOverlapsOccupied(dateString: string, hour: number, events: Array<GridEvent>): boolean {
-  const slotStart = hour;
-  const slotEnd = hour + 1;
-
   return events.some(event => {
-    const start = new Date(getStartTime(event));
-    const end = new Date(getEndTime(event));
-
-    if (format(start, 'yyyy-MM-dd') !== dateString) {
+    if (format(new Date(event.start_time), 'yyyy-MM-dd') !== dateString) {
       return false;
     }
 
-    const eventStartHour = start.getHours() + start.getMinutes() / 60;
-    const eventEndHour = end.getHours() + end.getMinutes() / 60 + (end.getSeconds() > 0 ? 1 / 3600 : 0);
+    const { start, end } = eventMinutes(event);
 
-    return eventStartHour < slotEnd && eventEndHour > slotStart;
+    return start < (hour + 1) * 60 && end > hour * 60;
   });
 }
 
@@ -251,6 +152,9 @@ export function ScheduleGrid({
   enableRangeSelect = false,
   rangeSelection = null,
   onRangeSelect,
+  hideDates = false,
+  specialDays,
+  roomNames,
 }: ScheduleGridProps) {
   const { t } = useTranslation();
   const locale = useDateLocale();
@@ -266,7 +170,7 @@ export function ScheduleGrid({
 
     return Array.from({ length: 7 }, (_, i) => {
       const d = addDays(start, i);
-      const isPast = isBefore(d, startOfDay(new Date()));
+      const isPast = !hideDates && isBefore(d, startOfDay(new Date()));
 
       return {
         date: d,
@@ -276,7 +180,7 @@ export function ScheduleGrid({
         isPast,
       };
     });
-  }, [weekDate, locale]);
+  }, [weekDate, locale, hideDates]);
 
   const allEvents = useMemo(() => {
     /*
@@ -354,24 +258,25 @@ export function ScheduleGrid({
     };
   }, [enableRangeSelect]);
 
-  const classesByDate = useMemo(() => {
-    const dict: Record<string, Array<GridEvent>> = {};
-    allEvents.forEach(c => {
-      const localDate = new Date(c.start_time);
-      const dateStr = format(localDate, 'yyyy-MM-dd');
+  const classesByDate = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(groupEventsByDay(allEvents)).map(([date, dayEvents]) => [
+          date,
+          placeDayEvents(dayEvents, roomNames),
+        ]),
+      ),
+    [allEvents, roomNames],
+  );
+  const hasClassButtons = Boolean(onAddAtTime || onViewRoster);
+  const dayMinWidth = (date: string) => {
+    const crowded = hasClassButtons ? (classesByDate[date] ?? []).filter(isCrowded) : [];
 
-      if (!dict[dateStr]) dict[dateStr] = [];
-
-      dict[dateStr].push(c);
-    });
-
-    const layoutDict: Record<string, Array<ClassWithLayout>> = {};
-    Object.entries(dict).forEach(([dateStr, dayClasses]) => {
-      layoutDict[dateStr] = buildDayLayout(dayClasses);
-    });
-
-    return layoutDict;
-  }, [allEvents]);
+    return Math.max(dayColumnMinWidth, ...crowded.map(item => item.columnsCount * CROWDED_COLUMN_WIDTH_PX));
+  };
+  const tagsByDate = useMemo(() => new Map(specialDays?.map(day => [day.date, dayTag(day)])), [specialDays]);
+  const hasTags = [...tagsByDate.values()].some(Boolean);
+  const headerHeight = hasTags ? 'h-18' : 'h-14';
 
   const activeSelection = draftSelection ?? rangeSelection;
 
@@ -394,7 +299,7 @@ export function ScheduleGrid({
   return (
     <div className='flex bg-white rounded-xl shadow-xl border border-gray-200 overflow-auto'>
       <div className='w-16 shrink-0 border-r border-gray-200 bg-gray-50'>
-        <div className='h-14 border-b border-gray-200'></div>
+        <div className={`${headerHeight} border-b border-gray-200`}></div>
         <div className='relative' style={{ height: `${HOURS.length * HOUR_HEIGHT_PX}px` }}>
           {HOURS.map(hour => (
             <div
@@ -409,251 +314,228 @@ export function ScheduleGrid({
       </div>
 
       <div className='flex-1 flex overflow-x-auto'>
-        {days.map((day, i) => (
-          <div
-            key={day.dateString}
-            className={`flex-1 ${i < 6 ? 'border-r border-gray-200' : ''}`}
-            style={{ minWidth: `${dayColumnMinWidth}px` }}
-          >
+        {days.map((day, i) => {
+          const tag = tagsByDate.get(day.dateString);
+
+          return (
             <div
-              className={`h-14 border-b border-gray-200 flex flex-col items-center justify-center sticky top-0 z-10 ${
-                day.isPast ? 'bg-gray-100' : 'bg-gray-50'
-              }`}
+              key={day.dateString}
+              className={`flex-1 ${i < 6 ? 'border-r border-gray-200' : ''}`}
+              style={{ minWidth: `${dayMinWidth(day.dateString)}px` }}
             >
-              <span className={`text-sm font-semibold ${day.isPast ? 'text-gray-400' : 'text-primary'}`}>
-                {day.dayName}
-              </span>
-              <span className={`text-xs ${day.isPast ? 'text-gray-400' : 'text-gray-500'}`}>{day.shortDate}</span>
-            </div>
-
-            <div
-              data-range-day={day.dateString}
-              className={`relative w-full select-none ${enableRangeSelect ? 'touch-none' : ''} ${
-                isDragging && enableRangeSelect ? 'cursor-grabbing' : ''
-              }`}
-              style={{ height: `${HOURS.length * HOUR_HEIGHT_PX}px` }}
-              onPointerDown={event => {
-                if (!enableRangeSelect || day.isPast) {
-                  return;
-                }
-
-                const hour = hourFromClientY(event.currentTarget, event.clientY);
-
-                if (hourOverlapsOccupied(day.dateString, hour, allEvents)) {
-                  return;
-                }
-
-                event.preventDefault();
-                beginRangeSelect(day.dateString, hour);
-              }}
-            >
-              {HOURS.map((hour, idx) => {
-                const occupied = hourOverlapsOccupied(day.dateString, hour, allEvents);
-
-                return (
-                  <div
-                    key={hour}
-                    className={`absolute w-full h-16 border-gray-100 ${idx < HOURS.length - 1 ? 'border-b' : ''} ${
-                      day.isPast
-                        ? 'bg-gray-50 cursor-default'
-                        : occupied
-                          ? 'cursor-not-allowed'
-                          : `cursor-pointer hover:bg-accent/40 ${enableRangeSelect ? '' : 'transition-colors'}`
-                    }`}
-                    style={{ top: `${idx * HOUR_HEIGHT_PX}px` }}
-                    onPointerDown={event => {
-                      if (enableRangeSelect || day.isPast || occupied) {
-                        return;
-                      }
-
-                      onSlotClick?.(day.dateString, hour);
-                      event.stopPropagation();
-                    }}
-                  ></div>
-                );
-              })}
-
-              {activeSelection && activeSelection.date === day.dateString ? (
-                <div
-                  className='pointer-events-none absolute inset-x-1 z-30 overflow-hidden rounded-md border-2 border-primary bg-primary/20 shadow-sm'
-                  style={{
-                    top: `${(activeSelection.startHour - GRID_START_HOUR) * HOUR_HEIGHT_PX}px`,
-                    height: `${Math.max(activeSelection.endHour - activeSelection.startHour, 1) * HOUR_HEIGHT_PX}px`,
-                  }}
-                >
-                  <span className='absolute left-2 top-1 text-[11px] font-semibold text-primary'>
-                    {formatHourLabel(activeSelection.startHour)} – {formatHourLabel(activeSelection.endHour)}
+              <div
+                className={`${headerHeight} border-b border-gray-200 flex flex-col items-center justify-center sticky top-0 z-10 ${
+                  day.isPast ? 'bg-gray-100' : 'bg-gray-50'
+                }`}
+              >
+                <span className={`text-sm font-semibold ${day.isPast ? 'text-gray-400' : 'text-primary'}`}>
+                  {day.dayName}
+                </span>
+                {hideDates ? null : (
+                  <span className={`text-xs ${day.isPast ? 'text-gray-400' : 'text-gray-500'}`}>{day.shortDate}</span>
+                )}
+                {tag ? (
+                  <span
+                    className={`mt-0.5 rounded-full px-1.5 text-[10px] font-semibold ${tag.tone}`}
+                    title={tag.detail ?? undefined}
+                  >
+                    {t(tag.labelKey)}
                   </span>
-                </div>
-              ) : null}
+                ) : null}
+              </div>
 
-              {(classesByDate[day.dateString] || []).map(({ cls, layout }) => {
-                const columnWidthPercent = 100 / layout.columnsCount;
-                const leftPercent = columnWidthPercent * layout.column;
-                const isVeryShort = layout.height < 46;
-                const isCompact = layout.height < 72;
-                const classStart = new Date(cls.start_time);
-                const classEnd = new Date(cls.end_time);
-                const classDate = format(classStart, 'yyyy-MM-dd');
-                const classTime = format(classStart, 'HH:mm');
+              <div
+                data-range-day={day.dateString}
+                className={`relative w-full select-none ${enableRangeSelect ? 'touch-none' : ''} ${
+                  isDragging && enableRangeSelect ? 'cursor-grabbing' : ''
+                }`}
+                style={{ height: `${HOURS.length * HOUR_HEIGHT_PX}px` }}
+                onPointerDown={event => {
+                  if (!enableRangeSelect || day.isPast) {
+                    return;
+                  }
 
-                let className = '';
-                let classInstructor = '';
-                let classRoom = '';
-                let eventType = 'studio_class';
-                let id = '';
+                  const hour = hourFromClientY(event.currentTarget, event.clientY);
 
-                if ('event_type' in cls) {
-                  eventType = cls.event_type;
-                  className = cls.metadata['title'] || cls.event_type.replace(/_/g, ' ');
-                  classInstructor = cls.metadata['teacher'] || '';
-                  classRoom = cls.room_id || t('schedules:roomNotAvailable');
-                  id = `${cls.source_id}-${cls.start_time}`;
-                } else {
-                  className = cls.class_definition?.name || t('schedules:unnamedClass');
-                  classInstructor = cls.instructor?.email || t('schedules:instructorTBA');
-                  classRoom = cls.room?.name || t('schedules:roomNotAvailable');
-                  id = cls.id;
-                }
+                  if (hourOverlapsOccupied(day.dateString, hour, allEvents)) {
+                    return;
+                  }
 
-                const isClassPast = scheduleStatus === 'published' && classStart <= new Date();
-                const isClassCancelled =
-                  eventType === 'studio_class'
-                    ? Boolean((cls as AgendaEvent).metadata?.is_cancelled === 'true')
-                    : Boolean((cls as ScheduledClass).is_cancelled);
-                const isMuted = isClassPast || isClassCancelled;
-                const isClickable = isClassCancelled || !isClassPast || allowPastClassClick;
-                const isHighlighted = Boolean(highlightedClassId && id === highlightedClassId);
-                const occupancyKind = 'event_type' in cls ? cls.metadata?.kind : undefined;
-                const rosterTarget: RosterTarget | null =
-                  'event_type' in cls
-                    ? cls.event_type === 'workshop'
-                      ? { kind: 'event', id: cls.metadata?.event_id || cls.source_id }
-                      : null
-                    : { kind: 'class', id: cls.id };
-                const showRosterIcon = Boolean(onViewRoster && rosterTarget);
+                  event.preventDefault();
+                  beginRangeSelect(day.dateString, hour);
+                }}
+              >
+                {HOURS.map((hour, idx) => {
+                  const occupied = hourOverlapsOccupied(day.dateString, hour, allEvents);
 
-                let bgClass =
-                  'bg-secondary/40 border-secondary hover:bg-secondary/60 hover:border-primary/40 text-primary';
-
-                if (isHighlighted) {
-                  bgClass =
-                    'bg-primary/15 border-primary ring-2 ring-primary/40 hover:bg-primary/25 hover:border-primary text-primary';
-                } else if (occupancyKind === 'free') {
-                  bgClass =
-                    'bg-emerald-100 border-emerald-300 hover:bg-emerald-200 hover:border-emerald-400 text-emerald-950';
-                } else if (occupancyKind === 'occupied' || eventType === 'blocked_space') {
-                  bgClass = 'bg-red-100 border-red-300 hover:bg-red-200 hover:border-red-400 text-red-900';
-                } else if (eventType === 'space_rental_external') {
-                  bgClass = 'bg-blue-100 border-blue-300 hover:bg-blue-200 hover:border-blue-400 text-blue-900';
-                } else if (eventType === 'internal_reserved_use') {
-                  bgClass =
-                    'bg-purple-100 border-purple-300 hover:bg-purple-200 hover:border-purple-400 text-purple-900';
-                } else if (eventType === 'workshop') {
-                  bgClass = 'bg-amber-100 border-amber-300 hover:bg-amber-200 hover:border-amber-400 text-amber-950';
-                }
-
-                return (
-                  <div
-                    key={id}
-                    onClick={() => {
-                      if (eventType === 'workshop') {
-                        if (rosterTarget) {
-                          onViewRoster?.(rosterTarget);
+                  return (
+                    <div
+                      key={hour}
+                      className={`absolute w-full h-16 border-gray-100 ${idx < HOURS.length - 1 ? 'border-b' : ''} ${
+                        day.isPast
+                          ? 'bg-gray-50 cursor-default'
+                          : occupied
+                            ? 'cursor-not-allowed'
+                            : `cursor-pointer hover:bg-accent/40 ${enableRangeSelect ? '' : 'transition-colors'}`
+                      }`}
+                      style={{ top: `${idx * HOUR_HEIGHT_PX}px` }}
+                      onPointerDown={event => {
+                        if (enableRangeSelect || day.isPast || occupied) {
+                          return;
                         }
 
-                        return;
-                      }
+                        onSlotClick?.(day.dateString, hour);
+                        event.stopPropagation();
+                      }}
+                    ></div>
+                  );
+                })}
 
-                      if ('event_type' in cls) {
-                        return;
-                      }
-
-                      if (isClickable) {
-                        onClassClick?.(cls);
-                      }
-                    }}
-                    className={`group absolute rounded shadow-sm p-1 z-20 flex flex-col ${
-                      enableRangeSelect ? 'pointer-events-none' : ''
-                    } ${
-                      isMuted
-                        ? `bg-gray-100 border border-gray-300 opacity-60 ${isClickable ? 'cursor-pointer' : 'cursor-default'}`
-                        : `border cursor-pointer transition-colors ${bgClass}`
-                    }`}
+                {activeSelection && activeSelection.date === day.dateString ? (
+                  <div
+                    className='pointer-events-none absolute inset-x-1 z-30 overflow-hidden rounded-md border-2 border-primary bg-primary/20 shadow-sm'
                     style={{
-                      top: `${layout.top}px`,
-                      height: `${layout.height}px`,
-                      left: `calc(${leftPercent}% + 2px)`,
-                      width: `calc(${columnWidthPercent}% - 4px)`,
+                      top: `${(activeSelection.startHour - GRID_START_HOUR) * HOUR_HEIGHT_PX}px`,
+                      height: `${Math.max(activeSelection.endHour - activeSelection.startHour, 1) * HOUR_HEIGHT_PX}px`,
                     }}
-                    title={classInstructor ? `${className} with ${classInstructor}` : className}
                   >
-                    {showRosterIcon && rosterTarget ? (
-                      <button
-                        type='button'
-                        className='absolute left-1 top-1 z-30 flex h-5 w-5 pointer-events-auto items-center justify-center rounded bg-primary text-primary-foreground hover:bg-primary/90'
-                        onClick={event => {
-                          event.stopPropagation();
-                          onViewRoster?.(rosterTarget);
-                        }}
-                        title={t('admin:users.details.viewRoster')}
-                        aria-label={t('admin:users.details.viewRoster')}
-                      >
-                        <LuClipboardList className='h-3 w-3' aria-hidden />
-                      </button>
-                    ) : null}
-                    {onAddAtTime && !isMuted && (
-                      <button
-                        type='button'
-                        className='absolute right-1 top-1 z-30 h-5 w-5 rounded bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90'
-                        onClick={event => {
-                          event.stopPropagation();
-                          onAddAtTime(classDate, classTime);
-                        }}
-                        title={t('schedules:addAnotherAtTime')}
-                      >
-                        +
-                      </button>
-                    )}
-                    <div className={`overflow-hidden flex flex-col ${showRosterIcon ? 'pl-6' : ''}`}>
-                      <span className='text-xs font-semibold truncate leading-tight'>{className}</span>
-                      {isClassCancelled && (
-                        <span className='text-[10px] font-semibold uppercase text-gray-500 truncate leading-tight'>
-                          {t('schedules:classCancelledBadge')}
-                        </span>
-                      )}
-                      {!isVeryShort && (
-                        <span className='text-[10px] opacity-80 truncate leading-tight'>
-                          {format(classStart, 'HH:mm')} - {format(classEnd, 'HH:mm')}
-                        </span>
-                      )}
-                      {!isCompact && classInstructor && (
-                        <span className='text-[10px] opacity-70 truncate mt-auto leading-tight'>{classInstructor}</span>
-                      )}
-                    </div>
-
-                    <div className='pointer-events-none absolute left-1/2 top-0 z-40 hidden w-52 -translate-x-1/2 -translate-y-[110%] rounded-md border border-secondary bg-white p-2 text-xs shadow-lg group-hover:block !text-gray-700'>
-                      <p className='font-semibold text-gray-900 truncate'>{className}</p>
-                      <p className='mt-1 opacity-80'>
-                        {format(classStart, 'HH:mm')} - {format(classEnd, 'HH:mm')}
-                      </p>
-                      {classInstructor && (
-                        <p className='mt-1 truncate'>
-                          {t('schedules:instructorLabel', { defaultValue: 'Instructor: ' })}
-                          {classInstructor}
-                        </p>
-                      )}
-                      <p className='truncate'>
-                        {t('schedules:roomLabel', { defaultValue: 'Room: ' })}
-                        {classRoom}
-                      </p>
-                    </div>
+                    <span className='absolute left-2 top-1 text-[11px] font-semibold text-primary'>
+                      {formatHourLabel(activeSelection.startHour)} – {formatHourLabel(activeSelection.endHour)}
+                    </span>
                   </div>
-                );
-              })}
+                ) : null}
+
+                {(classesByDate[day.dateString] || []).map(placed => {
+                  const { event: cls, column, columnsCount } = placed;
+                  const { top, height } = eventBox(placed);
+                  const columnWidthPercent = 100 / columnsCount;
+                  const leftPercent = columnWidthPercent * column;
+                  const isVeryShort = height < 46;
+                  const isCompact = height < 72;
+                  const isTight = hasClassButtons && isCrowded(placed);
+                  const classStart = new Date(cls.start_time);
+                  const classEnd = new Date(cls.end_time);
+                  const classDate = format(classStart, 'yyyy-MM-dd');
+                  const classTime = format(classStart, 'HH:mm');
+                  const details = describeGridEvent(cls, t, roomNames);
+                  const { id, name: className, instructor: classInstructor, room: classRoom, rosterTarget } = details;
+                  const isWorkshop = isAgendaEvent(cls) && cls.event_type === 'workshop';
+                  const isClassPast = scheduleStatus === 'published' && classStart <= new Date();
+                  const isClassCancelled = details.isCancelled;
+                  const isMuted = isClassPast || isClassCancelled;
+                  const isClickable = isClassCancelled || !isClassPast || allowPastClassClick;
+                  const isHighlighted = Boolean(highlightedClassId && id === highlightedClassId);
+                  const showRosterIcon = Boolean(onViewRoster && rosterTarget);
+                  const bgClass = isHighlighted
+                    ? 'bg-primary/15 border-primary ring-2 ring-primary/40 hover:bg-primary/25 hover:border-primary text-primary'
+                    : (gridEventTone(cls) ?? CLASS_TONE);
+
+                  return (
+                    <div
+                      key={id}
+                      onClick={() => {
+                        if (isWorkshop) {
+                          if (rosterTarget) {
+                            onViewRoster?.(rosterTarget);
+                          }
+
+                          return;
+                        }
+
+                        if (isAgendaEvent(cls)) {
+                          return;
+                        }
+
+                        if (isClickable) {
+                          onClassClick?.(cls);
+                        }
+                      }}
+                      className={`group absolute rounded shadow-sm p-1 z-20 flex flex-col ${
+                        enableRangeSelect ? 'pointer-events-none' : ''
+                      } ${
+                        isMuted
+                          ? `bg-gray-100 border border-gray-300 opacity-60 ${isClickable ? 'cursor-pointer' : 'cursor-default'}`
+                          : `border cursor-pointer transition-colors ${bgClass}`
+                      }`}
+                      style={{
+                        top: `${top}px`,
+                        height: `${height}px`,
+                        left: `calc(${leftPercent}% + 2px)`,
+                        width: `calc(${columnWidthPercent}% - 4px)`,
+                      }}
+                      title={classInstructor ? `${className} · ${classInstructor}` : className}
+                    >
+                      {showRosterIcon && rosterTarget ? (
+                        <button
+                          type='button'
+                          className='absolute left-1 top-1 z-30 flex h-5 w-5 pointer-events-auto items-center justify-center rounded bg-primary text-primary-foreground hover:bg-primary/90'
+                          onClick={event => {
+                            event.stopPropagation();
+                            onViewRoster?.(rosterTarget);
+                          }}
+                          title={t('admin:users.details.viewRoster')}
+                          aria-label={t('admin:users.details.viewRoster')}
+                        >
+                          <LuClipboardList className='h-3 w-3' aria-hidden />
+                        </button>
+                      ) : null}
+                      {onAddAtTime && !isMuted && (
+                        <button
+                          type='button'
+                          className='absolute right-1 top-1 z-30 h-5 w-5 rounded bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90'
+                          onClick={event => {
+                            event.stopPropagation();
+                            onAddAtTime(classDate, classTime);
+                          }}
+                          title={t('schedules:addAnotherAtTime')}
+                        >
+                          +
+                        </button>
+                      )}
+                      <div
+                        className={`overflow-hidden flex flex-col ${isTight ? 'pt-5' : showRosterIcon ? 'pl-6' : ''}`}
+                      >
+                        <span className='text-xs font-semibold truncate leading-tight'>{className}</span>
+                        {isClassCancelled && (
+                          <span className='text-[10px] font-semibold uppercase text-gray-500 truncate leading-tight'>
+                            {t('schedules:classCancelledBadge')}
+                          </span>
+                        )}
+                        {!isVeryShort && (
+                          <span className='text-[10px] opacity-80 truncate leading-tight'>
+                            {format(classStart, 'HH:mm')} - {format(classEnd, 'HH:mm')}
+                          </span>
+                        )}
+                        {!isCompact && classInstructor && (
+                          <span className='text-[10px] opacity-70 truncate mt-auto leading-tight'>
+                            {classInstructor}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className='pointer-events-none absolute left-1/2 top-0 z-40 hidden w-52 -translate-x-1/2 -translate-y-[110%] rounded-md border border-secondary bg-white p-2 text-xs shadow-lg group-hover:block !text-gray-700'>
+                        <p className='font-semibold text-gray-900 truncate'>{className}</p>
+                        <p className='mt-1 opacity-80'>
+                          {format(classStart, 'HH:mm')} - {format(classEnd, 'HH:mm')}
+                        </p>
+                        {classInstructor && (
+                          <p className='mt-1 truncate'>
+                            {t('schedules:instructorLabel', { defaultValue: 'Instructor: ' })}
+                            {classInstructor}
+                          </p>
+                        )}
+                        <p className='truncate'>
+                          {t('schedules:roomLabel', { defaultValue: 'Room: ' })}
+                          {classRoom}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

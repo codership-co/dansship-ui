@@ -109,3 +109,39 @@ export function cancelClassErrorKey(error: unknown): string {
 
   return 'schedules:classCancelFailed';
 }
+
+/** Codes of ADR-092 with their own copy in `errors:codes`. */
+const SCHEDULE_ERROR_CODES = new Set<string>([
+  DANSSHIP_ERROR_CODE.SCHEDULE_TEMPLATE_NOT_FOUND,
+  DANSSHIP_ERROR_CODE.SCHEDULE_TEMPLATE_NAME_TAKEN,
+  DANSSHIP_ERROR_CODE.SCHEDULE_TEMPLATE_ACTIVE,
+  DANSSHIP_ERROR_CODE.SCHEDULE_TEMPLATE_ACTIVATION_CONFLICT,
+  DANSSHIP_ERROR_CODE.SCHEDULE_TEMPLATE_CLASS_NOT_FOUND,
+  DANSSHIP_ERROR_CODE.SCHEDULE_TEMPLATE_CLASS_INVALID,
+  DANSSHIP_ERROR_CODE.SCHEDULE_TEMPLATE_EMPTY,
+  DANSSHIP_ERROR_CODE.SCHEDULE_WEEK_NOT_FUTURE,
+  DANSSHIP_ERROR_CODE.SCHEDULE_WEEK_DRAFT_NOT_EMPTY,
+  DANSSHIP_ERROR_CODE.SCHEDULE_WEEK_ALREADY_PUBLISHED,
+  DANSSHIP_ERROR_CODE.SCHEDULE_WEEK_CHANGED,
+  DANSSHIP_ERROR_CODE.SCHEDULE_PENDING_CLASS_NOT_FOUND,
+  DANSSHIP_ERROR_CODE.SCHEDULE_SPECIAL_DATE_PAST,
+  DANSSHIP_ERROR_CODE.SCHEDULE_HOLIDAY_RULE_INVALID,
+]);
+
+const SCHEDULE_CONFLICT_KEYS: Record<string, string> = {
+  [DANSSHIP_ERROR_CODE.SCHEDULE_ROOM_OVERLAP_CONFLICT]: 'schedules:conflictRoom',
+  [DANSSHIP_ERROR_CODE.AGENDA_ROOM_OCCUPANCY_CONFLICT]: 'schedules:conflictRoom',
+  [DANSSHIP_ERROR_CODE.SCHEDULE_INSTRUCTOR_OVERLAP_CONFLICT]: 'schedules:conflictInstructor',
+  [DANSSHIP_ERROR_CODE.INSTRUCTOR_SCHEDULE_CONFLICT]: 'schedules:conflictInstructor',
+};
+
+/** i18n key for a failed change of the schedule or of its templates. */
+export function scheduleErrorKey(error: unknown, fallback: string): string {
+  if (!(error instanceof DansshipAPIError)) {
+    return fallback;
+  }
+
+  const code = error.body.error_code;
+
+  return SCHEDULE_ERROR_CODES.has(code) ? `errors:codes.${code}` : (SCHEDULE_CONFLICT_KEYS[code] ?? fallback);
+}
