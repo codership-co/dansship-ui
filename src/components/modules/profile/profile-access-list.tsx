@@ -157,7 +157,9 @@ function InviteFriends({ code }: { code: string }) {
   return (
     <div className='grid gap-3.5 bg-secondary-400 px-4 py-5'>
       <div className='grid gap-1'>
-        <h3 className='m-0 font-title text-xl leading-tight font-bold text-primary'>{t('profile:referral.title')}</h3>
+        <h3 className='m-0 font-title text-xl leading-tight font-bold tracking-normal text-primary'>
+          {t('profile:referral.title')}
+        </h3>
         <p className='m-0 text-sm'>{t('profile:referral.help')}</p>
       </div>
       <div className='flex items-center justify-between gap-3 rounded-xl bg-white py-1.5 pr-1.5 pl-4'>

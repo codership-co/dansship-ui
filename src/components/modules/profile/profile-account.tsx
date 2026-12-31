@@ -21,6 +21,13 @@ const EMAILS_SECTION = 'emails';
 
 type Section = ProfileDataKey | 'levels' | 'login' | 'notifications';
 
+/** The forms with two columns need more room. */
+const DIALOG_WIDTH: Partial<Record<Section, string>> = {
+  [ProfileDataKey.PROFILE]: 'sm:max-w-3xl',
+  [ProfileDataKey.PREFERENCES]: 'sm:max-w-3xl',
+  [ProfileDataKey.OPERATIONAL_PROFILE]: 'sm:max-w-3xl',
+};
+
 interface AccountRow {
   section: Section;
   title: string;
@@ -212,7 +219,7 @@ export function ProfileAccount({ profile, isLoading, onChanged }: ProfileAccount
           title={current.title}
           description={current.subtitle}
           onClose={close}
-          className={open === ProfileDataKey.OPERATIONAL_PROFILE ? 'sm:max-w-3xl' : undefined}
+          className={DIALOG_WIDTH[open]}
         >
           {open === 'levels' ? (
             <ClassLevelsSection />

@@ -12,7 +12,7 @@
     "password": "Contraseña",
     "google": "Google",
     "googleLinked": "Google vinculado",
-    "changeHint": "Te enviamos un código a {{email}} para que elijas una contraseña nueva.",
+    "changeHint": "Te enviamos un código a {{email}} para que elijas una contraseña nueva. Después de cambiarla, inicias sesión otra vez.",
     "sendCode": "Enviarme el código",
     "codeSent": "Te enviamos un código de 6 dígitos a {{email}}.",
     "codeFailed": "No pudimos enviarte el código. Intenta de nuevo."

@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { DateField, TextField } from '@components/form-fields';
 import { OptionalFileUpload } from '@components/forms/optional-file-upload';
 import { DansshipAPI, InstructorCertificationContentTypes, InstructorCertificationPayload } from '@core/api';
+import { cn } from '@helpers';
 import { useCallablePromise } from '@hooks';
 
 export const createCertificationsProfileSchema = (t: TFunction) =>
@@ -175,7 +176,7 @@ export function CertificationsProfileForm({
   return (
     <div className='space-y-6' data-component='OnboardingCertificationsProfileForm' data-sentry-mask>
       <form className='grid gap-8' onSubmit={handleSubmit(handleFormSubmit)}>
-        <div className='flex items-center justify-between gap-2'>
+        <div className='flex flex-wrap items-center justify-between gap-2'>
           <label className='font-medium text-left'>{t('auth:onboarding.certifications')}</label>
 
           <Button
@@ -263,8 +264,8 @@ export function CertificationsProfileForm({
 
         {error ? <p className='text-sm text-alert-600'>{error}</p> : null}
 
-        <div className='mt-20 grid gap-4'>
-          <section className='grid grid-cols-2 gap-4'>
+        <div className={cn('grid gap-4', !submitLabel && 'mt-20')}>
+          <section className={cn('grid gap-4', !submitLabel && 'grid-cols-2')}>
             {onBack && (
               <Button
                 type='button'

@@ -101,7 +101,7 @@ export function LoginMethodsSection() {
             text='continue_with'
             disabled={isLinkingGoogle}
             onCredential={onLinkGoogle}
-            className='w-fit'
+            className='max-w-xs'
           />
         ) : (
           <p className='m-0 text-sm text-muted-foreground'>{t('auth:google.notConfigured')}</p>

@@ -135,8 +135,8 @@ export function OperationalProfileForm({
   };
 
   return (
-    <div className='grid gap-4'>
-      <form className='grid gap-16' onSubmit={handleSubmit(handleFormSubmit)}>
+    <div className='grid grid-cols-[minmax(0,1fr)] gap-4'>
+      <form className='grid grid-cols-[minmax(0,1fr)] gap-10' onSubmit={handleSubmit(handleFormSubmit)}>
         <TextField
           control={control}
           name='instagram'
@@ -145,7 +145,7 @@ export function OperationalProfileForm({
         />
 
         <section className='grid gap-4'>
-          <section className='grid grid-flow-col items-start gap-8 justify-between'>
+          <section className='flex flex-wrap items-center justify-between gap-x-8 gap-y-2'>
             <p className='font-bold'>{t('auth:onboarding.availability')}</p>
 
             <Button
@@ -190,7 +190,7 @@ export function OperationalProfileForm({
                   placeholder={t('auth:onboarding.fields.dayOfWeek.placeholder')}
                 />
               </div>
-              <div className='grid grid-cols-2 gap-4 lg:contents'>
+              <div className='grid gap-4 sm:grid-cols-2 lg:contents'>
                 <TextField
                   control={control}
                   name={`availability.${index}.start_time`}
@@ -219,7 +219,7 @@ export function OperationalProfileForm({
         </section>
 
         <section className='grid gap-4'>
-          <section className='grid grid-flow-col items-start gap-8 justify-between'>
+          <section className='flex flex-wrap items-center justify-between gap-x-8 gap-y-2'>
             <p className='font-bold'>{t('auth:onboarding.instructorDisciplines')}</p>
 
             <Button
@@ -284,7 +284,13 @@ export function OperationalProfileForm({
 
         {error ? <p className='text-sm text-alert-600'>{error}</p> : null}
 
-        <Button type='submit' isLoading={isLoading} color='primary' className='mt-20' fullWidth>
+        <Button
+          type='submit'
+          isLoading={isLoading}
+          color='primary'
+          className={submitLabel ? undefined : 'mt-10'}
+          fullWidth
+        >
           {submitLabel ?? t('auth:onboarding.continue')}
         </Button>
       </form>

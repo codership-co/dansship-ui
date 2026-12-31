@@ -30,7 +30,9 @@ export function NotificationsDialog({ notifications, isTeam, onClose }: Notifica
       onClose={onClose}
     >
       <section className='grid'>
-        <h3 className='m-0 font-title text-lg font-bold text-primary'>{t('profile:notifications.choose')}</h3>
+        <h3 className='m-0 font-title text-lg font-bold tracking-normal text-primary'>
+          {t('profile:notifications.choose')}
+        </h3>
         {preferences.map(({ type, enabled }) => (
           <div key={type} className='flex min-h-15 items-center justify-between gap-4 py-3'>
             <div>
@@ -62,7 +64,9 @@ export function NotificationsDialog({ notifications, isTeam, onClose }: Notifica
       </section>
 
       <section className='grid'>
-        <h3 className='m-0 font-title text-lg font-bold text-primary'>{t('profile:notifications.always')}</h3>
+        <h3 className='m-0 font-title text-lg font-bold tracking-normal text-primary'>
+          {t('profile:notifications.always')}
+        </h3>
         <ul className='m-0 grid list-none divide-y divide-border p-0'>
           {groups.map(group => (
             <li key={group} className='py-3'>
