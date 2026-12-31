@@ -234,6 +234,8 @@ export interface ActiveStudentListItem {
   email: string;
   phone: string;
   plan: string;
+  /** Null for a minor in someone's care: the guardian is who signs in. */
+  uses_app: boolean | null;
 }
 
 export interface ActiveStudentsListReport {
