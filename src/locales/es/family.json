@@ -105,6 +105,7 @@
   "policy": "Acepto la <LinkPolicy>política de tratamiento de datos y autorización de imagen</LinkPolicy> para usuarios administrados.",
   "continue": "Continuar",
   "back": "Atrás",
+  "toProfile": "Mi perfil",
   "save": "Guardar",
   "readOnlyIdentity": "El documento y la fecha de nacimiento solo los puede cambiar el equipo de Dansship.",
   "reservingFor": "Reservando para",
@@ -127,5 +128,19 @@
     "deactivate": "Desactivar",
     "identity": "Documento y nacimiento",
     "noFamily": "Esta cuenta no tiene vínculos familiares."
+  },
+  "goal": {
+    "label": "¿Cuál es su meta? (opcional)",
+    "current": "Su meta: {{goal}}",
+    "placeholder": "Selecciona",
+    "own": "Escribe su meta",
+    "ownPlaceholder": "Hacer nuevas amigas",
+    "options": {
+      "personalChallenge": "Retarse y romper la rutina",
+      "reduceStress": "Soltar el estrés",
+      "buildBody": "Tonificar su cuerpo",
+      "joinCommunity": "Ser parte de una comunidad",
+      "other": "Otra"
+    }
   }
 }

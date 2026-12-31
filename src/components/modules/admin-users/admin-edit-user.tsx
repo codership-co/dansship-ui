@@ -130,7 +130,7 @@ export function AdminEditUser({ userId }: AdminEditUserProps) {
         submitLabel={t('admin:users.registration.save')}
         defaultValues={{
           heard_about_us: user.preferences?.heard_about_us ?? '',
-          goals: user.preferences?.goals ?? [],
+          goal: user.goal,
           disciplines: user.preferences?.disciplines ?? [],
           current_level: user.preferences?.current_level ?? '',
           preferred_schedules: user.preferences?.preferred_schedules ?? [],

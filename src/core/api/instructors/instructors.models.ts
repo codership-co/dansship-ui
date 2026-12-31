@@ -158,7 +158,6 @@ export interface ClassHistoryEntry {
 export interface InstructorStudentProfile {
   user_id: string;
   full_name: string;
-  goals: Array<string>;
   disciplines: Array<string>;
   current_level: string | null;
   class_levels?: Array<StudentClassLevelItem>;

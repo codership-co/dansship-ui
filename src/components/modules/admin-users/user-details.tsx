@@ -8,10 +8,17 @@ import { InstructorConfirmationCard } from '../admin-instructor-confirmation';
 import { SpinnerLoader } from '@components/loaders';
 import { ProfilePicture, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@components/ui';
 import { useOrPermissions } from '@contexts';
-import { type AdminUserDetailsResponse, type AdminUserHealthProfile, type AdminUserPreferences } from '@core/api';
-import { PageURLS } from '@core/constants';
+import { type AdminUserDetailsResponse, type AdminUserHealthProfile } from '@core/api';
+import {
+  DISCIPLINES_OPTIONS,
+  DISCOVERY_OPTIONS,
+  GOALS_OPTIONS,
+  LEVEL_OPTIONS,
+  PageURLS,
+  SCHEDULE_OPTIONS,
+} from '@core/constants';
 import { AdminPermissions } from '@core/permissions';
-import { buildRegisteredPhoneWhatsAppLink, formatCalendarDay } from '@helpers';
+import { buildRegisteredPhoneWhatsAppLink, formatCalendarDay, goalSentence, toColombiaDateKey } from '@helpers';
 
 interface UserDetailsHeaderProps {
   userId: string;
@@ -132,34 +139,107 @@ function HealthFields({
   );
 }
 
-function PreferenceFields({
-  preferences,
-  t,
-}: {
-  preferences: AdminUserPreferences | null | undefined;
-  t: (key: string) => string;
-}) {
+type OptionList = Array<{ value: string; label: string }>;
+
+/** Label of a stored option; a value that is no longer offered stays as it is. */
+function optionLabel(t: (key: string) => string, options: OptionList, value: string) {
+  const option = options.find(item => item.value === value);
+
+  return option ? t(option.label) : value;
+}
+
+function GoalFields({ user }: { user: AdminUserDetailsResponse }) {
+  const { t, i18n } = useTranslation();
+  const day = (instant: string) => formatCalendarDay(toColombiaDateKey(instant), i18n.language);
+  // The current goal is the one without an end; what was marked at registration may be several.
+  const previous = user.goal_history.filter(item => item.ended_at !== null || !user.goal);
+
   return (
     <>
+      <div className='sm:col-span-2'>
+        <DetailField
+          label={t('admin:users.details.preferences.goal')}
+          value={
+            user.goal ? (
+              <>
+                <strong className='font-semibold wrap-anywhere'>{goalSentence(t, user.goal)}</strong>
+                <span className='block text-muted-foreground'>
+                  {[
+                    t('admin:users.details.preferences.goalSince', { date: day(user.goal.started_at) }),
+                    user.goal.custom_text && t('admin:users.details.preferences.ownWords'),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+              </>
+            ) : (
+              '-'
+            )
+          }
+        />
+      </div>
+      {previous.length > 0 ? (
+        <div className='sm:col-span-2'>
+          <DetailField
+            label={t('admin:users.details.preferences.previousGoals')}
+            value={
+              <ul className='m-0 grid list-none divide-y divide-border p-0'>
+                {previous.map(item => (
+                  <li key={item.started_at} className='flex flex-wrap justify-between gap-x-4 gap-y-0.5 py-2.5'>
+                    <span className='wrap-anywhere'>
+                      {item.custom_text ?? item.options.map(option => optionLabel(t, GOALS_OPTIONS, option)).join(', ')}
+                    </span>
+                    <span className='text-muted-foreground'>
+                      {[
+                        item.ended_at
+                          ? t('admin:users.details.preferences.goalPeriod', {
+                              from: day(item.started_at),
+                              to: day(item.ended_at),
+                            })
+                          : day(item.started_at),
+                        item.from_registration && t('admin:users.details.preferences.registration'),
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            }
+          />
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+function PreferenceFields({ user }: { user: AdminUserDetailsResponse }) {
+  const { t } = useTranslation();
+  const { preferences } = user;
+  const labels = (options: OptionList, values: Array<string | null | undefined> | undefined) =>
+    displayList(
+      values?.filter(value => value !== null && value !== undefined).map(value => optionLabel(t, options, value)),
+    );
+
+  return (
+    <>
+      <GoalFields user={user} />
       <DetailField
         label={t('admin:users.details.preferences.heardAboutUs')}
-        value={displayValue(preferences?.heard_about_us)}
+        value={labels(DISCOVERY_OPTIONS, [preferences?.heard_about_us])}
       />
       <DetailField
         label={t('admin:users.details.preferences.currentLevel')}
-        value={displayValue(preferences?.current_level)}
+        value={labels(LEVEL_OPTIONS, [preferences?.current_level])}
       />
-      <DetailField label={t('admin:users.details.preferences.goals')} value={displayList(preferences?.goals)} />
       <DetailField
         label={t('admin:users.details.preferences.disciplines')}
-        value={displayList(preferences?.disciplines)}
+        value={labels(DISCIPLINES_OPTIONS, preferences?.disciplines)}
       />
-      <div className='sm:col-span-2'>
-        <DetailField
-          label={t('admin:users.details.preferences.preferredSchedules')}
-          value={displayList(preferences?.preferred_schedules)}
-        />
-      </div>
+      <DetailField
+        label={t('admin:users.details.preferences.preferredSchedules')}
+        value={labels(SCHEDULE_OPTIONS, preferences?.preferred_schedules)}
+      />
     </>
   );
 }
@@ -291,7 +371,7 @@ export function UserDetails({ user, isLoading, hasError }: UserDetailsProps) {
       </DetailSection>
 
       <DetailSection title={t('admin:users.details.sections.preferences')}>
-        <PreferenceFields preferences={user.preferences} t={t} />
+        <PreferenceFields user={user} />
       </DetailSection>
 
       {user.has_instructor_profile ? (

@@ -1,23 +1,23 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { TFunction } from 'i18next';
 import { Button } from 'polpo/components';
 import { useForm, useController } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { Checkbox, SelectField } from '@components/form-fields';
+import { Checkbox, GoalField, SelectField } from '@components/form-fields';
 import { Label } from '@components/ui';
-import {
-  DISCOVERY_OPTIONS,
-  DISCIPLINES_OPTIONS,
-  GOALS_OPTIONS,
-  LEVEL_OPTIONS,
-  SCHEDULE_OPTIONS,
-} from '@core/constants';
+import { DISCOVERY_OPTIONS, DISCIPLINES_OPTIONS, LEVEL_OPTIONS, SCHEDULE_OPTIONS } from '@core/constants';
+import { isGoalIncomplete } from '@helpers';
 
-export const createPreferencesProfileSchema = () =>
+import type { GoalPayload } from '@core/api';
+
+export const createPreferencesProfileSchema = (t: TFunction) =>
   z.object({
     heard_about_us: z.string().optional(),
-    goals: z.array(z.string()),
+    goal: z
+      .custom<GoalPayload | null>()
+      .refine(goal => !isGoalIncomplete(goal), { message: t('profile:goal.ownRequired') }),
     disciplines: z.array(z.string()),
     current_level: z.string().optional(),
     preferred_schedules: z.array(z.string()),
@@ -43,7 +43,7 @@ export function PreferencesProfileForm({
   submitLabel,
 }: OnboardingPreferencesProfileFormProps) {
   const { t } = useTranslation();
-  const schema = createPreferencesProfileSchema();
+  const schema = createPreferencesProfileSchema(t);
 
   const { control, handleSubmit } = useForm<PreferencesProfileFormValues>({
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -51,7 +51,7 @@ export function PreferencesProfileForm({
     resolver: zodResolver(schema),
     defaultValues: {
       heard_about_us: '',
-      goals: [],
+      goal: null,
       disciplines: [],
       current_level: '',
       preferred_schedules: [],
@@ -59,7 +59,7 @@ export function PreferencesProfileForm({
     },
   });
 
-  const { field: goalsField } = useController({ name: 'goals', control });
+  const { field: goalField, fieldState: goalState } = useController({ name: 'goal', control });
   const { field: disciplinesField } = useController({ name: 'disciplines', control });
   const { field: preferredSchedulesField } = useController({ name: 'preferred_schedules', control });
 
@@ -79,25 +79,13 @@ export function PreferencesProfileForm({
           />
 
           <div className='grid grid-cols-1 gap-4 lg:grid-cols-2 items-start'>
-            <div className='grid gap-2 mt-4'>
-              <Label>{t('auth:onboarding.goals')}</Label>
-              <div className='mt-4 grid grid-cols-1 gap-4'>
-                {GOALS_OPTIONS.map(({ value, label }) => (
-                  <Checkbox
-                    key={value}
-                    id={value}
-                    name={value}
-                    label={t(label)}
-                    checked={goalsField.value.includes(value)}
-                    onChange={event => {
-                      const nextValues = event.target.checked
-                        ? [...goalsField.value, value]
-                        : goalsField.value.filter(v => v !== value);
-                      goalsField.onChange(nextValues);
-                    }}
-                  />
-                ))}
-              </div>
+            <div className='mt-4'>
+              <GoalField
+                label={t('auth:onboarding.goals')}
+                value={goalField.value}
+                onChange={goalField.onChange}
+                error={goalState.error?.message}
+              />
             </div>
 
             <div className='grid gap-2 mt-4'>

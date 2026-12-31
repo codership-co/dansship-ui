@@ -11,6 +11,7 @@ import type {
   ManagedUsersPolicy,
   MinorSummary,
 } from './family.models';
+import type { GoalPayload } from '../goals/goals.models';
 
 export class FamilyAPI {
   constructor(private readonly httpClient: HttpClient<DansshipAPIError>) {}
@@ -35,6 +36,14 @@ export class FamilyAPI {
       path: `/me/minors/${minorId}`,
       method: 'PATCH',
       data: payload,
+    });
+  }
+
+  async chooseMinorGoal(minorId: string, goal: GoalPayload) {
+    return this.httpClient.callNoError<MinorSummary, GoalPayload>({
+      path: `/me/minors/${minorId}/goal`,
+      method: 'PUT',
+      data: goal,
     });
   }
 

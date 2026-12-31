@@ -7,7 +7,7 @@ import { SectionHeading } from '@components/containers';
 import { HealthProfileForm, PreferencesProfileForm, BasicProfileForm } from '@components/forms';
 import { FormStepperLayout } from '@components/layouts';
 import { ProfileDataKey } from '@core/api';
-import { toCalendarDay } from '@helpers';
+import { toCalendarDay, toGoalPayload } from '@helpers';
 import { useStudentOnboarding } from '@hooks';
 
 interface OnboardingStudentTrackProps {
@@ -83,7 +83,7 @@ export const OnboardingStudentTrack = ({ notice }: OnboardingStudentTrackProps) 
               <PreferencesProfileForm
                 isLoading={isSubmittingStep}
                 error={error}
-                onComplete={submitPreferencesStep}
+                onComplete={({ goal, ...data }) => submitPreferencesStep({ ...data, goal: toGoalPayload(goal) })}
                 onSkip={skipPreferencesStep}
               />
             ),

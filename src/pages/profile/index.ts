@@ -9,3 +9,4 @@ export * from './inscripcion.page';
 export * from './inscripcion-editar.page';
 export * from './entrada.page';
 export * from './rewards.page';
+export * from './family.page';
