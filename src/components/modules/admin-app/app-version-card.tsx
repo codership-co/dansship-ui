@@ -91,10 +91,10 @@ export function AppVersionCard() {
   const canRequest = policy ? requestableVersions(policy).length > 0 : false;
 
   return (
-    <Card>
+    <Card className='border-border bg-white text-foreground'>
       <CardHeader>
         <CardTitle>{t('admin:app.title')}</CardTitle>
-        <CardDescription>{t('admin:app.description')}</CardDescription>
+        <CardDescription className='text-muted-foreground'>{t('admin:app.description')}</CardDescription>
       </CardHeader>
       <CardContent>
         {policy ? (

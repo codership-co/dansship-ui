@@ -1,4 +1,4 @@
-import { addDays } from 'date-fns';
+import { addDays, addMonths } from 'date-fns';
 import { Button } from 'polpo/components';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +14,7 @@ import {
   DatePicker,
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   Label,
@@ -102,7 +103,7 @@ export function RequestUpdateDialog({ platform, policy, onClose, onSaved }: Requ
             </Select>
           </div>
 
-          <div role='radiogroup' aria-label={t('admin:app.dialog.when')} className='grid gap-2 text-sm'>
+          <div role='radiogroup' aria-label={t('admin:app.dialog.when')} className='grid gap-2 text-sm [&>label]:m-0'>
             <ChoiceCard
               name='app-update-mode'
               title={t('admin:app.dialog.notice')}
@@ -126,10 +127,10 @@ export function RequestUpdateDialog({ platform, policy, onClose, onSaved }: Requ
               </span>
               <DatePicker
                 boundary='local'
-                captionLayout='label'
                 date={parseCalendarDay(deadline)}
                 disabled={{ before: addDays(today, 1) }}
                 startMonth={today}
+                endMonth={addMonths(today, 12)}
                 onDateChange={date => date && setDeadline(toCalendarDay(date))}
               />
             </div>
@@ -154,13 +155,13 @@ export function RequestUpdateDialog({ platform, policy, onClose, onSaved }: Requ
             <span>{t('admin:app.dialog.inStore', { version })}</span>
           </Label>
 
-          <div className='flex flex-wrap justify-end gap-2'>
+          <DialogFooter>
             <Button type='button' color='primary' variant='outlined' disabled={isLoading} onClick={onClose}>
               {t('admin:app.cancel')}
             </Button>
             <Button
               type='button'
-              color={isNotice ? 'primary' : 'alert'}
+              color='primary'
               variant='solid'
               disabled={!version || !isInStore || isLoading}
               onClick={() => void save()}
@@ -173,7 +174,7 @@ export function RequestUpdateDialog({ platform, policy, onClose, onSaved }: Requ
                     : 'admin:app.dialog.saveBlock',
               )}
             </Button>
-          </div>
+          </DialogFooter>
         </div>
       </DialogContent>
     </Dialog>
