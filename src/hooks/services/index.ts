@@ -40,3 +40,4 @@ export * from './use-signup-payment';
 export * from './use-gift-delivery-settings';
 export * from './use-my-profile';
 export * from './use-notification-preferences';
+export * from './use-app-versions';

@@ -5,7 +5,7 @@ import { FaCartArrowDown, FaSignOutAlt } from 'react-icons/fa';
 import { GiAvoidance } from 'react-icons/gi';
 import { HiOutlineDocument } from 'react-icons/hi';
 import { HiMiniShoppingCart } from 'react-icons/hi2';
-import { LuClipboardList, LuLink, LuMedal, LuX } from 'react-icons/lu';
+import { LuClipboardList, LuLink, LuMedal, LuSmartphone, LuX } from 'react-icons/lu';
 import { MdOutlineInventory, MdOutlinePayments } from 'react-icons/md';
 import { RiAdminFill } from 'react-icons/ri';
 import { SiReasonstudios } from 'react-icons/si';
@@ -160,6 +160,13 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
       orPermissions: AdminPermissions.rewards,
       featureFlags: [FEATURE_FLAG.areAdminPagesEnabled],
       icon: LuMedal,
+    },
+    {
+      to: PageURLS.admin.app,
+      label: t('nav:adminMenu.app'),
+      orPermissions: AdminPermissions.mobileApp,
+      featureFlags: [FEATURE_FLAG.areAdminPagesEnabled],
+      icon: LuSmartphone,
     },
   ];
 

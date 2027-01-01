@@ -1363,5 +1363,75 @@
       "imageUpload": "No pudimos subir la imagen.",
       "imageRemove": "No pudimos quitar la imagen."
     }
+  },
+  "app": {
+    "title": "Versión de la app",
+    "description": "Cuántas personas usan cada versión y desde cuál se puede entrar.",
+    "loading": "Cargando las versiones",
+    "loadError": "No pudimos cargar las versiones de la app.",
+    "retry": "Reintentar",
+    "saveError": "No pudimos guardar el cambio. Inténtalo de nuevo.",
+    "saving": "Guardando…",
+    "cancel": "Cancelar",
+    "allWork": "Todas las versiones funcionan. No hay ninguna actualización pedida.",
+    "blockActive": "Bloqueo activo.",
+    "blockText": "Las versiones anteriores a la {{version}} ya no dejan entrar.",
+    "noticeActive": "Aviso activo.",
+    "noticeText": "Las versiones anteriores a la {{version}} funcionan hasta el {{date}}. Después se bloquean solas.",
+    "table": {
+      "version": "Versión",
+      "people": "Personas",
+      "status": "Estado"
+    },
+    "status": {
+      "ok": "Funciona",
+      "update_soon": "Con aviso",
+      "update_required": "Bloqueada"
+    },
+    "window": "Personas que abrieron la app en los últimos {{days}} días.",
+    "empty": "Nadie ha abierto la app todavía.",
+    "store": "Enlace de la App Store",
+    "saveStore": "Guardar enlace",
+    "storeSaved": "Enlace guardado.",
+    "needsStore": "Para pedir una actualización, guarda primero el enlace de la App Store.",
+    "needsVersion": "Podrás pedir una actualización cuando alguien abra una versión más nueva.",
+    "updated": "Último cambio: {{date}}, por {{name}}.",
+    "someone": "una cuenta eliminada",
+    "request": "Pedir actualización",
+    "dialog": {
+      "version": "Versión que deben tener, como mínimo",
+      "when": "Cuándo",
+      "notice": "Avisar con fecha límite",
+      "noticeHint": "La app muestra un aviso una vez al día y se bloquea después de la fecha.",
+      "block": "Bloquear ya",
+      "blockHint": "Solo para fallas de seguridad, de datos personales o de dinero.",
+      "deadline": "Último día en que funciona la versión anterior",
+      "impactNone": "No afecta a nadie que haya usado la app en los últimos {{days}} días.",
+      "impactNotice_one": "{{count}} persona verá el aviso y podrá usar su versión hasta el {{date}}.",
+      "impactNotice_other": "{{count}} personas verán el aviso y podrán usar su versión hasta el {{date}}.",
+      "impactBlock_one": "Esto bloquea ahora a {{count}} persona. Podrá actualizar o continuar en la web.",
+      "impactBlock_other": "Esto bloquea ahora a {{count}} personas. Podrán actualizar o continuar en la web.",
+      "inStore": "Revisé que la versión {{version}} ya se puede descargar en la App Store.",
+      "saveNotice": "Activar aviso",
+      "saveBlock": "Bloquear ahora",
+      "noticeSaved": "Aviso activado.",
+      "blockSaved": "Bloqueo activado.",
+      "versionOption_one": "{{version}} · {{count}} persona",
+      "versionOption_other": "{{version}} · {{count}} personas"
+    },
+    "remove": {
+      "notice": {
+        "action": "Quitar aviso",
+        "title": "¿Quitar el aviso?",
+        "text": "Nadie verá el aviso y las versiones anteriores seguirán funcionando.",
+        "saved": "Aviso quitado."
+      },
+      "block": {
+        "action": "Quitar bloqueo",
+        "title": "¿Quitar el bloqueo?",
+        "text": "Las versiones anteriores a la {{version}} volverán a dejar entrar. Si el bloqueo fue por una falla, esas personas quedan expuestas otra vez.",
+        "saved": "Bloqueo quitado."
+      }
+    }
   }
 }

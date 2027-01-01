@@ -61,6 +61,7 @@ export function getAdminMenuPermissions(): Array<PERMISSION> {
     ...AdminPermissions.studioRental,
     ...AdminPermissions.campaigns,
     ...AdminPermissions.eventos,
+    ...AdminPermissions.mobileApp,
   ];
 }
 

@@ -22,3 +22,4 @@ export * from './entradas.page';
 export * from './evento-combo-edit.page';
 export * from './assisted.page';
 export * from './rewards.page';
+export * from './app.page';
