@@ -339,6 +339,11 @@ export enum DANSSHIP_ERROR_CODE {
   REWARDS_CHALLENGE_IMPOSSIBLE = 'REWARDS_CHALLENGE_IMPOSSIBLE', // CONFLICT = The dates have fewer weeks than the goal |
   REWARDS_ADJUSTMENT_NOT_ALLOWED = 'REWARDS_ADJUSTMENT_NOT_ALLOWED', // CONFLICT = A managed minor has no points |
   REWARDS_CLASS_PLAN_MISSING = 'REWARDS_CLASS_PLAN_MISSING', // CONFLICT = The system plan is not seeded |
+  APP_VERSION_STORE_URL_REQUIRED = 'APP_VERSION_STORE_URL_REQUIRED', // CONFLICT = There is no store address yet |
+  APP_VERSION_STORE_URL_INVALID = 'APP_VERSION_STORE_URL_INVALID', // CONFLICT = Not an address of the platform's store |
+  APP_VERSION_NOT_SEEN = 'APP_VERSION_NOT_SEEN', // CONFLICT = Nobody has opened that version |
+  APP_VERSION_ALREADY_REQUIRED = 'APP_VERSION_ALREADY_REQUIRED', // CONFLICT = That version, or a newer one, is already the minimum |
+  APP_VERSION_DEADLINE_PAST = 'APP_VERSION_DEADLINE_PAST', // CONFLICT = The deadline is before today |
   CLASS_FEEDBACK_NOT_ELIGIBLE = 'CLASS_FEEDBACK_NOT_ELIGIBLE', // VALIDATION_ERROR = The attendee cannot rate this class (not attended, cancelled, no instructor, out of the 15-day window or already rated) |
   CLASS_FEEDBACK_ALREADY_SUBMITTED = 'CLASS_FEEDBACK_ALREADY_SUBMITTED', // CONFLICT = The attendee already rated this class |
   INVOICE_PAYMENT_NOT_FOUND = 'INVOICE_PAYMENT_NOT_FOUND',

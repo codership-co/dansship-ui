@@ -1,3 +1,4 @@
+import { AppVersionsAdminAPI } from './app-versions/app-versions.admin.api';
 import { AssistedAdminAPI } from './assisted/assisted.admin.api';
 import { AuthAPI } from './auth/auth.api';
 import { BenefitsAdminAPI } from './benefits/benefits.admin.api';
@@ -110,6 +111,7 @@ export class DansshipAPI {
   static goals = new GoalsAPI(this.httpClient);
   static rewards = new RewardsAPI(this.httpClient);
   static rewardsAdmin = new RewardsAdminAPI(this.httpClient);
+  static appVersionsAdmin = new AppVersionsAdminAPI(this.httpClient);
   static schedules = new SchedulesAPI(this.httpClient);
   static scheduleTemplatesAdmin = new ScheduleTemplatesAdminAPI(this.httpClient);
   static schedulesAdmin = new SchedulesAdminAPI(this.httpClient);

@@ -194,6 +194,7 @@ export const PageURLS = {
     merch: '/admin/merch',
     merchPos: '/admin/merch/pos',
     rewards: '/admin/rewards',
+    app: '/admin/app',
     userRewards: (userId: string) => `/admin/users/${userId}?tab=rewards`,
     figures: '/admin/figures',
     studioRental: '/admin/studio-rental',

@@ -8,6 +8,7 @@ export * from './admin-merch';
 export * from './admin-expenses';
 export * from './admin-payments';
 export * from './admin-rewards';
+export * from './admin-app';
 export * from './admin-reports';
 export * from './auth';
 export * from './admin-studio-rentals';
