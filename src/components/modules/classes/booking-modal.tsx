@@ -29,6 +29,7 @@ import {
   isPastBookingDeadline,
   type ProfileGateResume,
   toColombiaDateKey,
+  sizedImage,
 } from '@helpers';
 import { type ClassSeatAlerts, useDateLocale, useMyBookings, useProfileGate } from '@hooks';
 
@@ -555,7 +556,9 @@ export function BookingModal({
         contentClassName='p-0 h-full overflow-auto grid grid-rows-[auto_1fr]'
       >
         <img
-          src={selectedClass.room?.image_url || DEFAULT_ROOM_IMAGE}
+          src={
+            sizedImage(selectedClass.room?.image_url, selectedClass.room?.image_sizes, 'large') || DEFAULT_ROOM_IMAGE
+          }
           alt='Room class'
           className='aspect-16/8 object-cover [@media(min-height:1000px)]:aspect-16/10'
         />
@@ -592,7 +595,11 @@ export function BookingModal({
               <section className='grid justify-items-center'>
                 <ProfilePicture
                   className='size-20 border-primary border-2'
-                  image={selectedClass.instructor?.photo_url || undefined}
+                  image={sizedImage(
+                    selectedClass.instructor?.photo_url,
+                    selectedClass.instructor?.photo_sizes,
+                    'small',
+                  )}
                   alt={selectedClass.instructor?.public_name || t('bookings:instructorTBA')}
                   useAuthFallback={false}
                 />

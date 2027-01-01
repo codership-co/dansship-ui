@@ -80,7 +80,7 @@ function OnboardingPageContent() {
         <Container className='bg-gradient-onboarding grid justify-center gap-25 justify-items-center pt-20 pb-10'>
           <section className='relative size-40 sm:size-60 lg:size-100 bg-accent rounded-full'>
             <img
-              src='/assets/images/home/bailarina.png'
+              src='/assets/images/home/bailarina.webp'
               alt='Dansship'
               className='absolute left-1/2 top-1/2 max-w-[initial] w-7/8 -translate-x-1/2 translate-y-[-70%] block'
             />

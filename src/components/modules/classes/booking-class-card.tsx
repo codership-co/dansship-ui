@@ -7,7 +7,7 @@ import { ProfilePicture } from '@components/ui/profile-picture';
 import { useAuth } from '@contexts';
 import { PublishedClass } from '@core/api';
 import { DEFAULT_ROOM_IMAGE } from '@core/constants';
-import { formatColombiaTimeRange, isOwnInstructedClass, isPastBookingDeadline } from '@helpers';
+import { formatColombiaTimeRange, isOwnInstructedClass, isPastBookingDeadline, sizedImage } from '@helpers';
 
 interface BookingClassCardProps {
   bookingClass: PublishedClass;
@@ -72,7 +72,7 @@ export function BookingClassCard({
       <section
         className={cn('absolute -z-10 top-0 left-0 size-full rounded-2xl', mutedPartClassName)}
         style={{
-          background: `url('${bookingClass.room?.image_url || DEFAULT_ROOM_IMAGE}') center center / cover`,
+          background: `url('${sizedImage(bookingClass.room?.image_url, bookingClass.room?.image_sizes, 'large') || DEFAULT_ROOM_IMAGE}') center center / cover`,
         }}
       />
 
@@ -115,7 +115,7 @@ export function BookingClassCard({
           <section className='grid gap-1.5 justify-items-center text-center'>
             <ProfilePicture
               className='size-14 sm:size-20 border-primary border-2'
-              image={bookingClass.instructor?.photo_url || undefined}
+              image={sizedImage(bookingClass.instructor?.photo_url, bookingClass.instructor?.photo_sizes, 'small')}
               alt=''
               useAuthFallback={false}
             />

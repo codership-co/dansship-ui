@@ -1,5 +1,7 @@
 import { HttpClient } from 'polpo-http-client';
 
+import { reduceImage } from '../common/reduce-image';
+
 import { DansshipAPIError } from '@core/api';
 import { mapAuthUserToUser } from '@core/api/auth/auth.helpers';
 
@@ -204,16 +206,17 @@ export class AuthAPI {
   }
 
   async uploadProfilePhoto(file: File) {
+    const photo = await reduceImage(file);
     const { upload_url, file_key } = await this.getProfilePhotoUploadUrl({
-      content_type: file.type as UserPhotoUploadRequest['content_type'],
+      content_type: photo.type as UserPhotoUploadRequest['content_type'],
     });
 
     const uploadResponse = await fetch(upload_url, {
       method: 'PUT',
       headers: {
-        'Content-Type': file.type,
+        'Content-Type': photo.type,
       },
-      body: file,
+      body: photo,
     });
 
     if (!uploadResponse.ok) {

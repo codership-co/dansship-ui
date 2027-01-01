@@ -1,4 +1,5 @@
 import type { LandingParticipation } from './participation.models';
+import type { ImageSizes } from '../common/common.models';
 
 export type EventStatus = 'draft' | 'published' | 'cancelled';
 /** What the event is now; "finished" is computed by the API. Badges and behavior use this. */
@@ -99,6 +100,7 @@ export interface EventCatalogCard {
   slug: string;
   name: string;
   image_url: string | null;
+  image_sizes?: ImageSizes | null;
   date_label: string;
   starts_at?: string | null;
   instructor_label: string;
@@ -126,6 +128,7 @@ export interface LandingComponentCard {
   slug: string;
   name: string;
   image_url: string | null;
+  image_sizes?: ImageSizes | null;
   date_label: string;
   starts_at?: string | null;
   instructor_label: string;
@@ -147,6 +150,7 @@ export interface EventLanding {
   type_label?: string | null;
   description: string | null;
   image_url: string | null;
+  image_sizes?: ImageSizes | null;
   requires_partner: boolean;
   simple_registration_enabled?: boolean;
   starts_at?: string | null;
@@ -304,6 +308,7 @@ export interface EventAdmin {
   capacity: number;
   image_key: string | null;
   image_url: string | null;
+  image_sizes?: ImageSizes | null;
   slug: string;
   requires_partner: boolean;
   simple_registration_enabled?: boolean;
@@ -355,6 +360,7 @@ export interface ComboAdmin {
   slug: string;
   image_key: string | null;
   image_url: string | null;
+  image_sizes?: ImageSizes | null;
   base_price: string | number;
   tax_type_id: string;
   status: EventStatus;
@@ -463,6 +469,7 @@ export interface InstructorTeachingRoom {
   id: string | null;
   name: string;
   image_url: string | null;
+  image_sizes?: ImageSizes | null;
   external_location?: string | null;
 }
 

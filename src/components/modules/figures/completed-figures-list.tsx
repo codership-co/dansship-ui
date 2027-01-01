@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 
 import { Figure } from '@core/api';
 import { PageURLS } from '@core/constants';
-import { formatDate, getDifficultyColor } from '@helpers';
+import { formatDate, getDifficultyColor, sizedImage } from '@helpers';
 
 interface CompletedFiguresListProps {
   figures: Array<Figure>;
@@ -31,7 +31,11 @@ export function CompletedFiguresList({ figures }: CompletedFiguresListProps) {
             className='block border rounded-lg p-4 hover:border-purple-200 transition-colors'
           >
             <div className='flex items-center gap-4'>
-              <img src={figure.image} alt={figure.name} className='w-20 h-20 rounded-lg object-cover' />
+              <img
+                src={sizedImage(figure.image, figure.image_sizes, 'small')}
+                alt={figure.name}
+                className='w-20 h-20 rounded-lg object-cover'
+              />
               <div className='grow'>
                 <h3 className='font-medium text-gray-900'>{figure.name}</h3>
                 <div className='flex flex-wrap gap-2 mt-1'>

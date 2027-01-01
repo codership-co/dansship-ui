@@ -1,3 +1,5 @@
+import type { ImageSizes } from '../common/common.models';
+
 export type ScheduleStatus = 'draft' | 'published' | 'archived';
 
 export interface ScheduledClass {
@@ -23,7 +25,7 @@ export interface ScheduledClass {
     duration_minutes: number;
     level?: string | null;
   };
-  room?: { id: string; name: string; image_url?: string | null };
+  room?: { id: string; name: string; image_url?: string | null; image_sizes?: ImageSizes | null };
   instructor?: {
     id: string;
     user_id: string;
@@ -32,6 +34,7 @@ export interface ScheduledClass {
     full_name?: string;
     public_name: string;
     photo_url?: string | null;
+    photo_sizes?: ImageSizes | null;
   } | null;
   has_active_bookings?: boolean;
 }

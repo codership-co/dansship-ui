@@ -1,5 +1,7 @@
 import { PaymentStatus } from '../payments/payments.models';
 
+import type { ImageSizes } from '../common/common.models';
+
 export type RentalRequestStatus = 'pending_payment' | 'on_hold' | 'confirmed' | 'cancelled';
 export type RentalPaymentOption = 'full' | 'fifty_fifty';
 
@@ -26,6 +28,7 @@ export interface RentalSpaceRoom {
   capacity: number;
   description: string | null;
   image_url: string | null;
+  image_sizes?: ImageSizes | null;
   /** Null when only its equipment is rented. */
   price: RentalPrice | null;
   items: Array<RentalSpaceItem>;
@@ -293,6 +296,7 @@ export interface StudioRentalRoomOption {
   room_type?: string | null;
   description?: string | null;
   image_url?: string | null;
+  image_sizes?: ImageSizes | null;
   resources: Array<RoomResourceOption>;
 }
 

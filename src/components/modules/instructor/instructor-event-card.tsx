@@ -7,7 +7,7 @@ import { LuClipboardList } from 'react-icons/lu';
 import { Badge } from '@components/ui';
 import { InstructorTeachingEvent } from '@core/api';
 import { DEFAULT_ROOM_IMAGE } from '@core/constants';
-import { formatTimeDifference } from '@helpers';
+import { formatTimeDifference, sizedImage } from '@helpers';
 
 interface InstructorEventCardProps {
   event: InstructorTeachingEvent;
@@ -45,7 +45,7 @@ export function InstructorEventCard({ event, highlighted = false, onClick }: Ins
       <section
         className='absolute -z-10 top-0 left-0 size-full rounded-2xl'
         style={{
-          background: `url('${event.room?.image_url || DEFAULT_ROOM_IMAGE}') center center / cover`,
+          background: `url('${sizedImage(event.room?.image_url, event.room?.image_sizes, 'large') || DEFAULT_ROOM_IMAGE}') center center / cover`,
         }}
       />
 

@@ -1,5 +1,7 @@
 import { HttpClient } from 'polpo-http-client';
 
+import { reduceImage } from '../common/reduce-image';
+
 import { DansshipAPIError } from '@core/api';
 
 import type {
@@ -76,8 +78,9 @@ export class InventoryAdminApi {
   }
 
   async uploadRoomImage(id: string, file: File) {
+    const photo = await reduceImage(file);
     const response = await this.getRoomImageUploadUrl(id, {
-      content_type: file.type as RoomImageUploadRequest['content_type'],
+      content_type: photo.type as RoomImageUploadRequest['content_type'],
     });
 
     if (!response.data) {
@@ -88,9 +91,9 @@ export class InventoryAdminApi {
     const uploadResponse = await fetch(upload_url, {
       method: 'PUT',
       headers: {
-        'Content-Type': file.type,
+        'Content-Type': photo.type,
       },
-      body: file,
+      body: photo,
     });
 
     if (!uploadResponse.ok) {

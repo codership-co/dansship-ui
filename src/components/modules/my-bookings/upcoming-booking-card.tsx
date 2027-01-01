@@ -3,7 +3,7 @@ import { Button } from 'polpo/components';
 import { useTranslation } from 'react-i18next';
 
 import { Badge, ProfilePicture } from '@components/ui';
-import { canCancelBooking, cn, getBookingCountdown, resolvePlanDisplayName } from '@helpers';
+import { canCancelBooking, cn, getBookingCountdown, resolvePlanDisplayName, sizedImage } from '@helpers';
 import { useDateLocale } from '@hooks';
 
 import type { MyBooking } from '@core/api';
@@ -67,7 +67,7 @@ export function UpcomingBookingCard({ booking, isCancelDisabled, onCancel }: Upc
           <div className={cn('flex min-w-0 items-center gap-2', isLent && 'flex-wrap')}>
             <ProfilePicture
               className='size-8'
-              image={cls.instructor?.photo_url || undefined}
+              image={sizedImage(cls.instructor?.photo_url, cls.instructor?.photo_sizes, 'small')}
               alt={instructorName ?? t('bookings:instructorTBA')}
               useAuthFallback={false}
             />

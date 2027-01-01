@@ -21,7 +21,8 @@ import {
   TableRow,
 } from '@components/ui';
 import { CreateProductPayload, DansshipAPI, PaymentProofContentType, Product, UpdateProductPayload } from '@core/api';
-import { formatMerchPrice } from '@helpers';
+import { reduceImage } from '@core/api/common/reduce-image';
+import { formatMerchPrice, sizedImage } from '@helpers';
 import { useProducts, usePromise } from '@hooks';
 
 type StatusFilter = 'all' | 'active' | 'inactive';
@@ -108,8 +109,9 @@ export function ProductList() {
     if (imageFile) {
       setIsUploadingImage(true);
       try {
+        const photo = await reduceImage(imageFile);
         const { data: imageUploadURL, ok } = await DansshipAPI.merchAdmin.getProductImageUploadUrl(targetProductId, {
-          content_type: imageFile.type as PaymentProofContentType,
+          content_type: photo.type as PaymentProofContentType,
         });
 
         if (!ok) {
@@ -121,9 +123,9 @@ export function ProductList() {
         const uploadResponse = await fetch(upload_url, {
           method: 'PUT',
           headers: {
-            'Content-Type': imageFile.type,
+            'Content-Type': photo.type,
           },
-          body: imageFile,
+          body: photo,
         });
 
         if (!uploadResponse.ok) {
@@ -242,7 +244,7 @@ export function ProductList() {
                   <TableCell>
                     {product.image_url ? (
                       <img
-                        src={product.image_url}
+                        src={sizedImage(product.image_url, product.image_sizes, 'small')}
                         alt={product.name}
                         className='h-12 w-12 rounded-md border object-cover'
                       />
