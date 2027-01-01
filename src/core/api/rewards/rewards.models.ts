@@ -1,4 +1,4 @@
-/** Points and medals (ADR-086). Every number comes from the API; the screens only show them. */
+/** Points and medals (ADR-086, ADR-099). Every number comes from the API; the screens only show them. */
 
 export type RewardProfile = 'student' | 'instructor' | 'substitute';
 
@@ -41,22 +41,69 @@ export type RewardMedalMetric =
   | 'founder_year'
   | 'classes_attended'
   | 'months_in_dansship'
-  | 'weeks_with_class_in_year'
+  | 'weeks_with_class'
+  | 'years_in_dansship'
+  | 'first_class'
+  | 'event_participation'
   | 'team_founder_year'
   | 'classes_taught'
   | 'months_in_team'
   | 'people_referred';
 
-export interface RewardMedal {
+export type AchievementPeriod = 'month' | 'year' | 'unlimited' | 'since_date' | 'once';
+
+export type MedalShape = 'circle' | 'star' | 'hexagon';
+
+/** First to be won first. A type without podium only has gold. */
+export type MedalLevel = 'bronze' | 'silver' | 'gold';
+
+interface MedalImage {
+  /** Null: the standard medal of its shape and level. */
+  image_url: string | null;
+  /** Null for a picture that only has its original size. */
+  image_sizes: { small: string; medium: string; large: string } | null;
+}
+
+/** One achievement, in progress or won. The API sends them in the order to show. */
+export interface RewardMedal extends MedalImage {
   code: string;
   name: string;
-  metric: RewardMedalMetric;
+  /** A person's medal names the weeks counted by year apart. */
+  metric: RewardMedalMetric | 'weeks_with_class_in_year';
+  period: AchievementPeriod;
   /** Year of a yearly medal. */
   edition: number | null;
+  /** The one being worked towards, or the highest one won. */
+  level: MedalLevel;
+  has_podium: boolean;
+  shape: MedalShape;
   current: number;
   target: number;
   is_awarded: boolean;
   awarded_on: string | null;
+  /** Empty while in progress. */
+  levels_won: Array<{ level: MedalLevel; times: number }>;
+}
+
+/** A medal won and not celebrated yet. */
+export interface NewRewardMedal extends MedalImage {
+  award_id: string;
+  /** Null when it is of the person who asks; else the minor's first name. */
+  person_name: string | null;
+  name: string;
+  metric: RewardMedalMetric;
+  period: AchievementPeriod;
+  level: MedalLevel;
+  has_podium: boolean;
+  shape: MedalShape;
+  message: string | null;
+  /** 0: the medal gave no points. */
+  points: number;
+  awarded_on: string;
+  /** Null when there is no higher level, or its month or year ended. */
+  next_level: { level: MedalLevel; current: number; target: number } | null;
+  can_share: boolean;
+  referral_code: string | null;
 }
 
 export type RewardEarnReason =
@@ -196,10 +243,12 @@ export interface CreateRedemptionPayload {
 export interface RewardMovement {
   id: string;
   entry_type: 'earn' | 'reversal' | 'redeem' | 'refund' | 'expire';
-  reason: RewardEarnReason | 'challenge' | 'first_steps' | 'adjustment' | 'redemption' | 'expiry';
+  reason: RewardEarnReason | 'challenge' | 'first_steps' | 'medal' | 'adjustment' | 'redemption' | 'expiry';
   points: number;
   detail: string | null;
   redemption_kind: RedemptionKind | null;
+  /** Only for a medal with podium. */
+  medal_level: MedalLevel | null;
   season_year: number;
   person_name: string | null;
   occurred_at: string;
@@ -245,6 +294,7 @@ export interface RewardSettingsValues {
   class_points_cost: number;
   class_validity_days: number;
   streak_protection_weeks: number;
+  free_class_grace_days: number;
 }
 
 export interface RewardSettings extends RewardSettingsValues {
@@ -290,6 +340,76 @@ export interface AdminRewardChallenge extends RewardChallengePayload {
   /** Null when it was never turned on. */
   participants: number | null;
   completed: number | null;
+}
+
+export interface MedalTypePayload {
+  name: string;
+  shape: MedalShape;
+  /** Bronze, silver and gold, or only gold. */
+  has_podium: boolean;
+}
+
+export interface MedalType extends MedalTypePayload {
+  id: string;
+  /** First to be won first. */
+  levels: Array<MedalImage & { level: MedalLevel }>;
+}
+
+export interface AdminMedalType extends MedalType {
+  /** How many use it. Above 0, `has_podium` can't change. */
+  achievements: number;
+}
+
+export type MedalAudience = 'student' | 'instructor';
+
+export interface AchievementLevelPayload {
+  level: MedalLevel;
+  /** 1 for something that happens once. */
+  goal: number;
+  points: number;
+  message: string;
+}
+
+export interface AchievementPayload {
+  name: string;
+  audience: MedalAudience;
+  metric: RewardMedalMetric;
+  period: AchievementPeriod;
+  medal_type_id: string;
+  /** Only for `since_date`. */
+  counts_from: string | null;
+  /** Only for the founder metrics. */
+  limit_date: string | null;
+  /** Only for `event_participation`. */
+  participant_type_id: string | null;
+  levels: Array<AchievementLevelPayload>;
+}
+
+export interface AdminAchievement extends Omit<AchievementPayload, 'medal_type_id' | 'levels'> {
+  id: string;
+  medal_type: MedalType;
+  participant_type_name: string | null;
+  event_id: string | null;
+  event_name: string | null;
+  /** Without a message only in the medals that existed before the messages. */
+  levels: Array<Omit<AchievementLevelPayload, 'message'> & { message: string | null }>;
+  is_active: boolean;
+  /** Turned on once: what it counts can't change. */
+  is_locked: boolean;
+  /** Null when it was never turned on. */
+  winners: number | null;
+}
+
+export interface AchievementEventOption {
+  id: string;
+  name: string;
+  participant_types: Array<{ id: string; name: string }>;
+}
+
+export interface AchievementOptions {
+  /** The first period is the default. */
+  metrics: Array<{ metric: RewardMedalMetric; audience: MedalAudience; periods: Array<AchievementPeriod> }>;
+  events: Array<AchievementEventOption>;
 }
 
 export interface PointsAdjustmentPayload {

@@ -4,6 +4,7 @@ import { DansshipAPIError } from '@core/api';
 
 import type {
   CreateRedemptionPayload,
+  NewRewardMedal,
   RewardCatalog,
   RewardMovement,
   RewardRedemption,
@@ -20,6 +21,19 @@ export class RewardsAPI {
       path: '/rewards/me',
       method: 'GET',
       params: personUserId ? { person_user_id: personUserId } : undefined,
+    });
+  }
+
+  /** Medals of the person and their minors not celebrated yet, oldest first. */
+  async getNewMedals() {
+    return this.httpClient.callNoError<Array<NewRewardMedal>>({ path: '/rewards/me/new-medals', method: 'GET' });
+  }
+
+  async markMedalsSeen(awardIds: Array<string>) {
+    return this.httpClient.callNoError<void, { award_ids: Array<string> }>({
+      path: '/rewards/me/new-medals/seen',
+      method: 'POST',
+      data: { award_ids: awardIds },
     });
   }
 

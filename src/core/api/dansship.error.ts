@@ -339,6 +339,11 @@ export enum DANSSHIP_ERROR_CODE {
   REWARDS_CHALLENGE_IMPOSSIBLE = 'REWARDS_CHALLENGE_IMPOSSIBLE', // CONFLICT = The dates have fewer weeks than the goal |
   REWARDS_ADJUSTMENT_NOT_ALLOWED = 'REWARDS_ADJUSTMENT_NOT_ALLOWED', // CONFLICT = A managed minor has no points |
   REWARDS_CLASS_PLAN_MISSING = 'REWARDS_CLASS_PLAN_MISSING', // CONFLICT = The system plan is not seeded |
+  REWARDS_MEDAL_TYPE_NOT_FOUND = 'REWARDS_MEDAL_TYPE_NOT_FOUND', // RESOURCE_NOT_FOUND = Unknown medal type, or a level it does not have |
+  REWARDS_MEDAL_TYPE_LOCKED = 'REWARDS_MEDAL_TYPE_LOCKED', // CONFLICT = An achievement uses it: its levels cannot change |
+  REWARDS_ACHIEVEMENT_NOT_FOUND = 'REWARDS_ACHIEVEMENT_NOT_FOUND', // RESOURCE_NOT_FOUND = Unknown achievement |
+  REWARDS_ACHIEVEMENT_LOCKED = 'REWARDS_ACHIEVEMENT_LOCKED', // CONFLICT = Already turned on: what it counts cannot change |
+  REWARDS_ACHIEVEMENT_INVALID = 'REWARDS_ACHIEVEMENT_INVALID', // CONFLICT = Its values do not go together |
   APP_VERSION_STORE_URL_REQUIRED = 'APP_VERSION_STORE_URL_REQUIRED', // CONFLICT = There is no store address yet |
   APP_VERSION_STORE_URL_INVALID = 'APP_VERSION_STORE_URL_INVALID', // CONFLICT = Not an address of the platform's store |
   APP_VERSION_NOT_SEEN = 'APP_VERSION_NOT_SEEN', // CONFLICT = Nobody has opened that version |

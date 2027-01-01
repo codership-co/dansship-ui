@@ -235,6 +235,8 @@
     "first_other": "Te faltan {{count}} clases para tu primera medalla",
     "classes_one": "Te falta {{count}} clase para tu medalla de {{target}}",
     "classes_other": "Te faltan {{count}} clases para tu medalla de {{target}}",
+    "named_one": "Te falta {{count}} clase para {{name}}",
+    "named_other": "Te faltan {{count}} clases para {{name}}",
     "other": "Tu próxima medalla: {{name}}",
     "points_one": "Ver mi punto",
     "points_other": "Ver mis {{count}} puntos",

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { CampaignOverlayHost } from '@components/modules/campaigns/campaign-overlay-host';
 import { GiftClaimPopupHost } from '@components/modules/gifts/gift-claim-popup-host';
+import { MedalCelebrationHost } from '@components/modules/rewards/medal-celebration-host';
 import { useAreCampaignsOnHold } from '@contexts';
 import { useRouterLoading } from '@hooks';
 
@@ -28,19 +29,22 @@ function useBusyUntilCalm(isBusy: boolean): boolean {
 
 /**
  * What may greet a signed-in person on entering the app, one at a time: the unclaimed gift first,
- * then the survey on another visit (ADR-074, addendum 2026-12-20). A survey already open is never cut.
+ * then the medals just won and then the survey, each on another visit (ADR-074, addendum 2026-12-20; ADR-099).
+ * A survey already open is never cut.
  */
 export function EntryPopups() {
   const isScreenBusy = useAreCampaignsOnHold();
   const isLeavingPage = useRouterLoading();
   const [isGiftFirst, setIsGiftFirst] = useState(true);
+  const [isMedalFirst, setIsMedalFirst] = useState(true);
   const [isSurveyOpen, setIsSurveyOpen] = useState(false);
   const isBlocked = useBusyUntilCalm(isScreenBusy || isSurveyOpen || isLeavingPage);
 
   return (
     <>
       <GiftClaimPopupHost isBlocked={isBlocked} onPriorityChange={setIsGiftFirst} />
-      <CampaignOverlayHost isHeld={isGiftFirst && !isSurveyOpen} onOpenChange={setIsSurveyOpen} />
+      <MedalCelebrationHost isBlocked={isBlocked || isGiftFirst} onPriorityChange={setIsMedalFirst} />
+      <CampaignOverlayHost isHeld={(isGiftFirst || isMedalFirst) && !isSurveyOpen} onOpenChange={setIsSurveyOpen} />
     </>
   );
 }
