@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 
 import { Figure } from '@core/api';
 import { PageURLS } from '@core/constants';
+import { sizedImage } from '@helpers';
 
 interface FigureCatalogCardProps {
   figure: Figure;
@@ -29,7 +30,7 @@ export const catalogCardDifficultyBadgeVariants = cva(
 export const FigureCatalogCard = ({ figure }: FigureCatalogCardProps) => {
   const { t } = useTranslation();
 
-  const imageUrl = figure.image_url || figure.image || '';
+  const imageUrl = sizedImage(figure.image_url || figure.image, figure.image_sizes, 'medium') ?? '';
   const description = figure.description?.trim() ? figure.description : t('browse:catalog.cardDescriptionFallback');
 
   return (

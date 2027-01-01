@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router';
 
 import { Badge, ProfilePicture } from '@components/ui';
 import { PageURLS } from '@core/constants';
-import { canRateBooking, cn, isAcademyCancelledBooking, resolvePlanDisplayName } from '@helpers';
+import { canRateBooking, cn, isAcademyCancelledBooking, resolvePlanDisplayName, sizedImage } from '@helpers';
 import { useDateLocale } from '@hooks';
 
 import type { BookingStatus, MyBooking } from '@core/api';
@@ -113,7 +113,7 @@ export function HistoryBookingCard({ booking, alreadyRated, onRate }: HistoryBoo
           <div className={cn('flex min-w-0 items-center gap-2', isLent && 'flex-wrap')}>
             <ProfilePicture
               className='size-8'
-              image={cls.instructor?.photo_url || undefined}
+              image={sizedImage(cls.instructor?.photo_url, cls.instructor?.photo_sizes, 'small')}
               alt={instructorName ?? t('bookings:instructorTBA')}
               useAuthFallback={false}
             />

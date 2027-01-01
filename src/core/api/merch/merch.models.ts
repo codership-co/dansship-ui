@@ -1,5 +1,7 @@
 import { PaymentMethod, PaymentProofContentType, PaymentStatus } from '../payments/payments.models';
 
+import type { ImageSizes } from '../common/common.models';
+
 export interface ListEnvelope<T> {
   items: Array<T>;
   total?: number;
@@ -17,6 +19,7 @@ export interface Product {
   category: string | null;
   image_key?: string | null;
   image_url?: string | null;
+  image_sizes?: ImageSizes | null;
   is_active: boolean;
   created_at: string;
   updated_at: string;

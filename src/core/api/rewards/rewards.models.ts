@@ -1,3 +1,5 @@
+import type { ImageSizes } from '../common/common.models';
+
 /** Points and medals (ADR-086). Every number comes from the API; the screens only show them. */
 
 export type RewardProfile = 'student' | 'instructor' | 'substitute';
@@ -160,6 +162,7 @@ export interface RedeemableProduct extends RedeemableCost {
   name: string;
   description: string | null;
   image_url: string | null;
+  image_sizes?: ImageSizes | null;
   is_available: boolean;
 }
 

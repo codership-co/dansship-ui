@@ -6,7 +6,7 @@ import { LuSearch } from 'react-icons/lu';
 import { SpinnerLoader } from '@components/loaders';
 import { Input } from '@components/ui';
 import { DansshipAPI, Product } from '@core/api';
-import { formatMerchPrice } from '@helpers';
+import { formatMerchPrice, sizedImage } from '@helpers';
 import { usePromise } from '@hooks';
 
 interface POSProductSelectorProps {
@@ -103,7 +103,12 @@ export function POSProductSelector({ onAddToCart }: POSProductSelectorProps) {
             <article key={product.id} className='rounded-lg border bg-white p-4 shadow-sm'>
               {product.image_url ? (
                 <div className='mb-3 overflow-hidden rounded-md border bg-gray-50'>
-                  <img src={product.image_url} alt={product.name} className='h-36 w-full object-cover' loading='lazy' />
+                  <img
+                    src={sizedImage(product.image_url, product.image_sizes, 'medium')}
+                    alt={product.name}
+                    className='h-36 w-full object-cover'
+                    loading='lazy'
+                  />
                 </div>
               ) : (
                 <div className='mb-3 flex h-36 items-center justify-center rounded-md border border-dashed bg-gray-50 text-xs text-gray-400'>

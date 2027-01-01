@@ -8,7 +8,7 @@ import { GoalDialog } from './goal-dialog';
 import { useAuth } from '@contexts';
 import { type GoalPayload, PaymentProofContentTypesList, type PersonGoal } from '@core/api';
 import { GOALS_OPTIONS } from '@core/constants';
-import { cn, goalSentence, OWN_GOAL } from '@helpers';
+import { cn, goalSentence, OWN_GOAL, sizedImage } from '@helpers';
 
 /** A sentence longer than this takes the smaller title. */
 const LONG_SENTENCE = 34;
@@ -122,7 +122,11 @@ function ProfilePhotoButton({ name }: { name: string }) {
   const { t } = useTranslation();
   const { user, uploadProfilePhoto } = useAuth();
   const [isUploading, setIsUploading] = useState(false);
-  const photo = user?.avatar || user?.instructorProfile?.photoUrl;
+  const photo = sizedImage(
+    user?.avatar || user?.instructorProfile?.photoUrl,
+    user?.avatarSizes ?? user?.instructorProfile?.photoSizes,
+    'small',
+  );
 
   const upload = async (event: ChangeEvent<HTMLInputElement>) => {
     const input = event.currentTarget;

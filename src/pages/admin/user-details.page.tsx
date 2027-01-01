@@ -29,6 +29,7 @@ import { FEATURE_FLAG, SecurityGuard, useAuth, useOrPermissions } from '@context
 import { DansshipAPI } from '@core/api';
 import { PageURLS } from '@core/constants';
 import { AdminPermissions, PERMISSION, ROLE } from '@core/permissions';
+import { sizedImage } from '@helpers';
 import { usePromise } from '@hooks';
 
 const PROFILE_TAB = 'profile';
@@ -135,7 +136,7 @@ function UserDetailsPage() {
           userId={userId}
           email={user?.email}
           fullName={user?.full_name}
-          photoUrl={user?.photo_url}
+          photoUrl={sizedImage(user?.photo_url, user?.photo_sizes, 'small')}
           isLoading={isLoading && !user}
         />
 

@@ -1,5 +1,7 @@
 import { HttpClient } from 'polpo-http-client';
 
+import { reduceImage } from '../common/reduce-image';
+
 import { transformAdminFigure } from './figures.helpers';
 
 import { DansshipAPIError } from '@core/api';
@@ -103,8 +105,9 @@ export class FiguresAdminAPI {
   }
 
   async uploadAdminFigureImage(id: TFigureId, file: File) {
+    const photo = await reduceImage(file);
     const response = await this.getAdminFigureImageUploadUrl(id, {
-      content_type: file.type,
+      content_type: photo.type,
     });
 
     if (!response.data) {
@@ -115,9 +118,9 @@ export class FiguresAdminAPI {
     const uploadResponse = await fetch(upload_url, {
       method: 'PUT',
       headers: {
-        'Content-Type': file.type,
+        'Content-Type': photo.type,
       },
-      body: file,
+      body: photo,
     });
 
     if (!uploadResponse.ok) {
