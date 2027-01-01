@@ -72,7 +72,7 @@ export function BookingClassCard({
       <section
         className={cn('absolute -z-10 top-0 left-0 size-full rounded-2xl', mutedPartClassName)}
         style={{
-          background: `url('${sizedImage(bookingClass.room?.image_url, bookingClass.room?.image_sizes, 'medium') || DEFAULT_ROOM_IMAGE}') center center / cover`,
+          background: `url('${sizedImage(bookingClass.room?.image_url, bookingClass.room?.image_sizes, 'large') || DEFAULT_ROOM_IMAGE}') center center / cover`,
         }}
       />
 

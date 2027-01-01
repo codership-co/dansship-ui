@@ -41,7 +41,7 @@ export function InstructorClassCard({ scheduledClass, highlighted = false, onCli
       <section
         className='absolute -z-10 top-0 left-0 size-full rounded-2xl'
         style={{
-          background: `url('${sizedImage(scheduledClass.room?.image_url, scheduledClass.room?.image_sizes, 'medium') || DEFAULT_ROOM_IMAGE}') center center / cover`,
+          background: `url('${sizedImage(scheduledClass.room?.image_url, scheduledClass.room?.image_sizes, 'large') || DEFAULT_ROOM_IMAGE}') center center / cover`,
         }}
       />
 

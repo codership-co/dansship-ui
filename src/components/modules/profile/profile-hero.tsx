@@ -156,7 +156,7 @@ function ProfilePhotoButton({ name }: { name: string }) {
       data-sentry-block
     >
       {photo ? (
-        <img src={photo} alt='' className='size-full rounded-full object-cover' />
+        <img src={photo} alt='' className='absolute inset-0 size-full rounded-full object-cover' />
       ) : (
         <span aria-hidden className='font-title text-[26px] leading-none font-bold'>
           {initials(name)}
