@@ -7,7 +7,7 @@ import { ProfileDialog } from './profile-dialog';
 import { SpinnerLoader } from '@components/loaders';
 import { Checkbox, Input, Label } from '@components/ui';
 import { type AccountDeletionPreview, type AccountDeletionResult, DansshipAPI, type DeletionMatter } from '@core/api';
-import { PageURLS } from '@core/constants';
+import { AUTH_SESSION_KEY, PageURLS } from '@core/constants';
 import { apiErrorMessage, formatCalendarDay, formatPrice, toColombiaDateKey } from '@helpers';
 import { usePromise } from '@hooks';
 
@@ -67,6 +67,9 @@ export function DeleteAccountDialog({ onClose }: DeleteAccountDialogProps) {
     setBusy(null);
 
     if (confirmed.ok) {
+      // The API already closed the session: without its mark, coming back to this page doesn't report it as expired.
+      if (confirmed.data.status !== 'team_review') localStorage.removeItem(AUTH_SESSION_KEY);
+
       setResult(confirmed.data);
     } else {
       setFailure(apiErrorMessage(confirmed.error, t('profile:deletion.failed')));
@@ -83,7 +86,7 @@ export function DeleteAccountDialog({ onClose }: DeleteAccountDialogProps) {
       return;
     }
 
-    // The API already closed the session: forget it here and start clean.
+    // Forget the closed account and start clean.
     window.dispatchEvent(new CustomEvent('auth:logout'));
     window.location.assign(PageURLS.home);
   };

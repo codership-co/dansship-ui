@@ -386,7 +386,7 @@
       },
       "upcoming_event": {
         "name": "Evento por ocurrir",
-        "how": "Espera a que pase el evento, o cancela su inscripción."
+        "how": "Espera a que pase el evento."
       },
       "upcoming_rental": {
         "name": "Renta por ocurrir",

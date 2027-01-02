@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DangerZone } from './danger-zone';
 
 import { type AccountDeletionPreview, DansshipAPI, DansshipAPIError } from '@core/api';
+import { AUTH_SESSION_KEY } from '@core/constants';
 import '@core/i18n';
 
 // Radix measures its checkboxes; jsdom has no ResizeObserver.
@@ -88,6 +89,7 @@ describe('DeleteAccountDialog', () => {
     const confirm = vi.spyOn(api, 'confirm').mockResolvedValue(ok({ status: 'completed', matters: [], due_on: null }));
     const loggedOut = vi.fn();
     window.addEventListener('auth:logout', loggedOut, { once: true });
+    localStorage.setItem(AUTH_SESSION_KEY, '1');
     await openWith({ matters: [] });
     const code = await goToCode();
 
@@ -98,7 +100,9 @@ describe('DeleteAccountDialog', () => {
 
     expect(await screen.findByRole('dialog', { name: 'Eliminamos tu cuenta' })).toBeInTheDocument();
     expect(confirm).toHaveBeenCalledWith({ code: '123456', terms_accepted: true });
+    // The result stays open, and nothing tries to renew the session that no longer exists.
     expect(loggedOut).not.toHaveBeenCalled();
+    expect(localStorage.getItem(AUTH_SESSION_KEY)).toBeNull();
     click('Ir al inicio');
     expect(loggedOut).toHaveBeenCalledOnce();
     expect(assign).toHaveBeenCalledWith('/');
@@ -130,6 +134,7 @@ describe('DeleteAccountDialog', () => {
     vi.spyOn(api, 'confirm').mockResolvedValue(
       ok({ status: 'team_review', matters: [{ code: 'team_account', count: 1 }], due_on: '2027-01-25' }),
     );
+    localStorage.setItem(AUTH_SESSION_KEY, '1');
     await openWith({ needs_team_review: true });
     fireEvent.change(await goToCode(), { target: { value: '123456' } });
     click('Enviar solicitud');
@@ -138,6 +143,7 @@ describe('DeleteAccountDialog', () => {
     click('Entendido');
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(assign).not.toHaveBeenCalled();
+    expect(localStorage.getItem(AUTH_SESSION_KEY)).toBe('1');
   });
 
   it('does not ask twice for the same team account', async () => {

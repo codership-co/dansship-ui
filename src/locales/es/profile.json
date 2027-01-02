@@ -358,7 +358,7 @@
       "studio_rental": "Tienes una renta de estudio por resolver."
     },
     "dataTitle": "Tus datos",
-    "data": "Borramos tus datos personales y de salud. Solo guardamos tus facturas y pagos, porque la ley lo pide, y una referencia para saber si ya tuviste una cuenta.",
+    "data": "Borramos tus datos personales y de salud. Guardamos tus facturas y pagos, porque la ley lo pide, registros que no te identifican y una referencia para saber si ya tuviste una cuenta.",
     "terms": "Acepto los <LinkTerms>términos de eliminación de cuenta</LinkTerms>.",
     "continue": "Continuar",
     "keep": "Conservar mi cuenta",
