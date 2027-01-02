@@ -682,6 +682,7 @@
       "dashboard": "Operaciones",
       "instructorPerformance": "Instructores",
       "classCancellations": "Cancelaciones de Clases",
+      "accountDeletions": "Cuentas eliminadas",
       "notifications": "Configuración de Notificaciones"
     }
   },

@@ -22,6 +22,10 @@
     "subscriptionFreezeTerms": {
       "tab": "Congelamiento de planes",
       "description": "Condiciones para congelar tu plan unos días y volver sin perder tus clases."
+    },
+    "accountDeletionTerms": {
+      "tab": "Eliminación de cuenta",
+      "description": "Condiciones para eliminar tu cuenta: qué pierdes, qué datos borramos y qué conservamos."
     }
   }
 }

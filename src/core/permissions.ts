@@ -157,6 +157,10 @@ export enum PERMISSION {
   /** Versions of the mobile app and mandatory updates (ADR-097). Admin only. */
   MOBILE_APP_MANAGE = 'manage:mobile_app',
 
+  // ACCOUNT DELETION
+  /** Accounts deleted by their owners and what is left to finish (ADR-096). Admin only. */
+  ACCOUNT_DELETION_RESOLVE = 'resolve:account_deletion',
+
   // CAMPAIGN
   CAMPAIGN_MANAGE = 'manage:campaign',
 
@@ -236,6 +240,7 @@ export const AdminPermissions = {
   halloweenWheel: [PERMISSION.HALLOWEEN_WHEEL_MANAGE],
   rewards: [PERMISSION.REWARDS_MANAGE],
   mobileApp: [PERMISSION.MOBILE_APP_MANAGE],
+  accountDeletions: [PERMISSION.ACCOUNT_DELETION_RESOLVE],
   merch: [PERMISSION.PRODUCT_MANAGE],
   merchPos: [PERMISSION.ORDER_CREATE],
   figures: [PERMISSION.FIGURE_MANAGE],

@@ -4,6 +4,7 @@ export * from './operational-dashboard';
 export * from './financial-reports';
 export * from './student-reports';
 export * from './birthday-report';
+export * from './account-deletions';
 export * from './studio-rental-reports';
 export * from './event-reports';
 export * from './notification-settings';

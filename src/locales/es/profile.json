@@ -312,5 +312,88 @@
         "description": "Cuando cambia el código para entrar."
       }
     }
+  },
+  "deletion": {
+    "zone": "Zona de peligro",
+    "zoneHint": "Si la eliminas, no podrás recuperarla.",
+    "open": "Eliminar cuenta",
+    "title": "Eliminar tu cuenta",
+    "lead": "No podrás recuperarla. Si vuelves, empiezas de cero y sin clase de prueba ni descuentos de bienvenida.",
+    "leadTeam": "Nuestro equipo revisa tu solicitud antes de eliminarla. Después no podrás recuperarla.",
+    "losesTitle": "Esto es lo que pierdes",
+    "noRefund": "No devolvemos el dinero de los planes ni el saldo de la billetera.",
+    "loses": {
+      "none": "Ninguna",
+      "plan": "Plan y clases",
+      "noPlan": "Sin plan activo",
+      "unlimited": "Clases ilimitadas",
+      "classes_one": "{{count}} clase disponible",
+      "classes_other": "{{count}} clases disponibles",
+      "wallet": "Saldo en tu billetera",
+      "rewards": "Puntos y medallas",
+      "points_one": "{{count}} punto",
+      "points_other": "{{count}} puntos",
+      "medals_one": "{{count}} medalla",
+      "medals_other": "{{count}} medallas",
+      "bookings": "Reservas de clases",
+      "booking": "Se cancela la del {{day}}",
+      "manyBookings": "Se cancelan {{total}}",
+      "gifts": "Regalos sin abrir",
+      "giftCount_one": "{{count}} regalo",
+      "giftCount_other": "{{count}} regalos",
+      "minors": "Personas a tu cargo",
+      "minorNames": "También se borra el perfil de {{names}}"
+    },
+    "pendingTitle": "Algo queda pendiente",
+    "stillPending": "Queda pendiente",
+    "due": "A más tardar el {{due}}.",
+    "matters": {
+      "team_account": "Revisaremos contigo las clases que dictas y tus documentos de pago.",
+      "payment_in_review": "Tienes un pago en revisión.",
+      "uninvoiced_payment": "Tenemos una factura tuya por generar.",
+      "event_refund": "Tenemos dinero de un evento por devolverte.",
+      "upcoming_event": "Tienes una inscripción a un evento que aún no ocurre. Guardaremos tu contacto por si hay un cambio.",
+      "upcoming_rental": "Tienes una renta de estudio que aún no ocurre. Guardaremos tu contacto por si hay un cambio.",
+      "event_installments": "Tienes cuotas de un evento por resolver.",
+      "studio_rental": "Tienes una renta de estudio por resolver."
+    },
+    "dataTitle": "Tus datos",
+    "data": "Borramos tus datos personales y de salud. Solo guardamos tus facturas y pagos, porque la ley lo pide, y una referencia para saber si ya tuviste una cuenta.",
+    "terms": "Acepto los <LinkTerms>términos de eliminación de cuenta</LinkTerms>.",
+    "continue": "Continuar",
+    "keep": "Conservar mi cuenta",
+    "confirmTitle": "Confirma que eres tú",
+    "codeSent": "Te enviamos un código de 6 números a <b>{{email}}</b>. Escríbelo para confirmar.",
+    "code": "Código",
+    "codeExpires_one": "Vence en {{count}} minuto.",
+    "codeExpires_other": "Vence en {{count}} minutos.",
+    "codeResent": "Listo, te enviamos otro código.",
+    "resend": "Enviar otro código",
+    "sendRequest": "Enviar solicitud",
+    "confirm": "Eliminar mi cuenta",
+    "back": "Volver",
+    "result": {
+      "done": {
+        "title": "Eliminamos tu cuenta",
+        "text": "Borramos tus datos. Gracias por bailar con nosotros.",
+        "mail": "Te enviamos un correo de confirmación."
+      },
+      "pending": {
+        "title": "Tu cuenta ya no está activa",
+        "text": "Terminaremos lo pendiente a más tardar el {{due}}. Después borramos el resto de tus datos.",
+        "mail": "Te enviamos este resumen por correo y te avisaremos cuando terminemos."
+      },
+      "team": {
+        "title": "Recibimos tu solicitud",
+        "text": "Puedes seguir usando tu cuenta mientras la revisamos. Te respondemos a más tardar el {{due}}.",
+        "mail": "Te enviamos este resumen por correo y te avisaremos cuando terminemos."
+      }
+    },
+    "alreadyAsked": "Ya pediste eliminar tu cuenta. Puedes seguir usándola mientras la revisamos. Te respondemos a más tardar el {{due}}.",
+    "gotIt": "Entendido",
+    "goHome": "Ir al inicio",
+    "loadFailed": "No pudimos cargar esta información. Intenta de nuevo.",
+    "codeFailed": "No pudimos enviarte el código. Intenta de nuevo.",
+    "failed": "No pudimos eliminar tu cuenta. Intenta de nuevo."
   }
 }

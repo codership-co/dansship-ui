@@ -1,6 +1,7 @@
 export * from './family-section';
 export * from './profile-access-list';
 export * from './profile-account';
+export * from './danger-zone';
 export * from './profile-hero';
 export * from './next-medal-card';
 export * from './notifications-dialog';

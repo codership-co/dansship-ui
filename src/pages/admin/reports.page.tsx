@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router';
 
 import { SectionHeading } from '@components/containers';
 import {
+  AccountDeletions,
   BirthdayReport,
   ClassFeedbackTable,
   FinancialReports,
@@ -29,6 +30,7 @@ function AdminReportsPage() {
   const canRentals = useOrPermissions(AdminPermissions.studioRentalReports);
   const canEventReports = useOrPermissions(AdminPermissions.eventReports);
   const canClassFeedback = useOrPermissions(AdminPermissions.classFeedback);
+  const canAccountDeletions = useOrPermissions(AdminPermissions.accountDeletions);
   const canNotifications = useOrPermissions(AdminPermissions.notifications);
 
   const tabs = useMemo(
@@ -47,6 +49,7 @@ function AdminReportsPage() {
           : null,
         canRentals ? { value: 'rentals', label: t('admin:reports.tabs.rentals') } : null,
         canEventReports ? { value: 'eventos', label: t('admin:reports.tabs.eventos') } : null,
+        canAccountDeletions ? { value: 'account-deletions', label: t('admin:reports.tabs.accountDeletions') } : null,
         canNotifications
           ? {
               value: 'notifications',
@@ -55,6 +58,7 @@ function AdminReportsPage() {
           : null,
       ].filter((tab): tab is { value: string; label: string } => tab !== null),
     [
+      canAccountDeletions,
       canClassFeedback,
       canFinance,
       canInstructors,
@@ -126,6 +130,11 @@ function AdminReportsPage() {
             <EventReports />
           </TabsContent>
         )}
+        {canAccountDeletions && (
+          <TabsContent value='account-deletions' className='outline-none'>
+            <AccountDeletions />
+          </TabsContent>
+        )}
         {canNotifications && (
           <TabsContent value='notifications' className='grid gap-6 outline-none'>
             <InstructorConfirmationSettingsCard />
@@ -147,6 +156,7 @@ export const SecureAdminReportsPage = SecurityGuard(AdminReportsPage, {
     PERMISSION.CLASS_FEEDBACK_READ,
     PERMISSION.STUDIO_RENTAL_REPORT_READ,
     PERMISSION.EVENT_REPORT_READ,
+    PERMISSION.ACCOUNT_DELETION_RESOLVE,
     PERMISSION.NOTIFICATION_MANAGE,
   ],
   requiresAuth: true,

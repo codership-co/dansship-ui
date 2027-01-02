@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import {
+  DangerZone,
   monthAndYear,
   NextMedalCard,
   ProfileAccessList,
@@ -43,7 +44,10 @@ function ProfilePage() {
         <ProfileReminder />
         <div className='grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2 lg:gap-10'>
           <ProfileAccessList />
-          <ProfileAccount profile={profile} isLoading={isLoading} onChanged={reFetch} />
+          <div className='grid grid-cols-[minmax(0,1fr)] content-start gap-8'>
+            <ProfileAccount profile={profile} isLoading={isLoading} onChanged={reFetch} />
+            <DangerZone />
+          </div>
         </div>
       </div>
     </main>

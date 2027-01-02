@@ -182,7 +182,19 @@
     "SCHEDULE_WEEK_CHANGED": "El borrador se volvió a generar mientras lo revisabas. Ya te mostramos el nuevo: revísalo antes de publicarlo.",
     "SCHEDULE_PENDING_CLASS_NOT_FOUND": "Alguien más ya resolvió esta clase.",
     "SCHEDULE_SPECIAL_DATE_PAST": "Esa fecha ya pasó.",
-    "SCHEDULE_HOLIDAY_RULE_INVALID": "La nueva hora debe ser antes de la hora de corte."
+    "SCHEDULE_HOLIDAY_RULE_INVALID": "La nueva hora debe ser antes de la hora de corte.",
+    "ACCOUNT_DELETION_TERMS_REQUIRED": "Acepta los términos de eliminación de cuenta.",
+    "ACCOUNT_DELETION_ALREADY_REQUESTED": "Ya pediste eliminar tu cuenta. La estamos revisando.",
+    "ACCOUNT_DELETION_FILES_FAILED": "No pudimos borrar un archivo y no cambiamos nada. Intenta de nuevo en unos minutos.",
+    "ACCOUNT_DELETION_NOT_CONFIGURED": "No podemos eliminar cuentas en este momento. Intenta más tarde.",
+    "ACCOUNT_DELETION_NOT_FOUND": "No encontramos esta solicitud. Actualiza la página.",
+    "ACCOUNT_DELETION_ALREADY_RESOLVED": "Este caso ya se resolvió. Actualiza la página.",
+    "ACCOUNT_DELETION_STILL_PENDING": "Todavía hay algo pendiente. Actualiza la página para ver qué falta.",
+    "ACCOUNT_DELETION_MATTERS_NOT_CONFIRMED": "Confirma cada asunto pendiente. Actualiza la página si no lo ves.",
+    "ACCOUNT_DELETION_NOTE_REQUIRED": "Escribe una nota.",
+    "ACCOUNT_DELETED": "Esta cuenta fue eliminada y no se puede cambiar.",
+    "AUTH_OTP_INVALID": "El código no es correcto o ya venció. Revísalo o pide otro.",
+    "AUTH_OTP_ATTEMPTS_EXCEEDED": "Demasiados intentos con el código. Espera un momento y pide otro."
   },
   "combo": {
     "addFigureFailed": "Error al agregar la figura al combo",

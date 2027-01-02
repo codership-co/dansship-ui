@@ -324,5 +324,82 @@
     "loadFailed": "No pudimos cargar los cumpleaños. Intenta de nuevo.",
     "weeklyEmailTitle": "Correo semanal de cumpleaños",
     "weeklyEmailDescription": "Una vez por semana el equipo recibe por correo los cumpleaños de los próximos 7 días: instructores, Comunidad Dansship y menores. Si nadie cumple años, no se envía. Se apaga en Configuración de Notificaciones."
+  },
+  "accountDeletions": {
+    "tiles": {
+      "deleted": "Eliminadas",
+      "deletedHint": "En el período",
+      "open": "Por resolver",
+      "openHint": "Al día de hoy",
+      "overdue": "Vencidas",
+      "overdueHint": "Más de {{count}} días hábiles"
+    },
+    "title": "Cuentas con algo pendiente",
+    "subtitle": "Las demás se eliminan solas.",
+    "filter": "Filtrar casos",
+    "open": "Por resolver",
+    "resolved": "Resueltos",
+    "empty": "No hay cuentas por resolver.",
+    "emptyResolved": "No hay casos resueltos en este período.",
+    "loadFailed": "No pudimos cargar las cuentas eliminadas. Intenta de nuevo.",
+    "retry": "Reintentar",
+    "noContact": "Sin datos de contacto",
+    "nothingLeft": "Nada pendiente",
+    "asked": "Solicitó el {{day}}",
+    "due": "Vence el {{day}}",
+    "expired": "Venció el {{day}}",
+    "solvedOn": "Resuelto el {{day}}",
+    "solvedBy": "Lo resolvió {{name}}",
+    "until": "{{name}} · hasta el {{day}}",
+    "solve": "Resolver",
+    "see": "Ver",
+    "solveCase": "Resolver el caso de {{name}}",
+    "seeCase": "Ver el caso de {{name}}",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "page": "Página {{page}} de {{pages}}",
+    "readyToClose": "Ya no queda nada pendiente. Escribe una nota y cierra el caso.",
+    "cleared": "Ya se resolvió: {{names}}.",
+    "note": "Nota",
+    "notePlaceholder": "Qué hiciste y cuándo. No escribas datos personales.",
+    "warning": "Al guardar se borran sus datos y le avisamos por correo. No se puede deshacer.",
+    "cancel": "Cancelar",
+    "resolve": "Marcar como resuelto",
+    "resolvedToast": "Listo, el caso quedó resuelto.",
+    "resolveFailed": "No pudimos cerrar el caso. Intenta de nuevo.",
+    "matters": {
+      "team_account": {
+        "name": "Cuenta del equipo",
+        "how": "Reasigna sus clases, cierra sus documentos de pago y quítale los roles del equipo."
+      },
+      "payment_in_review": {
+        "name": "Pago en revisión",
+        "how": "Aprueba o rechaza el comprobante en Finanzas."
+      },
+      "uninvoiced_payment": {
+        "name": "Pago sin facturar",
+        "how": "Genera la factura o exclúyelo en Finanzas."
+      },
+      "event_refund": {
+        "name": "Dinero de un evento por devolver",
+        "how": "Devuélvelo por fuera y márcalo como devuelto en el evento."
+      },
+      "upcoming_event": {
+        "name": "Evento por ocurrir",
+        "how": "Espera a que pase el evento, o cancela su inscripción."
+      },
+      "upcoming_rental": {
+        "name": "Renta por ocurrir",
+        "how": "Espera a que pase la renta, o cancélala."
+      },
+      "event_installments": {
+        "name": "Cuota de evento",
+        "how": "Resuelve con la persona las cuotas que faltan y márcalo aquí."
+      },
+      "studio_rental": {
+        "name": "Renta de estudio",
+        "how": "Resuelve con la persona lo que falta de la renta y márcalo aquí."
+      }
+    }
   }
 }
