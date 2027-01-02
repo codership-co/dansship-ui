@@ -1,4 +1,9 @@
+import { MEDAL_BOX, medalLayers } from './medal-art';
+
 import { LOGOTYPE_PATHS, LOGOTYPE_SIZE } from '@components/svg';
+import { sizedImage } from '@helpers';
+
+import type { MedalLook } from './medal-image';
 
 export interface ShareCardTexts {
   who: string;
@@ -6,6 +11,7 @@ export interface ShareCardTexts {
   detail: string;
   invite: string;
   referralCode: string | null;
+  medal?: MedalLook;
 }
 
 /** Size of an Instagram or WhatsApp story. */
@@ -13,6 +19,7 @@ const WIDTH = 1080;
 const HEIGHT = 1920;
 const MAX_TEXT_WIDTH = 880;
 const LOGO_WIDTH = 520;
+const MEDAL_SIZE = 320;
 
 type Font = 'title' | 'main';
 
@@ -56,10 +63,18 @@ export async function shareCardImage(texts: ShareCardTexts): Promise<Blob> {
 
   const title = fitTitle(context, texts.title, size => font('title', 700, size));
   const titleHeight = title.lines.length * title.size * 1.1;
-  const center = 940;
+  // With a medal above, the texts go lower.
+  const center = texts.medal ? 1060 : 940;
 
   context.font = font('main', 400, 60);
-  drawLines(context, wrap(context, texts.who), center - titleHeight / 2 - 90, 72, 'up');
+  const who = wrap(context, texts.who);
+  const whoBottom = center - titleHeight / 2 - 90;
+  drawLines(context, who, whoBottom, 72, 'up');
+
+  if (texts.medal) {
+    await drawMedal(context, texts.medal, (WIDTH - MEDAL_SIZE) / 2, whoBottom - who.length * 72 - MEDAL_SIZE);
+  }
+
   context.font = font('title', 700, title.size);
   drawLines(context, title.lines, center - titleHeight / 2 + title.size * 0.55, title.size * 1.1);
   context.font = font('main', 400, 56);
@@ -80,6 +95,56 @@ export async function shareCardImage(texts: ShareCardTexts): Promise<Blob> {
 
   return blob;
 }
+
+/** The picture of its level or, without one or when it can't be read, the standard medal. */
+async function drawMedal(context: CanvasRenderingContext2D, medal: MedalLook, x: number, y: number) {
+  const pictureUrl = sizedImage(medal.image_url, medal.image_sizes, 'medium');
+  const picture = pictureUrl ? await loadPicture(pictureUrl) : null;
+
+  context.save();
+  context.translate(x, y);
+
+  if (picture) {
+    const scale = MEDAL_SIZE / Math.max(picture.naturalWidth, picture.naturalHeight);
+    const width = picture.naturalWidth * scale;
+    const height = picture.naturalHeight * scale;
+    context.drawImage(picture, (MEDAL_SIZE - width) / 2, (MEDAL_SIZE - height) / 2, width, height);
+  } else {
+    context.scale(MEDAL_SIZE / MEDAL_BOX, MEDAL_SIZE / MEDAL_BOX);
+    context.lineJoin = 'round';
+    medalLayers(medal.shape, medal.level).forEach(layer => {
+      const path = new Path2D(layer.path);
+      context.save();
+      context.translate(layer.x, layer.y);
+      context.scale(layer.scale, layer.scale);
+
+      if (layer.fill) {
+        context.fillStyle = layer.fill;
+        context.fill(path);
+      }
+
+      if (layer.stroke && layer.strokeWidth) {
+        context.strokeStyle = layer.stroke;
+        context.lineWidth = layer.strokeWidth;
+        context.stroke(path);
+      }
+
+      context.restore();
+    });
+  }
+
+  context.restore();
+}
+
+/** Asked with CORS: without it the browser would not let the canvas become an image. */
+const loadPicture = (url: string) =>
+  new Promise<HTMLImageElement | null>(resolve => {
+    const picture = new Image();
+    picture.crossOrigin = 'anonymous';
+    picture.onload = () => resolve(picture);
+    picture.onerror = () => resolve(null);
+    picture.src = url;
+  });
 
 function wrap(context: CanvasRenderingContext2D, text: string): Array<string> {
   return text.split(/\s+/).reduce<Array<string>>((lines, word) => {

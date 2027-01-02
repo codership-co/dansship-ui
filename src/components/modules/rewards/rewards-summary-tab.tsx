@@ -1,17 +1,15 @@
 import { Button } from 'polpo/components';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuMedal } from 'react-icons/lu';
 
 import { ChallengeCard } from './challenge-card';
 import { FirstStepsCard } from './first-steps-card';
+import { MedalImage } from './medal-image';
 import { dayAndMonth, longDay, medalName, medalText, monthAndYear, noticeText } from './reward-text';
 import { RewardsCard } from './rewards-card';
 import { RewardsProgress } from './rewards-progress';
 import { ShareAchievementDialog, type Achievement } from './share-achievement-dialog';
 import { ShareButton } from './share-button';
-
-import { cn } from '@helpers';
 
 import type { RewardMedal, RewardRate, RewardRateGroup, RewardSummary } from '@core/api';
 
@@ -97,7 +95,7 @@ export function RewardsSummaryTab({ summary, onSelectPerson, onRedeem }: Rewards
           <h3 className='m-0 text-lg font-semibold'>{t('rewards:medals.title')}</h3>
           <ul className='m-0 grid list-none grid-cols-[minmax(0,1fr)] gap-3 p-0 sm:grid-cols-2'>
             {summary.medals.map(medal => (
-              <MedalItem key={`${medal.code}-${medal.edition ?? ''}`} medal={medal} isSelf={isSelf} onShare={share} />
+              <MedalItem key={`${medal.code}-${medal.is_awarded}`} medal={medal} isSelf={isSelf} onShare={share} />
             ))}
           </ul>
         </section>
@@ -246,29 +244,23 @@ interface MedalItemProps {
 function MedalItem({ medal, isSelf, onShare }: MedalItemProps) {
   const { t } = useTranslation();
   const text = medalText(t, medal, isSelf);
+  const name = medalName(t, medal);
 
   return (
     <li className='flex items-center gap-4 rounded-xl border border-border bg-white p-4'>
-      <span
-        aria-hidden='true'
-        className={cn(
-          'grid size-11 flex-none place-items-center rounded-full',
-          medal.is_awarded ? 'bg-tertiary-100 text-tertiary-800' : 'bg-gray-100 text-gray-500',
-        )}
-      >
-        <LuMedal className='size-5' />
-      </span>
+      <MedalImage medal={medal} isPending={!medal.is_awarded} className='size-13' />
       <div className='grid min-w-0 flex-1 gap-1.5'>
-        <p className='m-0 font-semibold'>{medalName(medal)}</p>
+        <p className='m-0 font-semibold'>{name}</p>
         <p className='m-0 text-sm text-muted-foreground'>{text}</p>
         {!medal.is_awarded ? (
           <RewardsProgress label={text} current={medal.current} target={medal.target} />
         ) : onShare ? (
           <ShareButton
-            name={medalName(medal)}
+            name={name}
             onClick={() =>
               onShare({
-                title: medalName(medal),
+                title: name,
+                medal,
                 detail:
                   medal.metric === 'people_referred'
                     ? t('rewards:share.referredDetail', { count: medal.target })

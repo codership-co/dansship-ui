@@ -1,6 +1,14 @@
 import { formatCalendarDay, toColombiaDateKey } from '@helpers';
 
-import type { ChallengeGoalType, DANSSHIP_ERROR_CODE, RewardMedal, RewardMovement, RewardRedemption } from '@core/api';
+import type {
+  ChallengeGoalType,
+  DANSSHIP_ERROR_CODE,
+  MedalLevel,
+  NewRewardMedal,
+  RewardMedal,
+  RewardMovement,
+  RewardRedemption,
+} from '@core/api';
 import type { i18n as I18n, TFunction } from 'i18next';
 
 /** Copy of an API error, or `fallback` when its code has none. */
@@ -74,12 +82,20 @@ const NAMED_REASONS = new Set<RewardMovement['reason']>([
   'late_cancel',
   'challenge',
   'first_steps',
+  'medal',
 ]);
+
+/** «Bronce», «Plata» or «Oro». */
+export const levelText = (t: TFunction, level: MedalLevel): string => t(`rewards:medals.levels.${level}`);
 
 /** One line of the points history. `scope` picks the wording for the person or for the admin. */
 export function movementText(t: TFunction, movement: RewardMovement, scope: 'person' | 'admin' = 'person'): string {
   const prefix = scope === 'admin' ? 'rewards:admin.movementText' : 'rewards:movement';
-  const { reason, detail, person_name: name, entry_type: type } = movement;
+  const { reason, person_name: name, entry_type: type } = movement;
+  const detail =
+    reason === 'medal' && movement.medal_level
+      ? t('rewards:movement.medalDetail', { name: movement.detail, level: levelText(t, movement.medal_level) })
+      : movement.detail;
 
   if (reason === 'expiry') return t(`${prefix}.expiry`, { year: movement.season_year });
 
@@ -95,26 +111,73 @@ export function movementText(t: TFunction, movement: RewardMovement, scope: 'per
   return type === 'reversal' && reason !== 'adjustment' ? t(`${prefix}.reversal`, { label }) : label;
 }
 
-export const medalName = (medal: RewardMedal): string =>
-  medal.edition ? `${medal.name} ${medal.edition}` : medal.name;
+const monthName = (day: string): string => monthAndYear(day).replace(/ de \d{4}$/, '');
 
-/** When it was reached, or how far it is. `isSelf` is false for a guardian looking at a minor. */
+/** «Constancia de junio» or «Constancia 2027» while it can still be won in that month or year. */
+export function medalName(t: TFunction, medal: RewardMedal, today = toColombiaDateKey(new Date())): string {
+  if (medal.is_awarded) return medal.name;
+
+  if (medal.period === 'month') return t('rewards:medals.inMonth', { name: medal.name, month: monthName(today) });
+
+  return medal.edition ? `${medal.name} ${medal.edition}` : medal.name;
+}
+
+/** When it was won or how many times, or how far it is. `isSelf` is false for a guardian looking at a minor. */
 export function medalText(t: TFunction, medal: RewardMedal, isSelf: boolean): string {
   const suffix = isSelf ? '' : 'For';
+  const { awarded_on: awardedOn, has_podium: hasPodium, level, levels_won: won } = medal;
 
-  if (!medal.awarded_on) {
-    return t(`rewards:medals.progress.${medal.metric}`, {
+  if (!awardedOn) {
+    const progress = t(`rewards:medals.progress.${medal.metric}`, {
       current: medal.current,
       target: medal.target,
       count: medal.target,
     });
+
+    return hasPodium ? t('rewards:medals.towards', { progress, level: levelText(t, level).toLowerCase() }) : progress;
   }
 
   if (medal.metric === 'founder_year' || medal.metric === 'team_founder_year') {
-    return t(`rewards:medals.founder${suffix}`, { year: medal.awarded_on.slice(0, 4) });
+    return t(`rewards:medals.founder${suffix}`, { year: awardedOn.slice(0, 4) });
   }
 
-  return t(`rewards:medals.awarded${suffix}`, { date: monthAndYear(medal.awarded_on) });
+  if (won.some(({ times }) => times > 1)) {
+    return hasPodium
+      ? won
+          .map(({ level: one, times }) => t('rewards:medals.times', { level: levelText(t, one), count: times }))
+          .join(' · ')
+      : t(`rewards:medals.repeated${suffix}`, { count: won[0].times });
+  }
+
+  const text = t(`rewards:medals.awarded${suffix}`, { date: monthAndYear(awardedOn) });
+
+  return hasPodium ? t('rewards:medals.awardedLevel', { level: levelText(t, level), text }) : text;
+}
+
+/** «Bronce · Junio de 2027» of a medal just won; empty when neither says anything. */
+export function newMedalDetail(t: TFunction, medal: NewRewardMedal): string {
+  const { period, awarded_on: day } = medal;
+  const month = monthAndYear(day);
+  const when =
+    period === 'month' ? month.charAt(0).toUpperCase() + month.slice(1) : period === 'year' ? day.slice(0, 4) : '';
+  const level = medal.has_podium ? levelText(t, medal.level) : '';
+
+  return level && when ? t('rewards:celebration.detail', { level, when }) : level || when;
+}
+
+/** «Con 4 clases más este mes llegas a plata.», or null at the highest level. */
+export function nextLevelText(t: TFunction, medal: NewRewardMedal): string | null {
+  const { next_level: next, period, metric, person_name: personName } = medal;
+  const count = next ? next.target - next.current : 0;
+
+  if (!next || count <= 0) return null;
+
+  const amount = t(`rewards:celebration.amount.${metric}`, { count });
+
+  return t(`rewards:celebration.next${personName ? 'For' : ''}`, {
+    amount: period === 'month' || period === 'year' ? t(`rewards:celebration.when.${period}`, { amount }) : amount,
+    level: levelText(t, next.level).toLowerCase(),
+  });
 }
 
 /** Minutes as «1 hora» or «90 minutos». */

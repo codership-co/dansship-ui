@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
+import { type MedalLook } from './medal-image';
 import { shareCardImage } from './share-card-image';
 
 import { SpinnerLoader } from '@components/loaders';
@@ -12,6 +13,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@components/ui
 export interface Achievement {
   title: string;
   detail: string;
+  /** Its medal, drawn above the texts. */
+  medal?: MedalLook;
 }
 
 interface ShareAchievementDialogProps {
@@ -45,7 +48,7 @@ interface ShareCardProps extends ShareAchievementDialogProps {
   achievement: Achievement;
 }
 
-function ShareCard({ achievement: { title, detail }, name, referralCode, onClose }: ShareCardProps) {
+function ShareCard({ achievement: { title, detail, medal }, name, referralCode, onClose }: ShareCardProps) {
   const { t } = useTranslation();
   const [image, setImage] = useState<{ file: File; url: string } | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
@@ -57,7 +60,7 @@ function ShareCard({ achievement: { title, detail }, name, referralCode, onClose
     let isCurrent = true;
     let url: string | undefined;
 
-    shareCardImage({ who, title, detail, invite, referralCode })
+    shareCardImage({ who, title, detail, invite, referralCode, medal })
       .then(blob => {
         if (!isCurrent) return;
 
@@ -76,7 +79,7 @@ function ShareCard({ achievement: { title, detail }, name, referralCode, onClose
 
       if (url) URL.revokeObjectURL(url);
     };
-  }, [who, title, detail, invite, referralCode, fileName]);
+  }, [who, title, detail, invite, referralCode, medal, fileName]);
 
   // Phones share files; most computers can only download them.
   const canShareFile = image !== null && Boolean(navigator.canShare?.({ files: [image.file] }));

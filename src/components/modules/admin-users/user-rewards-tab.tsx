@@ -5,7 +5,9 @@ import { useTranslation } from 'react-i18next';
 import {
   instantDay,
   longDay,
+  MedalImage,
   medalName,
+  medalText,
   movementText,
   redeemedItemName,
   redemptionStatusText,
@@ -96,13 +98,20 @@ export function UserRewardsTab({ userId }: { userId: string }) {
           <ul className='m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3 p-0'>
             {rewards.medals.map(medal => (
               <li
-                key={`${medal.code}-${medal.edition ?? ''}`}
-                className='rounded-xl border border-border bg-white px-4 py-3'
+                key={medal.code}
+                className='flex items-center gap-3 rounded-xl border border-border bg-white px-4 py-3'
               >
-                <p className='m-0 text-sm font-semibold'>{medalName(medal)}</p>
-                <p className='m-0 text-sm text-muted-foreground'>
-                  {medal.awarded_on ? t('rewards:admin.user.awardedOn', { date: longDay(medal.awarded_on) }) : null}
-                </p>
+                <MedalImage medal={medal} className='size-11' />
+                <div className='min-w-0'>
+                  <p className='m-0 text-sm font-semibold'>{medalName(t, medal)}</p>
+                  <p className='m-0 text-sm text-muted-foreground'>
+                    {medal.has_podium || medal.levels_won.some(({ times }) => times > 1)
+                      ? medalText(t, medal, false)
+                      : medal.awarded_on
+                        ? t('rewards:admin.user.awardedOn', { date: longDay(medal.awarded_on) })
+                        : null}
+                  </p>
+                </div>
               </li>
             ))}
           </ul>

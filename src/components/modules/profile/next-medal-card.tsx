@@ -1,9 +1,9 @@
 import { Button } from 'polpo/components';
 import { useTranslation } from 'react-i18next';
-import { LuMedal } from 'react-icons/lu';
 import { useNavigate } from 'react-router';
 
-import { medalName, medalText } from '../rewards/reward-text';
+import { MedalImage } from '../rewards/medal-image';
+import { levelText, medalName, medalText } from '../rewards/reward-text';
 import { RewardsProgress } from '../rewards/rewards-progress';
 
 import { type RewardMedal, type RewardSummary } from '@core/api';
@@ -38,9 +38,18 @@ export function NextMedalCard({ summary }: { summary: RewardSummary | null | und
   const isClassMedal = CLASS_METRICS.includes(medal.metric);
   const isFirst = !summary.medals.some(item => item.is_awarded && item.metric === medal.metric);
   const missing = medal.target - medal.current;
+  const name = medal.has_podium
+    ? `${medalName(t, medal)}, ${levelText(t, medal.level).toLowerCase()}`
+    : medalName(t, medal);
+  // «Tu medalla de 50» says enough only when the count never restarts and there is one level.
+  const isPlainCount = medal.period === 'unlimited' && !medal.has_podium;
   const lead = !isClassMedal
-    ? t('profile:nextMedal.other', { name: medalName(medal) })
-    : t(isFirst ? 'profile:nextMedal.first' : 'profile:nextMedal.classes', { count: missing, target: medal.target });
+    ? t('profile:nextMedal.other', { name })
+    : t(`profile:nextMedal.${isFirst ? 'first' : isPlainCount ? 'classes' : 'named'}`, {
+        count: missing,
+        target: medal.target,
+        name,
+      });
   const text = medalText(t, medal, true);
 
   return (
@@ -48,9 +57,7 @@ export function NextMedalCard({ summary }: { summary: RewardSummary | null | und
       aria-label={t('profile:nextMedal.title')}
       className='grid gap-4 rounded-3xl bg-white p-5 shadow-xl md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center md:gap-5 md:px-7 md:py-6'
     >
-      <span aria-hidden className='grid size-14 place-items-center rounded-full bg-tertiary-200 text-primary'>
-        <LuMedal className='size-7' />
-      </span>
+      <MedalImage medal={medal} isPending className='size-14' />
       <div className='grid gap-2.5'>
         <p className='m-0 font-title text-[22px] leading-tight font-bold text-primary'>{lead}</p>
         <RewardsProgress label={text} current={medal.current} target={medal.target} />

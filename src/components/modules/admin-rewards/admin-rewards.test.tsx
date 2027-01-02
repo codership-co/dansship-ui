@@ -2,12 +2,14 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { AchievementsPanel } from './achievements-panel';
 import { ChallengesPanel } from './challenges-panel';
 import { LostRhythmPanel } from './lost-rhythm-panel';
+import { MedalTypesPanel } from './medal-types-panel';
 import { RedemptionsPanel } from './redemptions-panel';
 import { RewardsSettingsForm } from './rewards-settings-form';
 
-import { DansshipAPI } from '@core/api';
+import { DansshipAPI, type AdminAchievement, type AdminMedalType, type MedalLevel } from '@core/api';
 import '@core/i18n';
 
 const ok = (data: unknown) => ({ ok: true, data, error: null }) as never;
@@ -25,6 +27,7 @@ const SETTINGS = {
   class_points_cost: 300,
   class_validity_days: 30,
   streak_protection_weeks: 2,
+  free_class_grace_days: 30,
 };
 const settings = {
   ...SETTINGS,
@@ -251,5 +254,194 @@ describe('ChallengesPanel', () => {
         class_ids: [],
       }),
     );
+  });
+});
+
+const medalType = (extra: Partial<AdminMedalType> = {}): AdminMedalType => {
+  const hasPodium = extra.has_podium ?? true;
+  const levels: Array<MedalLevel> = hasPodium ? ['bronze', 'silver', 'gold'] : ['gold'];
+
+  return {
+    id: 't1',
+    name: 'Estrella con podio',
+    shape: 'star',
+    has_podium: hasPodium,
+    levels: levels.map(level => ({ level, image_url: null, image_sizes: null })),
+    achievements: 0,
+    ...extra,
+  };
+};
+
+describe('MedalTypesPanel', () => {
+  const renderPanel = (type: AdminMedalType) => {
+    vi.spyOn(DansshipAPI.rewardsAdmin, 'getMedalTypes').mockResolvedValue(ok([type]));
+    const save = vi.spyOn(DansshipAPI.rewardsAdmin, 'saveMedalType').mockResolvedValue(ok(type));
+    render(<MedalTypesPanel />);
+
+    return save;
+  };
+
+  it('creates a type and uploads the chosen picture', async () => {
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:medal'), revokeObjectURL: vi.fn() }));
+    const save = renderPanel(medalType());
+    const upload = vi.spyOn(DansshipAPI.rewardsAdmin, 'uploadMedalImage').mockResolvedValue();
+    const file = new File(['x'], 'plata.png', { type: 'image/png' });
+
+    expect(await screen.findByText('Estrella · Bronce, plata y oro')).toBeInTheDocument();
+    expect(screen.getByText('Ningún logro lo usa todavía')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Crear tipo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar tipo' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Escribe el nombre del tipo.');
+    expect(save).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: ' Hexágono ' } });
+    fireEvent.click(screen.getByLabelText('Hexagonal'));
+    fireEvent.change(screen.getByLabelText('Imagen de Plata'), { target: { files: [file] } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar tipo' }));
+
+    await waitFor(() => expect(upload).toHaveBeenCalledWith('t1', 'silver', file));
+    expect(upload).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith({ name: 'Hexágono', shape: 'hexagon', has_podium: true }, undefined);
+  });
+
+  it('locks the levels of a type in use and goes back to the standard medal', async () => {
+    const type = medalType({ achievements: 2 });
+    type.levels[0].image_url = 'https://img/bronce.webp';
+    const save = renderPanel(type);
+    const remove = vi.spyOn(DansshipAPI.rewardsAdmin, 'deleteMedalImage').mockResolvedValue(ok(type));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar Estrella con podio' }));
+    expect(screen.getByLabelText('Solo oro')).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Usar la estándar en Bronce' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar tipo' }));
+
+    await waitFor(() => expect(remove).toHaveBeenCalledWith('t1', 'bronze'));
+    expect(save).toHaveBeenCalledWith({ name: 'Estrella con podio', shape: 'star', has_podium: true }, 't1');
+  });
+});
+
+describe('AchievementsPanel', () => {
+  const LEVELS = [
+    { level: 'bronze', goal: 4, points: 10, message: 'Uno' },
+    { level: 'silver', goal: 8, points: 15, message: 'Dos' },
+    { level: 'gold', goal: 16, points: 25, message: 'Tres' },
+  ] as AdminAchievement['levels'];
+  const achievement = (extra: Partial<AdminAchievement> = {}): AdminAchievement => ({
+    id: 'l1',
+    name: 'Constancia',
+    audience: 'student',
+    metric: 'classes_attended',
+    period: 'month',
+    medal_type: medalType(),
+    counts_from: null,
+    limit_date: null,
+    participant_type_id: null,
+    participant_type_name: null,
+    event_id: null,
+    event_name: null,
+    levels: LEVELS,
+    is_active: true,
+    is_locked: true,
+    winners: 58,
+    ...extra,
+  });
+
+  const renderPanel = (item = achievement()) => {
+    vi.spyOn(DansshipAPI.rewardsAdmin, 'getSettings').mockResolvedValue(ok(settings));
+    vi.spyOn(DansshipAPI.rewardsAdmin, 'getMedalTypes').mockResolvedValue(
+      ok([medalType(), medalType({ id: 't2', name: 'Círculo de oro', shape: 'circle', has_podium: false })]),
+    );
+    vi.spyOn(DansshipAPI.rewardsAdmin, 'getAchievementOptions').mockResolvedValue(
+      ok({
+        metrics: [
+          {
+            metric: 'classes_attended',
+            audience: 'student',
+            periods: ['month', 'year', 'unlimited', 'since_date'],
+          },
+          { metric: 'event_participation', audience: 'student', periods: ['once'] },
+          { metric: 'classes_taught', audience: 'instructor', periods: ['month', 'year', 'unlimited', 'since_date'] },
+        ],
+        events: [],
+      }),
+    );
+    vi.spyOn(DansshipAPI.rewardsAdmin, 'getAchievements').mockResolvedValue(
+      ok({ items: [item], total: 1, limit: 20, offset: 0 }),
+    );
+
+    render(<AchievementsPanel />);
+
+    return vi.spyOn(DansshipAPI.rewardsAdmin, 'saveAchievement').mockResolvedValue(ok(item));
+  };
+
+  const open = async (name: string) => {
+    const button = await screen.findByRole('button', { name });
+    await waitFor(() => expect(button).toBeEnabled());
+    fireEvent.click(button);
+  };
+
+  it('lists what it takes and only changes the values of one already turned on', async () => {
+    const save = renderPanel();
+
+    expect(await screen.findByText('4 · 8 · 16 clases')).toBeInTheDocument();
+    expect(screen.getByText('10 · 15 · 25')).toBeInTheDocument();
+    await open('Editar Constancia');
+    expect(screen.getByLabelText('Qué se cuenta')).toBeDisabled();
+    expect(screen.getByLabelText('Periodo')).toBeDisabled();
+    expect(screen.getByText(/quien llega a oro recibe 50 en total/)).toBeInTheDocument();
+    expect(screen.getByText(/vencido hace 30 días o menos/)).toBeInTheDocument();
+
+    const [bronzeGoal] = screen.getAllByLabelText('Clases');
+    fireEvent.change(bronzeGoal, { target: { value: '9' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar logro' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Cada nivel debe pedir más que el anterior.');
+
+    fireEvent.change(bronzeGoal, { target: { value: '5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar logro' }));
+    await waitFor(() =>
+      expect(save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          metric: 'classes_attended',
+          period: 'month',
+          medal_type_id: 't1',
+          counts_from: null,
+          levels: [{ ...LEVELS[0], goal: 5 }, LEVELS[1], LEVELS[2]],
+        }),
+        'l1',
+      ),
+    );
+  });
+
+  it('asks again for the event of a copy when it is no longer offered', async () => {
+    const save = renderPanel(
+      achievement({
+        name: 'Artista',
+        metric: 'event_participation',
+        period: 'once',
+        medal_type: medalType({ id: 't2', has_podium: false }),
+        event_id: 'e1',
+        event_name: 'Clausura 2026',
+        participant_type_id: 'p1',
+        participant_type_name: 'Artistas',
+        levels: [{ level: 'gold', goal: 1, points: 30, message: 'Subiste al escenario' }],
+      }),
+    );
+
+    expect(await screen.findByText('Clausura 2026: Artistas')).toBeInTheDocument();
+    await open('Duplicar Artista');
+    expect(screen.getByLabelText('Nombre')).toHaveValue('Artista (copia)');
+    expect(screen.queryByLabelText('Clases')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar logro' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Elige el evento y cómo participó.');
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('turns one off', async () => {
+    renderPanel();
+    const setActive = vi.spyOn(DansshipAPI.rewardsAdmin, 'setAchievementActive').mockResolvedValue(ok({}));
+    fireEvent.click(await screen.findByRole('switch', { name: 'Activar Constancia' }));
+
+    await waitFor(() => expect(setActive).toHaveBeenCalledWith('l1', false));
   });
 });

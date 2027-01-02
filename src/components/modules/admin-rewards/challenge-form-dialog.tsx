@@ -5,13 +5,14 @@ import { toast } from 'sonner';
 
 import { rewardErrorText } from '../rewards';
 
+import { Field, isWholeNumber } from './form-field';
+
 import {
   Checkbox,
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-  Input,
   Label,
   Select,
   SelectContent,
@@ -82,9 +83,6 @@ const EMPTY: FormValues = {
   points: '',
   classIds: [],
 };
-
-const isWholeNumber = (value: string, min: number, max: number) =>
-  /^\d+$/.test(value.trim()) && Number(value) >= min && Number(value) <= max;
 
 function ChallengeForm({
   target,
@@ -312,16 +310,3 @@ function ChallengeForm({
     return goalType === 'selected_classes' && !classIds.length ? 'classes' : null;
   }
 }
-
-interface FieldProps extends Omit<React.ComponentProps<'input'>, 'onChange'> {
-  id: string;
-  label: string;
-  onChange: (value: string) => void;
-}
-
-const Field = ({ id, label, onChange, ...props }: FieldProps) => (
-  <div className='grid content-end gap-2'>
-    <Label htmlFor={id}>{label}</Label>
-    <Input id={id} onChange={event => onChange(event.target.value)} {...props} />
-  </div>
-);

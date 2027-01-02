@@ -28,6 +28,7 @@ const LIMITS = {
   class_points_cost: [1, 1_000_000],
   class_validity_days: [1, 365],
   streak_protection_weeks: [0, 52],
+  free_class_grace_days: [0, 365],
 } as const;
 
 type FieldName = keyof typeof LIMITS;
@@ -35,7 +36,7 @@ type FieldName = keyof typeof LIMITS;
 const FIELDS = Object.keys(LIMITS) as Array<FieldName>;
 
 const SECTIONS: Array<{
-  id: 'student' | 'instructor' | 'redeem';
+  id: 'student' | 'instructor' | 'redeem' | 'achievements';
   fields: Array<FieldName>;
 }> = [
   {
@@ -52,6 +53,7 @@ const SECTIONS: Array<{
   },
   { id: 'instructor', fields: ['points_class_taught', 'points_same_day_attendance'] },
   { id: 'redeem', fields: ['class_points_cost', 'class_validity_days', 'streak_protection_weeks'] },
+  { id: 'achievements', fields: ['free_class_grace_days'] },
 ];
 
 const isInRange = (name: FieldName, value: string) => {

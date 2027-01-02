@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EntryPopups } from './entry-popups';
 
 import { CampaignHoldProvider, useHoldCampaigns } from '@contexts';
-import { DansshipAPI, type GiftListItem } from '@core/api';
+import { DansshipAPI, type GiftListItem, type NewRewardMedal } from '@core/api';
 import '@core/i18n';
 import { resetPageLifecycleForTests, startPageLifecycle } from '@core/page-lifecycle';
 
@@ -17,7 +17,9 @@ vi.mock('@contexts', async () => ({
   useAuth: () => ({
     ready: true,
     isAuthenticated: Boolean(session.userId),
-    user: session.userId ? { id: session.userId, roles: session.roles, onboardingCompleted: true } : null,
+    user: session.userId
+      ? { id: session.userId, name: 'Camila Ríos', roles: session.roles, onboardingCompleted: true }
+      : null,
   }),
 }));
 vi.mock('@components/modules/campaigns/campaign-question-form', () => ({
@@ -42,6 +44,34 @@ const gift = (over: Partial<GiftListItem> = {}) =>
 
 const mockGifts = (...gifts: Array<GiftListItem>) =>
   vi.spyOn(DansshipAPI.gifts, 'listReceived').mockResolvedValue({ ok: true, data: gifts } as never);
+
+const WON = '¡Ganaste una medalla!';
+
+const medal = (over: Partial<NewRewardMedal> = {}): NewRewardMedal => ({
+  award_id: 'a1',
+  person_name: null,
+  name: 'Constancia',
+  metric: 'classes_attended',
+  period: 'month',
+  level: 'bronze',
+  has_podium: true,
+  shape: 'star',
+  image_url: null,
+  image_sizes: null,
+  message: '¡Un paso a la vez también te lleva lejos!',
+  points: 10,
+  awarded_on: '2027-06-08',
+  next_level: null,
+  can_share: true,
+  referral_code: null,
+  ...over,
+});
+
+const mockMedals = (...medals: Array<NewRewardMedal>) => {
+  vi.spyOn(DansshipAPI.rewards, 'getNewMedals').mockResolvedValue({ ok: true, data: medals } as never);
+
+  return vi.spyOn(DansshipAPI.rewards, 'markMedalsSeen').mockResolvedValue({ ok: true } as never);
+};
 
 let resultLoaded: () => void;
 
@@ -126,6 +156,7 @@ describe('EntryPopups', () => {
       data: { campaign: { id: 'campaign-1' } },
     } as never);
     vi.spyOn(DansshipAPI.campaigns, 'dismiss').mockResolvedValue({ ok: true } as never);
+    mockMedals();
   });
 
   afterEach(() => {
@@ -336,6 +367,48 @@ describe('EntryPopups', () => {
     expect(screen.queryByText(ONE_GIFT)).toBeNull();
   });
 
+  it('celebrates each medal once, one after the other, before the survey', async () => {
+    mockGifts();
+    const markSeen = mockMedals(medal(), medal({ award_id: 'a2', person_name: 'Sara', can_share: false, points: 0 }));
+    renderApp();
+
+    expect(await screen.findByText(WON)).toBeTruthy();
+    expect(screen.getByText('Bronce · Junio de 2027')).toBeTruthy();
+    expect(screen.getByText('+10 puntos')).toBeTruthy();
+    fireEvent.click(screen.getByText('Ver la siguiente (2 de 2)'));
+
+    expect(await screen.findByText('¡Sara ganó una medalla!')).toBeTruthy();
+    expect(screen.queryByText('Compartir')).toBeNull();
+    expect(screen.queryByText(/\+\d+ punto/)).toBeNull();
+    fireEvent.click(screen.getByText('Ver medallas'));
+
+    await waitFor(() => expect(url()).toBe('/profile/rewards'));
+    expect(markSeen.mock.calls).toEqual([[['a1']], [['a2']]]);
+    await settle();
+    expect(screen.queryByText('survey')).toBeNull();
+  });
+
+  it('marks every medal as seen when the celebration is closed', async () => {
+    mockGifts();
+    const markSeen = mockMedals(medal(), medal({ award_id: 'a2' }));
+    renderApp();
+    await screen.findByText(WON);
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+
+    await waitFor(() => expect(markSeen).toHaveBeenCalledWith(['a1', 'a2']));
+    expect(screen.queryByText(WON)).toBeNull();
+  });
+
+  it('leaves the medals for another visit when a gift is shown', async () => {
+    mockGifts(gift());
+    mockMedals(medal());
+    renderApp();
+    fireEvent.click(await screen.findByText('Más tarde'));
+    await settle();
+
+    expect(screen.queryByText(WON)).toBeNull();
+  });
+
   it('asks nothing without a session', async () => {
     session.userId = null;
     mockGifts(gift());
@@ -343,5 +416,6 @@ describe('EntryPopups', () => {
     await settle();
 
     expect(DansshipAPI.gifts.listReceived).not.toHaveBeenCalled();
+    expect(DansshipAPI.rewards.getNewMedals).not.toHaveBeenCalled();
   });
 });

@@ -1,13 +1,22 @@
 import { HttpClient } from 'polpo-http-client';
 
+import { uploadFileWithPresignedRetry } from '../common/put-file-to-presigned-url';
+import { reduceImage } from '../common/reduce-image';
+
 import { DansshipAPIError } from '@core/api';
 
 import type {
+  AchievementOptions,
+  AchievementPayload,
+  AdminAchievement,
+  AdminMedalType,
   AdminRedemptionsParams,
   AdminRewardChallenge,
   AdminRewardRedemption,
   AdminUserRewards,
   LostRhythmPerson,
+  MedalLevel,
+  MedalTypePayload,
   PointsAdjustmentPayload,
   RewardChallengePayload,
   RewardMovement,
@@ -85,6 +94,88 @@ export class RewardsAdminAPI {
   async setChallengeActive(challengeId: string, isActive: boolean) {
     return this.httpClient.callNoError<AdminRewardChallenge>({
       path: `/admin/rewards/challenges/${challengeId}/${isActive ? 'activate' : 'deactivate'}`,
+      method: 'POST',
+    });
+  }
+
+  async getMedalTypes() {
+    return this.httpClient.callNoError<Array<AdminMedalType>>({ path: '/admin/rewards/medal-types', method: 'GET' });
+  }
+
+  /** Creates it, or updates the one with that id. */
+  async saveMedalType(payload: MedalTypePayload, typeId?: string) {
+    return this.httpClient.callNoError<AdminMedalType, MedalTypePayload>({
+      path: `/admin/rewards/medal-types${typeId ? `/${typeId}` : ''}`,
+      method: typeId ? 'PUT' : 'POST',
+      data: payload,
+    });
+  }
+
+  /** Rejects when the picture could not be saved. */
+  async uploadMedalImage(typeId: string, level: MedalLevel, file: File) {
+    const path = `/admin/rewards/medal-types/${typeId}/levels/${level}/image`;
+    const picture = await reduceImage(file);
+
+    await uploadFileWithPresignedRetry(
+      picture,
+      async () => {
+        const { ok, data, error } = await this.httpClient.callNoError<{ upload_url: string; file_key: string }>({
+          path: `${path}/upload-url`,
+          method: 'POST',
+          data: { content_type: picture.type },
+        });
+
+        if (!ok) throw error;
+
+        return data;
+      },
+      async fileKey => {
+        const { ok, error } = await this.httpClient.callNoError<AdminMedalType>({
+          path: `${path}/confirm`,
+          method: 'POST',
+          data: { file_key: fileKey },
+        });
+
+        if (!ok) throw error;
+      },
+    );
+  }
+
+  /** Back to the standard medal. */
+  async deleteMedalImage(typeId: string, level: MedalLevel) {
+    return this.httpClient.callNoError<AdminMedalType>({
+      path: `/admin/rewards/medal-types/${typeId}/levels/${level}/image`,
+      method: 'DELETE',
+    });
+  }
+
+  async getAchievements(params: OffsetPageParams) {
+    return this.httpClient.callNoError<OffsetPage<AdminAchievement>>({
+      path: '/admin/rewards/achievements',
+      method: 'GET',
+      params: { ...params },
+    });
+  }
+
+  async getAchievementOptions() {
+    return this.httpClient.callNoError<AchievementOptions>({
+      path: '/admin/rewards/achievements/options',
+      method: 'GET',
+    });
+  }
+
+  /** Creates it turned off, or updates the one with that id. */
+  async saveAchievement(payload: AchievementPayload, achievementId?: string) {
+    return this.httpClient.callNoError<AdminAchievement, AchievementPayload>({
+      path: `/admin/rewards/achievements${achievementId ? `/${achievementId}` : ''}`,
+      method: achievementId ? 'PUT' : 'POST',
+      data: payload,
+    });
+  }
+
+  async setAchievementActive(achievementId: string, isActive: boolean) {
+    return this.httpClient.callNoError<AdminAchievement>({
+      path: `/admin/rewards/achievements/${achievementId}/${isActive ? 'activate' : 'deactivate'}`,
       method: 'POST',
     });
   }
