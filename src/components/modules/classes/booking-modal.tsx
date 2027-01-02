@@ -325,7 +325,22 @@ export function BookingModal({
     week: getMonday(parseISO(toColombiaDateKey(selectedClass.start_time))),
   };
 
+  // Comes back to this class after signing in; nothing is booked on its own (ADR-004).
+  const goToSignIn = () => {
+    onClose();
+    navigate(PageURLS.auth.login, {
+      state: { from: { pathname: PageURLS.classes, search: buildClassLinkSearch(selectedClass) } },
+      viewTransition: true,
+    });
+  };
+
   const handleBook = async () => {
+    if (!isAuthenticated) {
+      goToSignIn();
+
+      return;
+    }
+
     if (attendeePending) {
       return;
     }
@@ -413,11 +428,7 @@ export function BookingModal({
 
   const handleActivateSeatAlert = async () => {
     if (!isAuthenticated) {
-      onClose();
-      navigate(PageURLS.auth.login, {
-        state: { from: { pathname: PageURLS.classes, search: buildClassLinkSearch(selectedClass) } },
-        viewTransition: true,
-      });
+      goToSignIn();
 
       return;
     }
@@ -484,7 +495,9 @@ export function BookingModal({
             : eligibility.status === 'not_covered'
               ? { tone: 'warn', text: t('bookings:planNotCovered') }
               : null;
+  // A visitor has no plan to judge yet: they are asked to sign in when they book.
   const showSubscriptionWarning =
+    isAuthenticated &&
     subscriptionsReady &&
     eligibility.status === 'no_subscription' &&
     !isBooked &&
@@ -842,6 +855,16 @@ export function BookingModal({
                 <label className='bg-gray-50 p-3 rounded text-gray-700 border border-gray-200 text-center'>
                   {t('bookings:ownClassBadge')}
                 </label>
+              ) : !isAuthenticated ? (
+                !isFull ? (
+                  <Button color='primary' onClick={handleBook}>
+                    {t('bookings:bookClass')}
+                  </Button>
+                ) : showSeatAlert ? null : (
+                  <label className='bg-gray-50 p-3 rounded text-gray-700 border border-gray-200 text-center'>
+                    {t('bookings:spotsFull')}
+                  </label>
+                )
               ) : eligibility.status === 'frozen' || eligibility.status === 'freeze_scheduled' ? (
                 <Button color='primary' onClick={handleBuyPlan}>
                   {t('bookings:viewMyPlan')}
@@ -871,7 +894,7 @@ export function BookingModal({
                   isActive={hasSeatAlert}
                   isFull={isFull}
                   attendeeName={seatAlertAttendeeName}
-                  isSecondary={PLAN_ACTION_STATUSES.has(eligibility.status)}
+                  isSecondary={isAuthenticated && PLAN_ACTION_STATUSES.has(eligibility.status)}
                   isLoading={Boolean(seatAlerts?.isUpdating)}
                   onActivate={() => void handleActivateSeatAlert()}
                   onRemove={() => void handleRemoveSeatAlert()}
