@@ -548,6 +548,28 @@ describe('BookingModal seat alert', () => {
     expect(seatAlerts.activate).not.toHaveBeenCalled();
   });
 
+  const openClass = { ...fullClass, enrolled_count: 2 } as PublishedClass;
+
+  it('lets a visitor press book and sends them to sign in', async () => {
+    authState.isAuthenticated = false;
+    renderSeatAlert(openClass);
+
+    expect(screen.queryByText(/suscripción activa/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Comprar un plan' })).toBeNull();
+    fireEvent.click(await screen.findByRole('button', { name: 'Reservar Clase' }));
+
+    expect(await screen.findByText(/^login \/classes\?class=class-1&date=\d{4}-\d{2}-\d{2}$/)).toBeTruthy();
+    expect(bookClass).not.toHaveBeenCalled();
+  });
+
+  it('does not offer a visitor to book or buy a full class', () => {
+    authState.isAuthenticated = false;
+    renderSeatAlert();
+
+    expect(screen.queryByRole('button', { name: /Reservar|Comprar/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Notificarme' })).toBeTruthy();
+  });
+
   it('asks for the pending profile first', async () => {
     authState.requireOnboarding = true;
     renderSeatAlert();
