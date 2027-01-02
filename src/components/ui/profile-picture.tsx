@@ -1,6 +1,7 @@
 import { cn } from 'polpo/helpers';
 
 import { useAuth } from '@contexts';
+import { sizedImage } from '@helpers';
 
 type ProfilePictureProps = {
   className?: string;
@@ -12,8 +13,16 @@ type ProfilePictureProps = {
 export function ProfilePicture({ className, image, alt, useAuthFallback = true }: ProfilePictureProps) {
   const { user } = useAuth();
 
-  const imageUrl = image || (useAuthFallback ? user?.avatar || user?.instructorProfile?.photoUrl : undefined);
-  const defaultImage = '/assets/images/avatar/default.png';
+  const imageUrl =
+    image ||
+    (useAuthFallback
+      ? sizedImage(
+          user?.avatar || user?.instructorProfile?.photoUrl,
+          user?.avatarSizes ?? user?.instructorProfile?.photoSizes,
+          'small',
+        )
+      : undefined);
+  const defaultImage = '/assets/images/avatar/default.webp';
 
   return (
     <section className={cn('bg-white size-24 rounded-full object-cover overflow-hidden', className)}>

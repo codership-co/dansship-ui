@@ -25,3 +25,10 @@ export interface OffsetPage<T> {
   limit: number;
   offset: number;
 }
+
+/** Addresses of a published picture by longest side: 256, 640 and 1600 px (`docs/image-uploads.md` in the API). */
+export interface ImageSizes {
+  small: string;
+  medium: string;
+  large: string;
+}

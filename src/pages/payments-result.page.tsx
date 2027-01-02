@@ -136,7 +136,7 @@ export function PaymentsResultPage() {
             <section className='grid gap-8 overflow-hidden rounded-2xl bg-white p-4 sm:p-8 md:grid-cols-[1fr_1fr]'>
               <section className='relative min-h-70 bg-accent px-8 py-16 rounded-lg shadow-lg'>
                 <img
-                  src='/assets/images/bailarina.png'
+                  src='/assets/images/bailarina.webp'
                   alt='Dansship'
                   className='absolute w-40 xs:w-50 sm:w-60 md:w-60/100 bottom-1/2 right-1/2 translate-1/2'
                 />
@@ -271,7 +271,7 @@ export function PaymentsResultPage() {
               </section>
               <section className='relative bg-primary hidden md:block'>
                 <img
-                  src='/assets/images/bailarina.png'
+                  src='/assets/images/bailarina.webp'
                   alt='Dansship'
                   className='absolute w-60/100 bottom-1/2 right-1/2 translate-1/2'
                 />

@@ -1,3 +1,5 @@
+import type { ImageSizes } from '../common/common.models';
+
 export interface GetRoomsParams {
   is_active?: boolean;
 }
@@ -14,6 +16,7 @@ export interface Room {
   description?: string;
   image_key?: string | null;
   image_url?: string | null;
+  image_sizes?: ImageSizes | null;
   is_active: boolean;
   created_at: string;
   updated_at?: string;

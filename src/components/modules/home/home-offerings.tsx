@@ -12,19 +12,19 @@ const offeringCards = [
     icon: LuMusic2,
     titleKey: 'home:stitch.offerings.dance.title',
     descriptionKey: 'home:stitch.offerings.dance.description',
-    image: '/assets/images/home/dance.png',
+    image: '/assets/images/home/dance.webp',
   },
   {
     icon: LuDumbbell,
     titleKey: 'home:stitch.offerings.poleSport.title',
     descriptionKey: 'home:stitch.offerings.poleSport.description',
-    image: '/assets/images/home/pole.png',
+    image: '/assets/images/home/pole.webp',
   },
   {
     icon: LuSparkles,
     titleKey: 'home:stitch.offerings.complementary.title',
     descriptionKey: 'home:stitch.offerings.complementary.description',
-    image: '/assets/images/home/flex.png',
+    image: '/assets/images/home/flex.webp',
   },
 ];
 

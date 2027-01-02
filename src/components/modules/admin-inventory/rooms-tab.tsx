@@ -8,6 +8,7 @@ import { SpinnerLoader } from '@components/loaders';
 import { ConfirmDialog } from '@components/modals';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@components/ui';
 import { Room } from '@core/api';
+import { sizedImage } from '@helpers';
 import { useRooms } from '@hooks';
 
 export function RoomsTab() {
@@ -108,7 +109,11 @@ export function RoomsTab() {
                 <TableRow key={room.id} className={!room.is_active ? 'opacity-60 grayscale blur-[0.5px]' : undefined}>
                   <TableCell>
                     {room.image_url ? (
-                      <img src={room.image_url} alt='' className='size-12 rounded object-cover' />
+                      <img
+                        src={sizedImage(room.image_url, room.image_sizes, 'small')}
+                        alt=''
+                        className='size-12 rounded object-cover'
+                      />
                     ) : (
                       <span className='text-xs text-muted-foreground'>—</span>
                     )}

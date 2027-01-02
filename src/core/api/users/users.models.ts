@@ -1,3 +1,4 @@
+import type { ImageSizes } from '../common/common.models';
 import type { GoalHistoryItem, PersonGoal } from '../goals/goals.models';
 import type { OutrankedCode, PromotionPreview } from '../payments/payments.models';
 
@@ -156,6 +157,7 @@ export interface AdminUserInstructorProfile {
   id: string;
   bio: string | null;
   photo_url: string | null;
+  photo_sizes?: ImageSizes | null;
   contact_info: string | null;
   business_status: string | null;
   is_substitute?: boolean;
@@ -199,6 +201,7 @@ export interface AdminUserDetailsResponse {
   email: string;
   full_name: string;
   photo_url: string | null;
+  photo_sizes?: ImageSizes | null;
   birth_date: string | null;
   guardian_first_name: string | null;
   guardian_last_name: string | null;

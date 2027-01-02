@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 
 import { Figure } from '@core/api';
 import { PageURLS } from '@core/constants';
-import { getDifficultyColor, getRelativeTime } from '@helpers';
+import { getDifficultyColor, getRelativeTime, sizedImage } from '@helpers';
 
 interface SavedFiguresListProps {
   figures: Array<Figure>;
@@ -37,7 +37,10 @@ export function SavedFiguresList({ figures }: SavedFiguresListProps) {
             >
               <div className='flex items-center gap-4'>
                 <img
-                  src={figure.image || figure.image_url || 'https://placehold.co/400x400?text=No+Image'}
+                  src={
+                    sizedImage(figure.image || figure.image_url, figure.image_sizes, 'small') ||
+                    'https://placehold.co/400x400?text=No+Image'
+                  }
                   alt={figure.name}
                   className='w-20 h-20 rounded-lg object-cover'
                 />

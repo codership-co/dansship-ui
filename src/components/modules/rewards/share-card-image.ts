@@ -1,6 +1,7 @@
 import { MEDAL_BOX, medalLayers } from './medal-art';
 
 import { LOGOTYPE_PATHS, LOGOTYPE_SIZE } from '@components/svg';
+import { sizedImage } from '@helpers';
 
 import type { MedalLook } from './medal-image';
 
@@ -97,7 +98,8 @@ export async function shareCardImage(texts: ShareCardTexts): Promise<Blob> {
 
 /** The picture of its level or, without one or when it can't be read, the standard medal. */
 async function drawMedal(context: CanvasRenderingContext2D, medal: MedalLook, x: number, y: number) {
-  const picture = medal.image_url ? await loadPicture(medal.image_sizes?.medium ?? medal.image_url) : null;
+  const pictureUrl = sizedImage(medal.image_url, medal.image_sizes, 'medium');
+  const picture = pictureUrl ? await loadPicture(pictureUrl) : null;
 
   context.save();
   context.translate(x, y);

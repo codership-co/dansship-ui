@@ -1,14 +1,15 @@
 import { MEDAL_BOX, medalLayers } from './medal-art';
 
-import { cn } from '@helpers';
+import { cn, sizedImage } from '@helpers';
 
 import type { MedalLevel, MedalShape } from '@core/api';
+import type { ImageSizes } from '@core/api/common/common.models';
 
 export interface MedalLook {
   shape: MedalShape;
   level: MedalLevel;
   image_url?: string | null;
-  image_sizes?: { small: string; medium: string; large: string } | null;
+  image_sizes?: ImageSizes | null;
 }
 
 interface MedalImageProps {
@@ -26,7 +27,7 @@ export function MedalImage({ medal, isPending = false, className }: MedalImagePr
   if (imageUrl) {
     return (
       <img
-        src={sizes?.medium ?? imageUrl}
+        src={sizedImage(imageUrl, sizes, 'medium')}
         alt=''
         className={cn('flex-none object-contain', isPending && 'opacity-50 grayscale', className)}
       />

@@ -1,3 +1,5 @@
+import type { ImageSizes } from '../common/common.models';
+
 /** Points and medals (ADR-086, ADR-099). Every number comes from the API; the screens only show them. */
 
 export type RewardProfile = 'student' | 'instructor' | 'substitute';
@@ -61,7 +63,7 @@ interface MedalImage {
   /** Null: the standard medal of its shape and level. */
   image_url: string | null;
   /** Null for a picture that only has its original size. */
-  image_sizes: { small: string; medium: string; large: string } | null;
+  image_sizes: ImageSizes | null;
 }
 
 /** One achievement, in progress or won. The API sends them in the order to show. */
@@ -207,6 +209,7 @@ export interface RedeemableProduct extends RedeemableCost {
   name: string;
   description: string | null;
   image_url: string | null;
+  image_sizes?: ImageSizes | null;
   is_available: boolean;
 }
 

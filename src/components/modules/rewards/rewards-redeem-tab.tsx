@@ -9,6 +9,7 @@ import { RewardsCard } from './rewards-card';
 import { SpinnerLoader } from '@components/loaders';
 import { ConfirmDialog } from '@components/modals';
 import { DansshipAPI, type CreateRedemptionPayload, type RedeemableProduct, type RewardClassOffer } from '@core/api';
+import { sizedImage } from '@helpers';
 import { useCallablePromise, usePromise } from '@hooks';
 
 type Choice = { kind: 'class'; offer: RewardClassOffer } | { kind: 'merch'; offer: RedeemableProduct };
@@ -152,7 +153,7 @@ export function RewardsRedeemTab({ needsPlan, onRedeemed, onFailed }: Readonly<R
                 <li key={product.id} className='flex gap-4 rounded-xl border border-border bg-white p-4'>
                   {product.image_url ? (
                     <img
-                      src={product.image_url}
+                      src={sizedImage(product.image_url, product.image_sizes, 'small')}
                       alt=''
                       loading='lazy'
                       className='size-20 flex-none rounded-md object-cover'

@@ -3,7 +3,7 @@ import { Button } from 'polpo/components';
 import { useTranslation } from 'react-i18next';
 
 import { ProfilePicture } from '@components/ui';
-import { canCancelBooking, getBookingCountdown, resolvePlanDisplayName } from '@helpers';
+import { canCancelBooking, getBookingCountdown, resolvePlanDisplayName, sizedImage } from '@helpers';
 import { useDateLocale } from '@hooks';
 
 import type { MyBooking } from '@core/api';
@@ -75,7 +75,7 @@ export function NextClassHero({ booking, isCancelDisabled, onCancel }: NextClass
   const start = new Date(cls.start_time);
   const className = cls.class_definition?.name ?? t('bookings:classFallback');
   const instructorName = cls.instructor?.public_name;
-  const instructorPhoto = cls.instructor?.photo_url || undefined;
+  const instructorPhoto = sizedImage(cls.instructor?.photo_url, cls.instructor?.photo_sizes, 'small');
   const isLent = booking.booking_origin === 'lent_plan';
   // The plan of a lent class is someone else's (ADR-078).
   const planName = booking.plan_name && !isLent ? resolvePlanDisplayName(booking.plan_name, t) : null;

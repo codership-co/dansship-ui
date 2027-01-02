@@ -1,3 +1,4 @@
+import type { ImageSizes } from '../common/common.models';
 import type { GoalPayload, PersonGoal } from '../goals/goals.models';
 
 export interface AuthUser {
@@ -17,6 +18,7 @@ export interface AuthUser {
   city?: string | null;
   address?: string | null;
   photo_url?: string | null;
+  photo_sizes?: ImageSizes | null;
   preferred_language?: 'en' | 'es';
   updated_at?: string;
   is_active?: boolean;
@@ -40,6 +42,7 @@ export interface AuthUser {
     id: string;
     bio: string | null;
     photo_url: string | null;
+    photo_sizes?: ImageSizes | null;
     contact_info: string | null;
     created_at: string;
     updated_at: string;
@@ -81,6 +84,7 @@ export interface User {
   city?: string;
   address?: string;
   avatar?: string;
+  avatarSizes?: ImageSizes | null;
   bio?: string;
   isAdmin: boolean;
   isInstructor: boolean;
@@ -108,6 +112,7 @@ export interface User {
     id: string;
     bio?: string | null;
     photoUrl?: string | null;
+    photoSizes?: ImageSizes | null;
     contactInfo?: string | null;
     createdAt?: string;
     updatedAt?: string;

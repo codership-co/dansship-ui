@@ -1,3 +1,5 @@
+import type { ImageSizes } from '../common/common.models';
+
 export type SortBy = 'name' | 'difficulty' | 'type' | 'created_at' | 'updated_at' | 'ipsf_points';
 export type OrderBy = 'asc' | 'desc';
 
@@ -12,6 +14,7 @@ export interface Figure {
   difficulty: DifficultyType;
   type: FigureType;
   image_url: string | null;
+  image_sizes?: ImageSizes | null;
   image_urls?: Array<string>;
   description?: string | null;
   ipsf_code?: string | null;
@@ -118,6 +121,7 @@ export interface FigureAdminBasePayload {
   difficulty: DifficultyType;
   type: FigureType;
   image_url?: string | null;
+  image_sizes?: ImageSizes | null;
   ipsf_code?: string | null;
   ipsf_points?: number | null;
   tips?: Array<string>;

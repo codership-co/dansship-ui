@@ -37,7 +37,7 @@ export const HomeAppFeature = () => {
     >
       <div className='relative h-full w-full hidden lg:block'>
         <img
-          src='/assets/images/home/app-filled.png'
+          src='/assets/images/home/app-filled.webp'
           alt={t('home:stitch.app.imageAlt')}
           className='block h-[110%] max-w-none object-cover absolute bottom-0 right-1/2 translate-x-1/2'
           loading='lazy'

@@ -1,6 +1,7 @@
 import { HttpClient } from 'polpo-http-client';
 
 import { uploadFileWithPresignedRetry } from '../common/put-file-to-presigned-url';
+import { reduceImage } from '../common/reduce-image';
 
 import { DansshipAPIError } from '@core/api';
 
@@ -113,14 +114,15 @@ export class RewardsAdminAPI {
   /** Rejects when the picture could not be saved. */
   async uploadMedalImage(typeId: string, level: MedalLevel, file: File) {
     const path = `/admin/rewards/medal-types/${typeId}/levels/${level}/image`;
+    const picture = await reduceImage(file);
 
     await uploadFileWithPresignedRetry(
-      file,
+      picture,
       async () => {
         const { ok, data, error } = await this.httpClient.callNoError<{ upload_url: string; file_key: string }>({
           path: `${path}/upload-url`,
           method: 'POST',
-          data: { content_type: file.type },
+          data: { content_type: picture.type },
         });
 
         if (!ok) throw error;

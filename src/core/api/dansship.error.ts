@@ -191,6 +191,12 @@ export enum DANSSHIP_ERROR_CODE {
   INTERNAL_RESERVED_USE_INVALID_REQUEST = 'INTERNAL_RESERVED_USE_INVALID_REQUEST', // VALIDATION_ERROR = Internal reserved-use booking request is invalid |
   INTERNAL_RESERVED_USE_NOT_FOUND = 'INTERNAL_RESERVED_USE_NOT_FOUND', // RESOURCE_NOT_FOUND = Internal reserved-use booking does not exist |
 
+  // Picture uploads (ADR-098)
+  IMAGE_INVALID = 'IMAGE_INVALID', // VALIDATION_ERROR = The file is not a readable picture |
+  IMAGE_TOO_LARGE = 'IMAGE_TOO_LARGE', // VALIDATION_ERROR = Over 20 MB or 60 megapixels |
+  IMAGE_UPLOAD_NOT_FOUND = 'IMAGE_UPLOAD_NOT_FOUND', // VALIDATION_ERROR = The file was never uploaded |
+  IMAGE_PROCESSING_FAILED = 'IMAGE_PROCESSING_FAILED', // VALIDATION_ERROR = Storage failed while processing; safe to retry |
+
   // Products & Inventory (Merch Store)
   PRODUCT_NOT_FOUND = 'PRODUCT_NOT_FOUND', // RESOURCE_NOT_FOUND = Product does not exist |
   DUPLICATE_SKU = 'DUPLICATE_SKU', // CONFLICT = Product SKU already exists in catalog |

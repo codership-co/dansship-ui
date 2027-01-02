@@ -4,7 +4,7 @@ import { LuImage } from 'react-icons/lu';
 
 import { cheapestPrice, type RentableSpace } from './rentable-space';
 
-import { formatPrice } from '@helpers';
+import { formatPrice, sizedImage } from '@helpers';
 
 import type { RentalSpaceRoom, RentalSpaces as RentalSpacesResponse } from '@core/api';
 
@@ -31,7 +31,7 @@ function RoomCard({
     <article className='flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-white'>
       {room.image_url ? (
         <img
-          src={room.image_url}
+          src={sizedImage(room.image_url, room.image_sizes, 'medium')}
           alt={t('studioRental:browse.photoAlt', { name: room.name })}
           className='aspect-video w-full object-cover'
         />

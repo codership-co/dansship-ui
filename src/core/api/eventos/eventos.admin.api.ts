@@ -1,6 +1,7 @@
 import { HttpClient } from 'polpo-http-client';
 
 import { putFileToPresignedUrl } from '../common/put-file-to-presigned-url';
+import { reduceImage } from '../common/reduce-image';
 
 import { DansshipAPIError } from '@core/api';
 
@@ -191,8 +192,9 @@ export class EventosAdminAPI {
   }
 
   async uploadComboImage(id: string, file: File) {
+    const photo = await reduceImage(file);
     const response = await this.getComboImageUploadUrl(id, {
-      content_type: file.type as EventImageUploadRequest['content_type'],
+      content_type: photo.type as EventImageUploadRequest['content_type'],
     });
 
     if (!response.data) {
@@ -203,9 +205,9 @@ export class EventosAdminAPI {
     const uploadResponse = await fetch(upload_url, {
       method: 'PUT',
       headers: {
-        'Content-Type': file.type,
+        'Content-Type': photo.type,
       },
-      body: file,
+      body: photo,
     });
 
     if (!uploadResponse.ok) {
@@ -232,8 +234,9 @@ export class EventosAdminAPI {
   }
 
   async uploadImage(id: string, file: File) {
+    const photo = await reduceImage(file);
     const response = await this.getImageUploadUrl(id, {
-      content_type: file.type as EventImageUploadRequest['content_type'],
+      content_type: photo.type as EventImageUploadRequest['content_type'],
     });
 
     if (!response.data) {
@@ -244,9 +247,9 @@ export class EventosAdminAPI {
     const uploadResponse = await fetch(upload_url, {
       method: 'PUT',
       headers: {
-        'Content-Type': file.type,
+        'Content-Type': photo.type,
       },
-      body: file,
+      body: photo,
     });
 
     if (!uploadResponse.ok) {
