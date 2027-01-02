@@ -16,6 +16,7 @@ export function ProfileDialog({ title, description, onClose, className, children
   return (
     <Dialog open onOpenChange={open => !open && onClose()}>
       <DialogContent
+        data-sentry-mask
         // The window takes the focus: on a list of options it would mark one they have not chosen.
         onOpenAutoFocus={event => {
           event.preventDefault();

@@ -9,6 +9,7 @@ export * from './classes';
 export * from './class-finder';
 export * from './instructor-teaching';
 export * from './date';
+export * from './api-error';
 export * from './merch';
 export * from './delay-promise';
 export * from './figure-utils';

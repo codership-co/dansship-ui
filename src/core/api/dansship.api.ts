@@ -1,3 +1,5 @@
+import { AccountDeletionAdminAPI } from './account-deletion/account-deletion.admin.api';
+import { AccountDeletionAPI } from './account-deletion/account-deletion.api';
 import { AppVersionsAdminAPI } from './app-versions/app-versions.admin.api';
 import { AssistedAdminAPI } from './assisted/assisted.admin.api';
 import { AuthAPI } from './auth/auth.api';
@@ -109,6 +111,8 @@ export class DansshipAPI {
   static paymentsAdmin = new PaymentsAdminAPI(this.httpClient);
   static reportsAdmin = new ReportsAdminAPI(this.httpClient);
   static goals = new GoalsAPI(this.httpClient);
+  static accountDeletion = new AccountDeletionAPI(this.httpClient);
+  static accountDeletionAdmin = new AccountDeletionAdminAPI(this.httpClient);
   static rewards = new RewardsAPI(this.httpClient);
   static rewardsAdmin = new RewardsAdminAPI(this.httpClient);
   static appVersionsAdmin = new AppVersionsAdminAPI(this.httpClient);

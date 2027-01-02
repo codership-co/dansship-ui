@@ -13,12 +13,14 @@ enum LegalTabs {
   CLASS_TERMS_AND_CONDITION = 'CLASS_TERMS_AND_CONDITION',
   CLASS_RECOVERY_TERMS = 'CLASS_RECOVERY_TERMS',
   SUBSCRIPTION_FREEZE_TERMS = 'SUBSCRIPTION_FREEZE_TERMS',
+  ACCOUNT_DELETION_TERMS = 'ACCOUNT_DELETION_TERMS',
 }
 
 /** `/legal?tab=…` values that open a document's tab directly. */
 const TAB_BY_QUERY: Record<string, LegalTabs> = {
   [LEGAL_TAB_QUERY.classRecoveryTerms]: LegalTabs.CLASS_RECOVERY_TERMS,
   [LEGAL_TAB_QUERY.subscriptionFreezeTerms]: LegalTabs.SUBSCRIPTION_FREEZE_TERMS,
+  [LEGAL_TAB_QUERY.accountDeletionTerms]: LegalTabs.ACCOUNT_DELETION_TERMS,
 };
 
 function LegalPage() {
@@ -41,6 +43,7 @@ function LegalPage() {
               { id: LegalTabs.CLASS_TERMS_AND_CONDITION, label: t('legal:documents.classTermsAndConditions.tab') },
               { id: LegalTabs.CLASS_RECOVERY_TERMS, label: t('legal:documents.classRecoveryTerms.tab') },
               { id: LegalTabs.SUBSCRIPTION_FREEZE_TERMS, label: t('legal:documents.subscriptionFreezeTerms.tab') },
+              { id: LegalTabs.ACCOUNT_DELETION_TERMS, label: t('legal:documents.accountDeletionTerms.tab') },
             ]}
           />
 
@@ -84,6 +87,14 @@ function LegalPage() {
               </section>
 
               <PDFViewer url={LEGAL_DOCUMENTS.subscriptionFreezeTerms} />
+            </Tabs.TabPanel>
+            <Tabs.TabPanel id={LegalTabs.ACCOUNT_DELETION_TERMS}>
+              <section>
+                <h3 className='text-primary'>{t('legal:documents.accountDeletionTerms.tab')}</h3>
+                <p>{t('legal:documents.accountDeletionTerms.description')}</p>
+              </section>
+
+              <PDFViewer url={LEGAL_DOCUMENTS.accountDeletionTerms} />
             </Tabs.TabPanel>
           </section>
         </Tabs>

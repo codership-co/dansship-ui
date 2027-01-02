@@ -112,6 +112,8 @@ export const LEGAL_DOCUMENTS = {
   classRecoveryTerms: '/assets/legal/terminos-recuperacion-clases.pdf',
   /** Plan freeze terms (ADR-004, addendum 2026-12-18). */
   subscriptionFreezeTerms: '/assets/legal/terminos-congelamiento-planes.pdf',
+  /** Account deletion terms (ADR-096); the API records the version accepted. */
+  accountDeletionTerms: '/assets/legal/terminos-eliminacion-cuenta.pdf',
 } as const;
 
 /** `/legal?tab=<value>` opens that document's tab directly. */
@@ -119,6 +121,7 @@ export const LEGAL_TAB_QUERY_PARAM = 'tab';
 export const LEGAL_TAB_QUERY = {
   classRecoveryTerms: 'class-recovery-terms',
   subscriptionFreezeTerms: 'subscription-freeze-terms',
+  accountDeletionTerms: 'account-deletion-terms',
 } as const;
 
 /** Query param of `/admin/payments` that opens one payment's review (API manager alert link). */
@@ -130,6 +133,7 @@ export const PageURLS = {
   legal: '/legal',
   legalClassRecoveryTerms: `/legal?${LEGAL_TAB_QUERY_PARAM}=${LEGAL_TAB_QUERY.classRecoveryTerms}`,
   legalSubscriptionFreezeTerms: `/legal?${LEGAL_TAB_QUERY_PARAM}=${LEGAL_TAB_QUERY.subscriptionFreezeTerms}`,
+  legalAccountDeletionTerms: `/legal?${LEGAL_TAB_QUERY_PARAM}=${LEGAL_TAB_QUERY.accountDeletionTerms}`,
   location: '/location',
   halloween: '/halloween',
   tuEntrada: (token: string) => `/tu-entrada/${token}`,
