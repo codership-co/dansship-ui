@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { MEDAL_BOX, medalLayers } from './medal-art';
 
 import { cn, sizedImage } from '@helpers';
@@ -20,14 +22,17 @@ interface MedalImageProps {
   className: string;
 }
 
-/** A medal: the picture of its level or, without one, the standard medal. The level is always written next to it. */
+/** A medal: the picture of its level or, without one or if it doesn't load, the standard medal. The level is always written next to it. */
 export function MedalImage({ medal, isPending = false, className }: MedalImageProps) {
   const { shape, level, image_url: imageUrl, image_sizes: sizes } = medal;
+  const picture = sizedImage(imageUrl, sizes, 'medium');
+  const [failedPicture, setFailedPicture] = useState<string>();
 
-  if (imageUrl) {
+  if (picture && picture !== failedPicture) {
     return (
       <img
-        src={sizedImage(imageUrl, sizes, 'medium')}
+        src={picture}
+        onError={() => setFailedPicture(picture)}
         alt=''
         className={cn('flex-none object-contain', isPending && 'opacity-50 grayscale', className)}
       />

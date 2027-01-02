@@ -113,6 +113,7 @@ export function AchievementsPanel() {
                     <p className='m-0'>
                       {t(`rewards:admin.achievements.goal.${item.metric}`, {
                         goals: item.levels.map(level => level.goal).join(' · '),
+                        count: item.levels.at(-1)?.goal ?? 0,
                         date: item.limit_date ? longDay(item.limit_date) : '',
                         event: item.event_name,
                         type: item.participant_type_name,
