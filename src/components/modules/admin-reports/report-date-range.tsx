@@ -1,4 +1,4 @@
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { Button } from 'polpo/components';
 import { useTranslation } from 'react-i18next';
 
@@ -28,8 +28,8 @@ export function ReportDateRange({ dateRange, appliedDateRange, onDateRangeChange
       <div className='flex justify-between items-center'>
         <span className='text-gray-700 font-medium'>{t('reports:reportingRange')}</span>
         <span className='text-gray-900 font-bold bg-white px-3 py-1 rounded shadow-sm border border-gray-200'>
-          {format(new Date(appliedDateRange.start), 'MMM d, yyyy', { locale })} —{' '}
-          {format(new Date(appliedDateRange.end), 'MMM d, yyyy', { locale })}
+          {format(parseISO(appliedDateRange.start), 'MMM d, yyyy', { locale })} —{' '}
+          {format(parseISO(appliedDateRange.end), 'MMM d, yyyy', { locale })}
         </span>
       </div>
 

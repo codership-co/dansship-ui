@@ -68,7 +68,7 @@ export function AccountDeletions() {
 
       <div className='grid gap-4 sm:grid-cols-3'>
         {tiles.map(({ key, value, isLate }) => (
-          <Card key={key} className='gap-1.5 border-input px-5 py-4 shadow-sm'>
+          <Card key={key} className='gap-1.5 border-border bg-white px-5 py-4 text-foreground shadow-sm'>
             <span className='text-sm text-muted-foreground'>{t(`reports:accountDeletions.tiles.${key}`)}</span>
             <b className={cn('text-3xl leading-none', isLate && 'text-alert-700')}>{value}</b>
             <span className='text-sm text-muted-foreground'>
@@ -78,7 +78,7 @@ export function AccountDeletions() {
         ))}
       </div>
 
-      <Card className='gap-0 border-input py-0 shadow-sm'>
+      <Card className='gap-0 border-border bg-white py-0 text-foreground shadow-sm'>
         <CardHeader className='flex flex-row flex-wrap items-center justify-between gap-3 border-b border-gray-100 bg-gray-50/50 py-4'>
           <div className='min-w-0'>
             <CardTitle className='text-lg text-gray-800'>{t('reports:accountDeletions.title')}</CardTitle>

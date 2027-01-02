@@ -179,7 +179,7 @@ export function DeleteAccountDialog({ onClose }: DeleteAccountDialogProps) {
             color='primary'
             size='small'
             type='button'
-            className='min-h-11 justify-self-start'
+            className='min-h-11 justify-self-start px-0'
             isLoading={busy === 'send'}
             disabled={busy !== null}
             onClick={() => void sendCode()}
