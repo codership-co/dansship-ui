@@ -547,8 +547,8 @@
         "message": "Mensaje al ganarla",
         "messagePlaceholder": "Ej.: ¡Tu disciplina está dando frutos!",
         "total": "Los puntos se suman: quien llega a oro recibe {{total}} en total.",
-        "classRule_one": "Cuentan las clases del plan propio o, en familia, del plan del acudiente. Las gratis (2x1, premios, bonos y cortesías) cuentan solo con plan vigente o vencido hace {{count}} día o menos.",
-        "classRule_other": "Cuentan las clases del plan propio o, en familia, del plan del acudiente. Las gratis (2x1, premios, bonos y cortesías) cuentan solo con plan vigente o vencido hace {{count}} días o menos.",
+        "classRule_one": "Cuentan las clases pagadas con un plan: el propio, el del acudiente o el de quien prestó la clase. Las gratis (2x1, premios, bonos y cortesías) cuentan solo con plan vigente o vencido hace {{count}} día o menos.",
+        "classRule_other": "Cuentan las clases pagadas con un plan: el propio, el del acudiente o el de quien prestó la clase. Las gratis (2x1, premios, bonos y cortesías) cuentan solo con plan vigente o vencido hace {{count}} días o menos.",
         "save": "Guardar logro",
         "errors": {
           "name": "Escribe el nombre del logro.",
